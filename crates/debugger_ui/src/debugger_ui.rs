@@ -340,7 +340,7 @@ pub fn init(cx: &mut App) {
                     window.on_action(
                         TypeId::of::<editor::actions::EvaluateSelectedText>(),
                         move |_, _, window, cx| {
-                            maybe!({
+                            let status = maybe!({
                                 let text = editor
                                     .update(cx, |editor, cx| {
                                         let range = editor
@@ -356,13 +356,24 @@ pub fn init(cx: &mut App) {
                                         let stack_id = state.selected_stack_frame_id(cx);
 
                                         state.session().update(cx, |session, cx| {
-                                            session.evaluate(text, None, stack_id, None, cx).detach();
+                                            session
+                                                .evaluate(
+                                                    text,
+                                                    Some(dap::EvaluateArgumentsContext::Repl),
+                                                    stack_id,
+                                                    None,
+                                                    cx,
+                                                )
+                                                .detach();
                                         });
                                     });
                                 });
 
                                 Some(())
                             });
+                            if status.is_some() {
+                                cx.stop_propagation();
+                            }
                         },
                     );
                 })
