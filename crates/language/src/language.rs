@@ -2552,6 +2552,9 @@ pub fn markdown_lang() -> Arc<Language> {
     .with_queries(LanguageQueries {
         brackets: Some(Cow::from(include_str!("../../languages/src/markdown/brackets.scm"))),
         injections: Some(Cow::from(include_str!("../../languages/src/markdown/injections.scm"))),
+        highlights: Some(Cow::from(include_str!("../../languages/src/markdown/highlights.scm"))),
+        indents: Some(Cow::from(include_str!("../../languages/src/markdown/indents.scm"))),
+        outline: Some(Cow::from(include_str!("../../languages/src/markdown/outline.scm"))),
         ..LanguageQueries::default()
     })
     .expect("Could not parse markdown queries");
