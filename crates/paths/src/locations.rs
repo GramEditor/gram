@@ -204,6 +204,12 @@ pub fn remote_server_state_dir() -> &'static Path {
     REMOTE_SERVER_STATE_DIR.as_path()
 }
 
+/// Returns the path to the directory where the devcontainer CLI is installed.
+pub fn devcontainer_dir() -> &'static Path {
+    static DEVCONTAINER_DIR: LazyLock<PathBuf> = LazyLock::new(|| data_dir().join("devcontainer"));
+    DEVCONTAINER_DIR.as_path()
+}
+
 /// Returns the path to the `Gram.log` file.
 pub fn log_file() -> &'static Path {
     static LOG_FILE: LazyLock<PathBuf> = LazyLock::new(|| logs_dir().join("Gram.log"));

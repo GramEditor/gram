@@ -27,6 +27,7 @@ pub enum IconName {
     Bot,
     BotMessage,
     BotOff,
+    Box,
     CaseSensitive,
     Check,
     CheckDouble,

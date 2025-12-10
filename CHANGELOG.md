@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add Helix `z c` keymap to `ScrollCursorCenter` (zed#58660)
 - Add run and test tasks for Zig
 - Add debugger session history feature (zed#44298)
+- Initial support for dev containers (zed#44442)
 
 ### Fixed
 

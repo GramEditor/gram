@@ -298,6 +298,9 @@ impl WelcomePage {
                             .unwrap_or_else(|| SharedString::from(display_name)),
                     ),
                     RemoteConnectionOptions::Wsl(_) => (IconName::ServerCrash, SharedString::from(display_name)),
+                    RemoteConnectionOptions::Docker(options) => {
+                        (IconName::Box, SharedString::from(options.name.clone()))
+                    }
                 }
             }
         };
