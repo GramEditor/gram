@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep focus across window deactivation
 - Fix autoindent in Zig (#719)
 - Fix cmd.exe quoting when capturing Windows environment (#800) by @DaZhi-the-Revelator
+- Fix more VSCode keybinds on Windows (zed#44684)
 
 ## [3.7.0] - 2026-12-01
 
