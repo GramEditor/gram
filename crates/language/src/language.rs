@@ -51,6 +51,7 @@ use parking_lot::Mutex;
 use paths::rel_path::RelPath;
 use regex::Regex;
 use schemars::{JsonSchema, SchemaGenerator, json_schema};
+use semver::Version;
 use serde::{Deserialize, Deserializer, Serialize, Serializer, de};
 use serde_json::Value;
 use settings::WorktreeId;
@@ -341,7 +342,7 @@ pub trait LspAdapterDelegate: Send + Sync {
     fn registered_lsp_adapters(&self) -> Vec<Arc<dyn LspAdapter>>;
     async fn language_server_download_dir(&self, name: &LanguageServerName) -> Option<Arc<Path>>;
 
-    async fn npm_package_installed_version(&self, package_name: &str) -> Result<Option<(PathBuf, String)>>;
+    async fn npm_package_installed_version(&self, package_name: &str) -> Result<Option<(PathBuf, Version)>>;
     async fn which(&self, command: &OsStr) -> Option<PathBuf>;
     async fn shell_env(&self) -> HashMap<String, String>;
     async fn read_text_file(&self, path: &RelPath) -> Result<String>;

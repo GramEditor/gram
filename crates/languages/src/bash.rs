@@ -5,6 +5,7 @@ use language::{LspAdapter, LspAdapterDelegate, LspInstaller, Toolchain};
 use lsp::{LanguageServerBinary, LanguageServerName};
 use node_runtime::{NodeRuntime, VersionStrategy};
 use project::ContextProviderWithTasks;
+use semver::Version;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use task::{TaskTemplate, TaskTemplates, VariableName};
@@ -29,14 +30,14 @@ impl BashLspAdapter {
 }
 
 impl LspInstaller for BashLspAdapter {
-    type BinaryVersion = String;
+    type BinaryVersion = Version;
 
     async fn fetch_latest_server_version(
         &self,
         _: &dyn LspAdapterDelegate,
         _: bool,
         _: &mut AsyncApp,
-    ) -> Result<String> {
+    ) -> Result<Version> {
         self.node.npm_package_latest_version("bash-language-server").await
     }
 
@@ -58,14 +59,14 @@ impl LspInstaller for BashLspAdapter {
 
     async fn fetch_server_binary(
         &self,
-        latest_version: String,
+        latest_version: Version,
         container_dir: PathBuf,
         _: &dyn LspAdapterDelegate,
     ) -> Result<LanguageServerBinary> {
         let server_path = container_dir.join(SERVER_PATH);
 
         self.node
-            .npm_install_packages(&container_dir, &[(Self::PACKAGE_NAME, latest_version.as_str())])
+            .npm_install_packages(&container_dir, &[(Self::PACKAGE_NAME, &latest_version.to_string())])
             .await?;
 
         Ok(LanguageServerBinary {
@@ -77,7 +78,7 @@ impl LspInstaller for BashLspAdapter {
 
     async fn check_if_version_installed(
         &self,
-        version: &String,
+        version: &Version,
         container_dir: &PathBuf,
         _: &dyn LspAdapterDelegate,
     ) -> Option<LanguageServerBinary> {

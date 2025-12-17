@@ -15,6 +15,7 @@ use http_client::github_download::download_server_binary;
 use language::{LanguageServerName, LspAdapter, LspAdapterDelegate, LspInstaller, Toolchain};
 use lsp::LanguageServerBinary;
 use node_runtime::{NodeRuntime, VersionStrategy};
+use semver::Version;
 use serde_json::json;
 use std::{
     ffi::OsString,
@@ -203,14 +204,14 @@ impl HtmlLspAdapter {
 }
 
 impl LspInstaller for HtmlLspAdapter {
-    type BinaryVersion = String;
+    type BinaryVersion = Version;
 
     async fn fetch_latest_server_version(
         &self,
         _: &dyn LspAdapterDelegate,
         _: bool,
         _: &mut AsyncApp,
-    ) -> Result<String> {
+    ) -> Result<Self::BinaryVersion> {
         self.node.npm_package_latest_version(Self::PACKAGE_NAME).await
     }
 
@@ -232,14 +233,14 @@ impl LspInstaller for HtmlLspAdapter {
 
     async fn fetch_server_binary(
         &self,
-        latest_version: String,
+        latest_version: Self::BinaryVersion,
         container_dir: PathBuf,
         _: &dyn LspAdapterDelegate,
     ) -> Result<LanguageServerBinary> {
         let server_path = container_dir.join(SERVER_PATH);
 
         self.node
-            .npm_install_packages(&container_dir, &[(Self::PACKAGE_NAME, latest_version.as_str())])
+            .npm_install_packages(&container_dir, &[(Self::PACKAGE_NAME, &latest_version.to_string())])
             .await?;
 
         Ok(LanguageServerBinary {
@@ -251,7 +252,7 @@ impl LspInstaller for HtmlLspAdapter {
 
     async fn check_if_version_installed(
         &self,
-        version: &String,
+        version: &Self::BinaryVersion,
         container_dir: &PathBuf,
         _: &dyn LspAdapterDelegate,
     ) -> Option<LanguageServerBinary> {

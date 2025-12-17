@@ -36,9 +36,9 @@ pub struct NodeBinaryOptions {
 
 pub enum VersionStrategy<'a> {
     /// Install if current version doesn't match pinned version
-    Pin(&'a str),
+    Pin(&'a Version),
     /// Install if current version is older than latest version
-    Latest(&'a str),
+    Latest(&'a Version),
 }
 
 #[derive(Clone)]
@@ -214,14 +214,14 @@ impl NodeRuntime {
         &self,
         local_package_directory: &Path,
         name: &str,
-    ) -> Result<Option<String>> {
+    ) -> Result<Option<Version>> {
         self.instance()
             .await
             .npm_package_installed_version(local_package_directory, name)
             .await
     }
 
-    pub async fn npm_package_latest_version(&self, name: &str) -> Result<String> {
+    pub async fn npm_package_latest_version(&self, name: &str) -> Result<Version> {
         let http = self.0.lock().await.http.clone();
         let output = self
             .instance()
@@ -265,16 +265,19 @@ impl NodeRuntime {
             .map(|(name, version)| format!("{name}@{version}"))
             .collect();
 
-        let mut arguments: Vec<_> = packages.iter().map(|p| p.as_str()).collect();
-        arguments.extend_from_slice(&[
-            "--save-exact",
-            "--fetch-retry-mintimeout",
-            "2000",
-            "--fetch-retry-maxtimeout",
-            "5000",
-            "--fetch-timeout",
-            "5000",
-        ]);
+        let arguments: Vec<_> = packages
+            .iter()
+            .map(|p| p.as_str())
+            .chain([
+                "--save-exact",
+                "--fetch-retry-mintimeout",
+                "2000",
+                "--fetch-retry-maxtimeout",
+                "5000",
+                "--fetch-timeout",
+                "5000",
+            ])
+            .collect();
 
         if !self
             .get_options()
@@ -330,23 +333,9 @@ impl NodeRuntime {
             return true;
         };
 
-        let Some(installed_version) = Version::parse(&installed_version).log_err() else {
-            return true;
-        };
-
         match version_strategy {
-            VersionStrategy::Pin(pinned_version) => {
-                let Some(pinned_version) = Version::parse(pinned_version).log_err() else {
-                    return true;
-                };
-                installed_version != pinned_version
-            }
-            VersionStrategy::Latest(latest_version) => {
-                let Some(latest_version) = Version::parse(latest_version).log_err() else {
-                    return true;
-                };
-                installed_version < latest_version
-            }
+            VersionStrategy::Pin(pinned_version) => &installed_version != pinned_version,
+            VersionStrategy::Latest(latest_version) => &installed_version < latest_version,
         }
     }
 }
@@ -376,12 +365,12 @@ enum ArchiveType {
 pub struct NpmInfo {
     #[serde(default)]
     dist_tags: NpmInfoDistTags,
-    versions: Vec<String>,
+    versions: Vec<Version>,
 }
 
 #[derive(Debug, Deserialize, Default)]
 pub struct NpmInfoDistTags {
-    latest: Option<String>,
+    latest: Option<Version>,
 }
 
 #[async_trait::async_trait]
@@ -397,8 +386,11 @@ trait NodeRuntimeTrait: Send + Sync {
         args: &[&str],
     ) -> Result<Output>;
 
-    async fn npm_package_installed_version(&self, local_package_directory: &Path, name: &str)
-    -> Result<Option<String>>;
+    async fn npm_package_installed_version(
+        &self,
+        local_package_directory: &Path,
+        name: &str,
+    ) -> Result<Option<Version>>;
 }
 
 #[derive(Clone)]
@@ -625,7 +617,7 @@ impl NodeRuntimeTrait for ManagedNodeRuntime {
         &self,
         local_package_directory: &Path,
         name: &str,
-    ) -> Result<Option<String>> {
+    ) -> Result<Option<Version>> {
         read_package_installed_version(local_package_directory.join("node_modules"), name).await
     }
 }
@@ -746,13 +738,13 @@ impl NodeRuntimeTrait for SystemNodeRuntime {
         &self,
         local_package_directory: &Path,
         name: &str,
-    ) -> Result<Option<String>> {
+    ) -> Result<Option<Version>> {
         read_package_installed_version(local_package_directory.join("node_modules"), name).await
         // todo: allow returning a globally installed version (requires callers not to hard-code the path)
     }
 }
 
-pub async fn read_package_installed_version(node_module_directory: PathBuf, name: &str) -> Result<Option<String>> {
+pub async fn read_package_installed_version(node_module_directory: PathBuf, name: &str) -> Result<Option<Version>> {
     let package_json_path = node_module_directory.join(name).join("package.json");
 
     let mut file = match fs::File::open(package_json_path).await {
@@ -768,7 +760,7 @@ pub async fn read_package_installed_version(node_module_directory: PathBuf, name
 
     #[derive(Deserialize)]
     struct PackageJson {
-        version: String,
+        version: Version,
     }
 
     let mut contents = String::new();
@@ -801,7 +793,7 @@ impl NodeRuntimeTrait for UnavailableNodeRuntime {
         bail!("{}", self.error_message)
     }
 
-    async fn npm_package_installed_version(&self, _local_package_directory: &Path, _: &str) -> Result<Option<String>> {
+    async fn npm_package_installed_version(&self, _local_package_directory: &Path, _: &str) -> Result<Option<Version>> {
         bail!("{}", self.error_message)
     }
 }
@@ -847,6 +839,7 @@ fn configure_npm_command(command: &mut async_process::Command, directory: Option
 #[cfg(test)]
 mod tests {
     use http_client::Url;
+    use semver::Version;
 
     use crate::deserialize_npm_info_from_response;
 
@@ -889,10 +882,10 @@ mod tests {
             }"#;
 
         let info = deserialize_npm_info_from_response(json.as_bytes())?;
-        assert_eq!(info.dist_tags.latest, Some("3.0.0".to_string()));
+        assert_eq!(info.dist_tags.latest, Some(Version::new(3, 0, 0)));
         assert_eq!(
             info.versions,
-            vec!["1.0.0".to_string(), "2.0.0".to_string(), "3.0.0".to_string(),]
+            vec![Version::new(1, 0, 0), Version::new(2, 0, 0), Version::new(3, 0, 0),]
         );
 
         Ok(())
@@ -908,10 +901,10 @@ mod tests {
             ]"#;
 
         let info = deserialize_npm_info_from_response(json.as_bytes())?;
-        assert_eq!(info.dist_tags.latest, Some("3.0.0".into()));
+        assert_eq!(info.dist_tags.latest, Some(Version::new(3, 0, 0)));
         assert_eq!(
             info.versions,
-            vec!["1.0.0".to_string(), "2.0.0".to_string(), "3.0.0".to_string(),]
+            vec![Version::new(1, 0, 0), Version::new(2, 0, 0), Version::new(3, 0, 0),]
         );
         Ok(())
     }

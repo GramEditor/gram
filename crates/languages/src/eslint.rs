@@ -420,14 +420,14 @@ async fn find_eslint_version(
 ) -> Result<Option<String>> {
     for directory in ancestor_directories(worktree_root, requested_file) {
         if let Some(version) = read_package_installed_version(directory.join("node_modules"), "eslint").await? {
-            return Ok(Some(version));
+            return Ok(Some(version.to_string()));
         }
     }
 
     Ok(delegate
         .npm_package_installed_version("eslint")
         .await?
-        .map(|(_, version)| version))
+        .map(|(_, version)| version.to_string()))
 }
 
 /// On Windows, converts Unix-style separators (/) to Windows-style (\).
