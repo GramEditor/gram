@@ -257,7 +257,6 @@ static mut EXTENSION: Option<Box<dyn Extension>> = None;
 pub static GRAM_API_VERSION: [u8; 6] = *include_bytes!(concat!(env!("OUT_DIR"), "/version_bytes"));
 
 mod wit {
-
     wit_bindgen::generate!({
         skip: ["init-extension"],
         path: "./wit/since_v0.6.0",
@@ -389,6 +388,12 @@ impl wit::Guest for Component {
 /// The ID of a language server.
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Clone)]
 pub struct LanguageServerId(String);
+
+impl LanguageServerId {
+    pub fn new(value: String) -> Self {
+        Self(value)
+    }
+}
 
 impl AsRef<str> for LanguageServerId {
     fn as_ref(&self) -> &str {
