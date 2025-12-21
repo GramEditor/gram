@@ -1964,7 +1964,6 @@ impl Interactivity {
             || cx.active_drag.is_some() && !self.drag_over_styles.is_empty()
         {
             let hitbox = hitbox.clone();
-            let was_hovered = hitbox.is_hovered(window);
             let hover_state = self.hover_style.as_ref().and_then(|_| {
                 element_state
                     .as_ref()
@@ -1972,8 +1971,10 @@ impl Interactivity {
                     .cloned()
             });
             let current_view = window.current_view();
+
             window.on_mouse_event(move |_: &MouseMoveEvent, phase, window, cx| {
                 let hovered = hitbox.is_hovered(window);
+                let was_hovered = hover_state.as_ref().is_some_and(|state| state.borrow().element);
                 if phase == DispatchPhase::Capture && hovered != was_hovered {
                     if let Some(hover_state) = &hover_state {
                         hover_state.borrow_mut().element = hovered;
@@ -1984,25 +1985,26 @@ impl Interactivity {
         }
 
         if let Some(group_hover) = self.group_hover_style.as_ref()
-            && let Some(group_hitbox_id) = GroupHitboxes::get(&group_hover.group, cx) {
-                let hover_state = element_state
-                    .as_ref()
-                    .and_then(|element| element.hover_state.as_ref())
-                    .cloned();
+            && let Some(group_hitbox_id) = GroupHitboxes::get(&group_hover.group, cx)
+        {
+            let hover_state = element_state
+                .as_ref()
+                .and_then(|element| element.hover_state.as_ref())
+                .cloned();
+            let current_view = window.current_view();
 
-                let was_group_hovered = group_hitbox_id.is_hovered(window);
-                let current_view = window.current_view();
-
-                window.on_mouse_event(move |_: &MouseMoveEvent, phase, window, cx| {
-                    let group_hovered = group_hitbox_id.is_hovered(window);
-                    if phase == DispatchPhase::Capture && group_hovered != was_group_hovered {
-                        if let Some(hover_state) = &hover_state {
-                            hover_state.borrow_mut().group = group_hovered;
-                        }
-                        cx.notify(current_view);
-                    }
-                });
-            }
+            window.on_mouse_event(move |_: &MouseMoveEvent, phase, window, cx| {
+                let group_hovered = group_hitbox_id.is_hovered(window);
+                let was_group_hovered = hover_state.as_ref().is_some_and(|state| state.borrow().group);
+                if phase == DispatchPhase::Capture
+                    && group_hovered != was_group_hovered
+                    && let Some(hover_state) = &hover_state
+                {
+                    hover_state.borrow_mut().group = group_hovered;
+                    cx.notify(current_view);
+                }
+            });
+        }
 
         let drag_cursor_style = self.base_style.as_ref().mouse_cursor;
 
@@ -2448,26 +2450,26 @@ impl Interactivity {
                 can_drop = can_drop_predicate(drag.value.as_ref(), window, cx);
             }
 
-                if can_drop {
-                    for (state_type, group_drag_style) in &self.group_drag_over_styles {
-                        if let Some(group_hitbox_id) = GroupHitboxes::get(&group_drag_style.group, cx)
-                            && *state_type == drag.value.as_ref().type_id()
-                            && group_hitbox_id.is_hovered(window)
-                        {
-                            style.refine(&group_drag_style.style);
-                        }
-                    }
-
-                    for (state_type, build_drag_over_style) in &self.drag_over_styles {
-                        if *state_type == drag.value.as_ref().type_id() && hitbox.is_hovered(window) {
-                            style.refine(&build_drag_over_style(drag.value.as_ref(), window, cx));
-                        }
+            if can_drop {
+                for (state_type, group_drag_style) in &self.group_drag_over_styles {
+                    if let Some(group_hitbox_id) = GroupHitboxes::get(&group_drag_style.group, cx)
+                        && *state_type == drag.value.as_ref().type_id()
+                        && group_hitbox_id.is_hovered(window)
+                    {
+                        style.refine(&group_drag_style.style);
                     }
                 }
 
-                style.mouse_cursor = drag.cursor_style;
-                cx.active_drag = Some(drag);
+                for (state_type, build_drag_over_style) in &self.drag_over_styles {
+                    if *state_type == drag.value.as_ref().type_id() && hitbox.is_hovered(window) {
+                        style.refine(&build_drag_over_style(drag.value.as_ref(), window, cx));
+                    }
+                }
             }
+
+            style.mouse_cursor = drag.cursor_style;
+            cx.active_drag = Some(drag);
+        }
 
         if let Some(element_state) = element_state {
             let clicked_state = element_state
