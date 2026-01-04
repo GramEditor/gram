@@ -1051,6 +1051,7 @@
       "cmd-c": "keymap_editor::CopyAction",
       "cmd-shift-c": "keymap_editor::CopyContext",
       "cmd-t": "keymap_editor::ShowMatchingKeybinds",
+      "cmd-e": "gram::OpenKeymapFile",
     },
   },
   {

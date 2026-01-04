@@ -1669,6 +1669,10 @@ impl Render for KeymapEditor {
                                             .child(
                                                 Button::new("edit-in-json", "Edit in JSON")
                                                     .style(ButtonStyle::Subtle)
+                                                    .key_binding(
+                                                        ui::KeyBinding::for_action_in(&app_actions::OpenKeymapFile, focus_handle, cx)
+                                                            .map(|kb| kb.size(TextSize::XSmall.rems(cx))),
+                                                    )
                                                     .on_click(|_, window, cx| {
                                                         window.dispatch_action(
                                                             app_actions::OpenKeymapFile.boxed_clone(),
