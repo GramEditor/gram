@@ -13,9 +13,11 @@ test = false
 
 [dependencies]
 app_actions.workspace = true
+git_ui.workspace = true
 gpui = { workspace = true, features = [] }
 log.workspace = true
 project.workspace = true
+recent_projects.workspace = true
 remote.workspace = true
 schemars.workspace = true
 serde.workspace = true
