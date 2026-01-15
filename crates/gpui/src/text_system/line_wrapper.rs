@@ -191,7 +191,10 @@ impl LineWrapper {
     ) -> (SharedString, Cow<'a, [TextRun]>) {
         if let Some(truncate_ix) = self.should_truncate_line(&line, truncate_width, truncation_affix, truncate_from) {
             let result = match truncate_from {
-                TruncateFrom::Start => SharedString::from(format!("{truncation_affix}{}", &line[truncate_ix + 1..])),
+                TruncateFrom::Start => SharedString::from(format!(
+                    "{truncation_affix}{}",
+                    &line[line.ceil_char_boundary(truncate_ix + 1)..]
+                )),
                 TruncateFrom::End => SharedString::from(format!("{}{truncation_affix}", &line[..truncate_ix])),
             };
             let mut runs = runs.to_vec();
@@ -541,12 +544,19 @@ mod tests {
             "aa bbb cccc dddd......",
             "......",
         );
+        perform_test(
+            &mut wrapper,
+            "aa bbb cccc 🦀🦀🦀🦀🦀 eeee ffff gggg",
+            "aa bbb cccc 🦀🦀🦀🦀…",
+            "…",
+        );
     }
 
     #[test]
     fn test_truncate_line_start() {
         let mut wrapper = build_wrapper();
 
+        #[track_caller]
         fn perform_test(wrapper: &mut LineWrapper, text: &'static str, expected: &'static str, ellipsis: &str) {
             let dummy_run_lens = vec![text.len()];
             let dummy_runs = generate_test_runs(&dummy_run_lens);
@@ -573,6 +583,12 @@ mod tests {
             "aaaa bbbb cccc ddddd eeee fff gg",
             "......dddd eeee fff gg",
             "......",
+        );
+        perform_test(
+            &mut wrapper,
+            "aaaa bbbb cccc 🦀🦀🦀🦀🦀 eeee fff gg",
+            "…🦀🦀🦀🦀 eeee fff gg",
+            "…",
         );
     }
 

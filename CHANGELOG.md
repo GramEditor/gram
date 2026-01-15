@@ -47,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Small tab group performance improvements (zed#41885)
 - Fix pane re-entrancy panic when splitting terminal tabs (zed#45231)
 - Respect RevealStrategy::NoFocus and Never focus settings (zed#45180)
+- Fix utf8 slicing panic in `truncate_line` (zed#46914)
 
 ## [3.7.0] - 2026-12-01
 
