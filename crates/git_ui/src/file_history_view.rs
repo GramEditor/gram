@@ -9,6 +9,7 @@ use project::{
     git_store::{GitStore, GitStoreEvent, Repository, RepositoryEvent},
 };
 use std::any::{Any, TypeId};
+use std::sync::Arc;
 
 use time::OffsetDateTime;
 use ui::{AvatarStyle, Chip, ListItem, Tooltip, WithScrollbar, prelude::*, render_avatar};
@@ -577,7 +578,7 @@ impl Item for FileHistoryView {
         Task::ready(None)
     }
 
-    fn navigate(&mut self, _: Box<dyn Any>, _window: &mut Window, _: &mut Context<Self>) -> bool {
+    fn navigate(&mut self, _: Arc<dyn Any + Send>, _window: &mut Window, _: &mut Context<Self>) -> bool {
         false
     }
 

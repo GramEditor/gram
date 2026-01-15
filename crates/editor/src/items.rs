@@ -30,7 +30,7 @@ use project::{
 use rpc::proto;
 use settings::Settings;
 use std::{
-    any::TypeId,
+    any::{Any, TypeId},
     borrow::Cow,
     cmp::{self, Ordering},
     iter,
@@ -484,8 +484,8 @@ impl Item for Editor {
         }
     }
 
-    fn navigate(&mut self, data: Box<dyn std::any::Any>, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        if let Ok(data) = data.downcast::<NavigationData>() {
+    fn navigate(&mut self, data: Arc<dyn Any + Send>, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if let Some(data) = data.downcast_ref::<NavigationData>() {
             let newest_selection = self.selections.newest::<Point>(&self.display_snapshot(cx));
             let buffer = self.buffer.read(cx).read(cx);
             let offset = if buffer.can_resolve(&data.cursor_anchor) {
