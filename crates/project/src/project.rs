@@ -283,7 +283,9 @@ pub enum Event {
     },
     RemoteIdChanged(Option<u64>),
     DisconnectedFromHost,
-    DisconnectedFromSshRemote,
+    DisconnectedFromSshRemote {
+        server_not_running: bool,
+    },
     Closed,
     DeletedEntry(WorktreeId, ProjectEntryId),
     HostReshared,
@@ -2200,7 +2202,7 @@ impl Project {
         cx: &mut Context<Self>,
     ) {
         match event {
-            remote::RemoteClientEvent::Disconnected => {
+            &remote::RemoteClientEvent::Disconnected { server_not_running } => {
                 self.worktree_store.update(cx, |store, cx| {
                     store.disconnected_from_host(cx);
                 });
@@ -2208,7 +2210,7 @@ impl Project {
                     .update(cx, |buffer_store, cx| buffer_store.disconnected_from_host(cx));
                 self.lsp_store
                     .update(cx, |lsp_store, _cx| lsp_store.disconnected_from_ssh_remote());
-                cx.emit(Event::DisconnectedFromSshRemote);
+                cx.emit(Event::DisconnectedFromSshRemote { server_not_running });
             }
         }
     }

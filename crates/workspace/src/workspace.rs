@@ -1051,7 +1051,7 @@ impl Workspace {
                     this.update_window_edited(window, cx);
                 }
 
-                project::Event::DisconnectedFromSshRemote => {
+                project::Event::DisconnectedFromSshRemote { server_not_running: _ } => {
                     this.update_window_edited(window, cx);
                 }
 
