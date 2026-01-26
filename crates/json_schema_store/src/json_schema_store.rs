@@ -179,10 +179,9 @@ pub async fn resolve_schema_request_inner(
             let action_name = denormalize_action_name(normalized_action_name);
             let mut generator = settings::KeymapFile::action_schema_generator();
             let schema = cx
-                // PERF: cx.action_schema_by_name(action_name, &mut generator)
-                .update(|cx| cx.action_schemas(&mut generator))?
-                .into_iter()
-                .find_map(|(name, schema)| (name == action_name).then_some(schema))
+                .update(|cx| cx.action_schema_by_name(&action_name, &mut generator))
+                .ok()
+                .flatten()
                 .flatten();
             root_schema_from_action_schema(schema, &mut generator).to_value()
         }
