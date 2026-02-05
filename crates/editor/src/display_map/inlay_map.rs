@@ -523,10 +523,7 @@ impl InlayMap {
     pub fn new(buffer: MultiBufferSnapshot) -> (Self, InlaySnapshot) {
         let version = 0;
         let snapshot = InlaySnapshot {
-            transforms: SumTree::from_iter(
-                iter::once(Transform::Isomorphic(buffer.text_summary())),
-                (),
-            ),
+            transforms: SumTree::from_iter(iter::once(Transform::Isomorphic(buffer.text_summary())), ()),
             buffer,
             version,
         };
