@@ -5040,7 +5040,7 @@ impl LspStore {
                 });
 
                 buffer
-                    .update(cx, |buffer, _| buffer.wait_for_edits(Some(position.timestamp)))?
+                    .update(cx, |buffer, _| buffer.wait_for_edits(Some(position.timestamp())))?
                     .await?;
                 this.update(cx, |this, cx| {
                     let position = position.to_point_utf16(buffer.read(cx));

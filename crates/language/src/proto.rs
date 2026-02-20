@@ -226,9 +226,10 @@ pub fn serialize_diagnostics<'a>(
 
 /// Serializes an [`Anchor`] to be sent over RPC.
 pub fn serialize_anchor(anchor: &Anchor) -> proto::Anchor {
+    let timestamp = anchor.timestamp();
     proto::Anchor {
-        replica_id: anchor.timestamp.replica_id.as_u16() as u32,
-        timestamp: anchor.timestamp.value,
+        replica_id: timestamp.replica_id.as_u16() as u32,
+        timestamp: timestamp.value,
         offset: anchor.offset as u64,
         bias: match anchor.bias {
             Bias::Left => proto::Bias::Left,
@@ -428,18 +429,15 @@ pub fn deserialize_anchor(anchor: proto::Anchor) -> Anchor {
         // which we'll just treat as a missing buffer
         Some(id) => BufferId::new(id).ok(),
     };
-    Anchor {
-        timestamp: clock::Lamport {
-            replica_id: ReplicaId::new(anchor.replica_id as u16),
-            value: anchor.timestamp,
-        },
-        offset: anchor.offset as usize,
-        bias: match anchor.bias {
-            proto::Bias::Left => Bias::Left,
-            proto::Bias::Right => Bias::Right,
-        },
-        buffer_id,
-    }
+    let timestamp = clock::Lamport {
+        replica_id: ReplicaId::new(anchor.replica_id as u16),
+        value: anchor.timestamp,
+    };
+    let bias = match anchor.bias {
+        proto::Bias::Left => Bias::Left,
+        proto::Bias::Right => Bias::Right,
+    };
+    Anchor::new(timestamp, anchor.offset as usize, bias, buffer_id)
 }
 
 /// Returns a `[clock::Lamport`] timestamp for the given [`proto::Operation`].
