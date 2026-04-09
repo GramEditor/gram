@@ -1107,16 +1107,35 @@ impl Window {
             move |request_frame_options| {
                 let thermal_state = cx.update(|cx| cx.thermal_state()).unwrap_or(ThermalState::Nominal);
 
-                if thermal_state.serious() || thermal_state.critical() {
-                    let now = Instant::now();
-                    let last_frame_time = last_frame_time.replace(Some(now));
+                // Throttle frame rate based on conditions:
+                // - Thermal pressure (Critical): cap to ~15fps
+                // - Thermal pressure (Serious): cap to ~30fps
+                // - Inactive window (not focused): cap to ~30fps
+                // - Thermal pressure (Fair): cap to ~60fps
+                let min_frame_interval = if !request_frame_options.force_render
+                    && !request_frame_options.require_presentation
+                    && next_frame_callbacks.borrow().is_empty()
+                {
+                    None
+                } else if matches!(thermal_state, ThermalState::Critical) {
+                    Some(Duration::from_micros(66666))
+                } else if !active.get() || matches!(thermal_state, ThermalState::Serious) {
+                    Some(Duration::from_micros(33333))
+                } else if matches!(thermal_state, ThermalState::Fair) {
+                    Some(Duration::from_micros(16667))
+                } else {
+                    None
+                };
 
-                    if let Some(last_frame) = last_frame_time
-                        && now.duration_since(last_frame) < Duration::from_micros(16667)
-                    {
-                        return;
-                    }
+                let now = Instant::now();
+                if let Some(min_interval) = min_frame_interval
+                    && let Some(last_frame) = last_frame_time.get()
+                    && now.duration_since(last_frame) < min_interval
+                {
+                    return;
                 }
+                last_frame_time.set(Some(now));
+
                 let next_frame_callbacks = next_frame_callbacks.take();
                 if !next_frame_callbacks.is_empty() {
                     handle

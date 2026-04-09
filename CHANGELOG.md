@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add `pane::GoToOlderTag` (bound to `ctrl-t`) to vim mode (zed#46002)
 - Add `ctrl+wheel` accessibility zoom support (#802) (#825) by @atheni
 - Detect thermal state and reduce frame rate if critical (zed#45638)
+- Throttle framerate for unfocused windows (zed#52970)
 
 ### Removed
 
