@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial support for Dev Containers (zed#44442)
 - Make title bar pickers render nearby the trigger when mouse-triggered (zed#45361)
 - Allow to open the keymap.json with a keybinding (zed#45987)
+- Add Helix keybindings for search and pane switching (zed#51434)
 
 ### Changed
 
