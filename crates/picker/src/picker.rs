@@ -107,7 +107,7 @@ pub trait PickerDelegate: Sized + 'static {
     ) -> Option<String> {
         None
     }
-    fn can_select(&mut self, _ix: usize, _window: &mut Window, _cx: &mut Context<Picker<Self>>) -> bool {
+    fn can_select(&self, _ix: usize, _window: &mut Window, _cx: &mut Context<Picker<Self>>) -> bool {
         true
     }
 
