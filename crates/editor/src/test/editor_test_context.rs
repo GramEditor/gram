@@ -260,7 +260,7 @@ impl EditorTestContext {
             let pixel_position = editor.pixel_position_of_newest_cursor.unwrap();
             let line_height = editor.style(cx).text.line_height_in_pixels(window.rem_size());
             let snapshot = editor.snapshot(window, cx);
-            let details = editor.text_layout_details(window);
+            let details = editor.text_layout_details(window, cx);
 
             let y = pixel_position.y
                 + f32::from(line_height) * Pixels::from(display_point.row().as_f64() - newest_point.row().as_f64());

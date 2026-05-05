@@ -1789,7 +1789,7 @@ pub mod tests {
         let window = cx.window;
 
         _ = cx.update_window(window, |_, window, cx| {
-            let text_layout_details = editor.update(cx, |editor, _cx| editor.text_layout_details(window));
+            let text_layout_details = editor.update(cx, |editor, cx| editor.text_layout_details(window, cx));
 
             let font_size = px(12.0);
             let wrap_width = Some(px(96.));
