@@ -79,6 +79,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix closed pane items not reopening due to stale preview state (zed#45286)
 - Fix window background blur for macos27 (#826) by @ognevny
 - Fix crash when closing active item mid-update (zed#61336)
+- Fix go to line in multibuffers (zed#57700)
 
 ## [3.7.0] - 2026-12-01
 
