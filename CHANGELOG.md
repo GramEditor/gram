@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Swap q/Q in Helix mode to match Helix macro semantics (zed#57622)
+- Make `g i` and `g a` match Helix semantics in Helix mode (zed#57621)
 
 ### Fixed
 
