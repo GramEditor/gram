@@ -6335,6 +6335,7 @@ pub fn client_side_decorations(element: impl IntoElement, window: &mut Window, c
                                 },
                                 blur_radius: shadow / 2.,
                                 spread_radius: px(0.),
+                                inset: false,
                                 offset: point(px(0.0), px(0.0)),
                             }])
                         }),
