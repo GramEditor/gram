@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Make title bar pickers render nearby the trigger when mouse-triggered (zed#45361)
 - Allow to open the keymap.json with a keybinding (zed#45987)
 
+### Changed
+
+- Swap q/Q in Helix mode to match Helix macro semantics (zed#57622)
+
 ### Fixed
 
 - Fix wsl interop detection failing on some setups (zed#49708)
