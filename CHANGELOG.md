@@ -50,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix utf8 slicing panic in `truncate_line` (zed#46914)
 - Fix inverted char boundary check causing invalid offsets (zed#47112)
 - Fix Vim visual-block hang at wrapped EOF (zed#66118)
+- Fix infinite loop when inferring outline body range (zed#58536)
 
 ## [3.7.0] - 2026-12-01
 
