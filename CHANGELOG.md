@@ -86,6 +86,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix outline filtering always selecting last match (zed#50594)
 - Fix panic due to stale outline hover selection (zed#55674)
 - Limit number of saved hang traces to 3 (zed#47674)
+- Fix memory leak when restarting a language server (zed#58866)
 
 ## [3.7.0] - 2026-12-01
 

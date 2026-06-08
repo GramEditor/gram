@@ -5199,6 +5199,7 @@ dependencies = [
  "postage",
  "release_channel",
  "schemars",
+ "semver",
  "serde",
  "serde_json",
  "util",
