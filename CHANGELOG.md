@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix crash in Editor::rotate_selections using cursors on nonconsecutive lines (zed#63937)
 - Fix crash: vim paste panics on editor-copied entire-line selections (zed#49134)
 - Prevent overwriting window bounds when window is not active (zed#60950)
+- Fix missing LSP metadata after restart (#55162)
 
 ## [3.7.0] - 2026-12-01
 
