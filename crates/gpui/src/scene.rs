@@ -99,7 +99,7 @@ impl Scene {
             }
             Primitive::Quad(quad) => {
                 quad.order = order;
-                self.quads.push(quad.clone());
+                self.quads.push(*quad);
             }
             Primitive::Path(path) => {
                 path.order = order;
@@ -490,7 +490,29 @@ pub(crate) enum PrimitiveBatch<'a> {
     Surfaces(&'a [PaintSurface]),
 }
 
-#[derive(Default, Debug, Clone)]
+impl PrimitiveBatch<'_> {
+    #[allow(dead_code)]
+    pub fn label(&self) -> String {
+        match self {
+            Self::Shadows(range) => format!("shadows ({})", range.len()),
+            Self::Quads(range) => format!("quads ({})", range.len()),
+            Self::Paths(range) => format!("paths ({})", range.len()),
+            Self::Underlines(range) => format!("underlines ({})", range.len()),
+            Self::MonochromeSprites { texture_id, sprites } => {
+                format!("monochrome sprites ({}) on atlas {}", sprites.len(), texture_id.index)
+            }
+            Self::SubpixelSprites { texture_id, sprites } => {
+                format!("subpixel sprites ({}) on atlas {}", sprites.len(), texture_id.index)
+            }
+            Self::PolychromeSprites { texture_id, sprites } => {
+                format!("polychrome sprites ({}) on atlas {}", sprites.len(), texture_id.index)
+            }
+            Self::Surfaces(range) => format!("surfaces ({})", range.len()),
+        }
+    }
+}
+
+#[derive(Default, Debug, Copy, Clone)]
 #[repr(C)]
 pub(crate) struct Quad {
     pub order: DrawOrder,
