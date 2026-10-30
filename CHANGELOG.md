@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Support creating Pull Requests on Codeberg (zed#66182)
+
 ### Fixed
 
 - Fix wsl interop detection failing on some setups (zed#49708)

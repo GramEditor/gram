@@ -99,6 +99,17 @@ impl GitHostingProvider for Forgejo {
         permalink.set_fragment(selection.map(|selection| self.line_fragment(&selection)).as_deref());
         permalink
     }
+
+    fn build_create_pull_request_url(&self, remote: &ParsedGitRemote, source_branch: &str) -> Option<Url> {
+        let ParsedGitRemote { owner, repo } = remote;
+        let mut url = self.base_url();
+        url.path_segments_mut()
+            .ok()?
+            .pop_if_empty()
+            .extend([owner.as_ref(), repo.as_ref(), "compare"])
+            .extend(source_branch.split('/'));
+        Some(url)
+    }
 }
 
 #[cfg(test)]
