@@ -317,6 +317,8 @@ impl Vim {
                 tail = movement::saturating_right(map, tail);
                 tail_x = map.x_for_display_point(tail, &text_layout_details);
             }
+            let head_row = head.row();
+            let head_buffer_row = map.start_of_relative_buffer_row(head, 0).row();
             if !is_reversed && !preserve_goal {
                 head = movement::saturating_right(map, head);
                 head_x = map.x_for_display_point(head, &text_layout_details);
@@ -333,7 +335,7 @@ impl Vim {
 
             let mut selections = Vec::new();
             let mut row = tail.row();
-            let going_up = tail.row() > head.row();
+            let going_up = tail.row() > head_row;
             let direction = if going_up { -1 } else { 1 };
 
             loop {
@@ -367,15 +369,21 @@ impl Vim {
                 // `head.row()` might be a `DisplayPoint` mapped to a soft
                 // wrapped line, hence the need for `<=` and `>=` instead of
                 // `==`.
-                if going_up && row <= head.row() || !going_up && row >= head.row() {
+                if going_up && row <= head_row || !going_up && row >= head_row {
                     break;
                 }
 
                 // Find the next or previous buffer row where the `row` should
                 // be moved to, so that wrapped lines are skipped.
-                row = map
+                let next_row = map
                     .start_of_relative_buffer_row(DisplayPoint::new(row, 0), direction)
                     .row();
+                let reached_head = if going_up {
+                    next_row <= head_buffer_row
+                } else {
+                    next_row >= head_buffer_row
+                };
+                row = if reached_head { head_row } else { next_row };
             }
 
             s.select(selections);
