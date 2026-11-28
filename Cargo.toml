@@ -1,7 +1,7 @@
 #:schema https://www.schemastore.org/cargo.json
 
 [workspace]
-resolver = "2"
+resolver = "3"
 members = [
   "crates/activity_indicator",
   "crates/app_actions",
