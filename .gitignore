@@ -9,6 +9,7 @@
 **/cargo-target
 **/target
 **/venv
+docs/book/
 .DS_Store
 .blob_store
 .build

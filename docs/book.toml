@@ -1,0 +1,16 @@
+[book]
+title = "The Gram Editor"
+authors = ["The Gram Project"]
+language = "en"
+src = "."
+
+[output.html]
+default-theme = "ayu"
+preferred-dark-theme = "ayu"
+no-section-label = true
+git-repository-url = "https://codeberg.org/GramEditor/gram"
+git-repository-icon = "fas-code-fork"
+site-url = "/docs/"
+
+[preprocessor.gram-docs]
+command = "python3 ../script/docs-preprocessor.py"
