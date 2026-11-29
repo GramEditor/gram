@@ -13,11 +13,11 @@ services, such as opening windows, presenting dialogs, etc. It also has an
 `insert_entity` method, which is called below to create an entity and give
 ownership of it to the application.
 
-```no_run
-# use gpui::{App, AppContext, Application, Entity};
-# struct Counter {
-#     count: usize,
-# }
+```rust
+use gpui::{App, AppContext, Application, Entity};
+struct Counter {
+    count: usize,
+}
 Application::new().run(|cx: &mut App| {
     let _counter: Entity<Counter> = cx.new(|_cx| Counter { count: 0 });
     // ...
@@ -39,11 +39,11 @@ The handle doesn't truly _own_ the state, but it can be used to access the state
 from its true owner, the `App`. Stripping away some of the setup code for
 brevity:
 
-```no_run
-# use gpui::{App, AppContext, Application, Context, Entity};
-# struct Counter {
-#     count: usize,
-# }
+```rust
+use gpui::{App, AppContext, Application, Context, Entity};
+struct Counter {
+    count: usize,
+}
 Application::new().run(|cx: &mut App| {
     let counter: Entity<Counter> = cx.new(|_cx| Counter { count: 0 });
     // Call `update` to access the model's state.
@@ -67,11 +67,11 @@ provides access to entity-level services. For example, it can be used it to
 inform observers of this entity that its state has changed. Let's add that to
 our example, by calling `cx.notify()`.
 
-```no_run
-# use gpui::{App, AppContext, Application, Entity};
-# struct Counter {
-#     count: usize,
-# }
+```rust
+use gpui::{App, AppContext, Application, Entity};
+struct Counter {
+    count: usize,
+}
 Application::new().run(|cx: &mut App| {
     let counter: Entity<Counter> = cx.new(|_cx| Counter { count: 0 });
     counter.update(cx, |counter, cx| {
@@ -93,11 +93,11 @@ subscription and drop it at a time of our choosing to cancel this behavior.
 The `observe` callback is passed a mutable reference to the observer and a
 _handle_ to the observed counter, whose state we access with the `read` method.
 
-```no_run
- # use gpui::{App, AppContext, Application, Entity, prelude::*};
- # struct Counter {
- #     count: usize,
- # }
+```rust
+ use gpui::{App, AppContext, Application, Entity, prelude::*};
+ struct Counter {
+     count: usize,
+ }
  Application::new().run(|cx: &mut App| {
      let first_counter: Entity<Counter> = cx.new(|_cx| Counter { count: 0 });
 
@@ -134,11 +134,11 @@ typed events. To opt into this system, the emitting object must implement the
 Let's introduce a new event type called `CounterChangeEvent`, then indicate that
 `Counter` can emit this type of event:
 
-```no_run
+```rust
 use gpui::EventEmitter;
-# struct Counter {
-#     count: usize,
-# }
+struct Counter {
+    count: usize,
+}
 struct CounterChangeEvent {
     increment: usize,
 }
@@ -150,15 +150,15 @@ Next, the example should be updated, replacing the observation with a
 subscription. Whenever the counter is incremented, a `Change` event is emitted
 to indicate the magnitude of the increase.
 
-```no_run
-# use gpui::{App, AppContext, Application, Context, Entity, EventEmitter};
-# struct Counter {
-#     count: usize,
-# }
-# struct CounterChangeEvent {
-#     increment: usize,
-# }
-# impl EventEmitter<CounterChangeEvent> for Counter {}
+```rust
+use gpui::{App, AppContext, Application, Context, Entity, EventEmitter};
+struct Counter {
+    count: usize,
+}
+struct CounterChangeEvent {
+    increment: usize,
+}
+impl EventEmitter<CounterChangeEvent> for Counter {}
 Application::new().run(|cx: &mut App| {
     let first_counter: Entity<Counter> = cx.new(|_cx| Counter { count: 0 });
 
