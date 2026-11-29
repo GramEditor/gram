@@ -31,7 +31,7 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] == "supports":
         sys.exit(0)
 
-    context, book = json.load(sys.stdin)
+    _context, book = json.load(sys.stdin)
 
     for item in book["items"]:
         item["Chapter"]["content"] = process_content(item["Chapter"])
