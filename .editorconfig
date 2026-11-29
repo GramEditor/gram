@@ -3,23 +3,30 @@ root = true
 [*]
 charset = utf-8
 end_of_line = lf
-trim_trailing_whitespace = true
-
-[*.rs]
 indent_size = 4
 indent_style = space
 insert_final_newline = true
-max_line_length = 120
+trim_trailing_whitespace = true
 
-[*.{bat,ps1}]
-end_of_line = crlf
-insert_final_newline = false
-
-[{*.{json,jsonc},*.sh,*.toml,*.{yaml,yml}}]
+[{*.{json,jsonc},*.{yaml,yml}}]
 indent_size = 2
 
 [*.md]
 max_line_length = 80
+
+[*.ps1]
+end_of_line = crlf
+insert_final_newline = false
+
+[*.py]
+indent_size = 4
+indent_style = space
+max_line_length = 88
+
+[*.rs]
+indent_size = 4
+indent_style = space
+max_line_length = 120
 
 [*.sh]
 indent_size = 4
@@ -28,6 +35,7 @@ max_line_length = 120
 
 [*.toml]
 indent_size = 2
+indent_style = space
 max_line_length = 255
 
 [*.xml]

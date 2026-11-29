@@ -1,5 +1,6 @@
-# Generate the SUMMARY.md file used to generate
-# the mdbook version of the documentation.
+#!/usr/bin/env python3
+"""Generate the SUMMARY.md file used to generate the mdbook version of the documentation"""
+
 import re
 from glob import iglob
 from pathlib import Path
@@ -12,12 +13,13 @@ SKIP = ["SUMMARY", "index"]
 def process_file(f):
     path = Path(f)
     title = path.stem
-    for l in open(f, "r"):
-        ltext = l.strip()
-        m = re.match(r"\#+\s+(.*)", ltext)
-        if m:
-            title = m.group(1)
-            break
+    with open(f, encoding="utf-8") as file:
+        for line in file:
+            ltext = line.strip()
+            m = re.match(r"\#+\s+(.*)", ltext)
+            if m:
+                title = m.group(1)
+                break
 
     chain = [p.name for p in path.parents if p.name != "" and p.name != "docs"]
     chain.reverse()
