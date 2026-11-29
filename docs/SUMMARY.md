@@ -2,6 +2,7 @@
 
 - [Documentation](./index.md)
 - [SciActive Human Contribution Policy](./HUMAN-CONTRIBUTION-POLICY-2-UP.md)
+- [All Actions](./all-actions.md)
 - [Command-line Interface](./command-line-interface.md)
 - [Command Palette](./command-palette.md)
 - [Completions](./completions.md)
