@@ -1,5 +1,6 @@
-# Generate the SUMMARY.md file used to generate
-# the mdbook version of the documentation.
+#!/usr/bin/env python3
+"""Generate the SUMMARY.md file used to generate the mdbook version of the documentation"""
+
 import re
 from glob import iglob
 from pathlib import Path
