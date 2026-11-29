@@ -6,7 +6,7 @@ from pathlib import Path
 
 SUMMARY = "# Summary\n"
 FILES = {"items": []}
-SKIP = ["SUMMARY", "all-actions", "index"]
+SKIP = ["SUMMARY", "index"]
 
 
 def process_file(f):
