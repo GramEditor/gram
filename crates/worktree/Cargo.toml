@@ -6,6 +6,9 @@ repository.workspace = true
 license = "GPL-3.0-or-later"
 publish.workspace = true
 
+[features]
+test-support = ["gpui/test-support", "language/test-support", "settings/test-support", "text/test-support", "util/test-support"]
+
 [lib]
 doctest = false
 path = "src/worktree.rs"
@@ -48,9 +51,6 @@ rpc = { workspace = true, features = ["test-support"] }
 settings = { workspace = true, features = ["test-support"] }
 util = { workspace = true, features = ["test-support"] }
 zlog.workspace = true
-
-[features]
-test-support = ["gpui/test-support", "language/test-support", "settings/test-support", "text/test-support", "util/test-support"]
 
 [lints]
 workspace = true
