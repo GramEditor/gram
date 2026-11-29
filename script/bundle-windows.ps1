@@ -196,7 +196,6 @@ $debugStoreKey = "$env:GRAM_RELEASE_CHANNEL/gram-$env:RELEASE_VERSION-$env:GRAM_
 
 CheckEnvironmentVariables
 PrepareForBundle
-GenerateLicenses
 BuildGramAndItsFriends
 ZipGramAndItsFriendsDebug
 CollectFiles
