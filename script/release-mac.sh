@@ -14,5 +14,5 @@ bundle_target() {
 	echo "../gram-$version does not exist" >&2
 	exit 1
 }
-# bundle_target aarch64
+bundle_target aarch64
 bundle_target x86_64
