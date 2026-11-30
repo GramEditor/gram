@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fix scrolling in lists without smooth scrolling enabled (#789)
+- Fix incorrect error logging on successful Windows API calls (#386)
 
 ## [3.6.1] - 2026-11-29
 
