@@ -487,7 +487,7 @@ impl ActivityIndicator {
             });
         }
 
-        if !failed.is_empty() {
+        if StatusBarSettings::get_global(cx).show_language_server_errors && !failed.is_empty() {
             return Some(Content {
                 icon: Some(
                     Icon::new(IconName::Warning)

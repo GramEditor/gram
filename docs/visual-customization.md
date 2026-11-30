@@ -350,7 +350,10 @@ TBD: Centered layout related settings
   // Show/hide a button that displays the buffer's character encoding.
   // If set to "non_utf8", the button is hidden only for UTF-8 without BOM.
   // Defaults to "non_utf8".
-  "active_encoding_button": "non_utf8"
+  "active_encoding_button": "non_utf8",
+  // Whether to show errors from language servers
+  // Defaults to true
+  "show_language_server_errors": true
 },
 "global_lsp_settings": {
   // Show/hide the LSP button in the status bar.

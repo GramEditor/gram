@@ -152,6 +152,7 @@ pub struct StatusBarSettings {
     pub active_encoding_button: EncodingDisplayOptions,
     pub position: StatusBarPosition,
     pub icon_size: StatusBarIconSize,
+    pub show_language_server_errors: bool,
 }
 
 impl Settings for StatusBarSettings {
@@ -169,6 +170,7 @@ impl Settings for StatusBarSettings {
                 settings::StatusBarIconSize::Default => StatusBarIconSize::Default,
                 settings::StatusBarIconSize::Large => StatusBarIconSize::Large,
             },
+            show_language_server_errors: status_bar.show_language_server_errors.unwrap(),
         }
     }
 }

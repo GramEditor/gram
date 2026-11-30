@@ -512,6 +512,10 @@ pub struct StatusBarSettingsContent {
     ///
     /// Default: default
     pub icon_size: Option<StatusBarIconSize>,
+    /// Whether to show errors from language servers
+    ///
+    /// Default: true
+    pub show_language_server_errors: Option<bool>,
 }
 
 #[derive(

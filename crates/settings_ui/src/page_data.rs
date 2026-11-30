@@ -3054,6 +3054,29 @@ pub(crate) fn settings_data(cx: &App) -> Vec<SettingsPage> {
                     files: USER,
                 }),
                 SettingsPageItem::SettingItem(SettingItem {
+                    title: "Show Language Server Errors",
+                    description: "Show errors raised by language servers in the status bar.",
+                    aliases: None,
+                    field: Box::new(SettingField {
+                        json_path: Some("status_bar.show_language_server_errors"),
+                        pick: |settings_content| {
+                            settings_content
+                                .status_bar
+                                .as_ref()?
+                                .show_language_server_errors
+                                .as_ref()
+                        },
+                        write: |settings_content, value| {
+                            settings_content
+                                .status_bar
+                                .get_or_insert_default()
+                                .show_language_server_errors = value;
+                        },
+                    }),
+                    metadata: None,
+                    files: USER,
+                }),
+                SettingsPageItem::SettingItem(SettingItem {
                     title: "Project Search Button",
                     description: "Show the project search button in the status bar.",
                     aliases: None,
