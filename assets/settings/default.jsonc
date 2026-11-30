@@ -1253,6 +1253,8 @@
     "position": "bottom",
     // Status bar icon size. "default" or "large".
     "icon_size": "default",
+    // Whether to show errors from language servers
+    "show_language_server_errors": true,
   },
   // Settings specific to the terminal
   "terminal": {

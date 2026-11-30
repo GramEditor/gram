@@ -577,6 +577,7 @@ impl VsCodeSettings {
             active_encoding_button: None,
             position: None,
             icon_size: None,
+            show_language_server_errors: None,
         })
     }
 
