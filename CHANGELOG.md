@@ -15,20 +15,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.6.1] - 2026-11-29
 
-## Fixed
+### Fixed
 
 - Fix some build issues with 3.6.0
 
 ## [3.6.0] - 2026-11-29
 
-## Added
+### Added
 
 - Add native SuperHTML support (#746) (#749) by @cyexclam
 - Docs: Using xmllint as XML formatter (#634) (#697) by @zetashift
 - Add smooth cursor animation (#722) #(731) by @pigeoneer and @krig
 - Open a file path in the terminal in the default app with ctrl-alt-click (cmd-alt-click on macOS) by @gahooa
 
-## Fixed
+### Fixed
 
 - Second attempt to fix doubled arrays (#738)
 - Register KillRingCopy as an action (#745)
@@ -46,12 +46,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.5.2] - 2026-11-14
 
-## Changed
+### Changed
 
 - Upgrade wasmtime to 48.0.8
 - Upgrade tree-sitter to 0.27.2
 
-## Fixed
+### Fixed
 
 - Improve workspace restoration logic when display layout changes (#699) by @jasonmader
 - Fix loading extensions compiled with WASIp2 0.2.12 exit-with-code API (#737)
@@ -59,11 +59,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.5.1] - 2026-11-14
 
-## Changed
+### Changed
 
 - Update embedded git binary to 2.56.1 (Mac OS)
 
-## Fixed
+### Fixed
 
 - Display user label for task key bindings in which-key popup (#723) by @Yo3-Y
 - Fix diacritic positioning using glyph offsets (#721) by @Holbormon
@@ -76,7 +76,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.5.0] - 2026-11-09
 
-## Added
+### Added
 
 - Add used memory to the language server menu (zed#48226)
 - Add path to the language server menu (zed#47037)
@@ -86,13 +86,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hide bar below title bar menu when there is nothing to put in it (#688) by @zachrammell
 - Support submodules and binary files in git diff view (#675) by @Emilinya
 
-## Changed
+### Changed
 
 - Require exec permission for extensions to run `npm info`
 - Rename `gram::open_performance_profiler` to `dev::open_profiler`
 - UI elements now use the default cursor when hovered (#710) by @kramo
 
-## Fixed
+### Fixed
 
 - Support smooth scroll in lists (settings, markdown preview, docs etc.)
 - Reset scroll position when navigating in docs
@@ -113,14 +113,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.4.1] - 2026-10-23
 
-## Fixed
+### Fixed
 
 - Build Linux binaries on Ubuntu 24.04
 - Fix Linux installation and packaging (#640) by @Usman2
 
 ## [3.4.0] - 2026-10-23
 
-## Added
+### Added
 
 - Add 'open current file' button (#583) by @nicoco
 - Add 'refresh git history' button (#575) by @nicoco
@@ -150,11 +150,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Refresh file history view on repository change
 - Rework show_tab_bar_buttons setting to allow always showing (#637) by @sir_nacnud
 
-## Removed
+### Removed
 
 - Remove user menu (#465)
 
-## Changed
+### Changed
 
 - Adopt SciActive's human contribution policy (#495) by @helinos, policy by @hperrin
 - Clean up formatting in docs (#490) by @koru
@@ -168,7 +168,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Update bundled git version to 2.53.0 (Mac OS)
 - Update mermaid renderer to improve layout (#476) by @sbuzzard
 
-## Fixed
+### Fixed
 
 - SECURITY: Update webpki-root-certs and rustls-webpki to fix eMudhra root certs
 - Distinguish between errors better for remove server binary (#521) by @nitbook
@@ -193,7 +193,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.3.0] - 2026-08-25
 
-## Added
+### Added
 
 - Add `Toggle` actions to all the side panels (#389) by @ycna07
 - Show added and deleted line counts per entry and in total in the git panel,
@@ -206,20 +206,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add action `git:show history`
 - Add `GRAM_SYSTEM_EXTENSIONS_DIR` to load system-installed extensions (#459)
 
-## Removed
+### Removed
 
 - Removed (partial) HTML support from the Markdown preview
 - Remove avatar fetching from git crate (#388)
-- Remove use of private MacOS APIs and drop support for MacOS < 12 (zed#56315)
+- Remove use of private MacOS APIs and drop support for MacOS pre-12 (zed#56315)
 
-## Changed
+### Changed
 
 - Use cosmic-text instead of font-kit for font selection
 - Tweaked ferra theme colors (#391) (#399) by @BillyDM
 - Make clicking the last commit in the git panel open the history view
 - Open commits in an adjacent split and preview tab from the history view
 
-## Fixed
+### Fixed
 
 - Fix FsWatcher::add to correctly check watched ancestors on macOS (#406) by @sir_nacnud
 - Don't remove window handle from workspace store if another workspace refers to it (#407) by @jasonmader
@@ -265,31 +265,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.2.0] - 2026-07-27
 
-## Changed
+### Changed
 
 - Also look for gram-remote-server in $PATH (#384) by @icewind
 
-## Fixed
+### Fixed
 
 - Fix Windows build
 
 ## [3.1.0] - 2026-07-26
 
-## Added
+### Added
 
 - Add [ferra](https://github.com/casperstorm/ferra) and
   [zedokai](https://github.com/slymax/zedokai) themes (#371) by @koru
 - Add notes about `ethical-foss/open-slopware` (#376) by @koru
 - Add option to hide the title bar (#375) (zed#37428) by @ycna07
 
-## Changed
+### Changed
 
 - Preserve process PATH during shell environment capture (#366) by @dnlzro
 - Complete the objc2 rewrite of the Mac gpui platform layer
 - Update to rust 1.97
 - Upgrade to wgpu 30.0.0
 
-## Fixed
+### Fixed
 
 - Disable indirect call validation on Mac OS (#360)
 - Update root_path for compatibility with language servers (zed#48587) (#362)
@@ -300,11 +300,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.0.1] - 2026-06-30
 
-## Added
+### Added
 
 - Set `GRAM_UPDATE_EXPLANATION` variable for external distributions (#357) by @koru
 
-## Fixed
+### Fixed
 
 - Fix missing CGDirectDisplayID method on Mac OS 15 (#359)
 - docs: Fix broken link in docs
@@ -312,7 +312,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.0.0] - 2026-06-29
 
-## Changed
+### Changed
 
 - Port Mac from custom Metal renderer to using wgpu
 - Use cosmic-text for text layout on both Linux and Mac OS
@@ -323,13 +323,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Gate Prettier download behind allow option in LSP configuration
 - Gate NPM package installation behind allow option in LSP configuration
 
-## Added
+### Added
 
 - Add `editor.line_number_scale` setting for smaller line numbers
 - Add support for variable weight fonts to cosmic text system
 - Add bold & italic variants to default monospace font (Myna)
 
-## Fixed
+### Fixed
 
 - Prevent table cutoff in markdown preview (#332) by @kmkkiii
 - Restore launchpad when using CLI without args (#340) by @ycna07
