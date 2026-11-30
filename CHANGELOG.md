@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fix scrolling in lists without smooth scrolling enabled (#789)
+
 ## [3.6.1] - 2026-11-29
 
 ## Fixed

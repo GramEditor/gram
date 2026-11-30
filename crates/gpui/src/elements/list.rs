@@ -553,7 +553,9 @@ impl StateInner {
 
         self.ongoing_scroll.update(axis);
 
-        if !precise {
+        let smooth_scroll_enabled = GlobalScrollSettings::duration(cx).is_some() && !precise;
+
+        if smooth_scroll_enabled {
             let delta_y = f64::from(delta.y);
             if let Some(animation) = self.animation.as_mut() {
                 animation.restart(point(0., animation.current.y + delta_y));
