@@ -9,15 +9,16 @@ use gpui::{
     FontWeight, Hsla, InteractiveElement, ParentElement, PathBuilder, Pixels, Point, Render, ScrollWheelEvent,
     SharedString, Styled, Subscription, Task, WeakEntity, Window, actions, anchored, deferred, point, px,
 };
+use jiff::Timestamp;
+use locale_format::time::{TimestampDisplayFormat, format_timestamp_local_tz};
 use project::{
     Project,
     git_store::{CommitDataState, GitStoreEvent, Repository, RepositoryEvent},
 };
 use settings::Settings;
 use smallvec::{SmallVec, smallvec};
-use std::{ops::Range, rc::Rc, sync::Arc, sync::OnceLock};
+use std::{ops::Range, rc::Rc, sync::Arc};
 use theme::{AccentColors, ThemeSettings};
-use time::{OffsetDateTime, UtcOffset, format_description::FormatDescriptionV3};
 use ui::{CommonAnimationExt as _, ContextMenu, ScrollableHandle, Table, TableInteractionState, Tooltip, prelude::*};
 use workspace::{
     Workspace,
@@ -37,24 +38,6 @@ actions!(
         OpenCommitView,
     ]
 );
-
-fn timestamp_format() -> &'static FormatDescriptionV3<'static> {
-    static FORMAT: OnceLock<FormatDescriptionV3<'static>> = OnceLock::new();
-    FORMAT.get_or_init(|| {
-        time::format_description::parse_borrowed::<3>("[day] [month repr:short] [year] [hour]:[minute]").unwrap()
-    })
-}
-
-fn format_timestamp(timestamp: i64) -> String {
-    let Ok(datetime) = OffsetDateTime::from_unix_timestamp(timestamp) else {
-        return "Unknown".to_string();
-    };
-
-    let local_offset = UtcOffset::current_local_offset().unwrap_or(UtcOffset::UTC);
-    let local_datetime = datetime.to_offset(local_offset);
-
-    local_datetime.format(timestamp_format()).unwrap_or_default()
-}
 
 fn accent_colors_count(accents: &AccentColors) -> usize {
     accents.0.len()
@@ -714,7 +697,14 @@ impl GitGraph {
                 if let CommitDataState::Loaded(data) = data {
                     subject = data.subject.clone();
                     author_name = data.author_name.clone();
-                    formatted_time = format_timestamp(data.commit_timestamp);
+                    formatted_time = jiff::Timestamp::from_second(data.commit_timestamp)
+                        .map(|commit_timestamp| {
+                            locale_format::time::format_timestamp_local_tz(
+                                commit_timestamp,
+                                TimestampDisplayFormat::FullMedium,
+                            )
+                        })
+                        .unwrap_or_else(|_| "Invalid".to_owned());
                 } else {
                     subject = "Loading...".into();
                     author_name = "".into();
@@ -853,22 +843,25 @@ impl GitGraph {
         let (author_name, author_email, commit_timestamp, subject) = match &data {
             CommitDataState::Loaded(data) => (
                 data.author_name.clone(),
-                data.author_email.clone(),
+                Some(data.author_email.clone()),
                 Some(data.commit_timestamp),
                 data.subject.clone(),
             ),
-            CommitDataState::Loading => ("Loading...".into(), "".into(), None, "Loading...".into()),
+
+            CommitDataState::Loading => ("Loading...".into(), None, None, "Loading...".into()),
         };
 
-        let date_string = commit_timestamp
-            .and_then(|ts| OffsetDateTime::from_unix_timestamp(ts).ok())
-            .map(|datetime| {
-                let local_offset = UtcOffset::current_local_offset().unwrap_or(UtcOffset::UTC);
-                let local_datetime = datetime.to_offset(local_offset);
-                let format = time::format_description::parse_borrowed::<3>("[month repr:short] [day], [year]").ok();
-                format.and_then(|f| local_datetime.format(&f).ok()).unwrap_or_default()
-            })
-            .unwrap_or_default();
+        let date_string = {
+            match commit_timestamp.map(Timestamp::from_second) {
+                Some(Ok(commit_timestamp)) => {
+                    format_timestamp_local_tz(commit_timestamp, TimestampDisplayFormat::DateMedium)
+                }
+
+                Some(Err(_)) => "Invalid".to_owned(),
+
+                None => String::default(),
+            }
+        };
 
         let remote = repository.update(cx, |repo, cx| self.get_remote(repo, window, cx));
 
@@ -922,9 +915,9 @@ impl GitGraph {
                                     .gap_1()
                                     .child(Icon::new(IconName::Person).size(IconSize::Small).color(Color::Muted))
                                     .child(Label::new(author_name).size(LabelSize::Small).color(Color::Muted))
-                                    .when(!author_email.is_empty(), |this| {
+                                    .when_some(author_email, |this, author_email| {
                                         this.child(
-                                            Label::new(format!("<{}>", author_email))
+                                            Label::new(format!("<{author_email}>"))
                                                 .size(LabelSize::Small)
                                                 .color(Color::Ignored),
                                         )
