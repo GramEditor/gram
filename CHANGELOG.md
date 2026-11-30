@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add a status bar toggle to show/hide language server errors. (#795) by @oopsallnaps
+
 ### Fixed
 
 - Fix scrolling in lists without smooth scrolling enabled (#789)
