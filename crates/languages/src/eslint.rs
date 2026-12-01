@@ -559,19 +559,19 @@ fn match_glob_pattern(pattern: &str, file_path: &Path) -> Option<String> {
 #[cfg(target_os = "windows")]
 async fn handle_symlink(src_dir: PathBuf, dest_dir: PathBuf) -> Result<()> {
     anyhow::ensure!(
-        fs::metadata(&src_dir).await.is_ok(),
+        async_fs::metadata(&src_dir).await.is_ok(),
         "Directory {src_dir:?} is not present"
     );
-    if fs::metadata(&dest_dir).await.is_ok() {
-        fs::remove_file(&dest_dir).await?;
+    if async_fs::metadata(&dest_dir).await.is_ok() {
+        async_fs::remove_file(&dest_dir).await?;
     }
-    fs::create_dir_all(&dest_dir).await?;
-    let mut entries = fs::read_dir(&src_dir).await?;
+    async_fs::create_dir_all(&dest_dir).await?;
+    let mut entries = async_fs::read_dir(&src_dir).await?;
     while let Some(entry) = entries.try_next().await? {
         let entry_path = entry.path();
         let entry_name = entry.file_name();
         let dest_path = dest_dir.join(&entry_name);
-        fs::copy(&entry_path, &dest_path).await?;
+        async_fs::copy(&entry_path, &dest_path).await?;
     }
     Ok(())
 }

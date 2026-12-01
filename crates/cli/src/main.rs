@@ -15,7 +15,7 @@ use paths::PathWithPosition;
 use std::{
     env,
     ffi::OsStr,
-    fs, io,
+    io,
     path::{Path, PathBuf},
     process::ExitStatus,
     sync::Arc,
@@ -142,7 +142,7 @@ fn parse_path_with_position(argument_str: &str) -> anyhow::Result<String> {
             let root;
             loop {
                 // canonicalize handles './', and '/'.
-                if let Ok(canonicalized) = fs::canonicalize(&path) {
+                if let Ok(canonicalized) = std::fs::canonicalize(&path) {
                     root = canonicalized;
                     break;
                 }
@@ -401,10 +401,10 @@ fn main() -> Result<()> {
 
         let tmp_dir = tempfile::tempdir()?;
         let script_path = tmp_dir.path().join("uninstall.sh");
-        fs::write(&script_path, UNINSTALL_SCRIPT)?;
+        std::fs::write(&script_path, UNINSTALL_SCRIPT)?;
 
         use std::os::unix::fs::PermissionsExt as _;
-        fs::set_permissions(&script_path, fs::Permissions::from_mode(0o755))?;
+        std::fs::set_permissions(&script_path, std::fs::Permissions::from_mode(0o755))?;
 
         let status = std::process::Command::new("sh")
             .arg(&script_path)
@@ -468,7 +468,7 @@ fn main() -> Result<()> {
     let mut paths = vec![];
     let mut urls = vec![];
     let mut diff_paths = vec![];
-    let mut stdin_tmp_file: Option<fs::File> = None;
+    let mut stdin_tmp_file: Option<std::fs::File> = None;
     let mut anonymous_fd_tmp_files = vec![];
 
     for path in args.diff.chunks(2) {
@@ -593,20 +593,20 @@ fn main() -> Result<()> {
     Ok(())
 }
 
-fn anonymous_fd(path: &str) -> Option<fs::File> {
+fn anonymous_fd(path: &str) -> Option<std::fs::File> {
     #[cfg(target_os = "linux")]
     {
         use std::os::fd::{self, FromRawFd};
 
         let fd_str = path.strip_prefix("/proc/self/fd/")?;
 
-        let link = fs::read_link(path).ok()?;
+        let link = std::fs::read_link(path).ok()?;
         if !link.starts_with("memfd:") {
             return None;
         }
 
         let fd: fd::RawFd = fd_str.parse().ok()?;
-        let file = unsafe { fs::File::from_raw_fd(fd) };
+        let file = unsafe { std::fs::File::from_raw_fd(fd) };
         Some(file)
     }
     #[cfg(any(target_os = "macos", target_os = "freebsd"))]
@@ -618,13 +618,13 @@ fn anonymous_fd(path: &str) -> Option<fs::File> {
 
         let fd_str = path.strip_prefix("/dev/fd/")?;
 
-        let metadata = fs::metadata(path).ok()?;
+        let metadata = std::fs::metadata(path).ok()?;
         let file_type = metadata.file_type();
         if !file_type.is_fifo() && !file_type.is_socket() {
             return None;
         }
         let fd: fd::RawFd = fd_str.parse().ok()?;
-        let file = unsafe { fs::File::from_raw_fd(fd) };
+        let file = unsafe { std::fs::File::from_raw_fd(fd) };
         Some(file)
     }
     #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "freebsd")))]
@@ -1011,7 +1011,7 @@ mod mac_os {
     use serde::Deserialize;
     use std::{
         ffi::OsStr,
-        fs, io,
+        io,
         path::{Path, PathBuf},
         process::{Command, ExitStatus},
         ptr::{self, NonNull},
@@ -1112,7 +1112,7 @@ mod mac_os {
                     let executable_parent = executable
                         .parent()
                         .with_context(|| format!("Executable {executable:?} path has no parent"))?;
-                    let subprocess_stdout_file = fs::File::create(executable_parent.join("gram_dev.log"))
+                    let subprocess_stdout_file = std::fs::File::create(executable_parent.join("gram_dev.log"))
                         .with_context(|| format!("Log file creation in {executable_parent:?}"))?;
                     let subprocess_stdin_file = subprocess_stdout_file
                         .try_clone()
