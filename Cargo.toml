@@ -2,11 +2,7 @@
 
 [workspace]
 resolver = "3"
-members = [
-  "crates/*",
-  "extensions/test-extension",
-  "tooling/perf"
-]
+members = ["crates/*", "extensions/test-extension", "tooling/perf"]
 default-members = ["crates/gram"]
 
 [workspace.package]
