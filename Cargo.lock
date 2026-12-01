@@ -5675,6 +5675,7 @@ dependencies = [
  "async-net",
  "async-process",
  "futures",
+ "futures-lite 2.6.1",
  "tempfile",
  "windows 0.61.3",
 ]
