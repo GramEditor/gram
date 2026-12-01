@@ -1956,16 +1956,21 @@ impl RemoteServerProjects {
                         .relative()
                         .child(ListSeparator)
                         .child(
-                            canvas(
-                                |bounds, window, cx| {
-                                    modal_section.prepaint_as_root(bounds.origin, bounds.size.into(), window, cx);
-                                    modal_section
-                                },
-                                |_, mut modal_section, window, cx| {
-                                    modal_section.paint(window, cx);
-                                },
-                            )
-                            .size_full(),
+                            h_flex().min_h(rems(20.)).m_1().size_full().child(
+                                canvas(
+                                    |bounds, window, cx| {
+                                        modal_section.prepaint_as_root(bounds.origin, bounds.size.into(), window, cx);
+                                        modal_section
+                                    },
+                                    |_, mut modal_section, window, cx| {
+                                        modal_section.paint(window, cx);
+                                    },
+                                )
+                                .absolute()
+                                .top_0()
+                                .left_0()
+                                .size_full(),
+                            ),
                         )
                         .vertical_scrollbar_for(&state.scroll_handle, window, cx),
                 ),
