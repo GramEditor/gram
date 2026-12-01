@@ -149,6 +149,7 @@ reqwest_client.workspace = true
 [target.'cfg(any(target_os = "linux", target_os = "freebsd"))'.dependencies]
 as-raw-xcb-connection = { workspace = true, optional = true }
 ashpd = { workspace = true, optional = true }
+async-process.workspace = true
 calloop.workspace = true
 calloop-wayland-source = { workspace = true, optional = true }
 cosmic-text = { workspace = true, optional = true }
