@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.7.0] - 2026-12-01
+
 ### Added
 
 - Add a status bar toggle to show/hide language server errors. (#795) by @oopsallnaps

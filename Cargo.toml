@@ -6,7 +6,7 @@ members = ["crates/*", "extensions/test-extension", "tooling/perf"]
 default-members = ["crates/gram"]
 
 [workspace.package]
-version = "3.6.1"
+version = "3.7.0"
 edition = "2024"
 rust-version = "1.95.0"
 description = "A code editor for humanoid apes and grumpy toads"
