@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fix scrolling in lists without smooth scrolling enabled (#789)
 - Fix incorrect error logging on successful Windows API calls (#386)
+- Layout hack to get remote server list working (#797)
+- Don't panic when attempting to delete SSH server out of bounds (zed#51091)
+- Fix panic in remote workspaces (zed#50647)
+- Adjust remote projects modal (zed#49019)
 
 ## [3.6.1] - 2026-11-29
 
