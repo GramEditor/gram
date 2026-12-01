@@ -1,5 +1,5 @@
 use anyhow::{Context as _, anyhow};
-use command::new_smol_command;
+use command::new_async_command;
 use gpui::{App, DivInspectorState, Inspector, InspectorElementId, IntoElement, Window};
 use std::{cell::OnceCell, path::Path, sync::Arc};
 use title_bar::platform_title_bar::PlatformTitleBar;
@@ -150,7 +150,7 @@ async fn open_editor_source_location(location: &'static std::panic::Location<'st
     path.push(Path::new(location.file()));
     let path_arg = format!("{}:{}:{}", path.display(), location.line(), location.column());
 
-    let output = new_smol_command("gram")
+    let output = new_async_command("gram")
         .arg(&path_arg)
         .output()
         .await

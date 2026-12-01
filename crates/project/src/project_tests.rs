@@ -83,7 +83,7 @@ async fn test_block_via_channel(cx: &mut gpui::TestAppContext) {
 async fn test_block_via_smol(cx: &mut gpui::TestAppContext) {
     let _guard = cx.executor().allow_parking();
 
-    let io_task = smol::unblock(move || {
+    let io_task = blocking::unblock(move || {
         println!("sleeping on thread {:?}", std::thread::current().id());
         std::thread::sleep(Duration::from_millis(10));
         1
@@ -7485,7 +7485,7 @@ async fn test_staging_hunk_preserve_executable_permission(cx: &mut gpui::TestApp
 
     cx.run_until_parked();
 
-    let output = smol::process::Command::new("git")
+    let output = async_process::Command::new("git")
         .current_dir(&work_dir)
         .args(["diff", "--staged"])
         .output()
@@ -7500,7 +7500,7 @@ async fn test_staging_hunk_preserve_executable_permission(cx: &mut gpui::TestApp
         staged_diff
     );
 
-    let output = smol::process::Command::new("git")
+    let output = async_process::Command::new("git")
         .current_dir(&work_dir)
         .args(["ls-files", "-s"])
         .output()

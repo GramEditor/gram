@@ -4,6 +4,9 @@ use crate::{
     transport::{parse_platform, parse_shell},
 };
 use anyhow::{Context, Result, anyhow, bail};
+#[cfg(debug_assertions)]
+use async_fs;
+use async_process;
 use async_trait::async_trait;
 use collections::HashMap;
 use futures::channel::mpsc::{Sender, UnboundedReceiver, UnboundedSender};
@@ -12,9 +15,6 @@ use paths::{PathStyle, locations::remote_wsl_server_dir_relative, rel_path::RelP
 use release_channel::{AppVersion, ReleaseChannel};
 use rpc::proto::Envelope;
 use shell::ShellKind;
-#[cfg(debug_assertions)]
-use smol::fs;
-use smol::process;
 #[cfg(debug_assertions)]
 use std::time::Instant;
 use std::{
@@ -212,7 +212,7 @@ impl WslRemoteConnection {
         }
 
         let t0 = Instant::now();
-        let src_stat = fs::metadata(&src_path)
+        let src_stat = async_fs::metadata(&src_path)
             .await
             .with_context(|| format!("source path does not exist: {}", src_path.display()))?;
         let size = src_stat.len();
@@ -458,7 +458,7 @@ impl RemoteConnection for WslRemoteConnection {
 /// `wslpath` is a executable available in WSL, it's a linux binary.
 /// So it doesn't support Windows style paths.
 async fn sanitize_path(path: &Path) -> Result<String> {
-    let path = smol::fs::canonicalize(path)
+    let path = async_fs::canonicalize(path)
         .await
         .with_context(|| format!("Failed to canonicalize path {}", path.display()))?;
     let path_str = path.to_string_lossy();
@@ -517,8 +517,8 @@ fn wsl_command_impl(
     program: &str,
     args: &[impl AsRef<OsStr>],
     exec: bool,
-) -> process::Command {
-    let mut command = command::new_smol_command("wsl.exe");
+) -> async_process::Command {
+    let mut command = command::new_async_command("wsl.exe");
 
     if let Some(user) = &options.user {
         command.arg("--user").arg(user);

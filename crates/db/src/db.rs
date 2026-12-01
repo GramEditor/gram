@@ -8,7 +8,6 @@ use gpui::{App, AppContext};
 pub use indoc::indoc;
 pub use paths::locations::database_dir;
 pub use release_channel::RELEASE_CHANNEL;
-pub use smol;
 pub use sqlez;
 use sqlez::{domain::Migrator, thread_safe_connection::ThreadSafeConnection};
 pub use sqlez_macros;
@@ -50,7 +49,7 @@ pub async fn open_db<M: Migrator + 'static>(db_dir: &Path, scope: &str) -> Threa
     let main_db_dir = db_dir.join(format!("0-{}", scope));
 
     let connection = maybe!(async {
-        smol::fs::create_dir_all(&main_db_dir)
+        async_fs::create_dir_all(&main_db_dir)
             .await
             .context("Could not create db directory")
             .log_err()?;
@@ -133,7 +132,7 @@ macro_rules! static_connection {
         #[cfg(any(test, feature = "test-support"))]
         pub static $id: std::sync::LazyLock<$t> = std::sync::LazyLock::new(|| {
             #[allow(unused_parens)]
-            $t($crate::smol::block_on($crate::open_test_db::<($($d,)* $t)>(stringify!($id))))
+            $t(async_io::block_on($crate::open_test_db::<($($d,)* $t)>(stringify!($id))))
         });
 
         #[cfg(not(any(test, feature = "test-support")))]
@@ -145,7 +144,7 @@ macro_rules! static_connection {
                 $crate::RELEASE_CHANNEL.dev_name()
             };
             #[allow(unused_parens)]
-            $t($crate::smol::block_on($crate::open_db::<($($d,)* $t)>(db_dir, scope)))
+            $t(async_io::block_on($crate::open_db::<($($d,)* $t)>(db_dir, scope)))
         });
     }
 }
@@ -252,7 +251,7 @@ mod tests {
         for _ in 0..10 {
             let tmp_path = tempdir.path().to_path_buf();
             let guard = thread::spawn(move || {
-                let good_db = smol::block_on(open_db::<GoodDB>(
+                let good_db = async_io::block_on(open_db::<GoodDB>(
                     tmp_path.as_path(),
                     release_channel::ReleaseChannel::Dev.dev_name(),
                 ));

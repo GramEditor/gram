@@ -1,4 +1,5 @@
 use anyhow::Context as _;
+use futures_lite::stream::StreamExt;
 use gpui::{App, SharedString, UpdateGlobal};
 use node_runtime::NodeRuntime;
 use project::Fs;
@@ -6,7 +7,6 @@ use python::PyprojectTomlManifestProvider;
 use rust::CargoManifestProvider;
 use rust_embed::RustEmbed;
 use settings::SettingsStore;
-use smol::stream::StreamExt;
 use std::{str, sync::Arc};
 use util::asset_str;
 

@@ -13,6 +13,7 @@ use futures::{
     future::{self, Shared},
     stream::FuturesUnordered,
 };
+use futures_lite::stream::StreamExt;
 use gpui::{AppContext as _, AsyncApp, Context, Entity, EventEmitter, Task, WeakEntity};
 use language::{
     Buffer, LanguageRegistry, LocalFile,
@@ -22,7 +23,6 @@ use lsp::{LanguageServer, LanguageServerId, LanguageServerName};
 use node_runtime::NodeRuntime;
 use paths::{locations::default_prettier_dir, rel_path::RelPath};
 use prettier::Prettier;
-use smol::stream::StreamExt;
 use util::{ResultExt, TryFutureExt};
 
 use crate::{File, PathChange, ProjectEntryId, Worktree, lsp_store::WorktreeId, worktree_store::WorktreeStore};

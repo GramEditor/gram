@@ -1,19 +1,19 @@
 use crate::*;
 use anyhow::{Context as _, bail};
+use async_fs::File;
+use async_lock::OnceCell;
 use collections::HashMap;
-use command::new_smol_command;
+use command::new_async_command;
 use dap::settings::DapSettings;
 use dap::{DebugRequest, StartDebuggingRequestArguments, adapters::DebugTaskDefinition};
 use fs::RemoveOptions;
 use futures::{StreamExt, TryStreamExt};
+use futures_lite::io::AsyncReadExt;
 use gpui::http_client::AsyncBody;
 use gpui::{AsyncApp, SharedString};
 use language::{LanguageName, Toolchain};
 use paths::{PathStyle, locations::debug_adapters_dir, rel_path::RelPath};
 use serde_json::Value;
-use smol::fs::File;
-use smol::io::AsyncReadExt;
-use smol::lock::OnceCell;
 use std::ffi::OsString;
 use std::net::Ipv4Addr;
 use std::str::FromStr;
@@ -116,7 +116,7 @@ impl PythonDebugAdapter {
         std::fs::create_dir_all(&download_dir)?;
         let venv_python = self.base_venv_path(toolchain, delegate).await?;
 
-        let installation_succeeded = command::new_smol_command(venv_python.as_ref())
+        let installation_succeeded = command::new_async_command(venv_python.as_ref())
             .args([
                 "-m",
                 "pip",
@@ -240,7 +240,7 @@ impl PythonDebugAdapter {
                 };
 
                 let debug_adapter_path = debug_adapters_dir().join(Self::DEBUG_ADAPTER_NAME.as_ref());
-                let output = command::new_smol_command(&base_python)
+                let output = command::new_async_command(&base_python)
                     .args(["-m", "venv", "gram_base_venv"])
                     .current_dir(
                         &debug_adapter_path,
@@ -289,7 +289,12 @@ impl PythonDebugAdapter {
             // Try to detect situations where `python3` exists but is not a real Python interpreter.
             // Notably, on fresh Windows installs, `python3` is a shim that opens the Microsoft Store app
             // when run with no arguments, and just fails otherwise.
-            let Some(output) = new_smol_command(&path).args(["-c", "print(1 + 2)"]).output().await.ok() else {
+            let Some(output) = new_async_command(&path)
+                .args(["-c", "print(1 + 2)"])
+                .output()
+                .await
+                .ok()
+            else {
                 continue;
             };
             if output.stdout.trim_ascii() != b"3" {

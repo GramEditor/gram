@@ -5,6 +5,7 @@ use async_tar::Archive;
 use async_trait::async_trait;
 use collections::HashMap;
 use futures::StreamExt;
+use futures_lite::io::BufReader;
 use gpui::{App, AsyncApp, Task};
 use http_client::github::{GitHubLspBinaryVersion, latest_github_release};
 use language::{
@@ -17,10 +18,6 @@ use paths::{PathStyle, rel_path::RelPath};
 use project::lsp_store::language_server_settings;
 use serde_json::{Value, json};
 use settings::SettingsLocation;
-use smol::{
-    fs::{self},
-    io::BufReader,
-};
 use std::{
     borrow::Cow,
     env::consts,
@@ -378,7 +375,7 @@ impl LspInstaller for NodeVersionAdapter {
             std::env::consts::EXE_SUFFIX
         ));
         let destination_container_path = container_dir.join(format!("{}-{}-tmp", Self::SERVER_NAME, version.name));
-        if fs::metadata(&destination_path).await.is_err() {
+        if async_fs::metadata(&destination_path).await.is_err() {
             let mut response = delegate
                 .http_client()
                 .get(&version.url, Default::default(), true)
@@ -392,7 +389,7 @@ impl LspInstaller for NodeVersionAdapter {
                 archive.unpack(&destination_container_path).await?;
             }
 
-            fs::copy(
+            async_fs::copy(
                 destination_container_path.join(format!("{}{}", Self::SERVER_NAME, std::env::consts::EXE_SUFFIX)),
                 &destination_path,
             )
@@ -425,7 +422,7 @@ impl LspAdapter for NodeVersionAdapter {
 async fn get_cached_version_server_binary(container_dir: PathBuf) -> Option<LanguageServerBinary> {
     maybe!(async {
         let mut last = None;
-        let mut entries = fs::read_dir(&container_dir).await?;
+        let mut entries = async_fs::read_dir(&container_dir).await?;
         while let Some(entry) = entries.next().await {
             last = Some(entry?.path());
         }

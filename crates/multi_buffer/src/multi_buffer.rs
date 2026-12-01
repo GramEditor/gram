@@ -32,9 +32,9 @@ use language::{
 #[cfg(any(test, feature = "test-support"))]
 use gpui::AppContext as _;
 
+use futures_lite::future::yield_now;
 use rope::DimensionPair;
 use smallvec::SmallVec;
-use smol::future::yield_now;
 use std::{
     any::type_name,
     borrow::Cow,

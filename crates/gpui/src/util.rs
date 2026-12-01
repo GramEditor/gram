@@ -116,11 +116,11 @@ where
     F: Future<Output = T>,
 {
     let timer = async {
-        smol::Timer::after(timeout).await;
+        async_io::Timer::after(timeout).await;
         Err(())
     };
     let future = async move { Ok(f.await) };
-    smol::future::FutureExt::race(timer, future).await
+    futures_lite::future::FutureExt::race(timer, future).await
 }
 
 /// Increment the given atomic counter if it is not zero.

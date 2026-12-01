@@ -1,13 +1,14 @@
 use anyhow::{Context as _, Result, anyhow, bail};
 use async_compression::futures::bufread::GzipDecoder;
+use async_fs as fs;
+use async_lock::Mutex;
 use async_tar::Archive;
 use futures::{AsyncReadExt, FutureExt as _, channel::oneshot, future::Shared};
+use futures_lite::io::BufReader;
 use http_client::{Host, HttpClient, Url};
 use log::Level;
 use semver::Version;
 use serde::Deserialize;
-use smol::io::BufReader;
-use smol::{fs, lock::Mutex};
 use std::fmt::Display;
 use std::{
     env::{self, consts},
@@ -438,7 +439,7 @@ impl ManagedNodeRuntime {
         let node_ca_certs = env::var(NODE_CA_CERTS_ENV_VAR).unwrap_or_else(|_| String::new());
 
         let valid = if fs::metadata(&node_binary).await.is_ok() {
-            let result = command::new_smol_command(&node_binary)
+            let result = command::new_async_command(&node_binary)
                 .env(NODE_CA_CERTS_ENV_VAR, node_ca_certs)
                 .arg(npm_file)
                 .arg("--version")
@@ -572,14 +573,14 @@ impl NodeRuntimeTrait for ManagedNodeRuntime {
             let env_path = path_with_node_binary_prepended(&node_binary).unwrap_or_default();
 
             anyhow::ensure!(
-                smol::fs::metadata(&node_binary).await.is_ok(),
+                async_fs::metadata(&node_binary).await.is_ok(),
                 "missing node binary file"
             );
-            anyhow::ensure!(smol::fs::metadata(&npm_file).await.is_ok(), "missing npm file");
+            anyhow::ensure!(async_fs::metadata(&npm_file).await.is_ok(), "missing npm file");
 
             let node_ca_certs = env::var(NODE_CA_CERTS_ENV_VAR).unwrap_or_else(|_| String::new());
 
-            let mut command = command::new_smol_command(node_binary);
+            let mut command = command::new_async_command(node_binary);
             command.env("PATH", env_path);
             command.env(NODE_CA_CERTS_ENV_VAR, node_ca_certs);
             command.arg(npm_file).arg(subcommand);
@@ -635,7 +636,7 @@ pub struct SystemNodeRuntime {
 impl SystemNodeRuntime {
     const MIN_VERSION: semver::Version = Version::new(22, 0, 0);
     async fn new(node: PathBuf, npm: PathBuf) -> Result<Self> {
-        let output = command::new_smol_command(&node)
+        let output = command::new_async_command(&node)
             .arg("--version")
             .output()
             .await
@@ -717,7 +718,7 @@ impl NodeRuntimeTrait for SystemNodeRuntime {
         args: &[&str],
     ) -> anyhow::Result<Output> {
         let node_ca_certs = env::var(NODE_CA_CERTS_ENV_VAR).unwrap_or_else(|_| String::new());
-        let mut command = command::new_smol_command(self.npm.clone());
+        let mut command = command::new_async_command(self.npm.clone());
         let path = path_with_node_binary_prepended(&self.node).unwrap_or_default();
         command
             .env("PATH", path)
@@ -800,7 +801,7 @@ impl NodeRuntimeTrait for UnavailableNodeRuntime {
     }
 }
 
-fn configure_npm_command(command: &mut smol::process::Command, directory: Option<&Path>, proxy: Option<&Url>) {
+fn configure_npm_command(command: &mut async_process::Command, directory: Option<&Path>, proxy: Option<&Url>) {
     if let Some(directory) = directory {
         command.current_dir(directory);
         command.args(["--prefix".into(), directory.to_path_buf()]);
@@ -866,7 +867,7 @@ mod tests {
         ];
 
         for (proxy, mapped_proxy) in CASES {
-            let mut dummy = smol::process::Command::new("");
+            let mut dummy = async_process::Command::new("");
             let proxy = Url::parse(proxy).unwrap();
             configure_npm_command(&mut dummy, None, Some(&proxy));
             let proxy = dummy.get_args().skip_while(|&arg| arg != "--proxy").nth(1);

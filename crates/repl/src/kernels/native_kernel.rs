@@ -1,4 +1,6 @@
 use anyhow::{Context as _, Result};
+use async_net::TcpListener;
+use async_process::Command;
 use futures::{
     AsyncBufReadExt as _, SinkExt as _,
     channel::mpsc::{self},
@@ -12,7 +14,6 @@ use jupyter_protocol::{
 };
 use jupyter_zmq_client::dirs;
 use project::Fs;
-use smol::{net::TcpListener, process::Command};
 use std::{
     env,
     fmt::Debug,
@@ -53,7 +54,7 @@ impl LocalKernelSpecification {
             self.name
         );
 
-        let mut cmd = command::new_smol_command(&argv[0]);
+        let mut cmd = command::new_async_command(&argv[0]);
 
         for arg in &argv[1..] {
             if arg == "{connection_file}" {
@@ -86,7 +87,7 @@ async fn peek_ports(ip: IpAddr) -> Result<[u16; 5]> {
 }
 
 pub struct NativeRunningKernel {
-    pub process: smol::process::Child,
+    pub process: async_process::Child,
     connection_path: PathBuf,
     _process_status_task: Option<Task<()>>,
     pub working_directory: PathBuf,
@@ -454,7 +455,7 @@ pub async fn local_kernel_specifications(fs: Arc<dyn Fs>) -> Result<Vec<LocalKer
     }
 
     // Search for kernels inside the base python environment
-    let command = command::new_smol_command("python3")
+    let command = command::new_async_command("python3")
         .arg("-c")
         .arg("import sys; print(sys.prefix)")
         .output()

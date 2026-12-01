@@ -23,6 +23,7 @@ use futures::{
     future::{self, Shared},
     stream::FuturesOrdered,
 };
+use futures_lite::future::yield_now;
 use git::{
     BuildPermalinkParams, GitHostingProviderRegistry, Oid,
     blame::Blame,
@@ -54,7 +55,6 @@ use rpc::{
 use serde::Deserialize;
 use settings::WorktreeId;
 use shell::Shell;
-use smol::future::yield_now;
 use std::{
     cmp::Ordering,
     collections::{BTreeSet, HashSet, VecDeque},
@@ -285,7 +285,7 @@ pub struct JobInfo {
 
 struct GraphCommitDataHandler {
     _task: Task<()>,
-    commit_data_request: smol::channel::Sender<Oid>,
+    commit_data_request: async_channel::Sender<Oid>,
 }
 
 enum GraphCommitHandlerState {
@@ -3993,7 +3993,7 @@ impl Repository {
         log_order: LogOrder,
         cx: &mut AsyncApp,
     ) -> Result<(), SharedString> {
-        let (request_tx, request_rx) = smol::channel::unbounded::<Vec<Arc<InitialGraphCommitData>>>();
+        let (request_tx, request_rx) = async_channel::unbounded::<Vec<Arc<InitialGraphCommitData>>>();
 
         let task = cx.background_executor().spawn({
             let log_source = log_source.clone();
@@ -4057,8 +4057,8 @@ impl Repository {
         self.graph_commit_data_handler = GraphCommitHandlerState::Starting;
 
         let state = self.repository_state.clone();
-        let (result_tx, result_rx) = smol::channel::bounded::<(Oid, GraphCommitData)>(64);
-        let (request_tx, request_rx) = smol::channel::unbounded::<Oid>();
+        let (result_tx, result_rx) = async_channel::bounded::<(Oid, GraphCommitData)>(64);
+        let (request_tx, request_rx) = async_channel::unbounded::<Oid>();
 
         let foreground_task = cx.spawn(async move |this, cx| {
             while let Ok((sha, commit_data)) = result_rx.recv().await {

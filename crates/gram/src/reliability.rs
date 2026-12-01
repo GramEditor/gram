@@ -1,8 +1,8 @@
 use crate::STARTUP_TIME;
 use anyhow::Context as _;
+use futures_lite::stream::StreamExt;
 use gpui::{App, SerializedThreadTaskTimings};
 use log::info;
-use smol::stream::StreamExt;
 use std::{thread::ThreadId, time::Duration};
 use util::ResultExt;
 

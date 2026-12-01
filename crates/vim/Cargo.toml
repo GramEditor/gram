@@ -13,6 +13,7 @@ path = "src/vim.rs"
 [dependencies]
 anyhow.workspace = true
 app_actions.workspace = true
+async-io.workspace = true
 collections.workspace = true
 command_palette.workspace = true
 command_palette_hooks.workspace = true

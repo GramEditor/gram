@@ -112,7 +112,7 @@ pub fn python_env_kernel_specifications(
                     let python_path = toolchain.path.to_string();
 
                     // Check if ipykernel is installed
-                    let ipykernel_check = command::new_smol_command(&python_path)
+                    let ipykernel_check = command::new_async_command(&python_path)
                         .args(["-c", "import ipykernel"])
                         .output()
                         .await;

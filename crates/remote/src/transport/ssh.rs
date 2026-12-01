@@ -6,6 +6,8 @@ use crate::{
     transport::{parse_platform, parse_shell},
 };
 use anyhow::{Context as _, Result, anyhow};
+#[cfg(debug_assertions)]
+use async_fs;
 use async_trait::async_trait;
 use collections::HashMap;
 use futures::{
@@ -18,10 +20,8 @@ use parking_lot::Mutex;
 use release_channel::{AppVersion, ReleaseChannel};
 use rpc::proto::Envelope;
 pub use settings::SshPortForwardOption;
-#[cfg(debug_assertions)]
-use smol::fs;
 
-use smol::process::{self, Child, Stdio};
+use async_process::{self, Child, Stdio};
 use std::{
     fmt,
     net::IpAddr,
@@ -159,7 +159,7 @@ impl MasterProcess {
     ) -> Result<Self> {
         let args = ["-N", "-o", "ControlPersist=no", "-o", "ControlMaster=yes", "-o"];
 
-        let mut master_process = command::new_smol_command("ssh");
+        let mut master_process = command::new_async_command("ssh");
         master_process
             .kill_on_drop(true)
             .stdin(Stdio::null())
@@ -201,7 +201,7 @@ impl MasterProcess {
         // -N doesn't work with JumpHosts as windows openssh never closes stdin in that case
         let args = ["-t", &format!("echo '{}'; exec $0", Self::CONNECTION_ESTABLISHED_MAGIC)];
 
-        let mut master_process = command::new_smol_command("ssh");
+        let mut master_process = command::new_async_command("ssh");
         master_process
             .kill_on_drop(true)
             .stdin(Stdio::null())
@@ -219,13 +219,13 @@ impl MasterProcess {
     }
 
     pub async fn wait_connected(&mut self) -> Result<()> {
-        use smol::io::AsyncBufReadExt;
+        use futures_lite::io::AsyncBufReadExt;
 
         let Some(stdout) = self.process.stdout.take() else {
             anyhow::bail!("ssh process stdout capture failed");
         };
 
-        let mut reader = smol::io::BufReader::new(stdout);
+        let mut reader = futures_lite::io::BufReader::new(stdout);
 
         let mut line = String::new();
 
@@ -718,7 +718,7 @@ impl SshRemoteConnection {
                 .await?;
         }
 
-        let src_stat = fs::metadata(&src_path).await?;
+        let src_stat = async_fs::metadata(&src_path).await?;
         let size = src_stat.len();
 
         let t0 = Instant::now();
@@ -764,8 +764,8 @@ impl SshRemoteConnection {
         Ok(())
     }
 
-    fn build_scp_command(&self, src_path: &Path, dest_path_str: &str, args: Option<&[&str]>) -> process::Command {
-        let mut command = command::new_smol_command("scp");
+    fn build_scp_command(&self, src_path: &Path, dest_path_str: &str, args: Option<&[&str]>) -> async_process::Command {
+        let mut command = command::new_async_command("scp");
         self.socket.ssh_options(&mut command, false).args(
             self.socket
                 .connection_options
@@ -784,8 +784,8 @@ impl SshRemoteConnection {
         command
     }
 
-    fn build_sftp_command(&self) -> process::Command {
-        let mut command = command::new_smol_command("sftp");
+    fn build_sftp_command(&self) -> async_process::Command {
+        let mut command = command::new_async_command("sftp");
         self.socket.ssh_options(&mut command, false).args(
             self.socket
                 .connection_options
@@ -901,8 +901,8 @@ impl SshSocket {
         program: &str,
         args: &[impl AsRef<str>],
         allow_pseudo_tty: bool,
-    ) -> process::Command {
-        let mut command = command::new_smol_command("ssh");
+    ) -> async_process::Command {
+        let mut command = command::new_async_command("ssh");
         let program = shell_kind.prepend_command_prefix(program);
         let mut to_run = shell_kind
             .try_quote_prefix_aware(&program)
@@ -948,9 +948,9 @@ impl SshSocket {
 
     fn ssh_options<'a>(
         &self,
-        command: &'a mut process::Command,
+        command: &'a mut async_process::Command,
         include_port_forwards: bool,
-    ) -> &'a mut process::Command {
+    ) -> &'a mut async_process::Command {
         cfg_select! {
             windows => {
                 let args = if include_port_forwards {

@@ -20,7 +20,6 @@ use regex::Regex;
 use serde_json::json;
 use settings::Settings as _;
 use smallvec::SmallVec;
-use smol::fs::{self};
 use std::{
     borrow::Cow,
     cmp::Reverse,
@@ -139,9 +138,9 @@ impl RustLspAdapter {
         use futures::pin_mut;
 
         async fn from_ldd_version() -> Option<LibcType> {
-            use command::new_smol_command;
+            use command::new_async_command;
 
-            let ldd_output = new_smol_command("ldd").arg("--version").output().await.ok()?;
+            let ldd_output = new_async_command("ldd").arg("--version").output().await.ok()?;
             let ldd_version = String::from_utf8_lossy(&ldd_output.stdout);
 
             if ldd_version.contains("GNU libc") || ldd_version.contains("GLIBC") {
@@ -157,7 +156,7 @@ impl RustLspAdapter {
             return libc_type;
         }
 
-        let Ok(dir_entries) = smol::fs::read_dir("/lib").await else {
+        let Ok(dir_entries) = async_fs::read_dir("/lib").await else {
             // defaulting to gnu because nix doesn't have /lib files due to not following FHS
             return LibcType::Gnu;
         };
@@ -501,7 +500,7 @@ impl LspAdapter for RustLspAdapter {
             .0
             .ok()?;
 
-        let mut command = command::new_smol_command(&binary.path);
+        let mut command = command::new_async_command(&binary.path);
         command
             .arg("--print-config-schema")
             .stdout(Stdio::piped())
@@ -1002,7 +1001,7 @@ async fn target_info_from_abs_path(
     abs_path: &Path,
     project_env: Option<&HashMap<String, String>>,
 ) -> Option<(Option<TargetInfo>, Arc<Path>)> {
-    let mut command = command::new_smol_command("cargo");
+    let mut command = command::new_async_command("cargo");
     if let Some(envs) = project_env {
         command.envs(envs);
     }
@@ -1074,7 +1073,7 @@ async fn human_readable_package_name(
     package_directory: &Path,
     project_env: Option<&HashMap<String, String>>,
 ) -> Option<String> {
-    let mut command = command::new_smol_command("cargo");
+    let mut command = command::new_async_command("cargo");
     if let Some(envs) = project_env {
         command.envs(envs);
     }
@@ -1127,7 +1126,7 @@ fn package_name_from_pkgid(pkgid: &str) -> Option<&str> {
 async fn get_cached_server_binary(container_dir: PathBuf) -> Option<LanguageServerBinary> {
     let binary_result = maybe!(async {
         let mut last = None;
-        let mut entries = fs::read_dir(&container_dir)
+        let mut entries = async_fs::read_dir(&container_dir)
             .await
             .with_context(|| format!("listing {container_dir:?}"))?;
         while let Some(entry) = entries.next().await {

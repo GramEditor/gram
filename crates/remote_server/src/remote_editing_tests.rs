@@ -6,6 +6,7 @@ use client::Client;
 use collections::HashSet;
 use extension::ExtensionHostProxy;
 use fs::{FakeFs, Fs};
+use futures_lite::stream::StreamExt;
 use gpui::{AppContext as _, Entity, SemanticVersion, SharedString, TestAppContext};
 use http_client::{BlockedHttpClient, FakeHttpClient};
 use language::{
@@ -22,7 +23,6 @@ use project::{
 use remote::RemoteClient;
 use serde_json::json;
 use settings::{Settings, SettingsLocation, SettingsStore, initial_server_settings_content};
-use smol::stream::StreamExt;
 use std::{
     path::{Path, PathBuf},
     sync::Arc,

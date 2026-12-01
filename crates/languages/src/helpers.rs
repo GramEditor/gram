@@ -1,8 +1,8 @@
 use anyhow::{Context, Result};
+use futures_lite::stream::StreamExt;
 use http_client::github_download::GithubBinaryMetadata;
 use language::LspAdapterDelegate;
 use lsp::LanguageServerBinary;
-use smol::{fs, stream::StreamExt};
 use std::path::{Path, PathBuf};
 use util::maybe;
 
@@ -68,7 +68,7 @@ pub async fn find_cached_server_binary(
 ) -> Option<PathBuf> {
     let binary_result = maybe!(async {
         let mut last = None;
-        let mut entries = fs::read_dir(&container_dir)
+        let mut entries = async_fs::read_dir(&container_dir)
             .await
             .with_context(|| format!("listing {container_dir:?}"))?;
 

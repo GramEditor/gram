@@ -15,7 +15,7 @@ test = false
 doctest = false
 
 [dependencies]
-smol.workspace = true
+async-process.workspace = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
 mach2.workspace = true

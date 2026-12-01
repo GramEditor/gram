@@ -1,5 +1,6 @@
 use crate::{Project, ProjectPath};
 use anyhow::Result;
+use async_channel::bounded;
 use collections::HashMap;
 use futures::{FutureExt, future::Shared};
 use gpui::{App, AppContext as _, Context, Entity, Task, WeakEntity};
@@ -9,7 +10,6 @@ use paths::rel_path::RelPath;
 use remote::RemoteClient;
 use settings::{Settings, SettingsLocation};
 use shell::{Shell, ShellKind, builder::ShellBuilder, get_default_system_shell};
-use smol::channel::bounded;
 use std::{
     path::{Path, PathBuf},
     sync::Arc,
@@ -411,7 +411,7 @@ impl Project {
         TerminalSettings::get(settings_location, cx)
     }
 
-    pub fn exec_in_shell(&self, command: String, cx: &mut Context<Self>) -> Task<Result<smol::process::Command>> {
+    pub fn exec_in_shell(&self, command: String, cx: &mut Context<Self>) -> Task<Result<async_process::Command>> {
         let path = self.first_project_directory(cx);
         let remote_client = self.remote_client.clone();
         let settings = self.terminal_settings(&path, cx).clone();
@@ -459,7 +459,7 @@ impl Project {
                 }
                 .map(|mut process| {
                     shell::set_pre_exec_to_start_new_session(&mut process);
-                    smol::process::Command::from(process)
+                    async_process::Command::from(process)
                 })
             })?
         })

@@ -12,10 +12,15 @@ path = "src/fs.rs"
 
 [dependencies]
 anyhow.workspace = true
+async-channel.workspace = true
+async-fs.workspace = true
+async-io.workspace = true
 async-tar.workspace = true
 async-trait.workspace = true
+blocking.workspace = true
 collections.workspace = true
 futures.workspace = true
+futures-lite.workspace = true
 git.workspace = true
 gpui.workspace = true
 ignore.workspace = true
@@ -29,7 +34,6 @@ proto.workspace = true
 rope.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-smol.workspace = true
 tempfile.workspace = true
 text.workspace = true
 trash.workspace = true

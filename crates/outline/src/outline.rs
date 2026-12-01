@@ -249,7 +249,7 @@ impl PickerDelegate for OutlineViewDelegate {
                 .map(|(ix, _, _)| ix)
                 .unwrap_or(0)
         } else {
-            self.matches = smol::block_on(self.outline.search(&query, cx.background_executor().clone()));
+            self.matches = async_io::block_on(self.outline.search(&query, cx.background_executor().clone()));
             self.matches
                 .iter()
                 .enumerate()

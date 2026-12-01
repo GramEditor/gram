@@ -1,5 +1,7 @@
 use crate::{HeadlessProject, headless_project::HeadlessAppState};
 use anyhow::{Context as _, Result, anyhow};
+use async_channel::{Receiver, Sender};
+use async_net::unix::UnixListener;
 use client::ProxySettings;
 use extension::ExtensionHostProxy;
 use fs::{Fs, RealFs};
@@ -8,6 +10,8 @@ use futures::{
     channel::{mpsc, oneshot},
     select, select_biased,
 };
+use futures_lite::io::AsyncReadExt;
+use futures_lite::stream::StreamExt as _;
 use git::GitHostingProviderRegistry;
 use gpui::{App, AppContext as _, Context, Entity, SemanticVersion, UpdateGlobal as _};
 use gpui_tokio::Tokio;
@@ -29,12 +33,6 @@ use rpc::{
     proto::{self, Envelope, REMOTE_SERVER_PROJECT_ID},
 };
 use settings::{Settings, SettingsStore, watch_config_file};
-use smol::{
-    channel::{Receiver, Sender},
-    io::AsyncReadExt,
-    net::unix::UnixListener,
-    stream::StreamExt as _,
-};
 use std::{
     env,
     ffi::OsStr,
@@ -96,7 +94,7 @@ fn init_logging_server(log_file_path: PathBuf) -> Result<Receiver<Vec<u8>>> {
         .open(&log_file_path)
         .context("Failed to open log file in append mode")?;
 
-    let (tx, rx) = smol::channel::unbounded();
+    let (tx, rx) = async_channel::unbounded();
 
     let target = Box::new(MultiWrite {
         file: log_file,
@@ -126,7 +124,7 @@ fn handle_crash_files_requests(project: &Entity<HeadlessProject>, client: &AnyPr
         |_, _: TypedEnvelope<proto::GetCrashFiles>, _cx| async move {
             let mut legacy_panics = Vec::new();
             let mut crashes = Vec::new();
-            let mut children = smol::fs::read_dir(paths::locations::logs_dir()).await?;
+            let mut children = async_fs::read_dir(paths::locations::logs_dir()).await?;
             while let Some(child) = children.next().await {
                 let child = child?;
                 let child_path = child.path();
@@ -143,25 +141,25 @@ fn handle_crash_files_requests(project: &Entity<HeadlessProject>, client: &AnyPr
                         continue;
                     }
 
-                    let file_contents = smol::fs::read_to_string(&child_path)
+                    let file_contents = async_fs::read_to_string(&child_path)
                         .await
                         .context("error reading panic file")?;
 
                     legacy_panics.push(file_contents);
-                    smol::fs::remove_file(&child_path)
+                    async_fs::remove_file(&child_path)
                         .await
                         .context("error removing panic")
                         .log_err();
                 } else if extension == Some(OsStr::new("dmp")) {
                     let mut json_path = child_path.clone();
                     json_path.set_extension("json");
-                    if let Ok(json_content) = smol::fs::read_to_string(&json_path).await {
+                    if let Ok(json_content) = async_fs::read_to_string(&json_path).await {
                         crashes.push(CrashReport {
                             metadata: json_content,
-                            minidump_contents: smol::fs::read(&child_path).await?,
+                            minidump_contents: async_fs::read(&child_path).await?,
                         });
-                        smol::fs::remove_file(&child_path).await.log_err();
-                        smol::fs::remove_file(&json_path).await.log_err();
+                        async_fs::remove_file(&child_path).await.log_err();
+                        async_fs::remove_file(&json_path).await.log_err();
                     } else {
                         log::error!("Couldn't find json metadata for crash: {child_path:?}");
                     }
@@ -227,7 +225,7 @@ fn start_server(
                     };
                     anyhow::Ok((stdin_stream, stdout_stream, stderr_stream))
                 }
-                _ = futures::FutureExt::fuse(smol::Timer::after(IDLE_TIMEOUT)) => {
+                _ = futures::FutureExt::fuse(async_io::Timer::after(IDLE_TIMEOUT)) => {
                     log::warn!("timed out waiting for new connections after {:?}. exiting.", IDLE_TIMEOUT);
                     cx.update(|cx| {
                         // TODO: This is a hack, because in a headless project, shutdown isn't executed
@@ -565,7 +563,7 @@ pub(crate) fn execute_proxy(identifier: String, is_reconnecting: bool) -> Result
     let server_paths = ServerPaths::new(&identifier)?;
 
     let id = std::process::id().to_string();
-    smol::spawn(crashes::init(crashes::InitCrashHandler {
+    net::spawn::spawn(crashes::init(crashes::InitCrashHandler {
         session_id: id,
         gram_version: VERSION.to_owned(),
         binary: "gram-remote-server".to_string(),
@@ -575,7 +573,7 @@ pub(crate) fn execute_proxy(identifier: String, is_reconnecting: bool) -> Result
     .detach();
 
     log::info!("starting proxy process. PID: {}", std::process::id());
-    smol::block_on(async {
+    async_io::block_on(async {
         let server_pid =
             check_pid_file(&server_paths.pid_file)
                 .await
@@ -605,21 +603,21 @@ pub(crate) fn execute_proxy(identifier: String, is_reconnecting: bool) -> Result
         Ok(())
     })?;
 
-    let stdin_task = smol::spawn(async move {
-        let stdin = smol::Unblock::new(std::io::stdin());
-        let stream = smol::net::unix::UnixStream::connect(&server_paths.stdin_socket).await?;
+    let stdin_task = net::spawn::spawn(async move {
+        let stdin = blocking::Unblock::new(std::io::stdin());
+        let stream = async_net::unix::UnixStream::connect(&server_paths.stdin_socket).await?;
         handle_io(stdin, stream, "stdin").await
     });
 
-    let stdout_task: smol::Task<Result<()>> = smol::spawn(async move {
-        let stdout = smol::Unblock::new(std::io::stdout());
-        let stream = smol::net::unix::UnixStream::connect(&server_paths.stdout_socket).await?;
+    let stdout_task: async_executor::Task<Result<()>> = net::spawn::spawn(async move {
+        let stdout = blocking::Unblock::new(std::io::stdout());
+        let stream = async_net::unix::UnixStream::connect(&server_paths.stdout_socket).await?;
         handle_io(stream, stdout, "stdout").await
     });
 
-    let stderr_task: smol::Task<Result<()>> = smol::spawn(async move {
-        let mut stderr = smol::Unblock::new(std::io::stderr());
-        let mut stream = smol::net::unix::UnixStream::connect(&server_paths.stderr_socket).await?;
+    let stderr_task: async_executor::Task<Result<()>> = net::spawn::spawn(async move {
+        let mut stderr = blocking::Unblock::new(std::io::stderr());
+        let mut stream = async_net::unix::UnixStream::connect(&server_paths.stderr_socket).await?;
         let mut stderr_buffer = vec![0; 2048];
         loop {
             match stream.read(&mut stderr_buffer).await.context("reading stderr")? {
@@ -635,7 +633,7 @@ pub(crate) fn execute_proxy(identifier: String, is_reconnecting: bool) -> Result
         }
     });
 
-    if let Err(forwarding_result) = smol::block_on(async move {
+    if let Err(forwarding_result) = async_io::block_on(async move {
         futures::select! {
             result = stdin_task.fuse() => result.map_err(ExecuteProxyError::StdinTask),
             result = stdout_task.fuse() => result.map_err(ExecuteProxyError::StdoutTask),
@@ -654,7 +652,7 @@ pub(crate) fn execute_proxy(identifier: String, is_reconnecting: bool) -> Result
 
 async fn kill_running_server(pid: u32, paths: &ServerPaths) -> Result<(), ExecuteProxyError> {
     log::info!("killing existing server with PID {}", pid);
-    command::new_smol_command("kill")
+    command::new_async_command("kill")
         .arg(pid.to_string())
         .output()
         .await
@@ -705,7 +703,7 @@ async fn spawn_server(paths: &ServerPaths) -> Result<(), SpawnServerError> {
     }
 
     let binary_name = std::env::current_exe().map_err(SpawnServerError::CurrentExe)?;
-    let mut server_process = command::new_smol_command(binary_name);
+    let mut server_process = command::new_async_command(binary_name);
     server_process
         .arg("run")
         .arg("--log-file")
@@ -763,7 +761,7 @@ async fn check_pid_file(path: &Path) -> Result<Option<u32>, CheckPidError> {
     };
 
     log::debug!("Checking if process with PID {} exists...", pid);
-    match command::new_smol_command("kill")
+    match command::new_async_command("kill")
         .arg("-0")
         .arg(pid.to_string())
         .output()

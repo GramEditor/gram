@@ -364,7 +364,7 @@ impl PickerDelegate for RecentProjectsDelegate {
                 StringMatchCandidate::new(id, &combined_string)
             })
             .collect::<Vec<_>>();
-        self.matches = smol::block_on(fuzzy::match_strings(
+        self.matches = async_io::block_on(fuzzy::match_strings(
             candidates.as_slice(),
             query,
             smart_case,

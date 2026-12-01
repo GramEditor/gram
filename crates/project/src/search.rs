@@ -1,6 +1,7 @@
 use aho_corasick::{AhoCorasick, AhoCorasickBuilder};
 use anyhow::Result;
 use fancy_regex::{Captures, Regex, RegexBuilder};
+use futures_lite::future::yield_now;
 use gpui::Entity;
 use language::{Buffer, CharKind, LanguageBufferSnapshot};
 use paths::{
@@ -9,7 +10,6 @@ use paths::{
     rel_path::RelPath,
 };
 use rpc::proto;
-use smol::future::yield_now;
 use std::{
     borrow::Cow,
     io::{BufRead, BufReader, Read},
@@ -354,7 +354,7 @@ impl SearchQuery {
                         bytes_read += text.len();
                         if bytes_read >= YIELD_THRESHOLD {
                             bytes_read = 0;
-                            smol::future::yield_now().await;
+                            futures_lite::future::yield_now().await;
                         }
                         text.clear();
                     }
@@ -376,7 +376,7 @@ impl SearchQuery {
                         bytes_read += text.len();
                         if bytes_read >= YIELD_THRESHOLD {
                             bytes_read = 0;
-                            smol::future::yield_now().await;
+                            futures_lite::future::yield_now().await;
                         }
                         text.clear();
                     }

@@ -17,6 +17,7 @@ test = false
 [dependencies]
 anyhow.workspace = true
 app_actions.workspace = true
+async-io.workspace = true
 component.workspace = true
 db.workspace = true
 fs.workspace = true

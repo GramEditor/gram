@@ -8,6 +8,7 @@ use crate::{
 };
 pub use app_actions::docs_search::Toggle;
 use assets::Docs;
+use async_channel::unbounded;
 use clock::ReplicaId;
 use collections::{HashMap, HashSet};
 use editor::{Editor, EditorEvent, EditorMode, EditorSettings, RowHighlightOptions};
@@ -30,7 +31,6 @@ use project::{
     search::{SearchQuery, SearchResult},
 };
 use settings::Settings;
-use smol::channel::unbounded;
 use std::{
     cell::RefCell,
     ops::Range,
@@ -1017,7 +1017,7 @@ impl PickerDelegate for DocsSearchDelegate {
                     break;
                 }
 
-                smol::future::yield_now().await;
+                futures_lite::future::yield_now().await;
             }
 
             picker

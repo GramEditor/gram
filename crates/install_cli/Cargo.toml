@@ -13,9 +13,10 @@ test = false
 
 [dependencies]
 anyhow.workspace = true
+async-fs.workspace = true
+async-process.workspace = true
 gpui.workspace = true
 release_channel.workspace = true
-smol.workspace = true
 util.workspace = true
 workspace.workspace = true
 

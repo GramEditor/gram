@@ -7,7 +7,7 @@ use tokio_util::compat::FuturesAsyncReadCompatExt;
 use util::maybe;
 
 use anyhow::{Context as _, Result, anyhow};
-use command::new_smol_command;
+use command::new_async_command;
 use futures::stream::iter;
 use gpui::App;
 use gpui::BackgroundExecutor;
@@ -31,11 +31,11 @@ use std::mem::MaybeUninit;
 
 use async_tar::Archive;
 use futures::{AsyncRead, Stream, StreamExt, future::BoxFuture};
+use futures_lite::io::AsyncWriteExt;
 use git::repository::{GitRepository, RealGitRepository};
 use is_executable::IsExecutable;
 use rope::Rope;
 use serde::{Deserialize, Serialize};
-use smol::io::AsyncWriteExt;
 use std::{
     io::{self, Write},
     path::{Component, Path, PathBuf},
@@ -59,7 +59,7 @@ use git::{
 };
 
 #[cfg(any(test, feature = "test-support"))]
-use smol::io::AsyncReadExt as _;
+use futures_lite::io::AsyncReadExt as _;
 #[cfg(any(test, feature = "test-support"))]
 use std::ffi::OsStr;
 #[cfg(any(test, feature = "test-support"))]
@@ -536,16 +536,16 @@ fn path_to_c_string(path: &Path) -> io::Result<CString> {
 #[async_trait::async_trait]
 impl Fs for RealFs {
     async fn create_dir(&self, path: &Path) -> Result<()> {
-        Ok(smol::fs::create_dir_all(path).await?)
+        Ok(async_fs::create_dir_all(path).await?)
     }
 
     async fn create_symlink(&self, path: &Path, target: PathBuf) -> Result<()> {
         #[cfg(unix)]
-        smol::fs::unix::symlink(target, path).await?;
+        async_fs::unix::symlink(target, path).await?;
 
         #[cfg(windows)]
-        if smol::fs::metadata(&target).await?.is_dir() {
-            let status = new_smol_command("cmd")
+        if async_fs::metadata(&target).await?.is_dir() {
+            let status = new_async_command("cmd")
                 .args(["/C", "mklink", "/J"])
                 .args([path, target.as_path()])
                 .status()
@@ -559,14 +559,14 @@ impl Fs for RealFs {
                 ));
             }
         } else {
-            smol::fs::windows::symlink_file(target, path).await?
+            async_fs::windows::symlink_file(target, path).await?
         }
 
         Ok(())
     }
 
     async fn create_file(&self, path: &Path, options: CreateOptions) -> Result<()> {
-        let mut open_options = smol::fs::OpenOptions::new();
+        let mut open_options = async_fs::OpenOptions::new();
         open_options.write(true).create(true);
         if options.overwrite {
             open_options.truncate(true);
@@ -578,7 +578,7 @@ impl Fs for RealFs {
     }
 
     async fn create_file_with(&self, path: &Path, content: Pin<&mut (dyn AsyncRead + Send)>) -> Result<()> {
-        let mut file = smol::fs::File::create(&path).await?;
+        let mut file = async_fs::File::create(&path).await?;
         futures::io::copy(content, &mut file).await?;
         Ok(())
     }
@@ -590,7 +590,7 @@ impl Fs for RealFs {
     }
 
     async fn copy_file(&self, source: &Path, target: &Path, options: CopyOptions) -> Result<()> {
-        if !options.overwrite && smol::fs::metadata(target).await.is_ok() {
+        if !options.overwrite && async_fs::metadata(target).await.is_ok() {
             if options.ignore_if_exists {
                 return Ok(());
             } else {
@@ -598,7 +598,7 @@ impl Fs for RealFs {
             }
         }
 
-        smol::fs::copy(source, target).await?;
+        async_fs::copy(source, target).await?;
         Ok(())
     }
 
@@ -610,7 +610,7 @@ impl Fs for RealFs {
         }
 
         if options.overwrite {
-            smol::fs::rename(source, target).await?;
+            async_fs::rename(source, target).await?;
             return Ok(());
         }
 
@@ -655,7 +655,7 @@ impl Fs for RealFs {
             }
         };
 
-        if use_metadata_fallback && smol::fs::metadata(target).await.is_ok() {
+        if use_metadata_fallback && async_fs::metadata(target).await.is_ok() {
             if options.ignore_if_exists {
                 return Ok(());
             } else {
@@ -663,15 +663,15 @@ impl Fs for RealFs {
             }
         }
 
-        smol::fs::rename(source, target).await?;
+        async_fs::rename(source, target).await?;
         Ok(())
     }
 
     async fn remove_dir(&self, path: &Path, options: RemoveOptions) -> Result<()> {
         let result = if options.recursive {
-            smol::fs::remove_dir_all(path).await
+            async_fs::remove_dir_all(path).await
         } else {
-            smol::fs::remove_dir(path).await
+            async_fs::remove_dir(path).await
         };
         match result {
             Ok(()) => Ok(()),
@@ -697,7 +697,7 @@ impl Fs for RealFs {
             return Ok(());
         }
 
-        match smol::fs::remove_file(path).await {
+        match async_fs::remove_file(path).await {
             Ok(()) => Ok(()),
             Err(err) if err.kind() == io::ErrorKind::NotFound && options.ignore_if_not_exists => Ok(()),
             Err(err) => Err(err)?,
@@ -784,7 +784,7 @@ impl Fs for RealFs {
 
     #[cfg(not(target_os = "windows"))]
     async fn atomic_write(&self, path: PathBuf, data: String) -> Result<()> {
-        smol::unblock(move || {
+        blocking::unblock(move || {
             // Use the directory of the destination as temp dir to avoid
             // invalid cross-device link error, and XDG_CACHE_DIR for fallback.
             // See https://github.com/zed-industries/zed/pull/8437 for more details.
@@ -800,7 +800,7 @@ impl Fs for RealFs {
 
     #[cfg(target_os = "windows")]
     async fn atomic_write(&self, path: PathBuf, data: String) -> Result<()> {
-        smol::unblock(move || {
+        blocking::unblock(move || {
             // If temp dir is set to a different drive than the destination,
             // we receive error:
             //
@@ -832,8 +832,8 @@ impl Fs for RealFs {
         if let Some(path) = path.parent() {
             self.create_dir(path).await?;
         }
-        let file = smol::fs::File::create(path).await?;
-        let mut writer = smol::io::BufWriter::with_capacity(buffer_size, file);
+        let file = async_fs::File::create(path).await?;
+        let mut writer = futures_lite::io::BufWriter::with_capacity(buffer_size, file);
         for chunk in chunks(text, line_ending) {
             writer.write_all(chunk.as_bytes()).await?;
         }
@@ -972,7 +972,7 @@ impl Fs for RealFs {
         use paths::sanitized_path::SanitizedPath;
         use util::ResultExt as _;
 
-        let (tx, rx) = smol::channel::unbounded();
+        let (tx, rx) = async_channel::unbounded();
         let pending_paths: Arc<Mutex<Vec<PathEvent>>> = Default::default();
         let poll_interval = Duration::from_millis(match mode {
             WatcherMode::Poll { interval_ms } => interval_ms as u64,
@@ -1039,7 +1039,7 @@ impl Fs for RealFs {
                     let _ = watcher.clone();
                     let pending_paths = pending_paths.clone();
                     async move {
-                        smol::Timer::after(latency).await;
+                        async_io::Timer::after(latency).await;
                         let paths = std::mem::take(&mut *pending_paths.lock());
                         (!paths.is_empty()).then_some(paths)
                     }
@@ -1059,7 +1059,7 @@ impl Fs for RealFs {
     }
 
     async fn git_init(&self, abs_work_directory_path: &Path, fallback_branch_name: String) -> Result<()> {
-        let config = new_smol_command("git")
+        let config = new_async_command("git")
             .current_dir(abs_work_directory_path)
             .args(["config", "--global", "--get", "init.defaultBranch"])
             .output()
@@ -1071,7 +1071,7 @@ impl Fs for RealFs {
             Cow::Borrowed(fallback_branch_name.as_str())
         };
 
-        new_smol_command("git")
+        new_async_command("git")
             .current_dir(abs_work_directory_path)
             .args(["init", "-b"])
             .arg(branch_name.trim())
@@ -1091,7 +1091,7 @@ impl Fs for RealFs {
 
         let _job_tracker = JobTracker::new(job_info, self.job_event_subscribers.clone());
 
-        let output = new_smol_command("git")
+        let output = new_async_command("git")
             .current_dir(abs_work_directory)
             .args(["clone", repo_url])
             .output()
@@ -1187,8 +1187,8 @@ struct FakeFsState {
     root: FakeFsEntry,
     next_inode: u64,
     next_mtime: SystemTime,
-    git_event_tx: smol::channel::Sender<PathBuf>,
-    event_txs: Vec<(PathBuf, smol::channel::Sender<Vec<PathEvent>>)>,
+    git_event_tx: async_channel::Sender<PathBuf>,
+    event_txs: Vec<(PathBuf, async_channel::Sender<Vec<PathEvent>>)>,
     events_paused: bool,
     buffered_events: Vec<PathEvent>,
     metadata_call_count: usize,
@@ -1446,7 +1446,7 @@ impl FakeFs {
     const SYSTEMTIME_INTERVAL: Duration = Duration::from_nanos(100);
 
     pub fn new(executor: gpui::BackgroundExecutor) -> Arc<Self> {
-        let (tx, rx) = smol::channel::bounded::<PathBuf>(10);
+        let (tx, rx) = async_channel::bounded::<PathBuf>(10);
 
         let this = Arc::new_cyclic(|this| Self {
             this: this.clone(),
@@ -2137,7 +2137,7 @@ impl FakeFsEntry {
 
 #[cfg(any(test, feature = "test-support"))]
 struct FakeWatcher {
-    tx: smol::channel::Sender<Vec<PathEvent>>,
+    tx: async_channel::Sender<Vec<PathEvent>>,
     original_path: PathBuf,
     fs_state: Arc<Mutex<FakeFsState>>,
     prefixes: Mutex<Vec<PathBuf>>,
@@ -2615,7 +2615,7 @@ impl Fs for FakeFs {
         _mode: WatcherMode,
     ) -> (Pin<Box<dyn Send + Stream<Item = Vec<PathEvent>>>>, Arc<dyn Watcher>) {
         self.simulate_random_delay().await;
-        let (tx, rx) = smol::channel::unbounded();
+        let (tx, rx) = async_channel::unbounded();
         let path = path.to_path_buf();
         self.state.lock().event_txs.push((path.clone(), tx.clone()));
         let executor = self.executor.clone();
@@ -2815,13 +2815,13 @@ fn read_recursive<'a>(
 async fn file_id(path: impl AsRef<Path>) -> Result<u64> {
     use std::os::windows::io::AsRawHandle;
 
-    use smol::fs::windows::OpenOptionsExt;
+    use async_fs::windows::OpenOptionsExt;
     use windows::Win32::{
         Foundation::HANDLE,
         Storage::FileSystem::{BY_HANDLE_FILE_INFORMATION, FILE_FLAG_BACKUP_SEMANTICS, GetFileInformationByHandle},
     };
 
-    let file = smol::fs::OpenOptions::new()
+    let file = async_fs::OpenOptions::new()
         .read(true)
         .custom_flags(FILE_FLAG_BACKUP_SEMANTICS.0)
         .open(path)
@@ -2830,7 +2830,7 @@ async fn file_id(path: impl AsRef<Path>) -> Result<u64> {
     let mut info: BY_HANDLE_FILE_INFORMATION = unsafe { std::mem::zeroed() };
     // https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-getfileinformationbyhandle
     // This function supports Windows XP+
-    smol::unblock(move || {
+    blocking::unblock(move || {
         unsafe { GetFileInformationByHandle(HANDLE(file.as_raw_handle() as _), &mut info)? };
 
         Ok(((info.nFileIndexHigh as u64) << 32) | (info.nFileIndexLow as u64))
@@ -3282,7 +3282,7 @@ mod tests {
         // drop(file);  // We still hold the file handle here
         let content = std::fs::read_to_string(&file_to_be_replaced).unwrap();
         assert_eq!(content, "Hello");
-        smol::block_on(fs.atomic_write(file_to_be_replaced.clone(), "World".into())).unwrap();
+        async_io::block_on(fs.atomic_write(file_to_be_replaced.clone(), "World".into())).unwrap();
         let content = std::fs::read_to_string(&file_to_be_replaced).unwrap();
         assert_eq!(content, "World");
     }
@@ -3298,7 +3298,7 @@ mod tests {
         };
         let temp_dir = TempDir::new().unwrap();
         let file_to_be_replaced = temp_dir.path().join("file.txt");
-        smol::block_on(fs.atomic_write(file_to_be_replaced.clone(), "Hello".into())).unwrap();
+        async_io::block_on(fs.atomic_write(file_to_be_replaced.clone(), "Hello".into())).unwrap();
         let content = std::fs::read_to_string(&file_to_be_replaced).unwrap();
         assert_eq!(content, "Hello");
     }
@@ -3396,7 +3396,7 @@ mod tests {
             is_case_sensitive: AtomicU8::new(0),
         };
         let symlink_path = path.join("symlink");
-        smol::block_on(fs.create_symlink(&symlink_path, PathBuf::from("file_a.txt"))).unwrap();
+        async_io::block_on(fs.create_symlink(&symlink_path, PathBuf::from("file_a.txt"))).unwrap();
         let metadata = fs
             .metadata(&symlink_path)
             .await
@@ -3422,7 +3422,7 @@ mod tests {
             is_case_sensitive: AtomicU8::new(0),
         };
         let symlink_path = path.join("symlink");
-        smol::block_on(fs.create_symlink(&symlink_path, PathBuf::from("symlink"))).unwrap();
+        async_io::block_on(fs.create_symlink(&symlink_path, PathBuf::from("symlink"))).unwrap();
         let metadata = fs
             .metadata(&symlink_path)
             .await

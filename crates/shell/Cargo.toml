@@ -15,13 +15,13 @@ doctest = false
 
 [dependencies]
 anyhow.workspace = true
+async-process.workspace = true
 collections.workspace = true
 log.workspace = true
 schemars.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 shlex.workspace = true
-smol.workspace = true
 paths.workspace = true
 which.workspace = true
 libc.workspace = true

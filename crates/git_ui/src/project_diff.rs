@@ -13,6 +13,7 @@ use editor::{
     multibuffer_context_lines,
     scroll::Autoscroll,
 };
+use futures_lite::future::yield_now;
 use git::{
     Commit, StageAll, StageAndNext, ToggleStaged, UnstageAll, UnstageAndNext,
     repository::{Branch, RepoPath, Upstream, UpstreamTracking, UpstreamTrackingStatus},
@@ -34,7 +35,6 @@ use project::{
     project_settings::ProjectSettings,
 };
 use settings::{Settings, SettingsStore};
-use smol::future::yield_now;
 use std::{
     any::{Any, TypeId},
     sync::Arc,

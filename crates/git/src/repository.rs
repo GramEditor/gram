@@ -6,19 +6,17 @@ use crate::{
     submodule::{Submodule, parse_submodule},
 };
 use anyhow::{Context as _, Result, anyhow, bail};
+use async_channel::Sender;
 use collections::HashMap;
-use command::new_smol_command;
+use command::new_async_command;
 use futures::{AsyncWriteExt, FutureExt as _, channel::oneshot, future::BoxFuture, io::BufWriter, select_biased};
+use futures_lite::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
 use gpui::{AppContext as _, AsyncApp, BackgroundExecutor, SharedString, Task};
 use paths::{PathStyle, rel_path::RelPath};
 use rope::Rope;
 use schemars::JsonSchema;
 use serde::Deserialize;
 use smallvec::SmallVec;
-use smol::{
-    channel::Sender,
-    io::{AsyncBufReadExt, AsyncReadExt, BufReader},
-};
 use std::{
     cmp::Ordering,
     collections::HashSet,
@@ -149,7 +147,7 @@ struct CommitDataRequest {
 }
 
 pub struct CommitDataReader {
-    request_tx: smol::channel::Sender<CommitDataRequest>,
+    request_tx: async_channel::Sender<CommitDataRequest>,
     _task: Task<()>,
 }
 
@@ -502,7 +500,7 @@ impl GitExcludeOverride {
     const END_BLOCK_MARKER: &str = "\n#  ====== End of auto-added by Gram =======\n";
 
     pub async fn new(git_exclude_path: PathBuf) -> Result<Self> {
-        let original_excludes = smol::fs::read_to_string(&git_exclude_path).await.ok().map(|content| {
+        let original_excludes = async_fs::read_to_string(&git_exclude_path).await.ok().map(|content| {
             // Auto-generated lines are normally cleaned up in
             // `restore_original()` or `drop()`, but may stuck in rare cases.
             // Make sure to remove them.
@@ -529,15 +527,15 @@ impl GitExcludeOverride {
         content.push_str(self.added_excludes.as_ref().unwrap());
         content.push_str(Self::END_BLOCK_MARKER);
 
-        smol::fs::write(&self.git_exclude_path, content).await?;
+        async_fs::write(&self.git_exclude_path, content).await?;
         Ok(())
     }
 
     pub async fn restore_original(&mut self) -> Result<()> {
         if let Some(ref original) = self.original_excludes {
-            smol::fs::write(&self.git_exclude_path, original).await?;
+            async_fs::write(&self.git_exclude_path, original).await?;
         } else if self.git_exclude_path.exists() {
-            smol::fs::remove_file(&self.git_exclude_path).await?;
+            async_fs::remove_file(&self.git_exclude_path).await?;
         }
 
         self.added_excludes = None;
@@ -574,11 +572,11 @@ impl Drop for GitExcludeOverride {
         if self.added_excludes.is_some() {
             let git_exclude_path = self.git_exclude_path.clone();
             let original_excludes = self.original_excludes.clone();
-            smol::spawn(async move {
+            net::spawn::spawn(async move {
                 if let Some(original) = original_excludes {
-                    smol::fs::write(&git_exclude_path, original).await
+                    async_fs::write(&git_exclude_path, original).await
                 } else {
-                    smol::fs::remove_file(&git_exclude_path).await
+                    async_fs::remove_file(&git_exclude_path).await
                 }
             })
             .detach();
@@ -2515,7 +2513,7 @@ impl GitRepository for RealGitRepository {
 
     fn commit_data_reader(&self) -> Result<CommitDataReader> {
         let git = self.git_binary();
-        let (request_tx, request_rx) = smol::channel::bounded::<CommitDataRequest>(64);
+        let (request_tx, request_rx) = async_channel::bounded::<CommitDataRequest>(64);
 
         let task = self.executor.spawn(async move {
             if let Err(error) = run_commit_data_reader(git, request_rx).await {
@@ -2603,7 +2601,7 @@ impl GitRepository for RealGitRepository {
     }
 }
 
-async fn run_commit_data_reader(git: GitBinary, request_rx: smol::channel::Receiver<CommitDataRequest>) -> Result<()> {
+async fn run_commit_data_reader(git: GitBinary, request_rx: async_channel::Receiver<CommitDataRequest>) -> Result<()> {
     let mut process = git
         .build_command(["--no-optional-locks", "cat-file", "--batch"])
         .stdin(Stdio::piped())
@@ -2646,7 +2644,7 @@ async fn run_commit_data_reader(git: GitBinary, request_rx: smol::channel::Recei
 }
 
 async fn read_single_commit_response(
-    stdout: &mut BufReader<smol::process::ChildStdout>,
+    stdout: &mut BufReader<async_process::ChildStdout>,
     sha: &Oid,
 ) -> Result<GraphCommitData> {
     let mut header_bytes = Vec::new();
@@ -2744,9 +2742,9 @@ async fn exclude_files(git: &GitBinary) -> Result<GitExcludeOverride> {
     let untracked_files = git.list_untracked_files().await?;
     let excluded_paths = untracked_files.into_iter().map(|path| {
         let working_directory = working_directory.clone();
-        smol::spawn(async move {
+        net::spawn::spawn(async move {
             let full_path = working_directory.join(path.clone());
-            match smol::fs::metadata(&full_path).await {
+            match async_fs::metadata(&full_path).await {
                 Ok(metadata) if metadata.is_file() && metadata.len() >= MAX_SIZE => {
                     Some(PathBuf::from("/").join(path.clone()))
                 }
@@ -2823,7 +2821,7 @@ impl GitBinary {
             move || {
                 executor
                     .spawn(async move {
-                        smol::fs::remove_file(index_file_path).await.log_err();
+                        async_fs::remove_file(index_file_path).await.log_err();
                     })
                     .detach();
             }
@@ -2831,7 +2829,7 @@ impl GitBinary {
 
         // Copy the default index file so that Git doesn't have to rebuild the
         // whole index from scratch. This might fail if this is an empty repository.
-        smol::fs::copy(self.git_directory.join("index"), &index_file_path)
+        async_fs::copy(self.git_directory.join("index"), &index_file_path)
             .await
             .ok();
 
@@ -2840,7 +2838,7 @@ impl GitBinary {
         self.index_file_path = None;
         let result = result?;
 
-        smol::fs::remove_file(index_file_path).await.ok();
+        async_fs::remove_file(index_file_path).await.ok();
         delete_temp_index.abort();
 
         Ok(result)
@@ -2885,11 +2883,11 @@ impl GitBinary {
         Ok(String::from_utf8(output.stdout)?)
     }
 
-    pub fn build_command<S>(&self, args: impl IntoIterator<Item = S>) -> smol::process::Command
+    pub fn build_command<S>(&self, args: impl IntoIterator<Item = S>) -> async_process::Command
     where
         S: AsRef<OsStr>,
     {
-        let mut command = new_smol_command(&self.git_binary_path);
+        let mut command = new_async_command(&self.git_binary_path);
         command.current_dir(&self.working_directory);
         // Disabled to stop malicious actors from running arbitrary commands via fsmonitor hooks
         command.args(["-c", "core.fsmonitor=false"]);
@@ -2918,7 +2916,7 @@ struct GitBinaryCommandError {
 async fn run_git_command(
     env: Arc<HashMap<String, String>>,
     ask_pass: AskPassDelegate,
-    mut command: smol::process::Command,
+    mut command: async_process::Command,
     executor: &BackgroundExecutor,
 ) -> Result<RemoteCommandOutput> {
     if env.contains_key("GIT_ASKPASS") {
@@ -2943,7 +2941,7 @@ async fn run_git_command(
 
 async fn run_askpass_command(
     mut ask_pass: AskPassSession,
-    git_process: smol::process::Child,
+    git_process: async_process::Child,
 ) -> anyhow::Result<RemoteCommandOutput> {
     select_biased! {
         result = ask_pass.run().fuse() => {
@@ -3319,7 +3317,7 @@ mod tests {
 
         git_init_repo(repo_dir.path());
         let file_path = repo_dir.path().join("file");
-        smol::fs::write(&file_path, "initial").await.unwrap();
+        async_fs::write(&file_path, "initial").await.unwrap();
 
         let repo =
             RealGitRepository::new(&repo_dir.path().join(".git"), None, Some("git".into()), cx.executor()).unwrap();
@@ -3337,8 +3335,8 @@ mod tests {
         .await
         .unwrap();
 
-        smol::fs::write(&file_path, "modified before checkpoint").await.unwrap();
-        smol::fs::write(repo_dir.path().join("new_file_before_checkpoint"), "1")
+        async_fs::write(&file_path, "modified before checkpoint").await.unwrap();
+        async_fs::write(repo_dir.path().join("new_file_before_checkpoint"), "1")
             .await
             .unwrap();
         let checkpoint = repo.checkpoint().await.unwrap();
@@ -3346,7 +3344,7 @@ mod tests {
         // Ensure the user can't see any branches after creating a checkpoint.
         assert_eq!(repo.branches().await.unwrap().len(), 1);
 
-        smol::fs::write(&file_path, "modified after checkpoint").await.unwrap();
+        async_fs::write(&file_path, "modified after checkpoint").await.unwrap();
         repo.stage_paths(vec![repo_path("file")], Arc::new(HashMap::default()))
             .await
             .unwrap();
@@ -3360,10 +3358,10 @@ mod tests {
         .await
         .unwrap();
 
-        smol::fs::remove_file(repo_dir.path().join("new_file_before_checkpoint"))
+        async_fs::remove_file(repo_dir.path().join("new_file_before_checkpoint"))
             .await
             .unwrap();
-        smol::fs::write(repo_dir.path().join("new_file_after_checkpoint"), "2")
+        async_fs::write(repo_dir.path().join("new_file_after_checkpoint"), "2")
             .await
             .unwrap();
 
@@ -3372,18 +3370,18 @@ mod tests {
         repo.restore_checkpoint(checkpoint.clone()).await.unwrap();
 
         assert_eq!(
-            smol::fs::read_to_string(&file_path).await.unwrap(),
+            async_fs::read_to_string(&file_path).await.unwrap(),
             "modified before checkpoint"
         );
         assert_eq!(
-            smol::fs::read_to_string(repo_dir.path().join("new_file_before_checkpoint"))
+            async_fs::read_to_string(repo_dir.path().join("new_file_before_checkpoint"))
                 .await
                 .unwrap(),
             "1"
         );
         // See TODO above
         // assert_eq!(
-        //     smol::fs::read_to_string(repo_dir.path().join("new_file_after_checkpoint"))
+        //     async_fs::read_to_string(repo_dir.path().join("new_file_after_checkpoint"))
         //         .await
         //         .ok(),
         //     None
@@ -3401,22 +3399,22 @@ mod tests {
         let repo =
             RealGitRepository::new(&repo_dir.path().join(".git"), None, Some("git".into()), cx.executor()).unwrap();
 
-        smol::fs::write(repo_dir.path().join("foo"), "foo").await.unwrap();
+        async_fs::write(repo_dir.path().join("foo"), "foo").await.unwrap();
         let checkpoint_sha = repo.checkpoint().await.unwrap();
 
         // Ensure the user can't see any branches after creating a checkpoint.
         assert_eq!(repo.branches().await.unwrap().len(), 1);
 
-        smol::fs::write(repo_dir.path().join("foo"), "bar").await.unwrap();
-        smol::fs::write(repo_dir.path().join("baz"), "qux").await.unwrap();
+        async_fs::write(repo_dir.path().join("foo"), "bar").await.unwrap();
+        async_fs::write(repo_dir.path().join("baz"), "qux").await.unwrap();
         repo.restore_checkpoint(checkpoint_sha).await.unwrap();
         assert_eq!(
-            smol::fs::read_to_string(repo_dir.path().join("foo")).await.unwrap(),
+            async_fs::read_to_string(repo_dir.path().join("foo")).await.unwrap(),
             "foo"
         );
         // See TODOs above
         // assert_eq!(
-        //     smol::fs::read_to_string(repo_dir.path().join("baz"))
+        //     async_fs::read_to_string(repo_dir.path().join("baz"))
         //         .await
         //         .ok(),
         //     None
@@ -3434,12 +3432,12 @@ mod tests {
         let repo =
             RealGitRepository::new(&repo_dir.path().join(".git"), None, Some("git".into()), cx.executor()).unwrap();
 
-        smol::fs::write(repo_dir.path().join("file1"), "content1")
+        async_fs::write(repo_dir.path().join("file1"), "content1")
             .await
             .unwrap();
         let checkpoint1 = repo.checkpoint().await.unwrap();
 
-        smol::fs::write(repo_dir.path().join("file2"), "content2")
+        async_fs::write(repo_dir.path().join("file2"), "content2")
             .await
             .unwrap();
         let checkpoint2 = repo.checkpoint().await.unwrap();
@@ -3467,9 +3465,9 @@ mod tests {
 
         git_init_repo(repo_dir.path());
 
-        smol::fs::write(&text_path, "fn main() {}").await.unwrap();
+        async_fs::write(&text_path, "fn main() {}").await.unwrap();
 
-        smol::fs::write(&bin_path, "some binary file here").await.unwrap();
+        async_fs::write(&bin_path, "some binary file here").await.unwrap();
 
         let repo =
             RealGitRepository::new(&repo_dir.path().join(".git"), None, Some("git".into()), cx.executor()).unwrap();
@@ -3490,19 +3488,19 @@ mod tests {
 
         let checkpoint = repo.checkpoint().await.unwrap();
 
-        smol::fs::write(&text_path, "fn main() { println!(\"Modified\"); }")
+        async_fs::write(&text_path, "fn main() { println!(\"Modified\"); }")
             .await
             .unwrap();
-        smol::fs::write(&bin_path, "Modified binary file").await.unwrap();
+        async_fs::write(&bin_path, "Modified binary file").await.unwrap();
 
         repo.restore_checkpoint(checkpoint).await.unwrap();
 
         // Text files should be restored to checkpoint state,
         // but binaries should not (they aren't tracked)
-        assert_eq!(smol::fs::read_to_string(&text_path).await.unwrap(), "fn main() {}");
+        assert_eq!(async_fs::read_to_string(&text_path).await.unwrap(), "fn main() {}");
 
         assert_eq!(
-            smol::fs::read_to_string(&bin_path).await.unwrap(),
+            async_fs::read_to_string(&bin_path).await.unwrap(),
             "Modified binary file"
         );
     }

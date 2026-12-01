@@ -13,6 +13,7 @@ path = "src/keymap_editor.rs"
 [dependencies]
 anyhow.workspace = true
 app_actions.workspace = true
+async-io.workspace = true
 collections.workspace = true
 command_palette.workspace = true
 db.workspace = true

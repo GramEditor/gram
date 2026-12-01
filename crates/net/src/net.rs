@@ -1,8 +1,9 @@
-pub mod async_net;
+pub mod async_net_utils;
 #[cfg(target_os = "windows")]
 pub mod listener;
 #[cfg(target_os = "windows")]
 pub mod socket;
+pub mod spawn;
 #[cfg(target_os = "windows")]
 pub mod stream;
 #[cfg(target_os = "windows")]
@@ -21,7 +22,7 @@ pub use stream::*;
 mod tests {
     use std::io::{Read, Write};
 
-    use smol::io::{AsyncReadExt, AsyncWriteExt};
+    use futures::{AsyncReadExt, AsyncWriteExt};
 
     const SERVER_MESSAGE: &str = "Connection closed";
     const CLIENT_MESSAGE: &str = "Hello, server!";
@@ -68,15 +69,15 @@ mod tests {
 
     #[test]
     fn test_unix_listener() -> std::io::Result<()> {
-        use crate::async_net::{UnixListener, UnixStream};
+        use crate::async_net_utils::{UnixListener, UnixStream};
 
-        smol::block_on(async {
+        async_io::block_on(async {
             let temp = tempfile::tempdir()?;
             let socket = temp.path().join("socket.sock");
             let listener = UnixListener::bind(&socket)?;
 
             // Server
-            let server = smol::spawn(async move {
+            let server = crate::spawn::spawn(async move {
                 let (mut stream, _) = listener.accept().await.unwrap();
 
                 // Read data from the client

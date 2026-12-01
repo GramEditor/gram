@@ -18,16 +18,16 @@ pub fn new_std_command(program: impl AsRef<OsStr>) -> std::process::Command {
 }
 
 #[cfg(target_os = "windows")]
-pub fn new_smol_command(program: impl AsRef<OsStr>) -> smol::process::Command {
-    use smol::process::windows::CommandExt;
+pub fn new_async_command(program: impl AsRef<OsStr>) -> async_process::Command {
+    use async_process::windows::CommandExt;
 
-    let mut command = smol::process::Command::new(program);
+    let mut command = async_process::Command::new(program);
     command.creation_flags(CREATE_NO_WINDOW);
     command
 }
 
 #[cfg(target_os = "macos")]
-pub fn new_smol_command(program: impl AsRef<OsStr>) -> smol::process::Command {
+pub fn new_async_command(program: impl AsRef<OsStr>) -> async_process::Command {
     use std::os::unix::process::CommandExt;
 
     // Create a std::process::Command first so we can use pre_exec
@@ -49,12 +49,12 @@ pub fn new_smol_command(program: impl AsRef<OsStr>) -> smol::process::Command {
     }
 
     // Convert to async_process::Command via From trait
-    smol::process::Command::from(std_cmd)
+    async_process::Command::from(std_cmd)
 }
 
 #[cfg(all(not(target_os = "windows"), not(target_os = "macos")))]
-pub fn new_smol_command(program: impl AsRef<OsStr>) -> smol::process::Command {
-    smol::process::Command::new(program)
+pub fn new_async_command(program: impl AsRef<OsStr>) -> async_process::Command {
+    async_process::Command::new(program)
 }
 
 #[cfg(target_os = "macos")]

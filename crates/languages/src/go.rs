@@ -12,7 +12,6 @@ use language::{
 use lsp::{LanguageServerBinary, LanguageServerName};
 use regex::Regex;
 use serde_json::json;
-use smol::fs;
 use std::{
     borrow::Cow,
     ffi::{OsStr, OsString},
@@ -109,7 +108,7 @@ impl LspInstaller for GoLspAdapter {
         delegate: &dyn LspAdapterDelegate,
     ) -> Result<LanguageServerBinary> {
         let go = delegate.which("go".as_ref()).await.unwrap_or("go".into());
-        let go_version_output = command::new_smol_command(&go)
+        let go_version_output = command::new_async_command(&go)
             .args(["version"])
             .output()
             .await
@@ -118,7 +117,7 @@ impl LspInstaller for GoLspAdapter {
 
         if let Some(version) = version {
             let binary_path = container_dir.join(format!("gopls_{version}_go_{go_version}"));
-            if let Ok(metadata) = fs::metadata(&binary_path).await
+            if let Ok(metadata) = async_fs::metadata(&binary_path).await
                 && metadata.is_file()
             {
                 remove_matching(&container_dir, |entry| {
@@ -137,8 +136,8 @@ impl LspInstaller for GoLspAdapter {
         }
 
         let gobin_dir = container_dir.join("gobin");
-        fs::create_dir_all(&gobin_dir).await?;
-        let install_output = command::new_smol_command(go)
+        async_fs::create_dir_all(&gobin_dir).await?;
+        let install_output = command::new_async_command(go)
             .env("GO111MODULE", "on")
             .env("GOBIN", &gobin_dir)
             .args(["install", "golang.org/x/tools/gopls@latest"])
@@ -157,14 +156,14 @@ impl LspInstaller for GoLspAdapter {
         }
 
         let installed_binary_path = gobin_dir.join(BINARY);
-        let version_output = command::new_smol_command(&installed_binary_path)
+        let version_output = command::new_async_command(&installed_binary_path)
             .arg("version")
             .output()
             .await
             .context("failed to run installed gopls binary")?;
         let gopls_version = parse_version_output(&version_output)?;
         let binary_path = container_dir.join(format!("gopls_{gopls_version}_go_{go_version}"));
-        fs::rename(&installed_binary_path, &binary_path).await?;
+        async_fs::rename(&installed_binary_path, &binary_path).await?;
 
         Ok(LanguageServerBinary {
             path: binary_path.to_path_buf(),
@@ -381,7 +380,7 @@ fn parse_version_output(output: &Output) -> Result<&str> {
 async fn get_cached_server_binary(container_dir: &Path) -> Option<LanguageServerBinary> {
     maybe!(async {
         let mut last_binary_path = None;
-        let mut entries = fs::read_dir(container_dir).await?;
+        let mut entries = async_fs::read_dir(container_dir).await?;
         while let Some(entry) = entries.next().await {
             let entry = entry?;
             if entry.file_type().await?.is_file()

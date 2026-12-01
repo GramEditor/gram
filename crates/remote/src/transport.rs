@@ -6,13 +6,13 @@ use crate::{
     protocol::{MESSAGE_LEN_SIZE, message_len_from_buffer, read_message_with_len, write_message},
 };
 use anyhow::{Context as _, Result};
+use async_process::Child;
 use futures::{
     AsyncReadExt as _, FutureExt as _, StreamExt as _,
     channel::mpsc::{Sender, UnboundedReceiver, UnboundedSender},
 };
 use gpui::{AppContext as _, AsyncApp, Task};
 use rpc::proto::Envelope;
-use smol::process::Child;
 
 pub mod ssh;
 pub mod wsl;
@@ -163,8 +163,8 @@ async fn build_remote_server_from_source(
     delegate: &dyn crate::RemoteClientDelegate,
     cx: &mut AsyncApp,
 ) -> Result<Option<std::path::PathBuf>> {
-    use command::new_smol_command;
-    use smol::process::{Command, Stdio};
+    use async_process::{Command, Stdio};
+    use command::new_async_command;
     use std::env::VarError;
     use std::path::Path;
 
@@ -210,7 +210,7 @@ async fn build_remote_server_from_source(
         delegate.set_status(Some("Building remote server binary from source"), cx);
         log::info!("building remote server binary from source");
         run_cmd(
-            new_smol_command("cargo")
+            new_async_command("cargo")
                 .current_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."))
                 .args([
                     "build",
@@ -238,12 +238,12 @@ async fn build_remote_server_from_source(
             .context("rustup not found on $PATH, install rustup (see https://rustup.rs/)")?;
         delegate.set_status(Some("Adding rustup target for cross-compilation"), cx);
         log::info!("adding rustup target");
-        run_cmd(new_smol_command(rustup).args(["target", "add"]).arg(&triple)).await?;
+        run_cmd(new_async_command(rustup).args(["target", "add"]).arg(&triple)).await?;
 
         if which("cargo-zigbuild", cx).await?.is_none() {
             delegate.set_status(Some("Installing cargo-zigbuild for cross-compilation"), cx);
             log::info!("installing cargo-zigbuild");
-            run_cmd(new_smol_command("cargo").args(["install", "--locked", "cargo-zigbuild"])).await?;
+            run_cmd(new_async_command("cargo").args(["install", "--locked", "cargo-zigbuild"])).await?;
         }
 
         delegate.set_status(
@@ -252,7 +252,7 @@ async fn build_remote_server_from_source(
         );
         log::info!("building remote binary from source for {triple} with Zig");
         run_cmd(
-            new_smol_command("cargo")
+            new_async_command("cargo")
                 .args([
                     "zigbuild",
                     "--package",
@@ -276,7 +276,7 @@ async fn build_remote_server_from_source(
 
     #[cfg(not(target_os = "windows"))]
     {
-        run_cmd(new_smol_command("gzip").args(["-f", &bin_path.to_string_lossy()])).await?;
+        run_cmd(new_async_command("gzip").args(["-f", &bin_path.to_string_lossy()])).await?;
     }
 
     #[cfg(target_os = "windows")]
@@ -287,10 +287,10 @@ async fn build_remote_server_from_source(
             .await?
             .context("7z.exe not found on $PATH, install it (e.g. with `winget install -e --id 7zip.7zip`)")?;
         let gz_path = format!("target/remote_server/{}/debug/remote_server.gz", triple);
-        if smol::fs::metadata(&gz_path).await.is_ok() {
-            smol::fs::remove_file(&gz_path).await?;
+        if async_fs::metadata(&gz_path).await.is_ok() {
+            async_fs::remove_file(&gz_path).await?;
         }
-        run_cmd(new_smol_command(seven_zip).args(["a", "-tgzip", &gz_path, &bin_path.to_string_lossy()])).await?;
+        run_cmd(new_async_command(seven_zip).args(["a", "-tgzip", &gz_path, &bin_path.to_string_lossy()])).await?;
     }
 
     let mut archive_path = bin_path;

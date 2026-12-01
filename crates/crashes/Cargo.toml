@@ -12,6 +12,8 @@ path = "src/crashes.rs"
 test = false
 
 [dependencies]
+async-io.workspace = true
+async-process.workspace = true
 bitcode.workspace = true
 crash-handler.workspace = true
 extension_host.workspace = true
@@ -20,7 +22,6 @@ minidumper.workspace = true
 paths.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-smol.workspace = true
 system_specs.workspace = true
 zstd.workspace = true
 

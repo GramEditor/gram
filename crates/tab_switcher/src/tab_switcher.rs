@@ -370,7 +370,7 @@ impl TabSwitcherDelegate {
                     Some(StringMatchCandidate::new(ix, &tab_match.item.tab_content_text(0, cx)))
                 })
                 .collect::<Vec<_>>();
-            smol::block_on(fuzzy::match_strings(
+            async_io::block_on(fuzzy::match_strings(
                 &candidates,
                 &query,
                 true,

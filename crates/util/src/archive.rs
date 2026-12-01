@@ -27,7 +27,7 @@ pub async fn extract_zip<R: AsyncRead + Unpin>(destination: &Path, reader: R) ->
                 .parent()
                 .with_context(|| format!("no parent directory for {path:?}"))?;
             std::fs::create_dir_all(parent_dir).with_context(|| format!("creating parent directory {parent_dir:?}"))?;
-            let mut file = smol::fs::File::create(&path)
+            let mut file = async_fs::File::create(&path)
                 .await
                 .with_context(|| format!("creating file {path:?}"))?;
             futures::io::copy(entry_reader, &mut file)
@@ -77,7 +77,7 @@ pub async fn extract_seekable_zip<R: AsyncRead + AsyncSeek + Unpin>(destination:
                 .parent()
                 .with_context(|| format!("no parent directory for {path:?}"))?;
             std::fs::create_dir_all(parent_dir).with_context(|| format!("creating parent directory {parent_dir:?}"))?;
-            let mut file = smol::fs::File::create(&path)
+            let mut file = async_fs::File::create(&path)
                 .await
                 .with_context(|| format!("creating file {path:?}"))?;
             let mut entry_reader = reader
@@ -107,15 +107,15 @@ pub async fn extract_seekable_zip<R: AsyncRead + AsyncSeek + Unpin>(destination:
 mod tests {
     use async_zip::ZipEntryBuilder;
     use async_zip::base::write::ZipFileWriter;
+    use futures::io::Cursor;
     use futures::{AsyncSeek, AsyncWriteExt};
-    use smol::io::Cursor;
     use tempfile::TempDir;
 
     use super::*;
 
     #[allow(unused_variables)]
     async fn compress_zip(src_dir: &Path, dst: &Path, keep_file_permissions: bool) -> Result<()> {
-        let mut out = smol::fs::File::create(dst).await?;
+        let mut out = async_fs::File::create(dst).await?;
         let mut writer = ZipFileWriter::new(&mut out);
 
         for entry in walkdir::WalkDir::new(src_dir) {
@@ -127,7 +127,7 @@ mod tests {
             }
 
             let relative_path = path.strip_prefix(src_dir)?;
-            let data = smol::fs::read(&path).await?;
+            let data = async_fs::read(&path).await?;
 
             let filename = relative_path.display().to_string();
 
@@ -176,7 +176,7 @@ mod tests {
     }
 
     async fn read_archive(path: &Path) -> impl AsyncRead + AsyncSeek + Unpin {
-        let data = smol::fs::read(&path).await.unwrap();
+        let data = async_fs::read(&path).await.unwrap();
         Cursor::new(data)
     }
 
@@ -185,7 +185,7 @@ mod tests {
         let test_dir = make_test_data();
         let zip_file = test_dir.path().join("test.zip");
 
-        smol::block_on(async {
+        async_io::block_on(async {
             compress_zip(test_dir.path(), &zip_file, true).await.unwrap();
             let reader = read_archive(&zip_file).await;
 
@@ -205,7 +205,7 @@ mod tests {
     fn test_extract_zip_preserves_executable_permissions() {
         use std::os::unix::fs::PermissionsExt;
 
-        smol::block_on(async {
+        async_io::block_on(async {
             let test_dir = tempfile::tempdir().unwrap();
             let executable_path = test_dir.path().join("my_script");
 
@@ -237,7 +237,7 @@ mod tests {
     fn test_extract_zip_sets_default_permissions() {
         use std::os::unix::fs::PermissionsExt;
 
-        smol::block_on(async {
+        async_io::block_on(async {
             let test_dir = tempfile::tempdir().unwrap();
             let file_path = test_dir.path().join("my_script");
 

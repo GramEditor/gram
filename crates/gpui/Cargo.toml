@@ -91,6 +91,8 @@ path = "examples/mouse_pressure.rs"
 
 [dependencies]
 anyhow.workspace = true
+async-channel.workspace = true
+async-io.workspace = true
 async-task.workspace = true
 backtrace = { workspace = true, optional = true }
 bitflags = { workspace = true, optional = true }
@@ -102,6 +104,7 @@ derive_more.workspace = true
 encoding_rs.workspace = true
 etagere.workspace = true
 futures.workspace = true
+futures-lite.workspace = true
 gpui_macros.workspace = true
 http_client.workspace = true
 image.workspace = true
@@ -125,7 +128,6 @@ serde.workspace = true
 serde_json.workspace = true
 slotmap.workspace = true
 smallvec.workspace = true
-smol.workspace = true
 spin.workspace = true
 stacksafe.workspace = true
 strum.workspace = true

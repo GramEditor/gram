@@ -1,8 +1,9 @@
 use crate::helpers::{find_cached_server_binary, verify_metadata, write_metadata};
 use anyhow::{Context as _, Result, anyhow, ensure};
+use async_lock::OnceCell;
 use async_trait::async_trait;
 use collections::HashMap;
-use command::new_smol_command;
+use command::new_async_command;
 use futures::{AsyncBufReadExt, StreamExt as _, lock::OwnedMutexGuard};
 use gpui::{App, AsyncApp, SharedString, Task};
 use http_client::{
@@ -29,7 +30,6 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use settings::Settings;
 use shell::ShellKind;
-use smol::lock::OnceCell;
 use std::{
     borrow::Cow,
     cmp::{Ordering, Reverse},
@@ -962,7 +962,10 @@ fn env_priority(kind: Option<PythonEnvironmentKind>) -> usize {
 async fn get_worktree_venv_declaration(worktree_root: &Path) -> Option<String> {
     let file = async_fs::File::open(worktree_root.join(".venv")).await.ok()?;
     let mut venv_name = String::new();
-    smol::io::BufReader::new(file).read_line(&mut venv_name).await.ok()?;
+    futures_lite::io::BufReader::new(file)
+        .read_line(&mut venv_name)
+        .await
+        .ok()?;
     Some(venv_name.trim().to_string())
 }
 
@@ -1433,7 +1436,7 @@ impl PyLspAdapter {
         let mut path = PathBuf::from(work_dir.as_ref());
         path.push("pylsp-venv");
         if !path.exists() {
-            command::new_smol_command(python_path)
+            command::new_async_command(python_path)
                 .arg("-m")
                 .arg("venv")
                 .arg("pylsp-venv")
@@ -1454,7 +1457,12 @@ impl PyLspAdapter {
             // Try to detect situations where `python3` exists but is not a real Python interpreter.
             // Notably, on fresh Windows installs, `python3` is a shim that opens the Microsoft Store app
             // when run with no arguments, and just fails otherwise.
-            let Some(output) = new_smol_command(&path).args(["-c", "print(1 + 2)"]).output().await.ok() else {
+            let Some(output) = new_async_command(&path)
+                .args(["-c", "print(1 + 2)"])
+                .output()
+                .await
+                .ok()
+            else {
                 continue;
             };
             if output.stdout.trim_ascii() != b"3" {
@@ -1644,7 +1652,7 @@ impl LspInstaller for PyLspAdapter {
         let venv = self.base_venv(delegate).await.map_err(|e| anyhow!(e))?;
         let pip_path = venv.join(BINARY_DIR).join("pip3");
         ensure!(
-            command::new_smol_command(pip_path.as_path())
+            command::new_async_command(pip_path.as_path())
                 .arg("install")
                 .arg("python-lsp-server[all]")
                 .arg("--upgrade")
@@ -1655,7 +1663,7 @@ impl LspInstaller for PyLspAdapter {
             "python-lsp-server[all] installation failed"
         );
         ensure!(
-            command::new_smol_command(pip_path)
+            command::new_async_command(pip_path)
                 .arg("install")
                 .arg("pylsp-mypy")
                 .arg("--upgrade")
@@ -2174,7 +2182,7 @@ impl LspAdapter for RuffLspAdapter {
             .0
             .ok()?;
 
-        let mut command = command::new_smol_command(&binary.path);
+        let mut command = command::new_async_command(&binary.path);
         command
             .args(["config", "--output-format", "json"])
             .stdout(Stdio::piped())

@@ -1,5 +1,6 @@
 use anyhow::{Context as _, Result, anyhow};
 use async_compression::futures::bufread::GzipDecoder;
+use async_fs::File;
 use async_tar::Archive;
 use async_trait::async_trait;
 use collections::HashMap;
@@ -14,7 +15,6 @@ use paths::rel_path::RelPath;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use settings::WorktreeId;
-use smol::fs::File;
 use std::{
     borrow::Borrow,
     ffi::OsStr,

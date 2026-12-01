@@ -326,7 +326,7 @@ mod test {
                                 PRAGMA case_sensitive_like=TRUE;
                             "});
 
-                let _ = smol::block_on(builder.build()).unwrap().deref();
+                let _ = async_io::block_on(builder.build()).unwrap().deref();
             }));
         }
 

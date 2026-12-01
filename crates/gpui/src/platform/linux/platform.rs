@@ -15,7 +15,7 @@ use std::{
 
 use anyhow::{Context as _, anyhow};
 use calloop::{LoopSignal, channel::Channel};
-use command::{new_smol_command, new_std_command};
+use command::{new_async_command, new_std_command};
 use futures::channel::oneshot;
 use util::ResultExt as _;
 #[cfg(any(feature = "wayland", feature = "x11"))]
@@ -441,7 +441,7 @@ impl<P: LinuxClient + 'static> Platform for P {
         let path = path.to_owned();
         self.background_executor()
             .spawn(async move {
-                let _ = new_smol_command("xdg-open")
+                let _ = new_async_command("xdg-open")
                     .arg(path)
                     .spawn()
                     .context("invoking xdg-open")
@@ -565,7 +565,7 @@ pub(super) fn open_uri_internal(executor: BackgroundExecutor, uri: &str, activat
                         command.env("XDG_ACTIVATION_TOKEN", token);
                     }
                     let program = format!("{:?}", command.get_program());
-                    match smol::process::Command::from(command).spawn() {
+                    match async_process::Command::from(command).spawn() {
                         Ok(mut cmd) => {
                             cmd.status().await.log_err();
                             return;

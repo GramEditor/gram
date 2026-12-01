@@ -97,7 +97,7 @@ impl DapLocator for OdinLocator {
         let builder = ShellBuilder::new(&build_config.shell, cfg!(windows)).non_interactive();
         let (program, args) = builder.build(Some("odin".into()), &build_config.args);
 
-        let mut child = command::new_smol_command(program)
+        let mut child = command::new_async_command(program)
             .args(args)
             .envs(build_config.env.iter().map(|(k, v)| (k.clone(), v.clone())))
             .current_dir(&cwd)

@@ -1089,7 +1089,7 @@ impl LanguageRegistry {
             return;
         };
 
-        smol::fs::remove_dir_all(dir)
+        async_fs::remove_dir_all(dir)
             .await
             .context("server container removal")
             .log_err();

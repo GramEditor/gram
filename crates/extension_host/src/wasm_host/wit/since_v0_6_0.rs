@@ -779,7 +779,7 @@ impl process::Host for WasmState {
         maybe!(async {
             self.capability_granter.grant_exec(&command.command, &command.args)?;
 
-            let output = command::new_smol_command(command.command.as_str())
+            let output = command::new_async_command(command.command.as_str())
                 .args(&command.args)
                 .envs(command.env)
                 .output()

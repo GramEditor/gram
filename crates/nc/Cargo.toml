@@ -13,9 +13,10 @@ test = false
 
 [dependencies]
 anyhow.workspace = true
+async-io.workspace = true
+blocking.workspace = true
 futures.workspace = true
 net.workspace = true
-smol.workspace = true
 
 [lints]
 workspace = true

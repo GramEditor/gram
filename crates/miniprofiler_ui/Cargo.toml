@@ -13,10 +13,10 @@ test = false
 
 [dependencies]
 app_actions.workspace = true
+async-fs.workspace = true
 gpui.workspace = true
 serde_json.workspace = true
 settings.workspace = true
-smol.workspace = true
 util.workspace = true
 workspace.workspace = true
 

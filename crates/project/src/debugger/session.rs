@@ -15,6 +15,7 @@ use crate::debugger::{
     memory::{self, Memory, MemoryIterator, MemoryPageBuilder, PageAddress},
 };
 use anyhow::{Context as _, Result, anyhow, bail};
+use async_net::{TcpListener, TcpStream};
 use base64::Engine;
 use collections::{HashMap, HashSet, IndexMap};
 use dap::{
@@ -46,7 +47,6 @@ use remote::RemoteClient;
 use rpc::ErrorExt;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use smol::net::{TcpListener, TcpStream};
 use std::{
     any::{Any, TypeId},
     collections::{BTreeMap, VecDeque, hash_map::Entry},
@@ -2545,7 +2545,7 @@ impl Session {
 
                 let child = remote_client.update(cx, |client, _| {
                     let command = client.build_forward_ports_command(port_forwards)?;
-                    let child = command::new_smol_command(command.program)
+                    let child = command::new_async_command(command.program)
                         .args(command.args)
                         .envs(command.env)
                         .spawn()
@@ -2714,7 +2714,7 @@ struct KillCompanionBrowserParams {
     launch_id: u64,
 }
 
-async fn spawn_companion(node_runtime: NodeRuntime, cx: &mut AsyncApp) -> Result<(u16, smol::process::Child)> {
+async fn spawn_companion(node_runtime: NodeRuntime, cx: &mut AsyncApp) -> Result<(u16, async_process::Child)> {
     let binary_path = node_runtime.binary_path().await.context("getting node path")?;
     let path = cx
         .spawn(async move |cx| get_or_install_companion(node_runtime, cx).await)
@@ -2730,7 +2730,7 @@ async fn spawn_companion(node_runtime: NodeRuntime, cx: &mut AsyncApp) -> Result
 
     let dir = paths::locations::data_dir().join("js_debug_companion_state");
 
-    let child = command::new_smol_command(binary_path)
+    let child = command::new_async_command(binary_path)
         .arg(path)
         .args([
             format!("--listen=127.0.0.1:{port}"),
@@ -2758,7 +2758,7 @@ async fn get_or_install_companion(node: NodeRuntime, cx: &mut AsyncApp) -> Resul
             .await
             .context("getting installed companion version")?
             .context("companion was not installed")?;
-        smol::fs::rename(temp_dir.path(), dir.join(&version))
+        async_fs::rename(temp_dir.path(), dir.join(&version))
             .await
             .context("moving companion package into place")?;
         Ok(dir.join(version))
@@ -2770,11 +2770,11 @@ async fn get_or_install_companion(node: NodeRuntime, cx: &mut AsyncApp) -> Resul
             let dir = dir.clone();
             let node = node.clone();
             async move {
-                smol::fs::create_dir_all(&dir)
+                async_fs::create_dir_all(&dir)
                     .await
                     .context("creating companion installation directory")?;
 
-                let mut children = smol::fs::read_dir(&dir)
+                let mut children = async_fs::read_dir(&dir)
                     .await
                     .context("reading companion installation directory")?
                     .try_collect::<Vec<_>>()

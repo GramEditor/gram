@@ -32,6 +32,7 @@ use gpui::{
     TextStyle,
 };
 
+use futures_lite::future::yield_now;
 use lsp::{LanguageServerId, NumberOrString};
 use parking_lot::Mutex;
 use paths::{PathStyle, rel_path::RelPath};
@@ -41,7 +42,6 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use settings::WorktreeId;
 use smallvec::SmallVec;
-use smol::future::yield_now;
 use std::{
     any::Any,
     borrow::Cow,

@@ -71,10 +71,10 @@ path = "src/gram-main.rs"
 [dependencies]
 activity_indicator.workspace = true
 anyhow.workspace = true
-
 app_actions.workspace = true
 askpass.workspace = true
 assets.workspace = true
+async-io.workspace = true
 bitcode.workspace = true
 breadcrumbs.workspace = true
 chrono.workspace = true
@@ -101,6 +101,7 @@ extensions_ui.workspace = true
 file_finder.workspace = true
 fs.workspace = true
 futures.workspace = true
+futures-lite.workspace = true
 git.workspace = true
 git_graph.workspace = true
 git_hosting_providers.workspace = true
@@ -156,7 +157,6 @@ settings_profile_selector.workspace = true
 settings_ui.workspace = true
 shell.workspace = true
 shellexpand.workspace = true
-smol.workspace = true
 snippet_provider.workspace = true
 snippets_ui.workspace = true
 svg_preview.workspace = true

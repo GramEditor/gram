@@ -5,19 +5,17 @@ use crate::{
     worktree_store::WorktreeStore,
 };
 use anyhow::Context;
+use async_channel::{Receiver, Sender, bounded, unbounded};
 use collections::HashSet;
 use fs::Fs;
 use futures::{SinkExt, StreamExt, select_biased, stream::FuturesOrdered};
+use futures_lite::future::FutureExt;
 use gpui::{App, AppContext, AsyncApp, Entity, Task};
 use language::{Buffer, LanguageBufferSnapshot};
 use parking_lot::Mutex;
 use paths::{compare_rel_paths, rel_path::RelPath};
 use postage::oneshot;
 use rpc::{AnyProtoClient, proto};
-use smol::{
-    channel::{Receiver, Sender, bounded, unbounded},
-    future::FutureExt,
-};
 use std::{
     cell::LazyCell,
     collections::BTreeSet,

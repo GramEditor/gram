@@ -11,7 +11,11 @@ doctest = false
 path = "src/net.rs"
 
 [dependencies]
-smol.workspace = true
+async-executor.workspace = true
+async-io.workspace = true
+async-net.workspace = true
+async-process.workspace = true
+futures.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true

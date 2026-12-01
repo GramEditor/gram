@@ -1,5 +1,6 @@
 use anyhow::{Context as _, Result};
 use async_trait::async_trait;
+use futures_lite::stream::StreamExt;
 use gpui::AsyncApp;
 use http_client::{
     github::{AssetKind, GitHubLspBinaryVersion, build_asset_url},
@@ -13,7 +14,6 @@ use project::{Fs, lsp_store::language_server_settings_for};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use settings::SettingsLocation;
-use smol::{fs, stream::StreamExt};
 use std::{
     ffi::OsString,
     path::{Path, PathBuf},
@@ -120,7 +120,7 @@ impl LspInstaller for EsLintLspAdapter {
         let destination_path = Self::build_destination_path(&container_dir);
         let server_path = destination_path.join(Self::SERVER_PATH);
 
-        if fs::metadata(&server_path).await.is_err() {
+        if async_fs::metadata(&server_path).await.is_err() {
             remove_matching(&container_dir, |_| true).await;
 
             download_server_binary(
@@ -132,10 +132,10 @@ impl LspInstaller for EsLintLspAdapter {
             )
             .await?;
 
-            let mut dir = fs::read_dir(&destination_path).await?;
+            let mut dir = async_fs::read_dir(&destination_path).await?;
             let first = dir.next().await.context("missing first file")??;
             let repo_root = destination_path.join("vscode-eslint");
-            fs::rename(first.path(), &repo_root).await?;
+            async_fs::rename(first.path(), &repo_root).await?;
 
             #[cfg(target_os = "windows")]
             {

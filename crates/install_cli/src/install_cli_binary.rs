@@ -22,20 +22,20 @@ async fn install_script(cx: &AsyncApp) -> Result<PathBuf> {
     let bin_dir_path = link_path.parent().unwrap();
 
     // Don't re-create symlink if it points to the same CLI binary.
-    if smol::fs::read_link(link_path).await.ok().as_ref() == Some(&cli_path) {
+    if async_fs::read_link(link_path).await.ok().as_ref() == Some(&cli_path) {
         return Ok(link_path.into());
     }
 
     // If the symlink is not there or is outdated, first try replacing it
     // without escalating.
-    smol::fs::remove_file(link_path).await.log_err();
-    if smol::fs::unix::symlink(&cli_path, link_path).await.log_err().is_some() {
+    async_fs::remove_file(link_path).await.log_err();
+    if async_fs::unix::symlink(&cli_path, link_path).await.log_err().is_some() {
         return Ok(link_path.into());
     }
 
     // The symlink could not be created, so use osascript with admin privileges
     // to create it.
-    let status = smol::process::Command::new("/usr/bin/osascript")
+    let status = async_process::Command::new("/usr/bin/osascript")
         .args([
             "-e",
             &format!(
@@ -48,8 +48,8 @@ async fn install_script(cx: &AsyncApp) -> Result<PathBuf> {
                 link_path.to_string_lossy(),
             ),
         ])
-        .stdout(smol::process::Stdio::inherit())
-        .stderr(smol::process::Stdio::inherit())
+        .stdout(async_process::Stdio::inherit())
+        .stderr(async_process::Stdio::inherit())
         .output()
         .await?
         .status;

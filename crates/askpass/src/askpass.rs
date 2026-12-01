@@ -2,8 +2,8 @@ mod encrypted_password;
 
 pub use encrypted_password::{EncryptedPassword, IKnowWhatIAmDoingAndIHaveReadTheDocs};
 
-use net::async_net::UnixListener;
-use smol::lock::Mutex;
+use async_lock::Mutex;
+use net::async_net_utils::UnixListener;
 use util::fs::make_file_executable;
 
 use std::ffi::OsStr;
@@ -19,7 +19,6 @@ use futures::{
 };
 use gpui::{AsyncApp, BackgroundExecutor, Task};
 use shell::ShellKind;
-use smol::fs;
 use util::{ResultExt as _, debug_panic, maybe};
 
 /// Path to the program used for askpass
@@ -153,7 +152,7 @@ impl AskPassSession {
                 AskPassResult::CancelledByUser
             }
 
-            _ = futures::FutureExt::fuse(smol::Timer::after(connection_timeout)) => {
+            _ = futures::FutureExt::fuse(async_io::Timer::after(connection_timeout)) => {
                 AskPassResult::Timedout
             }
         }
@@ -233,7 +232,7 @@ impl PasswordProxy {
             .log_err();
         });
 
-        fs::write(&askpass_script_path, askpass_script)
+        async_fs::write(&askpass_script_path, askpass_script)
             .await
             .with_context(|| format!("creating askpass script at {askpass_script_path:?}"))?;
         make_file_executable(&askpass_script_path)

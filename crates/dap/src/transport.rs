@@ -1,4 +1,6 @@
 use anyhow::{Context as _, Result, anyhow, bail};
+use async_channel::{Receiver, Sender, unbounded};
+use async_net::{TcpListener, TcpStream};
 #[cfg(any(test, feature = "test-support"))]
 use async_pipe::{PipeReader, PipeWriter};
 use dap_types::{
@@ -6,16 +8,12 @@ use dap_types::{
     messages::{Message, Response},
 };
 use futures::{AsyncRead, AsyncReadExt as _, AsyncWrite, FutureExt as _, channel::oneshot, select};
+use futures_lite::io::{AsyncBufReadExt as _, AsyncWriteExt, BufReader};
 use gpui::{AppContext as _, AsyncApp, BackgroundExecutor, Task};
 use parking_lot::Mutex;
 use proto::ErrorExt;
 use settings::Settings as _;
 use smallvec::SmallVec;
-use smol::{
-    channel::{Receiver, Sender, unbounded},
-    io::{AsyncBufReadExt as _, AsyncWriteExt, BufReader},
-    net::{TcpListener, TcpStream},
-};
 use std::{
     collections::HashMap,
     net::{Ipv4Addr, SocketAddrV4},
@@ -146,7 +144,7 @@ pub(crate) struct TransportDelegate {
     log_handlers: LogHandlers,
     pub(crate) pending_requests: Arc<Mutex<PendingRequests>>,
     pub(crate) transport: Mutex<Box<dyn Transport>>,
-    pub(crate) server_tx: smol::lock::Mutex<Option<Sender<Message>>>,
+    pub(crate) server_tx: async_lock::Mutex<Option<Sender<Message>>>,
     tasks: Mutex<Vec<Task<()>>>,
 }
 
@@ -783,7 +781,7 @@ impl FakeTransport {
         use serde_json::json;
 
         let mut reader = BufReader::new(stdin_reader);
-        let stdout_writer = Arc::new(smol::lock::Mutex::new(stdout_writer));
+        let stdout_writer = Arc::new(async_lock::Mutex::new(stdout_writer));
         let mut buffer = String::new();
 
         loop {
@@ -959,11 +957,11 @@ impl Transport for FakeTransport {
 }
 
 struct Child {
-    process: smol::process::Child,
+    process: async_process::Child,
 }
 
 impl std::ops::Deref for Child {
-    type Target = smol::process::Child;
+    type Target = async_process::Child;
 
     fn deref(&self) -> &Self::Target {
         &self.process
@@ -977,14 +975,14 @@ impl std::ops::DerefMut for Child {
 }
 
 impl Child {
-    fn into_inner(self) -> smol::process::Child {
+    fn into_inner(self) -> async_process::Child {
         self.process
     }
 
     #[cfg(not(windows))]
     fn spawn(mut command: std::process::Command, stdin: Stdio) -> Result<Self> {
         shell::set_pre_exec_to_start_new_session(&mut command);
-        let mut command = smol::process::Command::from(command);
+        let mut command = async_process::Command::from(command);
         let process = command
             .stdin(stdin)
             .stdout(Stdio::piped())
@@ -998,7 +996,7 @@ impl Child {
     fn spawn(command: std::process::Command, stdin: Stdio) -> Result<Self> {
         // TODO(windows): create a job object and add the child process handle to it,
         // see https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects
-        let mut command = smol::process::Command::from(command);
+        let mut command = async_process::Command::from(command);
         let process = command
             .stdin(stdin)
             .stdout(Stdio::piped())

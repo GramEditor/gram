@@ -1267,7 +1267,7 @@ impl ChannelClient {
     }
 
     async fn resync(&self, timeout: Duration) -> Result<()> {
-        smol::future::or(
+        futures_lite::future::or(
             async {
                 self.request_internal(proto::FlushBufferedMessages {}, false).await?;
 
@@ -1277,7 +1277,7 @@ impl ChannelClient {
                 Ok(())
             },
             async {
-                smol::Timer::after(timeout).await;
+                async_io::Timer::after(timeout).await;
                 anyhow::bail!("Timed out resyncing remote client")
             },
         )
@@ -1285,13 +1285,13 @@ impl ChannelClient {
     }
 
     async fn ping(&self, timeout: Duration) -> Result<()> {
-        smol::future::or(
+        futures_lite::future::or(
             async {
                 self.request(proto::Ping {}).await?;
                 Ok(())
             },
             async {
-                smol::Timer::after(timeout).await;
+                async_io::Timer::after(timeout).await;
                 anyhow::bail!("Timed out pinging remote client")
             },
         )

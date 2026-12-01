@@ -13,6 +13,7 @@ path = "src/terminal_view.rs"
 [dependencies]
 anyhow.workspace = true
 app_actions.workspace = true
+async-io.workspace = true
 async-recursion.workspace = true
 breadcrumbs.workspace = true
 collections.workspace = true

@@ -43,7 +43,7 @@ use std::{
 use anyhow::{Context, Result};
 use async_trait::async_trait;
 use collections::{HashMap, HashSet, IndexSet};
-use futures::{Future, future::LocalBoxFuture, lock::OwnedMutexGuard};
+use futures::{Future, FutureExt as _, future::LocalBoxFuture, lock::OwnedMutexGuard};
 use gpui::{App, AsyncApp, Entity, SharedString};
 use http_client::HttpClient;
 use lsp::{CodeActionKind, InitializeParams, LanguageServerBinary, LanguageServerBinaryOptions, Uri};
@@ -54,7 +54,6 @@ use schemars::{JsonSchema, SchemaGenerator, json_schema};
 use serde::{Deserialize, Deserializer, Serialize, Serializer, de};
 use serde_json::Value;
 use settings::WorktreeId;
-use smol::future::FutureExt;
 use theme::SyntaxTheme;
 use tree_sitter::{self, Query, QueryCursor, WasmStore, wasmtime};
 use util::serde::default_true;

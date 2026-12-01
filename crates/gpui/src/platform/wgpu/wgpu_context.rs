@@ -65,7 +65,7 @@ impl WgpuContext {
             }
         };
 
-        let adapter = smol::block_on(Self::select_adapter(&instance, device_id_filter))?;
+        let adapter = async_io::block_on(Self::select_adapter(&instance, device_id_filter))?;
 
         log::info!(
             "Selected GPU adapter: {:?} ({:?})",
@@ -89,7 +89,7 @@ impl WgpuContext {
             .using_resolution(adapter.limits())
             .using_alignment(adapter.limits());
 
-        let (device, queue) = smol::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
+        let (device, queue) = async_io::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
             label: Some("gpui_device"),
             required_features,
             required_limits,

@@ -1,9 +1,10 @@
 use anyhow::Result;
+use async_channel::Sender;
+use async_io::Timer;
 use gpui::BackgroundExecutor;
 use notify::{EventKind, EventKindMask, Watcher as _};
 use parking_lot::Mutex;
 use paths::sanitized_path::SanitizedPath;
-use smol::{Timer, channel::Sender};
 use std::{
     collections::{BTreeMap, HashMap},
     ops::DerefMut,
@@ -94,7 +95,7 @@ impl PendingWatcherImpl {
             return;
         }
 
-        let (tx, rx) = smol::channel::bounded(1);
+        let (tx, rx) = async_channel::bounded(1);
         pending_paths.insert(path.clone(), tx);
         drop(pending_paths);
 

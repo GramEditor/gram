@@ -8,6 +8,7 @@ use crate::{
 use editor::Editor;
 use file_finder::OpenPathDelegate;
 use futures::{FutureExt, channel::oneshot, future::Shared, select};
+use futures_lite::stream::StreamExt as _;
 use gpui::{
     AnyElement, App, ClickEvent, ClipboardItem, Context, DismissEvent, Entity, EventEmitter, FocusHandle, Focusable,
     PromptLevel, ScrollHandle, Subscription, Task, WeakEntity, Window, canvas,
@@ -23,7 +24,6 @@ use remote::{
 use settings::{
     RemoteSettingsContent, Settings as _, SettingsStore, SshProject, update_settings_file, watch_config_file,
 };
-use smol::stream::StreamExt as _;
 use std::{
     borrow::Cow,
     collections::BTreeSet,

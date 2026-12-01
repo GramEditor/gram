@@ -41,6 +41,7 @@ use crate::{
     yarn::YarnPathStore,
 };
 use anyhow::{Context as _, Result, anyhow};
+use async_channel::Sender;
 use async_trait::async_trait;
 use clock::Global;
 use collections::{BTreeMap, BTreeSet, HashMap, HashSet, btree_map};
@@ -94,7 +95,6 @@ use serde::Serialize;
 use serde_json::Value;
 use settings::{Settings, SettingsLocation, SettingsStore};
 use sha2::{Digest, Sha256};
-use smol::channel::Sender;
 use snippet::Snippet;
 use std::{
     any::TypeId,
@@ -947,7 +947,7 @@ impl LocalLspStore {
                     async move {
                         let actions = params.actions.unwrap_or_default();
                         let message = params.message.clone();
-                        let (tx, rx) = smol::channel::bounded(1);
+                        let (tx, rx) = async_channel::bounded(1);
                         let request = LanguageServerPromptRequest {
                             level: match params.typ {
                                 lsp::MessageType::ERROR => PromptLevel::Critical,
@@ -992,7 +992,7 @@ impl LocalLspStore {
                     let name = name.to_string();
                     let mut cx = cx.clone();
 
-                    let (tx, _) = smol::channel::bounded(1);
+                    let (tx, _) = async_channel::bounded(1);
                     let request = LanguageServerPromptRequest {
                         level: match params.typ {
                             lsp::MessageType::ERROR => PromptLevel::Critical,
@@ -2021,7 +2021,7 @@ impl LocalLspStore {
             Some(worktree_path)
         })?;
 
-        let mut child = command::new_smol_command(command);
+        let mut child = command::new_async_command(command);
 
         if let Some(buffer_env) = buffer.env.as_ref() {
             child.envs(buffer_env);
@@ -2042,9 +2042,9 @@ impl LocalLspStore {
         }
 
         let mut child = child
-            .stdin(smol::process::Stdio::piped())
-            .stdout(smol::process::Stdio::piped())
-            .stderr(smol::process::Stdio::piped())
+            .stdin(async_process::Stdio::piped())
+            .stdout(async_process::Stdio::piped())
+            .stderr(async_process::Stdio::piped())
             .spawn()?;
 
         let stdin = child.stdin.as_mut().context("failed to acquire stdin")?;
@@ -12871,7 +12871,7 @@ impl LspAdapterDelegate for LocalLspAdapterDelegate {
         };
 
         let env = self.shell_env().await;
-        let output = command::new_smol_command(&npm)
+        let output = command::new_async_command(&npm)
             .args(["root", "-g"])
             .envs(env)
             .current_dir(local_package_directory)
@@ -12903,7 +12903,7 @@ impl LspAdapterDelegate for LocalLspAdapterDelegate {
         if self.fs.is_file(&working_dir).await {
             working_dir.pop();
         }
-        let output = command::new_smol_command(&command.path)
+        let output = command::new_async_command(&command.path)
             .args(command.arguments)
             .envs(command.env.clone().unwrap_or_default())
             .current_dir(working_dir)
@@ -12936,7 +12936,7 @@ impl LspAdapterDelegate for LocalLspAdapterDelegate {
         let dir = self.language_registry.language_server_download_dir(name)?;
 
         if !dir.exists() {
-            smol::fs::create_dir_all(&dir)
+            async_fs::create_dir_all(&dir)
                 .await
                 .context("failed to create container directory")
                 .log_err()?;

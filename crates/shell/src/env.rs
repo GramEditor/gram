@@ -141,7 +141,7 @@ async fn spawn_and_read_fd(
         child_fd,
     }])?;
 
-    let process = smol::process::Command::from(command)
+    let process = async_process::Command::from(command)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -164,7 +164,7 @@ async fn capture_windows(
     let shell_kind = ShellKind::new(shell_path, true);
     let binary_path = super::get_shell_safe_binary_path(shell_kind)?;
 
-    let mut cmd = command::new_smol_command(shell_path);
+    let mut cmd = command::new_async_command(shell_path);
     cmd.args(args);
     let cmd = match shell_kind {
         ShellKind::Csh | ShellKind::Tcsh | ShellKind::Rc | ShellKind::Fish | ShellKind::Xonsh | ShellKind::Posix => cmd

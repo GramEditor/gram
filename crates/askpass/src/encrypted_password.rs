@@ -8,7 +8,7 @@
 //!    All use cases that do need such functionality (of which we have two right now) are implemented within this module.
 //!
 //! Note that this is not bulletproof.
-//! 1. [ProcessExt] is implemented for [smol::process::Command], which is a builder for smol processes.
+//! 1. [ProcessExt] is implemented for [async_process::Command], which is a builder for smol processes.
 //!    Before the process itself is spawned the contents of [EncryptedPassword] are unencrypted in env var storage of said builder.
 //! 2. We're also sending plaintext passwords over RPC with [proto::AskPassResponse]. Go figure how great that is.
 //!

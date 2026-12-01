@@ -308,7 +308,7 @@ async fn load_directory_shell_environment(
         return Ok(HashMap::default());
     }
 
-    let meta = smol::fs::metadata(&abs_path).await.with_context(|| {
+    let meta = async_fs::metadata(&abs_path).await.with_context(|| {
         tx.unbounded_send(format!("Failed to open {}", abs_path.display())).ok();
         format!("stat {abs_path:?}")
     })?;
@@ -380,7 +380,7 @@ async fn load_direnv_environment(
     };
 
     let args = &["export", "json"];
-    let direnv_output = command::new_smol_command(&direnv_path)
+    let direnv_output = command::new_async_command(&direnv_path)
         .args(args)
         .envs(env)
         .env("TERM", "dumb")

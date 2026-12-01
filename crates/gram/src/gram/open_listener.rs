@@ -290,7 +290,7 @@ fn connect_to_cli(server_name: &str) -> Result<(mpsc::Receiver<CliRequest>, IpcS
     let (mut async_request_tx, async_request_rx) = futures::channel::mpsc::channel::<CliRequest>(16);
     thread::spawn(move || {
         while let Ok(cli_request) = request_rx.recv() {
-            if smol::block_on(async_request_tx.send(cli_request)).is_err() {
+            if async_io::block_on(async_request_tx.send(cli_request)).is_err() {
                 break;
             }
         }

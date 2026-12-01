@@ -484,7 +484,7 @@ impl TestAppContext {
         let mut notifications = self.notifications(entity);
 
         use futures::FutureExt as _;
-        use smol::future::FutureExt as _;
+        use futures_lite::future::FutureExt as _;
 
         async {
             loop {

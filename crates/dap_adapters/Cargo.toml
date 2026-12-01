@@ -12,6 +12,8 @@ path = "src/dap_adapters.rs"
 
 [dependencies]
 anyhow.workspace = true
+async-fs.workspace = true
+async-lock.workspace = true
 async-trait.workspace = true
 collections.workspace = true
 command.workspace = true
@@ -19,6 +21,7 @@ dap.workspace = true
 dotenvy.workspace = true
 fs.workspace = true
 futures.workspace = true
+futures-lite.workspace = true
 gpui.workspace = true
 http_client.workspace = true
 language.workspace = true
@@ -26,7 +29,6 @@ log.workspace = true
 paths.workspace = true
 serde_json.workspace = true
 shell.workspace = true
-smol.workspace = true
 task.workspace = true
 util.workspace = true
 

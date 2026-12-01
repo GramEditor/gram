@@ -1503,9 +1503,9 @@ pub mod tests {
     use language::{Buffer, Diagnostic, DiagnosticEntry, DiagnosticSet, Language, LanguageConfig, LanguageMatcher};
     use lsp::LanguageServerId;
 
+    use futures_lite::stream::StreamExt;
     use rand::prelude::*;
     use settings::{SettingsContent, SettingsStore};
-    use smol::stream::StreamExt;
     use std::{env, sync::Arc};
     use text::PointUtf16;
     use theme::{LoadThemes, SyntaxTheme};

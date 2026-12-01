@@ -8,7 +8,7 @@ use crate::{
 };
 use anyhow::{Context, anyhow};
 use block2::RcBlock;
-use command::{new_smol_command, new_std_command};
+use command::{new_async_command, new_std_command};
 use dispatch2::DispatchQueue;
 use futures::channel::oneshot;
 use itertools::Itertools;
@@ -938,7 +938,7 @@ impl Platform for MacPlatform {
             .lock()
             .background_executor
             .spawn(async move {
-                if let Some(mut child) = new_smol_command("open")
+                if let Some(mut child) = new_async_command("open")
                     .arg(path)
                     .spawn()
                     .context("invoking open command")

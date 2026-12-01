@@ -9,11 +9,12 @@ pub fn main(_socket: &str) -> Result<()> {
 /// The main function for when Gram is running in netcat mode
 #[cfg(not(windows))]
 pub fn main(socket: &str) -> Result<()> {
+    use blocking::Unblock;
+    use futures::AsyncBufReadExt;
     use futures::{AsyncReadExt as _, AsyncWriteExt as _, FutureExt as _, io::BufReader, select};
-    use net::async_net::UnixStream;
-    use smol::{Unblock, io::AsyncBufReadExt};
+    use net::async_net_utils::UnixStream;
 
-    smol::block_on(async {
+    async_io::block_on(async {
         let socket_stream = UnixStream::connect(socket).await?;
         let (socket_read, mut socket_write) = socket_stream.split();
         let mut socket_reader = BufReader::new(socket_read);

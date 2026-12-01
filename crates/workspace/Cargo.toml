@@ -17,6 +17,7 @@ path = "src/workspace.rs"
 any_vec.workspace = true
 anyhow.workspace = true
 app_actions.workspace = true
+async-io.workspace = true
 async-recursion.workspace = true
 client.workspace = true
 collections.workspace = true

@@ -1,11 +1,13 @@
 use anyhow::{Context as _, Result};
+use async_io::Timer;
+use async_process::Stdio;
 use async_trait::async_trait;
-use command::new_smol_command;
+use command::new_async_command;
 use dap::{DapLocator, DebugRequest, adapters::DebugAdapterName};
+use futures_lite::io::AsyncReadExt;
 use gpui::SharedString;
 use serde_json::{Value, json};
 use shell::builder::ShellBuilder;
-use smol::{Timer, io::AsyncReadExt, process::Stdio};
 use std::time::Duration;
 use task::{BuildTaskDefinition, DebugScenario, SpawnInTerminal, TaskTemplate};
 
@@ -16,7 +18,7 @@ async fn find_best_executable(executables: &[String], test_name: &str) -> Option
         return executables.first().cloned();
     }
     for executable in executables {
-        let Some(mut child) = new_smol_command(executable)
+        let Some(mut child) = new_async_command(executable)
             .arg("--list")
             .stdout(Stdio::piped())
             .spawn()
@@ -25,7 +27,7 @@ async fn find_best_executable(executables: &[String], test_name: &str) -> Option
             continue;
         };
         let mut test_lines = String::default();
-        let exec_result = smol::future::race(
+        let exec_result = futures_lite::future::race(
             async {
                 if let Some(mut stdout) = child.stdout.take() {
                     stdout.read_to_string(&mut test_lines).await?;
@@ -123,7 +125,7 @@ impl DapLocator for CargoLocator {
                 .chain(Some("--message-format=json".to_owned()))
                 .collect::<Vec<_>>(),
         );
-        let mut child = command::new_smol_command(program)
+        let mut child = command::new_async_command(program)
             .args(args)
             .envs(build_config.env.iter().map(|(k, v)| (k.clone(), v.clone())))
             .current_dir(cwd)

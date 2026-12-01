@@ -1,8 +1,8 @@
 use crate::{App, PlatformDispatcher, RunnableMeta, RunnableVariant};
 use async_task::Runnable;
 use futures::channel::mpsc;
+use futures_lite::{FutureExt, StreamExt};
 use parking_lot::{Condvar, Mutex};
-use smol::prelude::*;
 use std::{
     fmt::Debug,
     marker::PhantomData,

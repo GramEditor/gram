@@ -4,8 +4,8 @@ use http_client::{AsyncBody, HttpClient, Request};
 use jupyter_protocol::{ExecutionState, JupyterKernelspec, JupyterMessage, KernelInfoReply};
 
 use futures::StreamExt;
+use futures_lite::io::AsyncReadExt as _;
 use jupyter_zmq_client::{JupyterMessageContent, KernelInfoRequest};
-use smol::io::AsyncReadExt as _;
 
 use crate::Session;
 

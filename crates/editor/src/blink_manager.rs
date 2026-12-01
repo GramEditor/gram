@@ -1,6 +1,6 @@
+use async_io::Timer;
 use gpui::Context;
 use settings::SettingsStore;
-use smol::Timer;
 use std::time::Duration;
 use ui::App;
 

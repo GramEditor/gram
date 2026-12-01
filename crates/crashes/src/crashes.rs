@@ -4,7 +4,7 @@ use minidumper::{Client, LoopAction, MinidumpBinary, SocketName};
 use serde::{Deserialize, Serialize};
 
 #[cfg(not(target_os = "windows"))]
-use smol::process::Command;
+use async_process::Command;
 
 #[cfg(target_os = "macos")]
 use std::sync::atomic::AtomicU32;
@@ -86,7 +86,7 @@ pub async fn init(crash_init: InitCrashHandler) {
             break;
         }
         elapsed += retry_frequency;
-        smol::Timer::after(retry_frequency).await;
+        async_io::Timer::after(retry_frequency).await;
     }
     let client = maybe_client.unwrap();
     client
@@ -128,7 +128,7 @@ pub async fn init(crash_init: InitCrashHandler) {
 
     loop {
         client.ping().ok();
-        smol::Timer::after(Duration::from_secs(10)).await;
+        async_io::Timer::after(Duration::from_secs(10)).await;
     }
 }
 

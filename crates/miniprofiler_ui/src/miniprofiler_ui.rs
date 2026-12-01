@@ -295,7 +295,7 @@ impl Render for ProfilerWindow {
                                             return;
                                         };
 
-                                        smol::fs::write(path, &timings).await.log_err();
+                                        async_fs::write(path, &timings).await.log_err();
                                     })
                                     .detach();
                                 }),

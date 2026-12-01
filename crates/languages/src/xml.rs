@@ -5,7 +5,6 @@ use http_client::github::{AssetKind, GitHubLspBinaryVersion, latest_github_relea
 use http_client::github_download::download_server_binary;
 use language::{LanguageServerName, LspAdapter, LspAdapterDelegate, LspInstaller, Toolchain};
 use lsp::LanguageServerBinary;
-use smol::fs;
 use std::path::PathBuf;
 use util::fs::{make_file_executable, remove_matching};
 
@@ -137,7 +136,7 @@ impl LspInstaller for XmlLspAdapter {
         // "lemminx-osx-x86_64"). Rename it to the canonical "lemminx" name.
         let arch = std::env::consts::ARCH;
         let new_path = version_dir.join(with_exe(&Self::os_binary_stem(arch)));
-        fs::rename(&new_path, &binary_path).await?;
+        async_fs::rename(&new_path, &binary_path).await?;
 
         make_file_executable(&binary_path).await?;
         remove_matching(&container_dir, |path| path != version_dir).await;

@@ -300,12 +300,14 @@ name = "askpass"
 version = "3.6.1"
 dependencies = [
  "anyhow",
+ "async-fs",
+ "async-io",
+ "async-lock",
  "futures",
  "gpui",
  "log",
  "net",
  "shell",
- "smol",
  "tempfile",
  "util",
  "windows 0.61.3",
@@ -1175,8 +1177,8 @@ dependencies = [
 name = "command"
 version = "3.6.1"
 dependencies = [
+ "async-process",
  "mach2 0.6.0",
- "smol",
 ]
 
 [[package]]
@@ -1195,6 +1197,7 @@ version = "3.6.1"
 dependencies = [
  "anyhow",
  "app_actions",
+ "async-io",
  "command_palette_hooks",
  "db",
  "editor",
@@ -1592,6 +1595,8 @@ dependencies = [
 name = "crashes"
 version = "3.6.1"
 dependencies = [
+ "async-io",
+ "async-process",
  "bitcode",
  "crash-handler",
  "extension_host",
@@ -1601,7 +1606,6 @@ dependencies = [
  "paths",
  "serde",
  "serde_json",
- "smol",
  "system_specs",
  "windows 0.61.3",
  "zstd 0.13.6",
@@ -1740,8 +1744,13 @@ name = "dap"
 version = "3.6.1"
 dependencies = [
  "anyhow",
+ "async-channel",
  "async-compression",
+ "async-fs",
+ "async-lock",
+ "async-net",
  "async-pipe",
+ "async-process",
  "async-tar",
  "async-trait",
  "collections",
@@ -1749,6 +1758,7 @@ dependencies = [
  "dap-types",
  "fs",
  "futures",
+ "futures-lite 2.6.1",
  "gpui",
  "gpui_tokio",
  "http_client",
@@ -1765,7 +1775,6 @@ dependencies = [
  "settings",
  "shell",
  "smallvec",
- "smol",
  "task",
  "tokio-util",
  "util",
@@ -1787,6 +1796,8 @@ name = "dap_adapters"
 version = "3.6.1"
 dependencies = [
  "anyhow",
+ "async-fs",
+ "async-lock",
  "async-trait",
  "collections",
  "command",
@@ -1794,6 +1805,7 @@ dependencies = [
  "dotenvy",
  "fs",
  "futures",
+ "futures-lite 2.6.1",
  "gpui",
  "http_client",
  "language",
@@ -1803,7 +1815,6 @@ dependencies = [
  "serde_json",
  "settings",
  "shell",
- "smol",
  "task",
  "util",
 ]
@@ -1866,12 +1877,13 @@ name = "db"
 version = "3.6.1"
 dependencies = [
  "anyhow",
+ "async-fs",
+ "async-io",
  "gpui",
  "indoc",
  "log",
  "paths",
  "release_channel",
- "smol",
  "sqlez",
  "sqlez_macros",
  "tempfile",
@@ -1902,11 +1914,11 @@ dependencies = [
  "dap",
  "editor",
  "futures",
+ "futures-lite 2.6.1",
  "gpui",
  "project",
  "serde_json",
  "settings",
- "smol",
  "util",
  "workspace",
 ]
@@ -2242,6 +2254,7 @@ dependencies = [
  "anyhow",
  "app_actions",
  "assets",
+ "async-io",
  "buffer_diff",
  "clock",
  "collections",
@@ -2251,6 +2264,7 @@ dependencies = [
  "file_icons",
  "fs",
  "futures",
+ "futures-lite 2.6.1",
  "fuzzy",
  "git",
  "gpui",
@@ -2280,7 +2294,6 @@ dependencies = [
  "serde_json",
  "settings",
  "smallvec",
- "smol",
  "snippet",
  "sum_tree",
  "task",
@@ -2882,11 +2895,16 @@ name = "fs"
 version = "3.6.1"
 dependencies = [
  "anyhow",
+ "async-channel",
+ "async-fs",
+ "async-io",
  "async-tar",
  "async-trait",
+ "blocking",
  "collections",
  "command",
  "futures",
+ "futures-lite 2.6.1",
  "git",
  "gpui",
  "ignore",
@@ -2900,7 +2918,6 @@ dependencies = [
  "rope",
  "serde",
  "serde_json",
- "smol",
  "tempfile",
  "text",
  "tokio",
@@ -3167,14 +3184,19 @@ version = "3.6.1"
 dependencies = [
  "anyhow",
  "askpass",
+ "async-channel",
+ "async-fs",
+ "async-process",
  "async-trait",
  "collections",
  "command",
  "derive_more",
  "futures",
+ "futures-lite 2.6.1",
  "gpui",
  "itertools 0.14.0",
  "log",
+ "net",
  "parking_lot",
  "paths",
  "pretty_assertions",
@@ -3185,7 +3207,6 @@ dependencies = [
  "serde",
  "serde_json",
  "smallvec",
- "smol",
  "sum_tree",
  "tempfile",
  "text",
@@ -3203,6 +3224,7 @@ version = "3.6.1"
 dependencies = [
  "anyhow",
  "app_actions",
+ "async-io",
  "collections",
  "db",
  "fs",
@@ -3244,6 +3266,7 @@ dependencies = [
  "anyhow",
  "app_actions",
  "askpass",
+ "async-io",
  "buffer_diff",
  "collections",
  "component",
@@ -3251,6 +3274,7 @@ dependencies = [
  "db",
  "editor",
  "futures",
+ "futures-lite 2.6.1",
  "fuzzy",
  "git",
  "gpui",
@@ -3275,7 +3299,6 @@ dependencies = [
  "serde",
  "serde_json",
  "settings",
- "smol",
  "strum 0.28.0",
  "theme",
  "time",
@@ -3400,6 +3423,8 @@ dependencies = [
  "anyhow",
  "as-raw-xcb-connection",
  "ashpd",
+ "async-channel",
+ "async-io",
  "async-task",
  "backtrace",
  "bitflags 2.13.2",
@@ -3421,6 +3446,7 @@ dependencies = [
  "flume",
  "foreign-types",
  "futures",
+ "futures-lite 2.6.1",
  "gpui_macros",
  "http_client",
  "image",
@@ -3455,7 +3481,6 @@ dependencies = [
  "shell",
  "slotmap",
  "smallvec",
- "smol",
  "spin 0.10.1",
  "stacksafe",
  "strum 0.28.0",
@@ -3517,6 +3542,7 @@ dependencies = [
  "ashpd",
  "askpass",
  "assets",
+ "async-io",
  "bitcode",
  "breadcrumbs",
  "chrono",
@@ -3543,6 +3569,7 @@ dependencies = [
  "file_finder",
  "fs",
  "futures",
+ "futures-lite 2.6.1",
  "git",
  "git_graph",
  "git_hosting_providers",
@@ -3600,7 +3627,6 @@ dependencies = [
  "settings_ui",
  "shell",
  "shellexpand",
- "smol",
  "snippet_provider",
  "snippets_ui",
  "svg_preview",
@@ -4096,6 +4122,7 @@ name = "image_viewer"
 version = "3.6.1"
 dependencies = [
  "anyhow",
+ "async-io",
  "db",
  "editor",
  "file_icons",
@@ -4230,9 +4257,10 @@ name = "install_cli"
 version = "3.6.1"
 dependencies = [
  "anyhow",
+ "async-fs",
+ "async-process",
  "gpui",
  "release_channel",
- "smol",
  "util",
  "workspace",
 ]
@@ -4590,6 +4618,7 @@ version = "3.6.1"
 dependencies = [
  "anyhow",
  "app_actions",
+ "async-io",
  "collections",
  "command_palette",
  "db",
@@ -4687,6 +4716,7 @@ name = "language"
 version = "3.6.1"
 dependencies = [
  "anyhow",
+ "async-fs",
  "async-trait",
  "clock",
  "collections",
@@ -4695,6 +4725,7 @@ dependencies = [
  "encoding_rs",
  "fs",
  "futures",
+ "futures-lite 2.6.1",
  "fuzzy",
  "globset",
  "gpui",
@@ -4718,7 +4749,6 @@ dependencies = [
  "settings",
  "shell",
  "smallvec",
- "smol",
  "streaming-iterator",
  "strsim",
  "sum_tree",
@@ -4821,6 +4851,7 @@ dependencies = [
  "anyhow",
  "async-compression",
  "async-fs",
+ "async-lock",
  "async-tar",
  "async-trait",
  "chrono",
@@ -4828,6 +4859,7 @@ dependencies = [
  "collections",
  "command",
  "futures",
+ "futures-lite 2.6.1",
  "globset",
  "gpui",
  "http_client",
@@ -4857,7 +4889,6 @@ dependencies = [
  "settings",
  "shell",
  "smallvec",
- "smol",
  "snippet",
  "task",
  "terminal",
@@ -5088,11 +5119,14 @@ name = "lsp"
 version = "3.6.1"
 dependencies = [
  "anyhow",
+ "async-channel",
  "async-pipe",
+ "async-process",
  "collections",
  "command",
  "ctor",
  "futures",
+ "futures-lite 2.6.1",
  "gpui",
  "log",
  "lsp-types",
@@ -5102,7 +5136,6 @@ dependencies = [
  "schemars",
  "serde",
  "serde_json",
- "smol",
  "util",
  "zlog",
 ]
@@ -5445,10 +5478,10 @@ name = "miniprofiler_ui"
 version = "3.6.1"
 dependencies = [
  "app_actions",
+ "async-fs",
  "gpui",
  "serde_json",
  "settings",
- "smol",
  "util",
  "workspace",
 ]
@@ -5522,6 +5555,7 @@ dependencies = [
  "clock",
  "collections",
  "ctor",
+ "futures-lite 2.6.1",
  "gpui",
  "indoc",
  "itertools 0.14.0",
@@ -5535,7 +5569,6 @@ dependencies = [
  "serde",
  "settings",
  "smallvec",
- "smol",
  "sum_tree",
  "text",
  "theme",
@@ -5617,9 +5650,10 @@ name = "nc"
 version = "3.6.1"
 dependencies = [
  "anyhow",
+ "async-io",
+ "blocking",
  "futures",
  "net",
- "smol",
 ]
 
 [[package]]
@@ -5635,8 +5669,11 @@ dependencies = [
 name = "net"
 version = "3.6.1"
 dependencies = [
+ "async-executor",
  "async-io",
- "smol",
+ "async-net",
+ "async-process",
+ "futures",
  "tempfile",
  "windows 0.61.3",
 ]
@@ -5686,17 +5723,20 @@ version = "3.6.1"
 dependencies = [
  "anyhow",
  "async-compression",
+ "async-fs",
+ "async-lock",
+ "async-process",
  "async-tar",
  "async-trait",
  "command",
  "futures",
+ "futures-lite 2.6.1",
  "http_client",
  "log",
  "paths",
  "semver",
  "serde",
  "serde_json",
- "smol",
  "tokio",
  "tokio-util",
  "util",
@@ -6089,6 +6129,7 @@ version = "3.6.1"
 dependencies = [
  "anyhow",
  "app_actions",
+ "async-io",
  "component",
  "db",
  "fs",
@@ -6184,6 +6225,7 @@ name = "outline"
 version = "3.6.1"
 dependencies = [
  "app_actions",
+ "async-io",
  "editor",
  "fuzzy",
  "gpui",
@@ -6197,7 +6239,6 @@ dependencies = [
  "rope",
  "serde_json",
  "settings",
- "smol",
  "theme",
  "tree-sitter-rust",
  "ui",
@@ -6211,6 +6252,7 @@ version = "3.6.1"
 dependencies = [
  "anyhow",
  "app_actions",
+ "async-channel",
  "collections",
  "db",
  "editor",
@@ -6230,7 +6272,6 @@ dependencies = [
  "serde_json",
  "settings",
  "smallvec",
- "smol",
  "theme",
  "ui",
  "util",
@@ -7200,8 +7241,14 @@ dependencies = [
  "aho-corasick",
  "anyhow",
  "askpass",
+ "async-channel",
+ "async-fs",
+ "async-io",
+ "async-net",
+ "async-process",
  "async-trait",
  "base64 0.22.1",
+ "blocking",
  "buffer_diff",
  "client",
  "clock",
@@ -7212,6 +7259,7 @@ dependencies = [
  "fancy-regex",
  "fs",
  "futures",
+ "futures-lite 2.6.1",
  "fuzzy",
  "git",
  "git_hosting_providers",
@@ -7245,7 +7293,6 @@ dependencies = [
  "shell",
  "shellexpand",
  "smallvec",
- "smol",
  "snippet",
  "snippet_provider",
  "sum_tree",
@@ -7680,11 +7727,13 @@ dependencies = [
  "anyhow",
  "app_actions",
  "askpass",
+ "async-io",
  "command",
  "editor",
  "extension_host",
  "file_finder",
  "futures",
+ "futures-lite 2.6.1",
  "fuzzy",
  "gpui",
  "indoc",
@@ -7699,7 +7748,6 @@ dependencies = [
  "remote",
  "serde_json",
  "settings",
- "smol",
  "theme",
  "ui",
  "util",
@@ -7819,11 +7867,15 @@ version = "3.6.1"
 dependencies = [
  "anyhow",
  "askpass",
+ "async-fs",
+ "async-io",
+ "async-process",
  "async-trait",
  "collections",
  "command",
  "fs",
  "futures",
+ "futures-lite 2.6.1",
  "gpui",
  "log",
  "parking_lot",
@@ -7836,7 +7888,6 @@ dependencies = [
  "serde_json",
  "settings",
  "shell",
- "smol",
  "tempfile",
  "thiserror 2.0.21",
  "urlencoding",
@@ -7850,6 +7901,12 @@ version = "3.6.1"
 dependencies = [
  "anyhow",
  "askpass",
+ "async-channel",
+ "async-executor",
+ "async-fs",
+ "async-io",
+ "async-net",
+ "blocking",
  "clap",
  "client",
  "collections",
@@ -7864,6 +7921,7 @@ dependencies = [
  "fork",
  "fs",
  "futures",
+ "futures-lite 2.6.1",
  "git",
  "git_hosting_providers",
  "gpui",
@@ -7877,6 +7935,7 @@ dependencies = [
  "libc",
  "log",
  "lsp",
+ "net",
  "node_runtime",
  "paths",
  "project",
@@ -7890,7 +7949,6 @@ dependencies = [
  "settings",
  "shell",
  "shellexpand",
- "smol",
  "sysinfo",
  "task",
  "theme",
@@ -7915,6 +7973,9 @@ dependencies = [
  "alacritty_terminal",
  "anyhow",
  "async-dispatcher",
+ "async-io",
+ "async-net",
+ "async-process",
  "base64 0.22.1",
  "collections",
  "command",
@@ -7922,6 +7983,7 @@ dependencies = [
  "editor",
  "file_icons",
  "futures",
+ "futures-lite 2.6.1",
  "gpui",
  "gpui_tokio",
  "http_client",
@@ -7943,7 +8005,6 @@ dependencies = [
  "proto",
  "serde_json",
  "settings",
- "smol",
  "terminal",
  "terminal_view",
  "theme",
@@ -8408,12 +8469,14 @@ dependencies = [
  "anyhow",
  "app_actions",
  "assets",
+ "async-channel",
  "bitflags 2.13.2",
  "clock",
  "collections",
  "editor",
  "fs",
  "futures",
+ "futures-lite 2.6.1",
  "gpui",
  "itertools 0.14.0",
  "language",
@@ -8430,7 +8493,6 @@ dependencies = [
  "serde",
  "serde_json",
  "settings",
- "smol",
  "text",
  "theme",
  "ui",
@@ -8770,6 +8832,7 @@ name = "shell"
 version = "3.6.1"
 dependencies = [
  "anyhow",
+ "async-process",
  "collections",
  "command",
  "command-fds",
@@ -8780,7 +8843,6 @@ dependencies = [
  "serde",
  "serde_json",
  "shlex",
- "smol",
  "util",
  "which",
 ]
@@ -8924,23 +8986,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "smol"
-version = "2.0.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a33bd3e260892199c3ccfc487c88b2da2265080acb316cd920da72fdfd7c599f"
-dependencies = [
- "async-channel",
- "async-executor",
- "async-fs",
- "async-io",
- "async-lock",
- "async-net",
- "async-process",
- "blocking",
- "futures-lite 2.6.1",
-]
-
-[[package]]
 name = "smol_str"
 version = "0.3.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -9045,6 +9090,7 @@ name = "sqlez"
 version = "3.6.1"
 dependencies = [
  "anyhow",
+ "async-io",
  "collections",
  "futures",
  "indoc",
@@ -9052,7 +9098,6 @@ dependencies = [
  "log",
  "parking_lot",
  "paths",
- "smol",
  "sqlformat",
  "thread_local",
  "uuid",
@@ -9427,6 +9472,7 @@ dependencies = [
 name = "tab_switcher"
 version = "3.6.1"
 dependencies = [
+ "async-io",
  "collections",
  "ctor",
  "editor",
@@ -9440,7 +9486,6 @@ dependencies = [
  "serde",
  "serde_json",
  "settings",
- "smol",
  "theme",
  "ui",
  "util",
@@ -9555,8 +9600,10 @@ version = "3.6.1"
 dependencies = [
  "alacritty_terminal",
  "anyhow",
+ "async-channel",
  "collections",
  "futures",
+ "futures-lite 2.6.1",
  "gpui",
  "itertools 0.14.0",
  "libc",
@@ -9569,7 +9616,6 @@ dependencies = [
  "serde",
  "settings",
  "shell",
- "smol",
  "sysinfo",
  "task",
  "theme",
@@ -9597,6 +9643,7 @@ version = "3.6.1"
 dependencies = [
  "anyhow",
  "app_actions",
+ "async-io",
  "async-recursion",
  "breadcrumbs",
  "collections",
@@ -10841,6 +10888,7 @@ version = "3.6.1"
 dependencies = [
  "anyhow",
  "async-fs",
+ "async-io",
  "async_zip",
  "collections",
  "futures",
@@ -10853,7 +10901,6 @@ dependencies = [
  "schemars",
  "serde_json",
  "serde_json_lenient",
- "smol",
  "tempfile",
  "unicase",
  "util_macros",
@@ -10942,6 +10989,7 @@ version = "3.6.1"
 dependencies = [
  "anyhow",
  "app_actions",
+ "async-io",
  "collections",
  "command_palette",
  "command_palette_hooks",
@@ -12521,6 +12569,7 @@ dependencies = [
  "any_vec",
  "anyhow",
  "app_actions",
+ "async-io",
  "async-recursion",
  "client",
  "collections",
@@ -12566,6 +12615,8 @@ name = "worktree"
 version = "3.6.1"
 dependencies = [
  "anyhow",
+ "async-channel",
+ "async-io",
  "async-lock",
  "chardetng",
  "clock",
@@ -12588,7 +12639,6 @@ dependencies = [
  "serde_json",
  "settings",
  "smallvec",
- "smol",
  "sum_tree",
  "text",
  "util",
