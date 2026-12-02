@@ -11,7 +11,7 @@ use futures::{FutureExt, channel::oneshot, future::Shared, select};
 use futures_lite::stream::StreamExt as _;
 use gpui::{
     Action as _, AnyElement, App, ClickEvent, ClipboardItem, Context, DismissEvent, Entity, EventEmitter, FocusHandle,
-    Focusable, PromptLevel, ScrollHandle, Subscription, Task, WeakEntity, Window, canvas,
+    Focusable, PromptLevel, ScrollHandle, Subscription, Task, WeakEntity, Window,
 };
 use log::info;
 use paths::{PathStyle, remote_path::RemotePathBuf};
@@ -1881,39 +1881,36 @@ impl RemoteServerProjects {
             }));
 
         let modal_section = v_flex()
-            .track_focus(&self.focus_handle(cx))
             .id("ssh-server-list")
             .overflow_y_scroll()
+            .w_full()
+            .min_h(rems(12.))
+            .max_h(rems(24.))
+            .track_focus(&self.focus_handle(cx))
             .track_scroll(&state.scroll_handle)
-            .size_full()
             .child(connect_button);
 
         #[cfg(target_os = "windows")]
         let modal_section = modal_section.child(wsl_connect_button);
-        #[cfg(not(target_os = "windows"))]
-        let modal_section = modal_section;
 
-        let mut modal_section = Navigable::new(
-            modal_section
-                .child(
-                    List::new()
-                        .empty_message(
-                            v_flex()
-                                .child(
-                                    div()
-                                        .px_3()
-                                        .child(Label::new("No remote servers registered yet.").color(Color::Muted)),
-                                )
-                                .into_any_element(),
+        let modal_section = modal_section.child(
+            List::new()
+                .empty_message(
+                    v_flex()
+                        .child(
+                            div()
+                                .px_3()
+                                .child(Label::new("No remote servers registered yet.").color(Color::Muted)),
                         )
-                        .children(state.servers.iter().enumerate().map(|(ix, connection)| {
-                            self.render_ssh_connection(ix, connection.clone(), window, cx)
-                                .into_any_element()
-                        })),
+                        .into_any_element(),
                 )
-                .into_any_element(),
-        )
-        .entry(state.add_new_server.clone());
+                .children(state.servers.iter().enumerate().map(|(ix, connection)| {
+                    self.render_ssh_connection(ix, connection.clone(), window, cx)
+                        .into_any_element()
+                })),
+        );
+
+        let mut modal_section = Navigable::new(modal_section.into_any_element()).entry(state.add_new_server.clone());
 
         if cfg!(target_os = "windows") {
             modal_section = modal_section.entry(state.add_new_wsl.clone());
@@ -1937,7 +1934,7 @@ impl RemoteServerProjects {
                 }
             }
         }
-        let mut modal_section = modal_section.render(window, cx).into_any_element();
+        let modal_section = modal_section.render(window, cx).into_any_element();
 
         let is_project_selected = state.servers.iter().any(|server| match server {
             RemoteEntry::Project { projects, .. } => projects
@@ -1951,27 +1948,11 @@ impl RemoteServerProjects {
             .section(
                 Section::new().padded(false).child(
                     v_flex()
-                        .min_h(rems(20.))
-                        .size_full()
-                        .relative()
+                        .id("remote-project-list")
+                        .w_full()
+                        .overflow_hidden()
                         .child(ListSeparator)
-                        .child(
-                            h_flex().min_h(rems(20.)).m_1().size_full().child(
-                                canvas(
-                                    |bounds, window, cx| {
-                                        modal_section.prepaint_as_root(bounds.origin, bounds.size.into(), window, cx);
-                                        modal_section
-                                    },
-                                    |_, mut modal_section, window, cx| {
-                                        modal_section.paint(window, cx);
-                                    },
-                                )
-                                .absolute()
-                                .top_0()
-                                .left_0()
-                                .size_full(),
-                            ),
-                        )
+                        .child(modal_section)
                         .vertical_scrollbar_for(&state.scroll_handle, window, cx),
                 ),
             )
