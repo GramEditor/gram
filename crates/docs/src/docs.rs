@@ -459,6 +459,10 @@ fn preprocess_text(text: &str, actions: Vec<Box<dyn Action>>) -> String {
     let action_re = Regex::new(r"\{\#action\s+(\w+:+\w+)\s*\}").unwrap();
     let text = kb_re.replace_all(&text, "[${1}](gram://kb/${1})");
     let text = action_re.replace_all(&text, "[${1}](gram://action/${1})");
+
+    if std::env::var("GRAM_PRINT_ACTIONS").is_ok() {
+        std::fs::write("actions.md", text.as_bytes()).unwrap();
+    }
     text.to_string()
 }
 
