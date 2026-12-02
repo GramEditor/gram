@@ -5580,7 +5580,6 @@ impl Repository {
                 return Ok(());
             }
             let statuses = backend.status(&paths).await?;
-            let stash_entries = backend.stash_entries().await?;
             let diff_stats = collect_diff_stats(&backend, &paths, prev_snapshot.head_commit.is_some()).await;
 
             let changed_path_statuses = cx
@@ -5631,11 +5630,6 @@ impl Repository {
                 .await;
 
             this.update(&mut cx, |this, cx| {
-                if this.snapshot.stash_entries != stash_entries {
-                    cx.emit(RepositoryEvent::StashEntriesChanged);
-                    this.snapshot.stash_entries = stash_entries;
-                }
-
                 if !changed_path_statuses.is_empty() {
                     cx.emit(RepositoryEvent::StatusesChanged);
                     this.snapshot.statuses_by_path.edit(changed_path_statuses, ());
