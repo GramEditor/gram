@@ -19,6 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix streamed request bodies being truncated (zed#60314)
 - Allow Prettier to read the .editorconfig files of the project when formatting (zed#59149)
 - vim: Respect search settings in buffer search (zed#48127)
+- git_ui: Fix tree view next selection out of bounds (zed#49283)
+- Fix panic in minimap selection rendering (zed#49692)
+- Prevent panic when attempting to resolve a breakpoint anchor against the wrong buffer (zed#49893)
+- Fix a panic when git askpass triggers during commit (zed#50057)
+- Fix crash in Editor::rotate_selections using cursors on nonconsecutive lines (zed#63937)
+- Fix crash: vim paste panics on editor-copied entire-line selections (zed#49134)
+- Prevent overwriting window bounds when window is not active (zed#60950)
 
 ## [3.7.0] - 2026-12-01
 
