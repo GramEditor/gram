@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fix wsl interop detection failing on some setups (zed#49708)
 - Fix streamed request bodies being truncated (zed#60314)
-- Allow Prettier to read the .editorconfig files of the project when formatting from within Zed (zed#59149)
+- Allow Prettier to read the .editorconfig files of the project when formatting (zed#59149)
 - vim: Respect search settings in buffer search (zed#48127)
 
 ## [3.7.0] - 2026-12-01
