@@ -208,15 +208,15 @@ async fn capture_windows(
                 binary_path,
             ),
         ]),
-        ShellKind::Cmd => cmd.args([
-            "/d",
-            "/c",
-            "cd",
-            &shell_kind.try_into_safe_path(directory)?,
-            "&&",
-            &binary_path,
-            "--printenv",
-        ]),
+        ShellKind::Cmd => {
+            use async_process::windows::CommandExt;
+
+            cmd.args(["/d", "/c"]).raw_arg(format!(
+                "\"cd /d {} && {} --printenv\"",
+                shell_kind.try_into_safe_path(directory)?,
+                binary_path,
+            ))
+        }
     }
     .stdin(Stdio::null())
     .stdout(Stdio::piped())
