@@ -25,7 +25,6 @@ path_suffixes = [
   "pod",
   "desktop",
   "theme",
-  "in",
   "kvconfig",
   ".editorconfig"
 ]
