@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Support creating Pull Requests on Codeberg (zed#66182)
+- Add Helix `z c` keymap to `ScrollCursorCenter` (zed#58660)
 
 ### Fixed
 
