@@ -67,6 +67,7 @@ tree-sitter-go-mod = { workspace = true, optional = true }
 tree-sitter-gowork = { workspace = true, optional = true }
 tree-sitter-hcl = { workspace = true, optional = true }
 tree-sitter-html = { workspace = true, optional = true }
+tree-sitter-ini = { workspace = true, optional = true }
 tree-sitter-jsdoc = { workspace = true, optional = true }
 tree-sitter-json = { workspace = true, optional = true }
 tree-sitter-lua = { workspace = true, optional = true }
@@ -136,6 +137,7 @@ load-grammars = [
   "tree-sitter-gowork",
   "tree-sitter-hcl",
   "tree-sitter-html",
+  "tree-sitter-ini",
   "tree-sitter-jsdoc",
   "tree-sitter-json",
   "tree-sitter-lua",

@@ -86,6 +86,7 @@ pub fn init(languages: Arc<LanguageRegistry>, fs: Arc<dyn Fs>, node: NodeRuntime
         ("gowork", tree_sitter_gowork::LANGUAGE),
         ("html", tree_sitter_html::LANGUAGE),
         ("hcl", tree_sitter_hcl::LANGUAGE),
+        ("ini", tree_sitter_ini::LANGUAGE),
         ("jsdoc", tree_sitter_jsdoc::LANGUAGE),
         ("json", tree_sitter_json::LANGUAGE),
         ("jsonc", tree_sitter_json::LANGUAGE),
@@ -224,6 +225,10 @@ pub fn init(languages: Arc<LanguageRegistry>, fs: Arc<dyn Fs>, node: NodeRuntime
         LanguageInfo {
             name: "html",
             adapters: vec![superhtml_lsp_adapter.clone(), html_lsp_adapter],
+            ..Default::default()
+        },
+        LanguageInfo {
+            name: "ini",
             ..Default::default()
         },
         LanguageInfo {

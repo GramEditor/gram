@@ -335,6 +335,7 @@ tree-sitter-gowork = { git = "https://github.com/zed-industries/tree-sitter-go-w
 tree-sitter-hcl = "1.1.0"
 tree-sitter-heex = { git = "https://github.com/phoenixframework/tree-sitter-heex", rev = "5842537f734d7c12685bf27d6005313e3e5a47a0" }
 tree-sitter-html = "0.23.2"
+tree-sitter-ini = "1.4.0"
 tree-sitter-jsdoc = "0.25.0"
 tree-sitter-json = "0.24.8"
 tree-sitter-lua = { git = "https://github.com/tree-sitter-grammars/tree-sitter-lua", rev = "10fe0054734eec83049514ea2e718b2a56acd0c9" }
