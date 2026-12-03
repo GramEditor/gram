@@ -154,7 +154,7 @@ any_vec = "0.15.0"
 anyhow = "1.0.105"
 arrayvec = { version = "0.7.9", features = ["serde", "std"] }
 as-raw-xcb-connection = "1.0.1"
-ashpd = { version = "0.13.13", default-features = false, features = ["async-io", "file_chooser", "notification", "open_uri", "settings", "trash"] }
+ashpd = { version = "0.14.3", default-features = false, features = ["async-io", "file_chooser", "notification", "open_uri", "settings", "trash"] }
 async-channel = "2.5.0"
 async-executor = "1.14.1"
 async-compression = { version = "0.4.54", features = ["futures-io", "gzip"] }
