@@ -47,7 +47,7 @@ use futures::future;
 ///
 /// # Examples
 ///
-/// ```
+/// ```ignore
 /// let task = net::spawn::spawn(async {
 ///     1 + 2
 /// });

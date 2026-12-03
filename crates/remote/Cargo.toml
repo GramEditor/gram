@@ -41,12 +41,11 @@ util.workspace = true
 which.workspace = true
 
 [dev-dependencies]
-fs = { workspace = true, features = ["test-support"] }
 gpui = { workspace = true, features = ["test-support"] }
 
 [features]
 default = []
-test-support = ["fs/test-support"]
+test-support = []
 
 [lints]
 workspace = true

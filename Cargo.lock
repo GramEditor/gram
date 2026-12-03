@@ -7875,7 +7875,6 @@ dependencies = [
  "async-trait",
  "collections",
  "command",
- "fs",
  "futures",
  "futures-lite 2.6.1",
  "gpui",
