@@ -867,6 +867,7 @@ pub struct Window {
     pub(crate) refreshing: bool,
     pub(crate) activation_observers: SubscriberSet<(), AnyObserver>,
     pub(crate) focus: Option<FocusId>,
+    previous_focus: Option<FocusId>,
     focus_enabled: bool,
     pending_input: Option<PendingInput>,
     pending_modifier: ModifierState,
@@ -1171,6 +1172,11 @@ impl Window {
             move |active| {
                 handle
                     .update(&mut cx, |_, window, cx| {
+                        if active && let Some(focus_id) = window.previous_focus.take() {
+                            window.focus = Some(focus_id);
+                        } else if !active {
+                            window.previous_focus = window.focus.take();
+                        }
                         window.active.set(active);
                         window.modifiers = window.platform_window.modifiers();
                         window.capslock = window.platform_window.capslock();
@@ -1328,6 +1334,7 @@ impl Window {
             refreshing: false,
             activation_observers: SubscriberSet::new(),
             focus: None,
+            previous_focus: None,
             focus_enabled: true,
             pending_input: None,
             pending_modifier: ModifierState::default(),

@@ -3647,7 +3647,15 @@ impl Workspace {
             self.last_active_center_pane = Some(pane.downgrade());
         }
 
-        self.dismiss_zoomed_items_to_reveal(None, window, cx);
+        let reveal = self.all_docks().iter().find_map(|entity| {
+            let dock = entity.read(cx);
+            dock.active_panel()
+                .and_then(|panel| panel.pane(cx))
+                .filter(|dock_pane| *dock_pane == pane)
+                .map(|_pane| dock.position())
+        });
+
+        self.dismiss_zoomed_items_to_reveal(reveal, window, cx);
         if pane.read(cx).is_zoomed() {
             self.zoomed = Some(pane.downgrade().into());
         } else {
