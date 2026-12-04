@@ -18,5 +18,4 @@ if [ -z "$files" ]; then
 	exit 1
 fi
 
-# shellcheck disable=SC2086
-exec shellcheck -x -S "$severity" -C $files
+printf '%s\n' "$files" | shellcheck -x -S "$severity" -C --files-from=-
