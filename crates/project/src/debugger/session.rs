@@ -1351,12 +1351,20 @@ impl Session {
         self.snapshots.push_back(std::mem::take(&mut self.active_snapshot));
     }
 
-    pub fn history(&self) -> &VecDeque<SessionSnapshot> {
+    pub fn historic_snapshots(&self) -> &VecDeque<SessionSnapshot> {
         &self.snapshots
     }
 
-    pub fn go_back_to_history(&mut self, ix: Option<usize>, cx: &mut Context<'_, Session>) {
+    pub fn select_historic_snapshot(&mut self, ix: Option<usize>, cx: &mut Context<'_, Session>) {
         if self.selected_snapshot_index == ix {
+            return;
+        }
+
+        if self
+            .selected_snapshot_index
+            .is_some_and(|ix| self.snapshots.len() <= ix)
+        {
+            debug_panic!("Attempted to select a debug session with an out of bounds index");
             return;
         }
 
@@ -2115,7 +2123,7 @@ impl Session {
     }
 
     pub fn continue_thread(&mut self, thread_id: ThreadId, cx: &mut Context<Self>) {
-        self.go_back_to_history(None, cx);
+        self.select_historic_snapshot(None, cx);
 
         let supports_single_thread_execution_requests = self.capabilities.supports_single_thread_execution_requests;
         self.active_snapshot.thread_states.continue_thread(thread_id);
@@ -2144,7 +2152,7 @@ impl Session {
     }
 
     pub fn step_over(&mut self, thread_id: ThreadId, granularity: SteppingGranularity, cx: &mut Context<Self>) {
-        self.go_back_to_history(None, cx);
+        self.select_historic_snapshot(None, cx);
 
         let supports_single_thread_execution_requests = self.capabilities.supports_single_thread_execution_requests;
         let supports_stepping_granularity = self.capabilities.supports_stepping_granularity.unwrap_or_default();
@@ -2163,7 +2171,7 @@ impl Session {
     }
 
     pub fn step_in(&mut self, thread_id: ThreadId, granularity: SteppingGranularity, cx: &mut Context<Self>) {
-        self.go_back_to_history(None, cx);
+        self.select_historic_snapshot(None, cx);
 
         let supports_single_thread_execution_requests = self.capabilities.supports_single_thread_execution_requests;
         let supports_stepping_granularity = self.capabilities.supports_stepping_granularity.unwrap_or_default();
@@ -2182,7 +2190,7 @@ impl Session {
     }
 
     pub fn step_out(&mut self, thread_id: ThreadId, granularity: SteppingGranularity, cx: &mut Context<Self>) {
-        self.go_back_to_history(None, cx);
+        self.select_historic_snapshot(None, cx);
 
         let supports_single_thread_execution_requests = self.capabilities.supports_single_thread_execution_requests;
         let supports_stepping_granularity = self.capabilities.supports_stepping_granularity.unwrap_or_default();
@@ -2201,7 +2209,7 @@ impl Session {
     }
 
     pub fn step_back(&mut self, thread_id: ThreadId, granularity: SteppingGranularity, cx: &mut Context<Self>) {
-        self.go_back_to_history(None, cx);
+        self.select_historic_snapshot(None, cx);
 
         let supports_single_thread_execution_requests = self.capabilities.supports_single_thread_execution_requests;
         let supports_stepping_granularity = self.capabilities.supports_stepping_granularity.unwrap_or_default();

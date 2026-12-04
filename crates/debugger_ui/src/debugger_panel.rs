@@ -18,8 +18,8 @@ use dap::{
 };
 use editor::{Editor, MultiBufferOffset, ToPoint};
 use gpui::{
-    Action, App, AsyncWindowContext, ClipboardItem, Context, DismissEvent, Entity, EntityId, EventEmitter, FocusHandle,
-    Focusable, MouseButton, MouseDownEvent, Point, Subscription, Task, WeakEntity, anchored, deferred,
+    Action, App, AsyncWindowContext, ClipboardItem, Context, Corner, DismissEvent, Entity, EntityId, EventEmitter,
+    FocusHandle, Focusable, MouseButton, MouseDownEvent, Point, Subscription, Task, WeakEntity, anchored, deferred,
 };
 use itertools::Itertools;
 use language::Buffer;
@@ -33,7 +33,7 @@ use settings::Settings;
 use std::sync::{Arc, LazyLock};
 use task::{DebugScenario, TaskContext};
 use tree_sitter::{Query, StreamingIterator as _};
-use ui::{ContextMenu, Divider, PopoverMenuHandle, Tab, Tooltip, prelude::*};
+use ui::{ContextMenu, Divider, PopoverMenu, PopoverMenuHandle, SplitButton, Tab, Tooltip, prelude::*};
 use util::{ResultExt, debug_panic, maybe};
 use workspace::{
     Item, Pane, SplitDirection, Workspace,
@@ -576,6 +576,12 @@ impl DebugPanel {
             )
         };
 
+        let thread_status = active_session
+            .as_ref()
+            .map(|session| session.read(cx).running_state())
+            .and_then(|state| state.read(cx).thread_status(cx))
+            .unwrap_or(project::debugger::session::ThreadStatus::Exited);
+
         div.w_full()
             .py_1()
             .px_1p5()
@@ -589,23 +595,8 @@ impl DebugPanel {
                     .child(h_flex().gap_1().w_full().when_some(
                         active_session.as_ref().map(|session| session.read(cx).running_state()),
                         |this, running_state| {
-                            let thread_status = running_state
-                                .read(cx)
-                                .thread_status(cx)
-                                .unwrap_or(project::debugger::session::ThreadStatus::Exited);
                             let capabilities = running_state.read(cx).capabilities(cx);
                             let supports_detach = running_state.read(cx).session().read(cx).is_attached();
-
-                            let debug_back_in_history =
-                                IconButton::new("debug-back-in-history", IconName::HistoryRerun)
-                                    .icon_size(IconSize::Small)
-                                    .on_click(window.listener_for(running_state, |this, _, _window, cx| {
-                                        this.session().update(cx, |session, cx| {
-                                            let ix =
-                                                session.active_history().unwrap_or_else(|| session.history().len());
-                                            session.go_back_to_history(Some(ix.saturating_sub(1)), cx);
-                                        })
-                                    }));
 
                             this.map(|this| {
                                 if thread_status == ThreadStatus::Running {
@@ -686,7 +677,6 @@ impl DebugPanel {
                                         }
                                     }),
                             )
-                            .child(debug_back_in_history)
                             .child(Divider::vertical())
                             .child(
                                 IconButton::new("debug-restart", IconName::RotateCcw)
@@ -746,6 +736,12 @@ impl DebugPanel {
                                         }),
                                 )
                             })
+                            .child(Divider::vertical())
+                            .child(SplitButton::new(
+                                self.render_history_button(running_state, thread_status, window),
+                                self.render_history_toggle_button(running_state, thread_status)
+                                    .into_any_element(),
+                            ))
                         },
                     ))
                     .when(is_side, |this| {
@@ -801,6 +797,81 @@ impl DebugPanel {
                             }),
                     ),
             )
+    }
+
+    fn render_history_button(
+        &self,
+        running_state: &Entity<RunningState>,
+        thread_status: ThreadStatus,
+        window: &mut Window,
+    ) -> IconButton {
+        IconButton::new("debug-back-in-history", IconName::HistoryRerun)
+            .icon_size(IconSize::Small)
+            .on_click(window.listener_for(running_state, |this, _, _window, cx| {
+                this.session().update(cx, |session, cx| {
+                    let ix = session
+                        .active_history()
+                        .unwrap_or_else(|| session.historic_snapshots().len());
+                    session.select_historic_snapshot(Some(ix.saturating_sub(1)), cx);
+                })
+            }))
+            .disabled(thread_status == ThreadStatus::Running || thread_status == ThreadStatus::Stepping)
+    }
+
+    fn render_history_toggle_button(
+        &self,
+        running_state: &Entity<RunningState>,
+        thread_status: ThreadStatus,
+    ) -> impl IntoElement {
+        PopoverMenu::new("debug-back-in-history-menu")
+            .trigger(
+                ui::ButtonLike::new_rounded_right("debug-back-in-history-menu-trigger")
+                    .layer(ui::ElevationIndex::ModalSurface)
+                    .size(ui::ButtonSize::None)
+                    .child(
+                        div()
+                            .px_1()
+                            .child(Icon::new(IconName::ChevronDown).size(IconSize::XSmall)),
+                    )
+                    .disabled(thread_status == ThreadStatus::Running || thread_status == ThreadStatus::Stepping),
+            )
+            .menu({
+                let running_state = running_state.clone();
+                move |window, cx| {
+                    let handler = |ix: Option<usize>, running_state: Entity<RunningState>, cx: &mut App| {
+                        running_state.update(cx, |state, cx| {
+                            state.session().update(cx, |session, cx| {
+                                session.select_historic_snapshot(ix, cx);
+                            })
+                        })
+                    };
+
+                    let running_state = running_state.clone();
+                    Some(ContextMenu::build(window, cx, move |mut context_menu, _window, cx| {
+                        let history = running_state.read(cx).session().read(cx).historic_snapshots();
+
+                        context_menu = context_menu.entry("Current State", None, {
+                            let running_state = running_state.clone();
+                            move |_window, cx| {
+                                handler(None, running_state.clone(), cx);
+                            }
+                        });
+                        context_menu = context_menu.separator();
+
+                        for (ix, _) in history.iter().enumerate().rev() {
+                            context_menu = context_menu.entry(format!("history-{}", ix + 1), None, {
+                                let running_state = running_state.clone();
+                                move |_window, cx| {
+                                    handler(Some(ix), running_state.clone(), cx);
+                                }
+                            });
+                        }
+
+                        context_menu
+                    }))
+                }
+            })
+            .anchor(Corner::TopRight)
     }
 
     pub(crate) fn activate_pane_in_direction(
