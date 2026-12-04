@@ -32,8 +32,8 @@ You can set the mode to `"dark"` or `"light"` to ignore the current system mode.
   "theme": {
     "mode": "system",
     "light": "One Light",
-    "dark": "One Dark",
-  },
+    "dark": "One Dark"
+  }
 }
 ```
 
@@ -53,11 +53,11 @@ italics:
       "editor.background": "#333",
       "syntax": {
         "comment": {
-          "font_style": "italic",
+          "font_style": "italic"
         },
         "comment.doc": {
-          "font_style": "italic",
-        },
+          "font_style": "italic"
+        }
       },
       "accents": [
         "#ff0000",
@@ -65,10 +65,10 @@ italics:
         "#ffff00",
         "#00ff00",
         "#0000ff",
-        "#8b00ff",
-      ],
-    },
-  },
+        "#8b00ff"
+      ]
+    }
+  }
 }
 ```
 

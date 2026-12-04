@@ -20,7 +20,7 @@ To enable SuperTab, bind the tab key to {#action editor::SuperTab} in your
   "use_key_equivalents": true,
   "bindings": {
     "tab": "editor::SuperTab"
-  },
+  }
 }
 ```
 
@@ -33,6 +33,6 @@ indent unless completing, you can configure `supertab_fallback` in
 
 ```json
 {
-  "supertab_fallback": "indent", // default is "tab"
+  "supertab_fallback": "indent" // default is "tab"
 }
 ```
