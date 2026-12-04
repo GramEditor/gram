@@ -180,12 +180,16 @@ if [ "$DO_BUILD" = "true" ]; then
 	fi
 fi
 
-# Ensure that remote_server does not depend on libssl nor libcrypto
-if ldd "${target_dir}/${remote_server_triple}/release/remote_server" | grep -q 'libcrypto\|libssl'; then
-	if [[ "$remote_server_triple" == *-musl ]]; then
-		echo "Error: remote_server still depends on libssl or libcrypto" && exit 1
-	else
-		echo "Info: Using non-musl remote-server build."
+# Ensure that remote_server does not depend on libssl nor libcrypto.
+remote_server_path="${target_dir}/${remote_server_triple}/release/remote_server"
+if [ -f "$remote_server_path" ]; then
+	remote_server_libs=$(ldd "$remote_server_path" 2>/dev/null || true)
+	if grep -Eq 'libcrypto|libssl' <<<"$remote_server_libs"; then
+		if [[ "$remote_server_triple" == *-musl ]]; then
+			echo "Error: remote_server still depends on libssl or libcrypto" && exit 1
+		else
+			echo "Info: Using non-musl remote-server build"
+		fi
 	fi
 fi
 
@@ -203,8 +207,7 @@ fi
 export APP_ICON="$APP_ID"
 
 write_desktop_file() {
-	envsubst <"crates/gram/resources/gram.desktop.in" |
-		sed "s/^StartupWMClass=.*/StartupWMClass=$APP_ID/" >"$1"
+	envsubst <"crates/gram/resources/gram.desktop.in" | sed "s/^StartupWMClass=.*/StartupWMClass=$APP_ID/" >"$1"
 }
 
 suffix=""
