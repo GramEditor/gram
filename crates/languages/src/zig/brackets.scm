@@ -10,9 +10,10 @@
   "}"
   @close)
 
-("\"" @open
+(("\"" @open
   "\""
   @close)
+ (#set! rainbow.exclude))
 
 (payload
   "|"
@@ -20,6 +21,7 @@
   "|"
   @close)
 
-("'" @open
+(("'" @open
   "'"
   @close)
+ (#set! rainbow.exclude))

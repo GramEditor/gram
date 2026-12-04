@@ -2,11 +2,11 @@
   (block)
   (switch_expression)
   (initializer_list)]
-@indent
+@indent.begin
 
 (block
   "}"
-  @indent)
+  @indent.end)
 
 (_
   "["
@@ -29,4 +29,4 @@
 [
   (comment)
   (multiline_string)]
-@indent
+@indent.ignore

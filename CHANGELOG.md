@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix tab switcher random jumps (zed#52671)
 - Do not run `git stash list` on every file save (zed#59042)
 - Keep focus across window deactivation
+- Fix autoindent in Zig (#719)
 
 ## [3.7.0] - 2026-12-01
 
