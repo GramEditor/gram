@@ -293,7 +293,7 @@ cp "target/${target_triple}/${target_dir}/gram" "${app_path}/Contents/MacOS/gram
 cp "target/${target_triple}/${target_dir}/cli" "${app_path}/Contents/MacOS/cli"
 
 ./script/mac-icon-to-car.sh
-cp -r target/Assets.car "${app_path}/Contents/Resources/Assets.car"
+cp target/Assets.car "${app_path}/Contents/Resources/Assets.car"
 
 plist_file="${app_path}/Contents/Info.plist"
 sed 's|  <key>CFBundleIconFile</key>|  <key>CFBundleIconName</key>\
@@ -304,5 +304,4 @@ mv "${plist_file}.tmp" "$plist_file"
 sign_app_binaries
 
 sign_binary "target/${target_triple}/${target_dir}/remote_server"
-gzip -9 -f --to-stdout "target/${target_triple}/${target_dir}/remote_server" \
-	>"target/gram-remote-server-macos-${arch_suffix}.gz"
+gzip -9 -f --to-stdout "target/${target_triple}/${target_dir}/remote_server" >"target/gram-remote-server-macos-${arch_suffix}.gz"
