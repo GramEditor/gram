@@ -8,7 +8,7 @@ if [ "$(uname -s)" != "Linux" ]; then
 elif [ -z "$WILD_VERSION" ]; then
 	echo "Usage: $0 [version]"
 	exit 1
-elif command -v wild >/dev/null 2>&1 && wild --version | grep -Fq "$WILD_VERSION"; then
+elif command -v wild >/dev/null 2>&1 && grep -Fq "$WILD_VERSION" <<<"$(wild --version)"; then
 	echo "Warning: existing wild $WILD_VERSION found at $(command -v wild). Skipping installation."
 	exit 0
 fi
@@ -23,8 +23,7 @@ DEST_DIR=/usr/local/bin
 
 echo "Downloading from $WILD_URL"
 curl -fsSL --output - "$WILD_URL" |
-	$SUDO tar -C ${DEST_DIR} --strip-components=1 --no-overwrite-dir -xzf - \
-		"${WILD_PACKAGE}/wild"
+	$SUDO tar -C "${DEST_DIR}" --strip-components=1 --no-overwrite-dir -xzf - "${WILD_PACKAGE}/wild"
 
 cat <<EOF
 Wild is installed to ${DEST_DIR}/wild
