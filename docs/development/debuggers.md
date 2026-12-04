@@ -38,8 +38,8 @@ Therefore, in order to use a debugger to it's fullest extent when debugging a
 release build, you must compile a new Gram binary, with full debug info.
 
 The simplest way to do this, is to use the `--config` flag to override the
-`debug` field in the root `Cargo.toml` file when running `cargo run` or
-`cargo build` like so:
+`debug` field in the root `Cargo.toml` file when running `cargo run` or `cargo
+build` like so:
 
 ```sh
 cargo run --config 'profile.release.debug="full"'
@@ -64,8 +64,8 @@ cargo build --config 'profile.release.debug="full"'
 > debug = "full"
 > ```
 >
-> This will ensure all invocations of `cargo run --release` or
-> `cargo build --release` will compile with full debug info.
+> This will ensure all invocations of `cargo run --release` or `cargo build
+> --release` will compile with full debug info.
 >
 > **WARNING:** Make sure to avoid committing these changes!
 
