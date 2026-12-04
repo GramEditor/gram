@@ -4,6 +4,9 @@
 # TLDR: If a value is set in both ci-config.toml and config.toml, config.toml value takes precedence.
 # Arrays are merged together though. See: https://doc.rust-lang.org/cargo/reference/config.html#hierarchical-structure
 
+[net]
+git-fetch-with-cli = true
+
 # -D warnings
 #  = Warnings as errors
 # Use `[target."cfg(all())"]` instead of `[build]` because `[target."**"]` is guaranteed to be cumulative.
@@ -32,3 +35,6 @@ rustflags = ["-C", "link-arg=-fuse-ld=mold"]
 # Don't need fullest debug information for dev stuff (tests etc.) in CI.
 [profile.dev]
 debug = "limited"
+
+[unstable]
+git = "shallow-deps"
