@@ -5,7 +5,7 @@ set -xeuo pipefail
 if [ "$(id -u)" -eq 0 ]; then
 	maysudo=''
 else
-	maysudo="$(command -v sudo || command -v doas || true)"
+	maysudo="$(command -v sudo || command -v sudo-rs || command -v doas || true)"
 fi
 
 function finalize {
