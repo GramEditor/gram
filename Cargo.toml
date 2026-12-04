@@ -473,6 +473,10 @@ unexpected_cfgs = { level = "warn", check-cfg = ["cfg(perf_enabled)", "cfg(rust_
 
 [workspace.metadata.cargo-shear]
 ignored-paths = ["crates/extension_api/wit/since*/settings.rs"]
+# Ignore async-io when running cargo shear
+# since macros from db introduce it and
+# cargo-shear doesn't see through macros
+ignored = ["async-io"]
 
 [profile.dev]
 opt-level = 1
@@ -560,3 +564,4 @@ lto = false
 [patch.crates-io]
 async-task = { git = "https://github.com/smol-rs/async-task", rev = "3aea7f5029bf9c2694842398351d770d87032ddf" }
 calloop = { git = "https://github.com/zed-industries/calloop", rev = "3759371fee14c40066d64777e2a36b6ffcc22590" }
+
