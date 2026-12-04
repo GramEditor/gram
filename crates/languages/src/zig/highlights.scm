@@ -8,6 +8,9 @@
   (identifier)
   @variable.parameter)
 
+(payload
+  (identifier) @variable.parameter)
+
 ; Types
 (parameter
   type:
@@ -29,7 +32,8 @@
 
 [
   (builtin_type)
-  "anyframe"]
+  "anyframe"
+  "anytype"]
 @type.builtin
 
 ; Constants

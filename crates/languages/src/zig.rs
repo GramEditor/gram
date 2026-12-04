@@ -12,6 +12,7 @@ pub use language::*;
 use lsp::LanguageServerBinary;
 use project::ContextProviderWithTasks;
 use std::path::PathBuf;
+use task::VariableName;
 use task::{TaskTemplate, TaskTemplates};
 use util::fs::{make_file_executable, remove_matching};
 
@@ -187,6 +188,49 @@ pub(super) fn zig_task_context() -> ContextProviderWithTasks {
             label: "zig build test".into(),
             command: "zig".into(),
             args: vec!["build".into(), "test".into()],
+            ..Default::default()
+        },
+        TaskTemplate {
+            label: "zig build test".into(),
+            command: "zig".into(),
+            args: vec!["build".into(), "test".into()],
+            ..Default::default()
+        },
+        TaskTemplate {
+            label: format!("zig run {}", VariableName::Filename.template_value_with_whitespace()),
+            command: "zig".into(),
+            args: vec!["run".into(), VariableName::File.template_value()],
+            tags: vec!["zig-run".into()],
+            ..Default::default()
+        },
+        TaskTemplate {
+            label: format!(
+                "zig test {}",
+                VariableName::Custom("ZIG_TEST_NAME".into()).template_value_with_whitespace()
+            ),
+            command: "zig".into(),
+            args: vec![
+                "test".into(),
+                VariableName::File.template_value(),
+                "--test-filter".into(),
+                VariableName::Custom("ZIG_TEST_NAME".into()).template_value_with_whitespace(),
+            ],
+            tags: vec!["zig-test".into()],
+            ..Default::default()
+        },
+        TaskTemplate {
+            label: format!(
+                "zig test {}",
+                VariableName::Custom("ZIG_DOCTEST_NAME".into()).template_value_with_whitespace()
+            ),
+            command: "zig".into(),
+            args: vec![
+                "test".into(),
+                VariableName::File.template_value(),
+                "--test-filter".into(),
+                VariableName::Custom("ZIG_DOCTEST_NAME".into()).template_value_with_whitespace(),
+            ],
+            tags: vec!["zig-doc-test".into()],
             ..Default::default()
         },
     ]))

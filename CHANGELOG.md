@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Support creating Pull Requests on Codeberg (zed#66182)
 - Add Helix `z c` keymap to `ScrollCursorCenter` (zed#58660)
+- Add run and test tasks for Zig
 
 ### Fixed
 

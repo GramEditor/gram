@@ -16,3 +16,7 @@
   (#match? @_name "main")
   (#set! tag zig-build-run)
   (#set! tag zig-run))
+
+((test_declaration
+  (identifier) @name @ZIG_DOCTEST_NAME) @run
+  (#set! tag zig-doc-test))
