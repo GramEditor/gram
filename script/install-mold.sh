@@ -27,8 +27,7 @@ MOLD_REPO="${MOLD_REPO:-https://github.com/rui314/mold}"
 MOLD_URL="${MOLD_URL:-$MOLD_REPO}/releases/download/v$MOLD_VERSION/mold-$MOLD_VERSION-$(uname -m)-linux.tar.gz"
 
 echo "Downloading from $MOLD_URL"
-curl -fsSL --output - "$MOLD_URL" |
-	$SUDO tar -C /usr/local --strip-components=1 --no-overwrite-dir -xzf -
+curl -fsSL --output - "$MOLD_URL" | $SUDO tar -C /usr/local --strip-components=1 --no-overwrite-dir -xzf -
 
 # Note this binary depends on the system libatomic.so.1 which is usually
 # provided as a dependency of gcc so it should be available on most systems.

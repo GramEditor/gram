@@ -11,8 +11,7 @@ error | warning | info | style) ;;
 	;;
 esac
 
-files=$(git ls-files -z --cached --others --exclude-standard -- script |
-	xargs -0 grep -lEs '^#!(/bin/|/usr/bin/env )(sh|bash|dash)' || true)
+files=$(git ls-files -z --cached --others --exclude-standard -- script | xargs -0 grep -lEs '^#!(/bin/|/usr/bin/env )(sh|bash|dash)' || true)
 if [ -z "$files" ]; then
 	echo "Error: no shell scripts found" >&2
 	exit 1

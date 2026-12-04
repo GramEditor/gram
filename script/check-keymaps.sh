@@ -12,8 +12,7 @@ if [ -n "$result" ]; then
 	exit 1
 fi
 
-result=$(git grep --no-color --line-number --extended-regexp -e 'super-|win-|fn-' -- \
-	'assets/keymaps/' || true)
+result=$(git grep --no-color --line-number --extended-regexp -e 'super-|win-|fn-' -- 'assets/keymaps/' || true)
 if [ -n "$result" ]; then
 	printf '%s\n' "$result"
 	echo "Error: Found 'super-', 'win-', or 'fn-' in keymap files. Currently these aren't used." >&2

@@ -7,8 +7,7 @@ if [ $# -ne 1 ]; then
 fi
 
 metadata=$(cargo metadata --no-deps --format-version=1)
-version=$(printf '%s' "$metadata" |
-	jq --raw-output --arg name "$1" '.packages[] | select(.name == $name) | .version')
+version=$(printf '%s' "$metadata" | jq --raw-output --arg name "$1" '.packages[] | select(.name == $name) | .version')
 if [ -z "$version" ]; then
 	echo "Error: crate '$1' not found in the workspace" >&2
 	exit 1
