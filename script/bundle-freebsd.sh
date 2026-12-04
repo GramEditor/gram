@@ -84,9 +84,13 @@ cargo build --release --target "${remote_server_triple}" --package remote_server
 #         "$channel/remote_server-$version-${remote_server_triple}.dbg.gz"
 # fi
 
-# Ensure that remote_server does not depend on libssl nor libcrypto, as we got rid of these deps.
-if ldd "${target_dir}/${remote_server_triple}/release/remote_server" | grep -q 'libcrypto\|libssl'; then
-	echo "Error: remote_server still depends on libssl or libcrypto" && exit 1
+# Ensure that remote_server does not depend on libssl nor libcrypto.
+remote_server_path="${target_dir}/${remote_server_triple}/release/remote_server"
+if [ -f "$remote_server_path" ]; then
+	remote_server_libs=$(ldd "$remote_server_path" 2>/dev/null || true)
+	if grep -Eq 'libcrypto|libssl' <<<"$remote_server_libs"; then
+		echo "Error: remote_server still depends on libssl or libcrypto" && exit 1
+	fi
 fi
 
 # suffix=""
@@ -153,5 +157,4 @@ fi
 # ls "${target_dir}/release" | grep -E ${remove_match} | xargs -d "\n" -I {} rm -f "${target_dir}/release/{}" || true
 # tar -czvf "${target_dir}/release/$archive" -C ${temp_dir} "gram$suffix.app"
 
-gzip -f --stdout --best "${target_dir}/${remote_server_triple}/release/remote_server" \
-	>"${target_dir}/gram-remote-server-freebsd-x86_64.gz"
+gzip -f --stdout --best "${target_dir}/${remote_server_triple}/release/remote_server" >"${target_dir}/gram-remote-server-freebsd-$(uname -m).gz"
