@@ -1,5 +1,5 @@
-use gpui::{Context, Entity, ImageFormat, IntoElement, ParentElement, Render, Subscription, div};
-use project::image_store::ImageMetadata;
+use gpui::{Context, Entity, IntoElement, ParentElement, Render, Subscription, div};
+use project::image_store::{ImageFormat, ImageMetadata};
 use settings::Settings;
 use ui::prelude::*;
 use util::size::format_file_size;
@@ -67,13 +67,12 @@ impl Render for ImageInfo {
                 ImageFormat::Png => "PNG",
                 ImageFormat::Jpeg => "JPEG",
                 ImageFormat::Gif => "GIF",
-                ImageFormat::Svg => "SVG",
-                ImageFormat::Webp => "WebP",
+                ImageFormat::WebP => "WebP",
                 ImageFormat::Tiff => "TIFF",
                 ImageFormat::Bmp => "BMP",
                 ImageFormat::Ico => "ICO",
-                ImageFormat::Avif => "AVIF",
-                ImageFormat::Jxl => "JXL",
+                ImageFormat::Avif => "Avif",
+                _ => "Unknown",
             }
             .to_string(),
         );

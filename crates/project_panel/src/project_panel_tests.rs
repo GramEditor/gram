@@ -1272,7 +1272,7 @@ async fn test_copy_paste_image(cx: &mut gpui::TestAppContext) {
         ]
     );
 
-    let image = gpui::Image::from_bytes(MINIMAL_BMP.to_vec()).unwrap();
+    let image = gpui::Image::from_bytes(gpui::ImageFormat::Bmp, MINIMAL_BMP.to_vec());
     let item = ClipboardItem::new_image(&image);
 
     panel.update_in(cx, |panel, window, cx| {

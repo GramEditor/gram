@@ -302,7 +302,7 @@ impl Output {
                 let content = cx.new(|cx| MarkdownView::from(text.clone(), cx));
                 Output::Markdown { content, display_id }
             }
-            Some(MimeType::Png(data)) | Some(MimeType::Jpeg(data)) => match ImageView::from(data, cx) {
+            Some(MimeType::Png(data)) | Some(MimeType::Jpeg(data)) => match ImageView::from(data) {
                 Ok(view) => Output::Image {
                     content: cx.new(|_| view),
                     display_id,

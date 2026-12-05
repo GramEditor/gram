@@ -340,7 +340,7 @@ impl Markdown {
                             .decode(data)
                             .log_with_level(Level::Debug)
                     {
-                        let image = Arc::new(Image::from_bytes_with_format(bytes, format));
+                        let image = Arc::new(Image::from_bytes(format, bytes));
                         images_by_source_offset.insert(range.start, image);
                     }
                 }

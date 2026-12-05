@@ -5,18 +5,15 @@ use crate::{
 use anyhow::{Context as _, Result};
 use collections::{HashMap, HashSet, hash_map};
 use futures::{StreamExt, channel::oneshot};
-use gpui::{
-    App, AsyncApp, Context, Entity, EventEmitter, ImageFormat, Img, Subscription, Task, WeakEntity, prelude::*,
-};
-use image::{DynamicImage, ExtendedColorType, GenericImageView};
-use jxl::api::JxlSignature;
-use jxl_image_rs_integration::JxlDecoder;
+use gpui::{App, AsyncApp, Context, Entity, EventEmitter, Img, Subscription, Task, WeakEntity, prelude::*};
+pub use image::ImageFormat;
+use image::{ExtendedColorType, GenericImageView, ImageReader};
 use language::{DiskState, File};
 use paths::rel_path::RelPath;
 use rpc::{AnyProtoClient, ErrorExt as _, TypedEnvelope, proto};
+use std::num::NonZeroU64;
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::{io::Cursor, num::NonZeroU64};
 use util::ResultExt;
 use worktree::{FileType, LoadedBinaryFile, PathChange, Worktree, WorktreeId};
 
@@ -111,19 +108,11 @@ pub struct ImageItem {
 
 impl ImageItem {
     fn compute_metadata_from_bytes(image_bytes: &[u8]) -> Result<ImageMetadata> {
-        let (image, image_format) = if matches!(
-            jxl::api::check_signature(image_bytes),
-            JxlSignature::Codestream | JxlSignature::Container
-        ) {
-            let decoder = JxlDecoder::new(Cursor::new(image_bytes))?;
-            (DynamicImage::from_decoder(decoder)?, ImageFormat::Jxl)
-        } else {
-            let image_format = image::guess_format(image_bytes)?;
-            (
-                image::load_from_memory_with_format(image_bytes, image_format)?,
-                ImageFormat::from_image_format(image_format)?,
-            )
-        };
+        let image_format = image::guess_format(image_bytes)?;
+
+        let mut image_reader = ImageReader::new(std::io::Cursor::new(image_bytes));
+        image_reader.set_format(image_format);
+        let image = image_reader.decode()?;
 
         let (width, height) = image.dimensions();
 
@@ -831,7 +820,21 @@ impl LocalImageStore {
 }
 
 fn create_gpui_image(content: Vec<u8>) -> anyhow::Result<Arc<gpui::Image>> {
-    Ok(Arc::new(gpui::Image::from_bytes(content)?))
+    let format = image::guess_format(&content)?;
+
+    Ok(Arc::new(gpui::Image::from_bytes(
+        match format {
+            image::ImageFormat::Png => gpui::ImageFormat::Png,
+            image::ImageFormat::Jpeg => gpui::ImageFormat::Jpeg,
+            image::ImageFormat::WebP => gpui::ImageFormat::Webp,
+            image::ImageFormat::Gif => gpui::ImageFormat::Gif,
+            image::ImageFormat::Bmp => gpui::ImageFormat::Bmp,
+            image::ImageFormat::Tiff => gpui::ImageFormat::Tiff,
+            image::ImageFormat::Ico => gpui::ImageFormat::Ico,
+            format => anyhow::bail!("Image format {format:?} not supported"),
+        },
+        content,
+    )))
 }
 
 #[cfg(test)]
@@ -907,26 +910,7 @@ mod tests {
         assert_eq!(metadata.width, 1);
         assert_eq!(metadata.height, 1);
         assert_eq!(metadata.file_size, png_bytes.len() as u64);
-        assert_eq!(metadata.format, ImageFormat::Png);
-        assert!(metadata.colors.is_some());
-    }
-
-    #[gpui::test]
-    fn test_compute_metadata_from_bytes_jxl() {
-        // Single white pixel JPEG XL
-        let jxl_bytes = vec![
-            0xff, 0x0a, 0x00, 0x90, 0x01, 0x00, 0x13, 0x88, 0x02, 0x00, 0xb4, 0x00, 0xb5, 0x9f, 0x20, 0x00, 0x00, 0x15,
-            0x2a, 0xa3, 0x8c, 0x1b, 0xbc, 0x9c, 0xeb, 0xf9, 0xf2, 0x43, 0x87, 0xc5, 0xb4, 0x8d, 0xeb, 0x0c, 0x6d, 0xb5,
-            0x6d, 0x61, 0x09, 0x63, 0xb3, 0xbd, 0x30, 0x48, 0x48, 0x38, 0x6c, 0x18, 0xe2, 0xcd, 0xf1, 0xc1, 0x10, 0x93,
-            0x4a, 0x12, 0x00, 0x00,
-        ];
-
-        let metadata = ImageItem::compute_metadata_from_bytes(&jxl_bytes).unwrap();
-
-        assert_eq!(metadata.width, 1);
-        assert_eq!(metadata.height, 1);
-        assert_eq!(metadata.file_size, jxl_bytes.len() as u64);
-        assert_eq!(metadata.format, ImageFormat::Jxl);
+        assert_eq!(metadata.format, image::ImageFormat::Png);
         assert!(metadata.colors.is_some());
     }
 }
