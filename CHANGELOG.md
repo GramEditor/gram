@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Allow to open the keymap.json with a keybinding (zed#45987)
 - Add Helix keybindings for search and pane switching (zed#51434)
 - Add git blame toggle to gutter context menu (zed#59460)
+- Add support for avif and jxl image formats (#813) by @Emilinya
 
 ### Changed
 
