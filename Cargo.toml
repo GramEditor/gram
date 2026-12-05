@@ -216,7 +216,7 @@ hex = "0.4.3"
 http = "1.5.0"
 http-body = "1.1.0"
 ignore = "0.4.35"
-image = { version = "0.25.10", default-features = false, features = ["gif", "ico", "jpeg", "png", "webp"] }
+image = { version = "0.25.10", default-features = false, features = ["gif", "ico", "jpeg", "png", "webp", "avif-native"] }
 imara-diff = "0.2.0"
 indexmap = { version = "2.14.2", features = ["serde", "std"] }
 indoc = "2.0.8"
@@ -564,4 +564,3 @@ lto = false
 [patch.crates-io]
 async-task = { git = "https://github.com/smol-rs/async-task", rev = "3aea7f5029bf9c2694842398351d770d87032ddf" }
 calloop = { git = "https://github.com/zed-industries/calloop", rev = "3759371fee14c40066d64777e2a36b6ffcc22590" }
-

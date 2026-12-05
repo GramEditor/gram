@@ -234,6 +234,7 @@ impl From<ImageFormat> for UTType {
             ImageFormat::Bmp => Self::bmp(),
             ImageFormat::Svg => Self::svg(),
             ImageFormat::Ico => Self::ico(),
+            ImageFormat::Avif => Self::avif(),
         }
     }
 }
@@ -280,6 +281,13 @@ impl UTType {
     pub fn tiff() -> Self {
         // https://developer.apple.com/documentation/uniformtypeidentifiers/uttype-swift.struct/tiff
         Self(SafeNS::type_tiff()) // This is a rare case where there's a built-in NSPasteboardType
+    }
+
+    pub fn avif() -> Self {
+        // avif is not listed in the uttype-swift.struct documentation, but
+        // from searching around this seems commonly used, e.g:
+        // https://github.com/FuzzyIdeas/Clop/blob/main/Shared.swift#L225
+        Self(ns_string!("public.avif"))
     }
 
     fn inner(&self) -> &'static NSPasteboardType {

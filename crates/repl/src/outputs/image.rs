@@ -51,6 +51,7 @@ impl ImageView {
             image::ImageFormat::Tiff => ImageFormat::Tiff,
             image::ImageFormat::Bmp => ImageFormat::Bmp,
             image::ImageFormat::Ico => ImageFormat::Ico,
+            image::ImageFormat::Avif => ImageFormat::Avif,
             format => {
                 anyhow::bail!("unsupported image format {format:?}");
             }
