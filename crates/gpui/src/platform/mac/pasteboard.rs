@@ -235,6 +235,7 @@ impl From<ImageFormat> for UTType {
             ImageFormat::Svg => Self::svg(),
             ImageFormat::Ico => Self::ico(),
             ImageFormat::Avif => Self::avif(),
+            ImageFormat::Jxl => Self::jxl(),
         }
     }
 }
@@ -288,6 +289,11 @@ impl UTType {
         // from searching around this seems commonly used, e.g:
         // https://github.com/FuzzyIdeas/Clop/blob/main/Shared.swift#L225
         Self(ns_string!("public.avif"))
+    }
+
+    pub fn jxl() -> Self {
+        // https://developer.apple.com/documentation/uniformtypeidentifiers/uttype-swift.struct/jpegxl
+        Self(ns_string!("public.jpeg-xl"))
     }
 
     fn inner(&self) -> &'static NSPasteboardType {
@@ -374,7 +380,7 @@ mod tests {
 
         let image_data: Vec<u8> = MINIMAL_BMP.to_vec();
         let bytes_data = NSData::from_vec(image_data.clone());
-        let item = ClipboardItem::new_image(&Image::from_bytes(ImageFormat::Bmp, image_data));
+        let item = ClipboardItem::new_image(&Image::from_bytes(image_data).unwrap());
 
         pasteboard.inner.setData_forType(Some(&bytes_data), UTType::bmp().0);
         assert_eq!(pasteboard.read(), Some(item.clone()));

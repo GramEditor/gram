@@ -227,6 +227,8 @@ itertools = "0.14.0"
 jupyter-protocol = "2.0.4"
 jupyter-websocket-client = "2.0.0"
 jupyter-zmq-client = { version = "1.0.1", features = ["ring", "tokio-runtime"] }
+jxl = "0.8.0"
+jxl-image-rs-integration = "0.8.0"
 libc = "0.2.191"
 libsqlite3-sys = { version = "0.37.0", features = ["bundled", "min_sqlite_version_3_34_1"] }
 linkify = "0.11.0"

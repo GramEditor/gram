@@ -3,7 +3,7 @@ use base64::{
     Engine as _, alphabet,
     engine::{DecodePaddingMode, GeneralPurpose, GeneralPurposeConfig},
 };
-use gpui::{App, ClipboardItem, Image, ImageFormat, RenderImage, Window, img};
+use gpui::{App, ClipboardItem, Image, RenderImage, Window, img};
 use std::sync::Arc;
 use ui::{IntoElement, Styled, div, prelude::*};
 
@@ -25,46 +25,19 @@ pub const STANDARD_INDIFFERENT: GeneralPurpose = GeneralPurpose::new(
 );
 
 impl ImageView {
-    pub fn from(base64_encoded_data: &str) -> Result<Self> {
+    pub fn from(base64_encoded_data: &str, cx: &mut App) -> Result<Self> {
         let filtered = base64_encoded_data.replace(&[' ', '\n', '\t', '\r', '\x0b', '\x0c'][..], "");
         let bytes = STANDARD_INDIFFERENT.decode(filtered)?;
 
-        let format = image::guess_format(&bytes)?;
-
-        let mut data = image::load_from_memory_with_format(&bytes, format)?.into_rgba8();
-
-        // Convert from RGBA to BGRA.
-        for pixel in data.as_chunks_mut::<4>().0 {
-            pixel.swap(0, 2);
-        }
-
-        let height = data.height();
-        let width = data.width();
-
-        let gpui_image_data = RenderImage::new(vec![image::Frame::new(data)]);
-
-        let format = match format {
-            image::ImageFormat::Png => ImageFormat::Png,
-            image::ImageFormat::Jpeg => ImageFormat::Jpeg,
-            image::ImageFormat::Gif => ImageFormat::Gif,
-            image::ImageFormat::WebP => ImageFormat::Webp,
-            image::ImageFormat::Tiff => ImageFormat::Tiff,
-            image::ImageFormat::Bmp => ImageFormat::Bmp,
-            image::ImageFormat::Ico => ImageFormat::Ico,
-            image::ImageFormat::Avif => ImageFormat::Avif,
-            format => {
-                anyhow::bail!("unsupported image format {format:?}");
-            }
-        };
-
-        // Convert back to a GPUI image for use with the clipboard
-        let clipboard_image = Arc::new(Image::from_bytes(format, bytes));
+        let clipboard_image = Arc::new(Image::from_bytes(bytes)?);
+        let image = clipboard_image.to_image_data(cx.svg_renderer())?;
+        let size = image.size(0);
 
         Ok(ImageView {
             clipboard_image,
-            height,
-            width,
-            image: Arc::new(gpui_image_data),
+            height: u32::from(size.height),
+            width: u32::from(size.width),
+            image,
         })
     }
 }
