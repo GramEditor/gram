@@ -48,6 +48,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix pane re-entrancy panic when splitting terminal tabs (zed#45231)
 - Respect RevealStrategy::NoFocus and Never focus settings (zed#45180)
 - Fix utf8 slicing panic in `truncate_line` (zed#46914)
+- Fix inverted char boundary check causing invalid offsets (zed#47112)
+- Fix Vim visual-block hang at wrapped EOF (zed#66118)
 
 ## [3.7.0] - 2026-12-01
 
