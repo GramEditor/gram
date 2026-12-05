@@ -15,8 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add Helix `z c` keymap to `ScrollCursorCenter` (zed#58660)
 - Add run and test tasks for Zig
 - Add debugger session history feature (zed#44298)
-- Initial support for dev containers (zed#44442)
+- Initial support for Dev Containers (zed#44442)
 - Make title bar pickers render nearby the trigger when mouse-triggered (zed#45361)
+- Allow to open the keymap.json with a keybinding (zed#45987)
 
 ### Fixed
 
@@ -38,6 +39,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix autoindent in Zig (#719)
 - Fix cmd.exe quoting when capturing Windows environment (#800) by @DaZhi-the-Revelator
 - Fix more VSCode keybinds on Windows (zed#44684)
+- Fix hover state getting stuck when rapidly hovering over elements (zed#45437)
+- Set override_redirect for PopUps (zed#42224)
+- Fix hover styles not being applied during layout (zed#43324)
+- Reset mouse scroll state on FocusOut to prevent large jumps (zed#43841)
+- Fix title bar spacing when building on the macOS Tahoe SDK (zed#45351)
+- Small tab group performance improvements (zed#41885)
+- Fix pane re-entrancy panic when splitting terminal tabs (zed#45231)
+- Respect RevealStrategy::NoFocus and Never focus settings (zed#45180)
 
 ## [3.7.0] - 2026-12-01
 
