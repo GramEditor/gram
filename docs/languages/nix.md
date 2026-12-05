@@ -37,13 +37,30 @@ information.
 For more details, see the
 [nixd documentation](https://github.com/nix-community/nixd/blob/main/nixd/docs/configuration.md).
 
+> [!NOTE]
+>
+> The nested `settings.nixd` object is required to correctly resolve the configuration
+> sent to the `nixd` server.
+
 ```json
 {
   "lsp": {
     "nixd": {
       "settings": {
-        "diagnostic": {
-          "suppress": [ "sema-extra-with" ]
+        "nixd": {
+          "nixpkgs": {
+            // For flake.
+            // "expr": "import (builtins.getFlake \"/home/lyc/workspace/CS/OS/NixOS/flakes\").inputs.nixpkgs { }   "
+            "expr": "import <nixpkgs> { }"
+          },
+          "options": {
+            "nixos": {
+              "expr": "(builtins.getFlake (builtins.toString ./.)).nixosConfigurations.<name>.options"
+            }
+          },
+          "diagnostics": {
+            "suppress": [ "sema-extra-with" ]
+          }
         }
       }
     }
