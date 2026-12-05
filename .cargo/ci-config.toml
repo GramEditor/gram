@@ -1,8 +1,25 @@
+#:schema https://www.schemastore.org/cargo-config.json
+
 # This config is different from config.toml in this directory, as the latter is recognized by Cargo.
 # This file is placed in ./../.cargo/config.toml on CI runs.
 # Cargo then merges Gram's .cargo/config.toml with ./../.cargo/config.toml with preference for settings from Grams config.toml.
 # TLDR: If a value is set in both ci-config.toml and config.toml, config.toml value takes precedence.
 # Arrays are merged together though. See: https://doc.rust-lang.org/cargo/reference/config.html#hierarchical-structure
+
+[net]
+git-fetch-with-cli = true
+
+# Don't need fullest debug information for dev stuff (tests etc.) in CI.
+[profile.dev]
+debug = "limited"
+
+[target.aarch64-unknown-linux-gnu]
+linker = "clang"
+rustflags = ["-C", "link-arg=-fuse-ld=mold"]
+
+[target.aarch64-unknown-linux-musl]
+linker = "clang"
+rustflags = ["-C", "link-arg=-fuse-ld=mold"]
 
 # -D warnings
 #  = Warnings as errors
@@ -17,18 +34,9 @@ rustflags = ["-D", "warnings"]
 linker = "clang"
 rustflags = ["-C", "link-arg=-fuse-ld=mold"]
 
-[target.aarch64-unknown-linux-gnu]
-linker = "clang"
-rustflags = ["-C", "link-arg=-fuse-ld=mold"]
-
 [target.x86_64-unknown-linux-musl]
 linker = "clang"
 rustflags = ["-C", "link-arg=-fuse-ld=mold"]
 
-[target.aarch64-unknown-linux-musl]
-linker = "clang"
-rustflags = ["-C", "link-arg=-fuse-ld=mold"]
-
-# Don't need fullest debug information for dev stuff (tests etc.) in CI.
-[profile.dev]
-debug = "limited"
+[unstable]
+git = "shallow-deps"
