@@ -1,3 +1,5 @@
+#:schema https://www.schemastore.org/cargo-config.json
+
 # This config is different from config.toml in this directory, as the latter is recognized by Cargo.
 # This file is placed in ./../.cargo/config.toml on CI runs.
 # Cargo then merges Gram's .cargo/config.toml with ./../.cargo/config.toml with preference for settings from Grams config.toml.

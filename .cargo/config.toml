@@ -1,3 +1,5 @@
+#:schema https://www.schemastore.org/cargo-config.json
+
 # Keep similar flags here to share some ccache
 [alias]
 perf-compare = ["run", "--profile", "release-fast", "-p", "perf", "--config", "target.'cfg(true)'.rustflags=[\"--cfg\", \"perf_enabled\"]", "--", "compare"]
