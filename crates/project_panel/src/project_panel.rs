@@ -1179,11 +1179,9 @@ impl ProjectPanel {
                             .when(!is_root, |menu| {
                                 menu.action("Delete", Box::new(Delete { skip_prompt: false }))
                             })
-                            .when(!is_remote && is_root, |menu| {
-                                menu.separator()
-                                    .action("Add Folder to Project…", Box::new(workspace::AddFolderToProject))
-                                    .action("Remove from Project", Box::new(RemoveFromProject))
-                            })
+                            .separator()
+                            .action("Add Folder to Project…", Box::new(workspace::AddFolderToProject))
+                            .action("Remove from Project", Box::new(RemoveFromProject))
                             .when(is_root, |menu| {
                                 menu.separator().action("Collapse All", Box::new(CollapseAllEntries))
                             })
