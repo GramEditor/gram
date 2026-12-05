@@ -111,8 +111,8 @@ This will build gram and the cli in release mode and make them available at
 > for more information.
 >
 > **Workarounds**: Set the remote server target to `x86_64-unknown-linux-gnu`
-> like so
-> `export REMOTE_SERVER_TARGET=x86_64-unknown-linux-gnu; script/install-linux.sh`
+> like so `export REMOTE_SERVER_TARGET=x86_64-unknown-linux-gnu;
+> script/install-linux.sh`
 
 ## Wayland & X11
 
@@ -234,10 +234,9 @@ lot of CPU. It's not useful for debugging hangs or memory usage.
 
 ### During the incident
 
-- Find the PID (process ID) using:
-  `ps -eo size,pid,comm | grep gram | sort | head -n 1 | cut -d ' ' -f 2` Or
-  find the pid of the command gram-editor with the most ram usage in something
-  like htop/btop/top.
+- Find the PID (process ID) using: `ps -eo size,pid,comm | grep gram | sort |
+  head -n 1 | cut -d ' ' -f 2` Or find the pid of the command gram-editor with
+  the most ram usage in something like htop/btop/top.
 
 - Install perf: On Ubuntu (derivatives) run `sudo apt install linux-tools`.
 
@@ -261,11 +260,11 @@ lot of CPU. It's not useful for debugging hangs or memory usage.
     +debug = "full"
     ```
 
-- Add the symbols to perf database:
-  `pref buildid-cache -v -a <path to release gram binary>`
+- Add the symbols to perf database: `pref buildid-cache -v -a <path to release
+  gram binary>`
 
-- Resolve the symbols from the db:
-  `perf inject -i perf.data -o perf_with_symbols.data`
+- Resolve the symbols from the db: `perf inject -i perf.data -o
+  perf_with_symbols.data`
 
 - Install flamegraph: `cargo install cargo-flamegraph`
 

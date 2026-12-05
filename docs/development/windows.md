@@ -41,8 +41,9 @@ Maybe something like this?
 - Install [CMake](https://cmake.org/download) (required by
   [a dependency](https://docs.rs/wasmtime-c-api-impl/latest/wasmtime_c_api)). Or
   you can install it through Visual Studio Installer, then manually add the
-  `bin` directory to your `PATH`, for example:
-  `C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin`.
+  `bin` directory to your `PATH`, for example: `C:\Program Files\Microsoft
+  Visual
+  Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin`.
 
 If you can't compile Gram, make sure that you have at least the following
 components installed in case of a Visual Studio installation:
@@ -57,9 +58,9 @@ components installed in case of a Visual Studio installation:
     "Microsoft.VisualStudio.ComponentGroup.WebToolsExtensions.CMake",
     "Microsoft.VisualStudio.Component.VC.CMake.Project",
     "Microsoft.VisualStudio.Component.Windows11SDK.26100",
-    "Microsoft.VisualStudio.Component.VC.Runtimes.x86.x64.Spectre",
+    "Microsoft.VisualStudio.Component.VC.Runtimes.x86.x64.Spectre"
   ],
-  "extensions": [],
+  "extensions": []
 }
 ```
 
@@ -83,9 +84,9 @@ Or if in case of just Build Tools, the following components:
     "Microsoft.VisualStudio.Component.VC.CoreIde",
     "Microsoft.VisualStudio.ComponentGroup.NativeDesktop.Core",
     "Microsoft.VisualStudio.Workload.VCTools",
-    "Microsoft.VisualStudio.Component.VC.Runtimes.x86.x64.Spectre",
+    "Microsoft.VisualStudio.Component.VC.Runtimes.x86.x64.Spectre"
   ],
-  "extensions": [],
+  "extensions": []
 }
 ```
 
@@ -182,10 +183,10 @@ Add your flags in the windows target section
 ```toml
 [target.'cfg(target_os = "windows")']
 rustflags = [
-    "--cfg",
-    "windows_slim_errors",
-    "-C",
-    "target-feature=+crt-static",
+  "--cfg",
+  "windows_slim_errors",
+  "-C",
+  "target-feature=+crt-static",
 ]
 ```
 
@@ -208,7 +209,7 @@ In the new (above) `.cargo/config.toml`, if we wanted to add `--cfg gles` to our
 rustflags, it would look like this
 
 ```toml
-[target.'cfg(all())']
+[target."cfg(all())"]
 rustflags = ["--cfg", "gles"]
 ```
 

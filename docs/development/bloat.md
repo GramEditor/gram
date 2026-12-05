@@ -48,7 +48,7 @@ flarge functions as well as functions that end up generating a lot of copies:
 `cargo llvm-lines` reveals how much code is generated for each function:
 
 ```bash
-CARGO_PROFILE_RELEASE_LTO=fat cargo llvm-lines --release --sort copies -p gram --bin gram > llvm-lines.txt
+CARGO_PROFILE_RELEASE_LTO=fat cargo llvm-lines --release --sort copies -p gram --bin gram >llvm-lines.txt
 ```
 
 Full LTO so all monomorphizations appear in the same crate, `--sort copies` to

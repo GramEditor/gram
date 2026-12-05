@@ -52,7 +52,7 @@ to output the results. These commands can read a limited subset of Gram state
     // * `none` — don't save any buffers (default)
     // * `all` — save all edited buffers
     // * `current` — save current buffer only
-    "save": "none",
+    "save": "none"
     // Represents the tags for inline runnable indicators, or spawning multiple tasks at once.
     // "tags": []
   }
@@ -120,7 +120,7 @@ To use a variable in a task, prefix it with a dollar sign (`$`):
 ```json
 {
   "label": "echo current file's path",
-  "command": "echo $GRAM_FILE",
+  "command": "echo $GRAM_FILE"
 }
 ```
 
@@ -140,7 +140,7 @@ For example, instead of this (which will fail if the path has a space):
 ```json
 {
   "label": "stat current file",
-  "command": "stat $GRAM_FILE",
+  "command": "stat $GRAM_FILE"
 }
 ```
 
@@ -150,7 +150,7 @@ Provide the following:
 {
   "label": "stat current file",
   "command": "stat",
-  "args": ["$GRAM_FILE"],
+  "args": ["$GRAM_FILE"]
 }
 ```
 
@@ -159,7 +159,7 @@ Or explicitly include escaped quotes like so:
 ```json
 {
   "label": "stat current file",
-  "command": "stat \"$GRAM_FILE\"",
+  "command": "stat \"$GRAM_FILE\""
 }
 ```
 
@@ -172,7 +172,7 @@ in the spawn modal only if there is a text selection:
 ```json
 {
   "label": "selected text",
-  "command": "echo \"$GRAM_SELECTED_TEXT\"",
+  "command": "echo \"$GRAM_SELECTED_TEXT\""
 }
 ```
 
@@ -181,7 +181,7 @@ Set default values to such variables to have such tasks always displayed:
 ```json
 {
   "label": "selected text with default",
-  "command": "echo \"${GRAM_SELECTED_TEXT:no text selected}\"",
+  "command": "echo \"${GRAM_SELECTED_TEXT:no text selected}\""
 }
 ```
 
@@ -218,24 +218,24 @@ setting it to `true` will force the task to be reevaluated before each run.
 {
   "context": "Workspace",
   "bindings": {
-    "alt-t": ["task::Rerun", { "reevaluate_context": true }],
-  },
+    "alt-t": ["task::Rerun", { "reevaluate_context": true }]
+  }
 }
 ```
 
 ## Custom keybindings for tasks
 
 You can define your own keybindings for your tasks via an additional argument to
-`task::Spawn`. If you wanted to bind the aforementioned
-`echo current file's path` task to `alt-g`, you would add the following snippet
-in your [`keymap.json`](./key-bindings.md) file:
+`task::Spawn`. If you wanted to bind the aforementioned `echo current file's
+path` task to `alt-g`, you would add the following snippet in your
+[`keymap.json`](./key-bindings.md) file:
 
 ```json
 {
   "context": "Workspace",
   "bindings": {
-    "alt-g": ["task::Spawn", { "task_name": "echo current file's path" }],
-  },
+    "alt-g": ["task::Spawn", { "task_name": "echo current file's path" }]
+  }
 }
 ```
 
@@ -258,9 +258,9 @@ application that you want to use in the center area:
   "bindings": {
     "alt-g": [
       "task::Spawn",
-      { "task_name": "start lazygit", "reveal_target": "center" },
-    ],
-  },
+      { "task_name": "start lazygit", "reveal_target": "center" }
+    ]
+  }
 }
 ```
 
@@ -281,7 +281,7 @@ template:
 {
   "label": "echo current file's path",
   "command": "echo $GRAM_FILE",
-  "tags": ["rust-test"],
+  "tags": ["rust-test"]
 }
 ```
 

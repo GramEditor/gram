@@ -11,7 +11,7 @@ Clone the [Gram repository](https://codeberg.org/GramEditor/gram).
 
 - Install the necessary system packages and rustup:
 
-  ```sh
+  ```bash
   script/freebsd.sh
   ```
 
@@ -26,20 +26,17 @@ Once the dependencies are installed, you can build Gram using
 
 For a debug build of the editor:
 
-```sh
+```bash
 cargo run
-```
 
-And to run the tests:
-
-```sh
+# and to run the tests
 cargo test --workspace
 ```
 
 In release mode, the primary user interface is the `cli` crate. You can run it
 in development with:
 
-```sh
+```bash
 cargo run -p cli
 ```
 

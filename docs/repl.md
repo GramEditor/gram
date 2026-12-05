@@ -165,9 +165,9 @@ any supported language in your `settings.json`.
       "python": "conda-env",
       "typescript": "deno",
       "javascript": "deno",
-      "r": "ark",
-    },
-  },
+      "r": "ark"
+    }
+  }
 }
 ```
 

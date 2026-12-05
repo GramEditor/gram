@@ -75,8 +75,8 @@ You should see the extension begin to install in the status bar.
 
 ## Installation Location
 
-- On macOS, extensions are installed in
-  `~/Library/Application Support/Gram/extensions`.
+- On macOS, extensions are installed in `~/Library/Application
+  Support/Gram/extensions`.
 - On Linux, they are installed in either `$XDG_DATA_HOME/gram/extensions` or
   `~/.local/share/gram/extensions`.
 

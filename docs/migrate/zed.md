@@ -33,8 +33,8 @@ removed from Gram. Instead, extensions can be installed using the extension
 repository URL directly. Language extensions that need to be compiled to Wasm
 require a [rustup](https://rustup.rs) toolchain to do the compilation.
 
-If the extension doesn't work, check the Gram log file using
-`cmd-shift-p Open Log` (also available in the Command Palette).
+If the extension doesn't work, check the Gram log file using `cmd-shift-p Open
+Log` (also available in the Command Palette).
 
 Currently, this functionality is very crude, and as Zed continues to develop it
 is likely that extensions that compile to Wasm will stop being compatible with
