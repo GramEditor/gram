@@ -12,7 +12,7 @@ highlight = "all"
 workspace-default-features = "allow"
 external-default-features = "allow"
 deny = [{ crate = "git2", use-instead = "git cli" }, { crate = "gix", use-instead = "git cli" }, { crate = "openssl", use-instead = "rustls" }, { crate = "openssl-sys", use-instead = "rustls" }, "libssh2-sys"]
-# TODO: skip or fix duplicate crates. You can try bump some crates and result of 'cargo tree -d' can be useful.
+# TODO: to fix duplicate crates you can use 'cargo tree -d' or 'cargo upgrade --compatible ignore --incompatible --dry-run'. More info in `../Cargo.toml` file.
 skip = [{ crate = "getrandom@0.2", reason = "Required by ring and other cryptographic crates." }]
 skip-tree = [{ crate = "windows-sys", reason = "Foundational crate." }]
 
