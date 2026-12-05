@@ -1,3 +1,4 @@
+use indoc::indoc;
 use std::{
     cell::RefCell,
     ffi::{CStr, CString},
@@ -36,8 +37,22 @@ impl Connection {
 
             // Turn on extended error codes
             sqlite3_extended_result_codes(connection.sqlite3, 1);
+            sqlite3_busy_timeout(connection.sqlite3, 5000);
+        }
 
-            connection.last_error()?;
+        connection.last_error()?;
+
+        // Set some performance pragmas
+        let in_memory = unsafe {
+            let fname = sqlite3_db_filename(connection.sqlite3, c"main".as_ptr());
+            fname.is_null() || *fname == 0
+        };
+        if !in_memory {
+            connection.exec(indoc! {"
+                pragma cache_size = -32768;
+                pragma mmap_size = 134217728;
+                pragma temp_store = memory;
+            "})?()?;
         }
 
         Ok(connection)
@@ -69,12 +84,7 @@ impl Connection {
 
     pub fn backup_main(&self, destination: &Connection) -> Result<()> {
         unsafe {
-            let backup = sqlite3_backup_init(
-                destination.sqlite3,
-                CString::new("main")?.as_ptr(),
-                self.sqlite3,
-                CString::new("main")?.as_ptr(),
-            );
+            let backup = sqlite3_backup_init(destination.sqlite3, c"main".as_ptr(), self.sqlite3, c"main".as_ptr());
             sqlite3_backup_step(backup, -1);
             sqlite3_backup_finish(backup);
             destination.last_error()
