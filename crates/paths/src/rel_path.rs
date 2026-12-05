@@ -380,7 +380,6 @@ impl PartialEq<str> for RelPath {
     }
 }
 
-#[cfg(any(test, feature = "test-support"))]
 #[track_caller]
 pub fn unix_rel_path(path: &str) -> &RelPath {
     RelPath::unix(path).unwrap()
