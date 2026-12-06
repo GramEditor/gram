@@ -5,8 +5,9 @@ use crate::{
 use anyhow::{Context as _, Result};
 use collections::{HashMap, HashSet, hash_map};
 use futures::{StreamExt, channel::oneshot};
-use gpui::{App, AsyncApp, Context, Entity, EventEmitter, Img, Subscription, Task, WeakEntity, prelude::*};
-pub use image::ImageFormat;
+use gpui::{
+    App, AsyncApp, Context, Entity, EventEmitter, ImageFormat, Img, Subscription, Task, WeakEntity, prelude::*,
+};
 use image::{ExtendedColorType, GenericImageView, ImageReader};
 use language::{DiskState, File};
 use paths::rel_path::RelPath;
@@ -109,6 +110,7 @@ pub struct ImageItem {
 impl ImageItem {
     fn compute_metadata_from_bytes(image_bytes: &[u8]) -> Result<ImageMetadata> {
         let image_format = image::guess_format(image_bytes)?;
+        let format = ImageFormat::from_image_format(image_format)?;
 
         let mut image_reader = ImageReader::new(std::io::Cursor::new(image_bytes));
         image_reader.set_format(image_format);
@@ -120,7 +122,7 @@ impl ImageItem {
             width,
             height,
             file_size: image_bytes.len() as u64,
-            format: image_format,
+            format,
             colors: ImageColorInfo::from_color_type(image.color()),
         })
     }
@@ -820,21 +822,7 @@ impl LocalImageStore {
 }
 
 fn create_gpui_image(content: Vec<u8>) -> anyhow::Result<Arc<gpui::Image>> {
-    let format = image::guess_format(&content)?;
-
-    Ok(Arc::new(gpui::Image::from_bytes(
-        match format {
-            image::ImageFormat::Png => gpui::ImageFormat::Png,
-            image::ImageFormat::Jpeg => gpui::ImageFormat::Jpeg,
-            image::ImageFormat::WebP => gpui::ImageFormat::Webp,
-            image::ImageFormat::Gif => gpui::ImageFormat::Gif,
-            image::ImageFormat::Bmp => gpui::ImageFormat::Bmp,
-            image::ImageFormat::Tiff => gpui::ImageFormat::Tiff,
-            image::ImageFormat::Ico => gpui::ImageFormat::Ico,
-            format => anyhow::bail!("Image format {format:?} not supported"),
-        },
-        content,
-    )))
+    Ok(Arc::new(gpui::Image::from_bytes(content)?))
 }
 
 #[cfg(test)]
@@ -910,7 +898,7 @@ mod tests {
         assert_eq!(metadata.width, 1);
         assert_eq!(metadata.height, 1);
         assert_eq!(metadata.file_size, png_bytes.len() as u64);
-        assert_eq!(metadata.format, image::ImageFormat::Png);
+        assert_eq!(metadata.format, ImageFormat::Png);
         assert!(metadata.colors.is_some());
     }
 }

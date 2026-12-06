@@ -79,13 +79,13 @@ impl SvgRenderer {
         &self,
         bytes: &[u8],
         scale_factor: f32,
-        to_brga: bool,
+        to_bgra: bool,
     ) -> Result<Arc<RenderImage>, usvg::Error> {
         self.render_pixmap(bytes, SvgSize::ScaleFactor(scale_factor * SMOOTH_SVG_SCALE_FACTOR))
             .map(|pixmap| {
                 let mut buffer = image::ImageBuffer::from_raw(pixmap.width(), pixmap.height(), pixmap.take()).unwrap();
 
-                if to_brga {
+                if to_bgra {
                     for pixel in buffer.as_chunks_mut::<4>().0 {
                         swap_rgba_pa_to_bgra(pixel);
                     }

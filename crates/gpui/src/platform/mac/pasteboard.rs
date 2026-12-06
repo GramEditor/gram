@@ -366,7 +366,7 @@ mod tests {
 
         let image_data: Vec<u8> = MINIMAL_BMP.to_vec();
         let bytes_data = NSData::from_vec(image_data.clone());
-        let item = ClipboardItem::new_image(&Image::from_bytes(ImageFormat::Bmp, image_data));
+        let item = ClipboardItem::new_image(&Image::from_bytes(image_data).unwrap());
 
         pasteboard.inner.setData_forType(Some(&bytes_data), UTType::bmp().0);
         assert_eq!(pasteboard.read(), Some(item.clone()));
