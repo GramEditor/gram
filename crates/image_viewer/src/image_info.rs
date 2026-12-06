@@ -73,6 +73,7 @@ impl Render for ImageInfo {
                 ImageFormat::Bmp => "BMP",
                 ImageFormat::Ico => "ICO",
                 ImageFormat::Jxl => "JXL",
+                ImageFormat::Avif => "AVIF",
             }
             .to_string(),
         );

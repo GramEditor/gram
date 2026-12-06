@@ -3,12 +3,13 @@ use crate::{
     worktree_store::{WorktreeStore, WorktreeStoreEvent},
 };
 use anyhow::{Context as _, Result};
+use avif::AvifDecoder;
 use collections::{HashMap, HashSet, hash_map};
 use futures::{StreamExt, channel::oneshot};
 use gpui::{
     App, AsyncApp, Context, Entity, EventEmitter, ImageFormat, Img, Subscription, Task, WeakEntity, prelude::*,
 };
-use image::{DynamicImage, ExtendedColorType, GenericImageView};
+use image::{ExtendedColorType, ImageDecoder};
 use jxl::api::JxlSignature;
 use jxl_image_rs_integration::JxlDecoder;
 use language::{DiskState, File};
@@ -111,28 +112,46 @@ pub struct ImageItem {
 
 impl ImageItem {
     fn compute_metadata_from_bytes(image_bytes: &[u8]) -> Result<ImageMetadata> {
-        let (image, image_format) = if matches!(
+        // Guess the format from the image's bytes.
+        // The image crate doesn't (currently) support guessing JPEG-XL,
+        // so we have our own special logic for that.
+        let (image_format, image_crate_format) = if matches!(
             jxl::api::check_signature(image_bytes),
             JxlSignature::Codestream | JxlSignature::Container
         ) {
-            let decoder = JxlDecoder::new(Cursor::new(image_bytes))?;
-            (DynamicImage::from_decoder(decoder)?, ImageFormat::Jxl)
+            (ImageFormat::Jxl, None)
         } else {
-            let image_format = image::guess_format(image_bytes)?;
-            (
-                image::load_from_memory_with_format(image_bytes, image_format)?,
-                ImageFormat::from_image_format(image_format)?,
-            )
+            let format = image::guess_format(image_bytes)?;
+            (ImageFormat::from_image_format(format)?, Some(format))
         };
 
-        let (width, height) = image.dimensions();
+        let cursor = Cursor::new(image_bytes);
+
+        // Create a decoder for our format.
+        // JXL and AVIF use custom JXL and AVIF decoders,
+        // while anything else which uses the image crate's built-in decoders.
+        // Even though the image crate supports guessing AVIF,
+        // we keep the AVIF feature disabled in the image crate
+        // because we want to use rav1d instead of dav1d-rs.
+        let decoder: Box<dyn ImageDecoder> = match (image_format, image_crate_format) {
+            (ImageFormat::Jxl, _) => Box::new(JxlDecoder::new(cursor)?),
+            (ImageFormat::Avif, _) => Box::new(AvifDecoder::new(cursor)?),
+            (_, Some(fmt)) => {
+                let mut reader = image::ImageReader::new(cursor);
+                reader.set_format(fmt);
+                Box::new(reader.into_decoder()?)
+            }
+            _ => todo!(),
+        };
+
+        let (width, height) = decoder.dimensions();
 
         Ok(ImageMetadata {
             width,
             height,
             file_size: image_bytes.len() as u64,
             format: image_format,
-            colors: ImageColorInfo::from_color_type(image.color()),
+            colors: ImageColorInfo::from_color_type(decoder.color_type()),
         })
     }
 

@@ -21,6 +21,7 @@ activity_indicator = { path = "crates/activity_indicator" }
 app_actions = { path = "crates/app_actions" }
 askpass = { path = "crates/askpass" }
 assets = { path = "crates/assets" }
+avif = { path = "crates/avif/" }
 breadcrumbs = { path = "crates/breadcrumbs" }
 buffer_diff = { path = "crates/buffer_diff" }
 cli = { path = "crates/cli" }
@@ -249,6 +250,8 @@ minidumper = "0.10.1"  # TODO: 0.11.0 require changes.
 nbformat = "3.0.0"
 nix = "0.32.0"
 notify = { git = "https://codeberg.org/GramEditor/notify", rev = "0e9c262dbee55f8419ff8b94d51b24fc0de4d12d" }
+mp4parse = "0.17.0"
+num-traits = "0.2.19"
 objc2 = "0.6.5"
 objc2-app-kit = "0.3.2"
 objc2-color-sync = "0.3.2"
@@ -281,6 +284,7 @@ profiling = "1.0.18"
 pulldown-cmark = { version = "0.13.6", default-features = false }
 quote = "1.0.47"
 rand = "0.10.4"
+rav1d = { git = "https://github.com/memorysafety/rav1d", rev = "2e7216c20ac2a75de204d6c8d7268b75a45959b4" }
 raw-window-handle = "0.6.2"
 rayon = "1.12.0"
 regex = "1.13.2"
