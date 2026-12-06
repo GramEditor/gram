@@ -54,7 +54,7 @@ impl SmoothAnimation {
 
         let dt = now.duration_since(self.updated_at).as_secs_f64();
         let speed = 3.0 / duration;
-        let decay = if dt > 0.0 { 1.0 - (-speed * dt).exp() } else { 1.0 };
+        let decay = if dt > 0.0 { 1.0 - (-speed * dt).exp() } else { 0.0 };
         self.updated_at = now;
         self.current.x += delta_x * decay;
         self.current.y += delta_y * decay;
