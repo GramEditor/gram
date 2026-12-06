@@ -35,7 +35,8 @@ use async_task::Runnable;
 use collections::FxHasher;
 use futures::channel::oneshot;
 use image::codecs::gif::GifDecoder;
-use image::{AnimationDecoder as _, Frame};
+use image::codecs::webp::WebPDecoder;
+use image::{AnimationDecoder as _, DynamicImage, Frame, Rgba, RgbaImage};
 use raw_window_handle::{HasDisplayHandle, HasWindowHandle};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -1693,6 +1694,20 @@ impl ImageFormat {
             ImageFormat::Ico => ".ico",
         }
     }
+
+    /// Returns the ImageFormat for the given image crate ImageFormat
+    pub fn from_image_format(format: image::ImageFormat) -> anyhow::Result<Self> {
+        Ok(match format {
+            image::ImageFormat::Png => Self::Png,
+            image::ImageFormat::Jpeg => Self::Jpeg,
+            image::ImageFormat::WebP => Self::Webp,
+            image::ImageFormat::Gif => Self::Gif,
+            image::ImageFormat::Bmp => Self::Bmp,
+            image::ImageFormat::Tiff => Self::Tiff,
+            image::ImageFormat::Ico => Self::Ico,
+            format => anyhow::bail!("Image format {format:?} not supported"),
+        })
+    }
 }
 
 /// Used for testing image operations
@@ -1723,11 +1738,33 @@ impl Hash for Image {
 impl Image {
     /// An empty image containing no data
     pub fn empty() -> Self {
-        Self::from_bytes(ImageFormat::Png, Vec::new())
+        Self {
+            id: hash(&Vec::<u8>::new()),
+            format: ImageFormat::Png,
+            bytes: Vec::new(),
+        }
     }
 
-    /// Create an image from a format and bytes
-    pub fn from_bytes(format: ImageFormat, bytes: Vec<u8>) -> Self {
+    /// Create an image from bytes
+    pub fn from_bytes(bytes: Vec<u8>) -> anyhow::Result<Self> {
+        let format = if bytes[..usize::min(bytes.len(), 256)]
+            .windows(4)
+            .any(|window| window == b"<svg")
+        {
+            ImageFormat::Svg
+        } else {
+            ImageFormat::from_image_format(image::guess_format(&bytes)?)?
+        };
+
+        Ok(Self {
+            id: hash(&bytes),
+            format,
+            bytes,
+        })
+    }
+
+    /// Create an image from bytes with a given format
+    pub fn from_bytes_with_format(bytes: Vec<u8>, format: ImageFormat) -> Self {
         Self {
             id: hash(&bytes),
             format,
@@ -1761,15 +1798,21 @@ impl Image {
 
     /// Convert the clipboard image to an `ImageData` object.
     pub fn to_image_data(&self, svg_renderer: SvgRenderer) -> Result<Arc<RenderImage>> {
-        fn frames_for_image(bytes: &[u8], format: image::ImageFormat) -> Result<SmallVec<[Frame; 1]>> {
-            let mut data = image::load_from_memory_with_format(bytes, format)?.into_rgba8();
+        fn frames_for_bytes(bytes: &[u8], format: image::ImageFormat) -> Result<SmallVec<[Frame; 1]>> {
+            Ok(frames_for_image(
+                image::load_from_memory_with_format(bytes, format)?.into_rgba8(),
+            ))
+        }
 
-            // Convert from RGBA to BGRA.
-            for pixel in data.as_chunks_mut::<4>().0 {
+        fn frames_for_image(mut image: RgbaImage) -> SmallVec<[Frame; 1]> {
+            rgba_to_bgra(&mut image);
+            SmallVec::from_elem(Frame::new(image), 1)
+        }
+
+        fn rgba_to_bgra(image: &mut RgbaImage) {
+            for pixel in image.as_chunks_mut::<4>().0 {
                 pixel.swap(0, 2);
             }
-
-            Ok(SmallVec::from_elem(Frame::new(data), 1))
         }
 
         let frames = match self.format {
@@ -1779,24 +1822,38 @@ impl Image {
 
                 for frame in decoder.into_frames() {
                     let mut frame = frame?;
-                    // Convert from RGBA to BGRA.
-                    for pixel in frame.buffer_mut().as_chunks_mut::<4>().0 {
-                        pixel.swap(0, 2);
-                    }
+                    rgba_to_bgra(frame.buffer_mut());
                     frames.push(frame);
                 }
 
                 frames
             }
-            ImageFormat::Png => frames_for_image(&self.bytes, image::ImageFormat::Png)?,
-            ImageFormat::Jpeg => frames_for_image(&self.bytes, image::ImageFormat::Jpeg)?,
-            ImageFormat::Webp => frames_for_image(&self.bytes, image::ImageFormat::WebP)?,
-            ImageFormat::Bmp => frames_for_image(&self.bytes, image::ImageFormat::Bmp)?,
-            ImageFormat::Tiff => frames_for_image(&self.bytes, image::ImageFormat::Tiff)?,
-            ImageFormat::Ico => frames_for_image(&self.bytes, image::ImageFormat::Ico)?,
+            ImageFormat::Webp => {
+                let mut decoder = WebPDecoder::new(Cursor::new(&self.bytes))?;
+
+                if decoder.has_animation() {
+                    let _ = decoder.set_background_color(Rgba([0, 0, 0, 0]));
+                    let mut frames = SmallVec::new();
+
+                    for frame in decoder.into_frames() {
+                        let mut frame = frame?;
+                        rgba_to_bgra(frame.buffer_mut());
+                        frames.push(frame);
+                    }
+
+                    frames
+                } else {
+                    frames_for_image(DynamicImage::from_decoder(decoder)?.into_rgba8())
+                }
+            }
+            ImageFormat::Png => frames_for_bytes(&self.bytes, image::ImageFormat::Png)?,
+            ImageFormat::Jpeg => frames_for_bytes(&self.bytes, image::ImageFormat::Jpeg)?,
+            ImageFormat::Bmp => frames_for_bytes(&self.bytes, image::ImageFormat::Bmp)?,
+            ImageFormat::Tiff => frames_for_bytes(&self.bytes, image::ImageFormat::Tiff)?,
+            ImageFormat::Ico => frames_for_bytes(&self.bytes, image::ImageFormat::Ico)?,
             ImageFormat::Svg => {
                 return svg_renderer
-                    .render_single_frame(&self.bytes, 1.0, false)
+                    .render_single_frame(&self.bytes, 1.0, true)
                     .map_err(Into::into);
             }
         };
@@ -1867,5 +1924,69 @@ impl From<String> for ClipboardString {
             text: value,
             metadata: None,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    use std::assert_matches;
+
+    #[gpui::test]
+    fn test_image_mime_type() {
+        macro_rules! create_mime_type_test {
+            ($($format:tt),+) => {
+                for format in [$(ImageFormat::$format),+] {
+                    match format {
+                        $(ImageFormat::$format => assert_eq!(
+                            ImageFormat::from_mime_type(ImageFormat::$format.mime_type()),
+                            Some(ImageFormat::$format),
+                        )),+
+                    }
+                }
+            }
+        }
+        create_mime_type_test! { Png, Jpeg, Webp, Gif, Svg, Bmp, Tiff, Ico }
+    }
+
+    #[gpui::test]
+    fn test_read_png(cx: &mut gpui::TestAppContext) {
+        // Single white pixel PNG
+        let png_bytes = vec![
+            0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00,
+            0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x02, 0x00, 0x00, 0x00, 0x90, 0x77, 0x53, 0xde, 0x00, 0x00, 0x00,
+            0x01, 0x73, 0x52, 0x47, 0x42, 0x01, 0xd9, 0xc9, 0x2c, 0x7f, 0x00, 0x00, 0x00, 0x04, 0x67, 0x41, 0x4d, 0x41,
+            0x00, 0x00, 0xb1, 0x8f, 0x0b, 0xfc, 0x61, 0x05, 0x00, 0x00, 0x00, 0x20, 0x63, 0x48, 0x52, 0x4d, 0x00, 0x00,
+            0x7a, 0x26, 0x00, 0x00, 0x80, 0x84, 0x00, 0x00, 0xfa, 0x00, 0x00, 0x00, 0x80, 0xe8, 0x00, 0x00, 0x75, 0x30,
+            0x00, 0x00, 0xea, 0x60, 0x00, 0x00, 0x3a, 0x98, 0x00, 0x00, 0x17, 0x70, 0x9c, 0xba, 0x51, 0x3c, 0x00, 0x00,
+            0x00, 0x0c, 0x49, 0x44, 0x41, 0x54, 0x08, 0xd7, 0x63, 0xf8, 0xff, 0xff, 0x3f, 0x00, 0x05, 0xfe, 0x02, 0xfe,
+            0xdc, 0xcc, 0x59, 0xe7, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
+        ];
+
+        let image = Image::from_bytes(png_bytes).unwrap();
+        assert_eq!(image.format, ImageFormat::Png);
+
+        let rendered_image = image.to_image_data(cx.app.borrow().svg_renderer()).unwrap();
+        assert_matches!(rendered_image.as_bytes(0), Some(&[0xff, 0xff, 0xff, 0xff]));
+    }
+
+    #[gpui::test]
+    fn test_read_svg(cx: &mut gpui::TestAppContext) {
+        // Minimal svg
+        let svg_bytes = br##"<?xml version="1.0" encoding="UTF-8"?>
+	<svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="1" height="1">
+	<path d="" fill="#FFFFFF" transform="translate(0,0)"/>
+	</svg>
+	"##;
+
+        let image = Image::from_bytes(svg_bytes.to_vec()).unwrap();
+        assert_eq!(image.format, ImageFormat::Svg);
+
+        let rendered_image = image.to_image_data(cx.app.borrow().svg_renderer()).unwrap();
+        assert_matches!(
+            rendered_image.as_bytes(0),
+            Some(&[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+        );
     }
 }
