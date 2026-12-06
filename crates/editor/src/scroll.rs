@@ -14,7 +14,7 @@ pub use autoscroll::{Autoscroll, AutoscrollStrategy};
 use core::fmt::Debug;
 use gpui::scroll::OngoingScroll;
 use gpui::smooth::SmoothAnimation;
-use gpui::{Along, App, Axis, Context, Task, Window, point};
+use gpui::{Along, App, AppContext, Axis, Context, Task, Window, point};
 use language::language_settings::{AllLanguageSettings, SoftWrap};
 use language::{Bias, Point};
 pub use scroll_amount::ScrollAmount;
@@ -25,7 +25,7 @@ use std::{
 };
 use ui::scrollbars::ScrollbarAutoHide;
 use util::ResultExt;
-use workspace::{ItemId, WorkspaceId};
+use workspace::{ItemId, SERIALIZATION_THROTTLE_TIME, WorkspaceId};
 
 const SCROLLBAR_SHOW_INTERVAL: Duration = Duration::from_secs(1);
 
@@ -112,6 +112,7 @@ pub struct ScrollManager {
     minimap_thumb_state: Option<ScrollbarThumbState>,
     pub(crate) animation: Option<SmoothAnimation>,
     pub(crate) local: bool,
+    serialize_scroll_position: Task<()>,
 }
 
 impl ScrollManager {
@@ -133,6 +134,7 @@ impl ScrollManager {
             minimap_thumb_state: None,
             animation: None,
             local: true,
+            serialize_scroll_position: Task::ready(()),
         }
     }
 
@@ -277,15 +279,15 @@ impl ScrollManager {
         self.show_scrollbars(window, cx);
         if let Some(workspace_id) = workspace_id {
             let item_id = cx.entity().entity_id().as_u64() as ItemId;
+            let background_executor = cx.background_executor().clone();
 
-            cx.foreground_executor()
-                .spawn(async move {
-                    log::debug!("Saving scroll position for item {item_id:?} in workspace {workspace_id:?}");
-                    DB.save_scroll_position(item_id, workspace_id, top_row, anchor.offset.x, anchor.offset.y)
-                        .await
-                        .log_err()
-                })
-                .detach()
+            self.serialize_scroll_position = cx.background_spawn(async move {
+                background_executor.timer(SERIALIZATION_THROTTLE_TIME).await;
+                log::debug!("Saving scroll position for item {item_id:?} in workspace {workspace_id:?}");
+                DB.save_scroll_position(item_id, workspace_id, top_row, anchor.offset.x, anchor.offset.y)
+                    .await
+                    .log_err();
+            });
         }
         cx.notify();
 
