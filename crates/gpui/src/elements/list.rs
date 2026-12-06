@@ -556,9 +556,11 @@ impl StateInner {
         let smooth_scroll_enabled = GlobalScrollSettings::duration(cx).is_some() && !precise;
 
         if smooth_scroll_enabled {
+            let scroll_top_in_pixels = f64::from(self.scroll_top_in_pixels(scroll_top).0);
             let delta_y = f64::from(delta.y);
             if let Some(animation) = self.animation.as_mut() {
-                animation.restart(point(0., animation.target.y + delta_y));
+                let new_target = (animation.target.y + delta_y).min(scroll_top_in_pixels - animation.current.y);
+                animation.restart(point(0., new_target));
             } else {
                 self.animation = Some(SmoothAnimation::new(point(0., 0.), point(0., delta_y), Instant::now()));
             }
@@ -567,6 +569,13 @@ impl StateInner {
         }
 
         cx.notify(current_view);
+    }
+
+    fn scroll_top_in_pixels(&self, scroll_top: &ListOffset) -> Pixels {
+        let (start, ..) = self
+            .items
+            .find::<ListItemSummary, _>((), &Count(scroll_top.item_ix), Bias::Right);
+        start.height + scroll_top.offset_in_item
     }
 
     /// Called either by scroll() or update_scroll_animation() to actually
@@ -579,13 +588,7 @@ impl StateInner {
         window: &mut Window,
         cx: &mut App,
     ) {
-        let scroll_top_in_pixels = {
-            let (start, ..) = self
-                .items
-                .find::<ListItemSummary, _>((), &Count(scroll_top.item_ix), Bias::Right);
-            start.height + scroll_top.offset_in_item
-        };
-
+        let scroll_top_in_pixels = self.scroll_top_in_pixels(scroll_top);
         let content_height = self.items.summary().height;
 
         self.set_logical_scroll_top(scroll_top_in_pixels - delta, height, content_height);
