@@ -234,6 +234,7 @@ impl From<ImageFormat> for UTType {
             ImageFormat::Bmp => Self::bmp(),
             ImageFormat::Svg => Self::svg(),
             ImageFormat::Ico => Self::ico(),
+            ImageFormat::Jxl => Self::jxl(),
         }
     }
 }
@@ -280,6 +281,11 @@ impl UTType {
     pub fn tiff() -> Self {
         // https://developer.apple.com/documentation/uniformtypeidentifiers/uttype-swift.struct/tiff
         Self(SafeNS::type_tiff()) // This is a rare case where there's a built-in NSPasteboardType
+    }
+
+    pub fn jxl() -> Self {
+        // https://developer.apple.com/documentation/uniformtypeidentifiers/uttype-swift.struct/jpegxl
+        Self(ns_string!("public.jpeg-xl"))
     }
 
     fn inner(&self) -> &'static NSPasteboardType {

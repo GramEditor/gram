@@ -37,6 +37,8 @@ use futures::channel::oneshot;
 use image::codecs::gif::GifDecoder;
 use image::codecs::webp::WebPDecoder;
 use image::{AnimationDecoder as _, DynamicImage, Frame, Rgba, RgbaImage};
+use jxl::api::JxlSignature;
+use jxl_image_rs_integration::JxlDecoder;
 use raw_window_handle::{HasDisplayHandle, HasWindowHandle};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -1649,6 +1651,8 @@ pub enum ImageFormat {
     Tiff,
     /// .ico
     Ico,
+    /// .jxl
+    Jxl,
 }
 
 impl ImageFormat {
@@ -1663,6 +1667,7 @@ impl ImageFormat {
             ImageFormat::Bmp => "image/bmp",
             ImageFormat::Tiff => "image/tiff",
             ImageFormat::Ico => "image/ico",
+            ImageFormat::Jxl => "image/jxl",
         }
     }
 
@@ -1677,6 +1682,7 @@ impl ImageFormat {
             "image/bmp" => Some(Self::Bmp),
             "image/tiff" | "image/tif" => Some(Self::Tiff),
             "image/ico" => Some(Self::Ico),
+            "image/jxl" => Some(Self::Jxl),
             _ => None,
         }
     }
@@ -1692,6 +1698,7 @@ impl ImageFormat {
             ImageFormat::Bmp => ".bmp",
             ImageFormat::Tiff => ".tiff",
             ImageFormat::Ico => ".ico",
+            ImageFormat::Jxl => ".jxl",
         }
     }
 
@@ -1747,7 +1754,12 @@ impl Image {
 
     /// Create an image from bytes
     pub fn from_bytes(bytes: Vec<u8>) -> anyhow::Result<Self> {
-        let format = if bytes[..usize::min(bytes.len(), 256)]
+        let format = if matches!(
+            jxl::api::check_signature(&bytes),
+            JxlSignature::Codestream | JxlSignature::Container
+        ) {
+            ImageFormat::Jxl
+        } else if bytes[..usize::min(bytes.len(), 256)]
             .windows(4)
             .any(|window| window == b"<svg")
         {
@@ -1851,6 +1863,10 @@ impl Image {
             ImageFormat::Bmp => frames_for_bytes(&self.bytes, image::ImageFormat::Bmp)?,
             ImageFormat::Tiff => frames_for_bytes(&self.bytes, image::ImageFormat::Tiff)?,
             ImageFormat::Ico => frames_for_bytes(&self.bytes, image::ImageFormat::Ico)?,
+            ImageFormat::Jxl => {
+                let decoder = JxlDecoder::new(Cursor::new(&self.bytes))?;
+                frames_for_image(DynamicImage::from_decoder(decoder)?.into_rgba8())
+            }
             ImageFormat::Svg => {
                 return svg_renderer
                     .render_single_frame(&self.bytes, 1.0, true)
@@ -1947,7 +1963,7 @@ mod tests {
                 }
             }
         }
-        create_mime_type_test! { Png, Jpeg, Webp, Gif, Svg, Bmp, Tiff, Ico }
+        create_mime_type_test! { Png, Jpeg, Webp, Gif, Svg, Bmp, Tiff, Ico, Jxl }
     }
 
     #[gpui::test]
@@ -1966,6 +1982,23 @@ mod tests {
 
         let image = Image::from_bytes(png_bytes).unwrap();
         assert_eq!(image.format, ImageFormat::Png);
+
+        let rendered_image = image.to_image_data(cx.app.borrow().svg_renderer()).unwrap();
+        assert_matches!(rendered_image.as_bytes(0), Some(&[0xff, 0xff, 0xff, 0xff]));
+    }
+
+    #[gpui::test]
+    fn test_read_jxl(cx: &mut gpui::TestAppContext) {
+        // Single white pixel JPEG XL
+        let jxl_bytes = vec![
+            0xff, 0x0a, 0x00, 0x90, 0x01, 0x00, 0x13, 0x88, 0x02, 0x00, 0xb4, 0x00, 0xb5, 0x9f, 0x20, 0x00, 0x00, 0x15,
+            0x2a, 0xa3, 0x8c, 0x1b, 0xbc, 0x9c, 0xeb, 0xf9, 0xf2, 0x43, 0x87, 0xc5, 0xb4, 0x8d, 0xeb, 0x0c, 0x6d, 0xb5,
+            0x6d, 0x61, 0x09, 0x63, 0xb3, 0xbd, 0x30, 0x48, 0x48, 0x38, 0x6c, 0x18, 0xe2, 0xcd, 0xf1, 0xc1, 0x10, 0x93,
+            0x4a, 0x12, 0x00, 0x00,
+        ];
+
+        let image = Image::from_bytes(jxl_bytes).unwrap();
+        assert_eq!(image.format, ImageFormat::Jxl);
 
         let rendered_image = image.to_image_data(cx.app.borrow().svg_renderer()).unwrap();
         assert_matches!(rendered_image.as_bytes(0), Some(&[0xff, 0xff, 0xff, 0xff]));
