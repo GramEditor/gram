@@ -62,6 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix vim/helix's replace action to use grapheme count, not bytes (zed#51776)
 - Set sqlite pragmas for better performance
 - Fix incorrect transparency blending when using transparent windows (zed#65571) 
+- docs: Updated nixd configuration example (#814) by @Yo3-Y
 
 ## [3.7.0] - 2026-12-01
 
