@@ -558,7 +558,7 @@ impl StateInner {
         if smooth_scroll_enabled {
             let delta_y = f64::from(delta.y);
             if let Some(animation) = self.animation.as_mut() {
-                animation.restart(point(0., animation.current.y + delta_y));
+                animation.restart(point(0., animation.target.y + delta_y));
             } else {
                 self.animation = Some(SmoothAnimation::new(point(0., 0.), point(0., delta_y), Instant::now()));
             }
