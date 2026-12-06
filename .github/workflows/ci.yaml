@@ -10,6 +10,7 @@ on:
       - test-gh/*
       - test-release/*
       - test-release-gh/*
+      - test-all/*
     tags:
       - "*"
 
@@ -71,7 +72,7 @@ jobs:
 
   release-linux:
     name: Release Linux (${{ matrix.arch }})
-    if: github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/test-release')
+    if: github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/test-release') || startsWith(github.ref, 'refs/heads/test-all')
     runs-on: ${{ matrix.runner }}
     strategy:
       matrix:
@@ -117,7 +118,7 @@ jobs:
 
   release-windows:
     name: Release Windows
-    if: github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/test-release')
+    if: github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/test-release') || startsWith(github.ref, 'refs/heads/test-all')
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
