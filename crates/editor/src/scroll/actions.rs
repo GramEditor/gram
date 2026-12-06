@@ -31,7 +31,7 @@ impl Editor {
         cx: &mut Context<Self>,
     ) {
         self.scroll_manager.update_ongoing_scroll(axis);
-        if GlobalScrollSettings::duration(cx).is_some() {
+        if GlobalScrollSettings::duration(cx).is_some() && axis.is_none() {
             let current_position = self.scroll_position(cx);
             self.scroll_manager.start_animation(current_position, scroll_position);
         } else {
