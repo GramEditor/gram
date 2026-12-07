@@ -14,6 +14,8 @@ use futures::channel::mpsc::{Sender, UnboundedReceiver, UnboundedSender};
 use gpui::{App, AppContext, AsyncApp, Task};
 use rpc::proto::Envelope;
 
+use crate::remote_client::RemoteArch;
+use crate::remote_client::RemoteOs;
 use crate::{
     RemoteClientDelegate, RemoteConnection, RemoteConnectionOptions, RemotePlatform, remote_client::CommandTemplate,
 };
@@ -49,10 +51,7 @@ impl DockerExecConnection {
         let (release_channel, version) = cx.update(|cx| (ReleaseChannel::global(cx), AppVersion::global(cx)))?;
         let remote_platform = this.check_remote_platform().await?;
 
-        this.path_style = match remote_platform.os {
-            "windows" => Some(PathStyle::Windows),
-            _ => Some(PathStyle::Posix),
-        };
+        this.path_style = Some(remote_platform.os.path_style());
 
         this.remote_platform = Some(remote_platform);
 
@@ -97,11 +96,9 @@ impl DockerExecConnection {
         };
 
         let os = match os.trim() {
-            "Darwin" => "macos",
-            "Linux" => "linux",
-            _ => anyhow::bail!(
-                "Prebuilt remote servers are not yet available for {os:?}. See https://zed.dev/docs/remote-development"
-            ),
+            "Darwin" => RemoteOs::MacOs,
+            "Linux" => RemoteOs::Linux,
+            _ => anyhow::bail!("Remote server not yet available for {os:?}."),
         };
         // exclude armv5,6,7 as they are 32-bit.
         let arch = if arch.starts_with("armv8")
@@ -109,13 +106,11 @@ impl DockerExecConnection {
             || arch.starts_with("arm64")
             || arch.starts_with("aarch64")
         {
-            "aarch64"
+            RemoteArch::Aarch64
         } else if arch.starts_with("x86") {
-            "x86_64"
+            RemoteArch::X86_64
         } else {
-            anyhow::bail!(
-                "Prebuilt remote servers are not yet available for {arch:?}. See https://zed.dev/docs/remote-development"
-            )
+            anyhow::bail!("Remote servers are not yet available for {arch:?}.")
         };
 
         Ok(RemotePlatform { os, arch })

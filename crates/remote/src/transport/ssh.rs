@@ -2,7 +2,7 @@
 
 use crate::{
     RemoteClientDelegate, RemotePlatform,
-    remote_client::{CommandTemplate, RemoteConnection, RemoteConnectionOptions},
+    remote_client::{CommandTemplate, RemoteArch, RemoteConnection, RemoteConnectionOptions, RemoteOs},
     transport::{parse_platform, parse_shell},
 };
 use anyhow::{Context as _, Result, anyhow};
@@ -394,24 +394,39 @@ impl RemoteConnection for SshRemoteConnection {
             return Task::ready(Err(anyhow!("Remote binary path not set")));
         };
 
-        let mut proxy_args = vec![];
-        for env_var in ["RUST_LOG", "RUST_BACKTRACE", "GRAM_GENERATE_MINIDUMPS"] {
-            if let Ok(value) = std::env::var(env_var) {
-                proxy_args.push(format!("{}='{}'", env_var, value));
+        let mut ssh_command = if self.ssh_platform.os.windows() {
+            let mut proxy_args = vec!["proxy".to_owned(), "--identifier".to_owned(), unique_identifier];
+
+            if reconnect {
+                proxy_args.push("--reconnect".to_owned());
             }
-        }
-        proxy_args.push(remote_binary_path.display(self.path_style()).into_owned());
-        proxy_args.push("proxy".to_owned());
-        proxy_args.push("--identifier".to_owned());
-        proxy_args.push(unique_identifier);
 
-        if reconnect {
-            proxy_args.push("--reconnect".to_owned());
-        }
+            self.socket.ssh_command(
+                self.ssh_shell_kind,
+                &remote_binary_path.display(self.path_style()),
+                &proxy_args,
+                false,
+            )
+        } else {
+            let mut proxy_args = vec![];
+            for env_var in ["RUST_LOG", "RUST_BACKTRACE", "GRAM_GENERATE_MINIDUMPS"] {
+                if let Ok(value) = std::env::var(env_var) {
+                    proxy_args.push(format!("{}='{}'", env_var, value));
+                }
+            }
+            proxy_args.push(remote_binary_path.display(self.path_style()).into_owned());
+            proxy_args.push("proxy".to_owned());
+            proxy_args.push("--identifier".to_owned());
+            proxy_args.push(unique_identifier);
 
-        let ssh_proxy_process = match self
-            .socket
-            .ssh_command(self.ssh_shell_kind, "env", &proxy_args, false)
+            if reconnect {
+                proxy_args.push("--reconnect".to_owned());
+            }
+
+            self.socket.ssh_command(self.ssh_shell_kind, "env", &proxy_args, false)
+        };
+
+        let ssh_proxy_process = match ssh_command
             // IMPORTANT: we kill this process when we drop the task that uses it.
             .kill_on_drop(true)
             .spawn()
@@ -525,16 +540,27 @@ impl SshRemoteConnection {
         .await?;
         drop(askpass);
 
-        let ssh_shell = socket.shell().await;
-        log::info!("Remote shell discovered: {}", ssh_shell);
-        let ssh_platform = socket.platform(ShellKind::new(&ssh_shell, false)).await?;
-        log::info!("Remote platform discovered: {:?}", ssh_platform);
-        let ssh_path_style = match ssh_platform.os {
-            "windows" => PathStyle::Windows,
-            _ => PathStyle::Posix,
+        let is_windows = socket.probe_is_windows().await;
+        log::info!("Remote is windows: {}", is_windows);
+
+        let ssh_shell = if is_windows {
+            socket.shell_windows().await
+        } else {
+            socket.shell_posix().await
         };
-        let ssh_default_system_shell = String::from("/bin/sh");
-        let ssh_shell_kind = ShellKind::new(&ssh_shell, matches!(ssh_platform.os, "windows"));
+        log::info!("Remote shell discovered: {}", ssh_shell);
+
+        let ssh_shell_kind = ShellKind::new(&ssh_shell, is_windows);
+        let ssh_platform = if is_windows {
+            socket.platform_windows(ssh_shell_kind).await?
+        } else {
+            socket.platform_posix(ssh_shell_kind).await?
+        };
+        log::info!("Remote platform discovered: {:?}", ssh_platform);
+        let (ssh_path_style, ssh_default_system_shell) = match ssh_platform.os {
+            RemoteOs::Windows => (PathStyle::Windows, ssh_shell.clone()),
+            _ => (PathStyle::Posix, String::from("/bin/sh")),
+        };
 
         let mut this = Self {
             socket,
@@ -568,7 +594,12 @@ impl SshRemoteConnection {
             ReleaseChannel::Dev => "build".to_string(),
             _ => version.to_string(),
         };
-        let binary_name = format!("gram-remote-server-{}-{}", release_channel.dev_name(), version_str);
+        let binary_name = format!(
+            "gram-remote-server-{}-{}{}",
+            release_channel.dev_name(),
+            version_str,
+            if self.ssh_platform.os.windows() { ".exe" } else { "" }
+        );
 
         // is there a valid version in $PATH
         let relative_binary_path = RelPath::unix(&binary_name).unwrap();
@@ -613,8 +644,7 @@ impl SshRemoteConnection {
         }
 
         let has_pre_built_binary = release_channel == ReleaseChannel::Stable
-            && matches!(self.ssh_platform.os, "linux" | "macos")
-            && matches!(self.ssh_platform.arch, "aarch64" | "x86_64");
+            && matches!(self.ssh_platform.os, RemoteOs::Linux | RemoteOs::MacOs);
         if has_pre_built_binary {
             let quote = |v| self.ssh_shell_kind.try_quote(v).context("shell quoting");
 
@@ -629,8 +659,8 @@ impl SshRemoteConnection {
             let quoted_path = quote(abs_binary_path.as_unix_str())?;
             let quoted_download_url = quote(&download_url)?;
             let download_command = match self.ssh_platform.os {
-                "linux" => "wget -O-",
-                "macos" => "curl -L",
+                RemoteOs::Linux => "wget -O-",
+                RemoteOs::MacOs => "curl -L",
                 _ => unreachable!(),
             };
             let command = format!(
@@ -676,6 +706,9 @@ impl SshRemoteConnection {
     }
 
     async fn try_server_binary(&self, path: &RelPath) -> Result<ServerBinaryStatus> {
+        if self.ssh_platform.os.windows() {
+            anyhow::bail!("Can't probe for remote-server binary on Windows yet");
+        }
         let path_str = path.display(self.path_style());
         let script = format!(
             "if command -v {path_str} >/dev/null 2>&1; then {path_str} version; \
@@ -708,17 +741,24 @@ impl SshRemoteConnection {
         cx: &mut AsyncApp,
     ) -> Result<()> {
         if let Some(parent) = tmp_path_gz.parent() {
-            self.socket
+            let res = self
+                .socket
                 .run_command(
                     self.ssh_shell_kind,
                     "mkdir",
                     &["-p", parent.display(self.path_style()).as_ref()],
                     true,
                 )
-                .await?;
+                .await;
+            // On Windows mkdir fails if the path exists
+            if !self.ssh_platform.os.windows() {
+                res?;
+            }
         }
 
-        let src_stat = async_fs::metadata(&src_path).await?;
+        let src_stat = async_fs::metadata(&src_path)
+            .await
+            .with_context(|| format!("failed to get metadata for {:?}", src_path))?;
         let size = src_stat.len();
 
         let t0 = Instant::now();
@@ -746,6 +786,7 @@ impl SshRemoteConnection {
         delegate.set_status(Some("Extracting remote development server"), cx);
         let server_mode = 0o755;
 
+        // TODO: handle windows
         let shell_kind = ShellKind::Posix;
         let orig_tmp_path = tmp_path.display(self.path_style());
         let server_mode = format!("{:o}", server_mode);
@@ -760,7 +801,7 @@ impl SshRemoteConnection {
             format!("chmod {server_mode} {orig_tmp_path} && mv {orig_tmp_path} {dst_path}",)
         };
         let args = shell_kind.args_for_shell(false, script.to_string());
-        self.socket.run_command(shell_kind, "sh", &args, true).await?;
+        self.socket.run_command(self.ssh_shell_kind, "sh", &args, true).await?;
         Ok(())
     }
 
@@ -1007,12 +1048,46 @@ impl SshSocket {
         }
     }
 
-    async fn platform(&self, shell: ShellKind) -> Result<RemotePlatform> {
-        let output = self.run_command(shell, "uname", &["-sm"], false).await?;
+    async fn platform_posix(&self, shell: ShellKind) -> Result<RemotePlatform> {
+        let output = self
+            .run_command(shell, "uname", &["-sm"], false)
+            .await
+            .context("Failed to run 'uname -sm' to determine platform")?;
         parse_platform(&output)
     }
 
-    async fn shell(&self) -> String {
+    async fn platform_windows(&self, shell: ShellKind) -> Result<RemotePlatform> {
+        let output = self
+            .run_command(shell, "cmd", &["/c", "echo", "%PROCESSOR_ARCHITECTURE%"], false)
+            .await
+            .context("Failed to run 'echo %PROCESSOR_ARCHITECTURE%' to determine Windows architecture")?;
+
+        Ok(RemotePlatform {
+            os: RemoteOs::Windows,
+            arch: match output.trim() {
+                "AMD64" => RemoteArch::X86_64,
+                "ARM64" => RemoteArch::Aarch64,
+                arch => anyhow::bail!("Unsupported remote architecture {arch}."),
+            },
+        })
+    }
+
+    /// Probes whether the remote host is running Windows.
+    ///
+    /// This is done by attempting to run a simple Windows-specific command.
+    /// If it succeeds and returns Windows-like output, we assume it's Windows.
+    async fn probe_is_windows(&self) -> bool {
+        match self
+            .run_command(ShellKind::PowerShell, "cmd", &["/c", "ver"], false)
+            .await
+        {
+            // Windows 'ver' command outputs something like "Microsoft Windows [Version 10.0.19045.5011]"
+            Ok(output) => output.trim().contains("indows"),
+            Err(_) => false,
+        }
+    }
+
+    async fn shell_posix(&self) -> String {
         const DEFAULT_SHELL: &str = "sh";
         match self
             .run_command(ShellKind::Posix, "sh", &["-c", "echo $SHELL"], false)
@@ -1024,6 +1099,13 @@ impl SshSocket {
                 DEFAULT_SHELL.to_owned()
             }
         }
+    }
+
+    async fn shell_windows(&self) -> String {
+        // powershell is always the default, and cannot really be removed from the system
+        // so we can rely on that fact and reasonably assume that we will be running in a
+        // powershell environment
+        "powershell.exe".to_owned()
     }
 }
 
