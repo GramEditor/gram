@@ -512,7 +512,7 @@ StructuredBuffer<Quad> quads: register(t1);
 
 QuadFragmentInput quad_vertex(uint vertex_id: SV_VertexID, uint instance_id: SV_InstanceID) {
     float2 unit_vertex = float2(float(vertex_id & 1u), 0.5 * float(vertex_id & 2u));
-    Quad quad = quads[quad_id];
+    Quad quad = quads[instance_id];
     ClippedVertex vertex = clip_to_mask(unit_vertex, quad.bounds, quad.content_mask);
     float4 device_position = to_device_position_impl(vertex.position);
 
@@ -522,7 +522,7 @@ QuadFragmentInput quad_vertex(uint vertex_id: SV_VertexID, uint instance_id: SV_
     output.position = device_position;
     output.border_color = border_color;
     bool simple = !is_shaped(quad) && quad.background.tag == 0u;
-    output.quad_id = quad_id | (simple ? SIMPLE_PRIMITIVE_FLAG : 0u);
+    output.quad_id = instance_id | (simple ? SIMPLE_PRIMITIVE_FLAG : 0u);
     output.background = prepare_background(quad.background);
     return output;
 }
@@ -904,7 +904,7 @@ float blurred_rounded_rect(float2 center_to_point, PreparedBlurredRoundedRect pr
 
 ShadowFragmentInput shadow_vertex(uint vertex_id: SV_VertexID, uint instance_id: SV_InstanceID) {
     float2 unit_vertex = float2(float(vertex_id & 1u), 0.5 * float(vertex_id & 2u));
-    Shadow shadow = shadows[shadow_id];
+    Shadow shadow = shadows[instance_id];
 
     Bounds bounds;
     if (shadow.inset != 0u) {
@@ -924,7 +924,7 @@ ShadowFragmentInput shadow_vertex(uint vertex_id: SV_VertexID, uint instance_id:
     ShadowFragmentInput output;
     output.position = device_position;
     output.color = color;
-    output.shadow_id = shadow_id;
+    output.shadow_id = instance_id;
     output.blur = prepare_blurred_rounded_rect(shadow.bounds.size, shadow.corner_radii, shadow.blur_radius);
 
     return output;
@@ -1080,7 +1080,7 @@ StructuredBuffer<Underline> underlines: register(t1);
 
 UnderlineFragmentInput underline_vertex(uint vertex_id: SV_VertexID, uint instance_id: SV_InstanceID) {
     float2 unit_vertex = float2(float(vertex_id & 1u), 0.5 * float(vertex_id & 2u));
-    Underline underline = underlines[underline_id];
+    Underline underline = underlines[instance_id];
     ClippedVertex vertex = clip_to_mask(unit_vertex, underline.bounds, underline.content_mask);
     float4 device_position = to_device_position_impl(vertex.position);
     float4 color = hsla_to_rgba(underline.color);
@@ -1088,7 +1088,7 @@ UnderlineFragmentInput underline_vertex(uint vertex_id: SV_VertexID, uint instan
     UnderlineFragmentInput output;
     output.position = device_position;
     output.color = color;
-    output.underline_id = underline_id | (underline.wavy == 0u ? SIMPLE_PRIMITIVE_FLAG : 0u);
+    output.underline_id = instance_id | (underline.wavy == 0u ? SIMPLE_PRIMITIVE_FLAG : 0u);
     return output;
 }
 
@@ -1146,7 +1146,7 @@ StructuredBuffer<MonochromeSprite> mono_sprites: register(t1);
 
 MonochromeSpriteFragmentInput monochrome_sprite_vertex(uint vertex_id: SV_VertexID, uint instance_id: SV_InstanceID) {
     float2 unit_vertex = float2(float(vertex_id & 1u), 0.5 * float(vertex_id & 2u));
-    MonochromeSprite sprite = mono_sprites[sprite_id];
+    MonochromeSprite sprite = mono_sprites[instance_id];
     float4 device_position =
         to_device_position_transformed(unit_vertex, sprite.bounds, sprite.transformation);
     float4 clip_distance = distance_from_clip_rect_transformed(unit_vertex, sprite.bounds, sprite.content_mask, sprite.transformation);
@@ -1209,7 +1209,7 @@ StructuredBuffer<PolychromeSprite> poly_sprites: register(t1);
 
 PolychromeSpriteFragmentInput polychrome_sprite_vertex(uint vertex_id: SV_VertexID, uint instance_id: SV_InstanceID) {
     float2 unit_vertex = float2(float(vertex_id & 1u), 0.5 * float(vertex_id & 2u));
-    PolychromeSprite sprite = poly_sprites[sprite_id];
+    PolychromeSprite sprite = poly_sprites[instance_id];
     ClippedVertex vertex = clip_to_mask(unit_vertex, sprite.bounds, sprite.content_mask);
     float4 device_position = to_device_position_impl(vertex.position);
     float2 tile_position = to_tile_position(vertex.unit_vertex, sprite.tile);
@@ -1218,7 +1218,7 @@ PolychromeSpriteFragmentInput polychrome_sprite_vertex(uint vertex_id: SV_Vertex
     output.position = device_position;
     output.tile_position = tile_position;
     bool simple = !has_rounded_corners(sprite.corner_radii) && sprite.grayscale == 0u;
-    output.sprite_id = sprite_id | (simple ? SIMPLE_PRIMITIVE_FLAG : 0u);
+    output.sprite_id = instance_id | (simple ? SIMPLE_PRIMITIVE_FLAG : 0u);
     output.opacity = sprite.opacity;
     return output;
 }
