@@ -373,7 +373,7 @@ wayland-client = "0.31.15"
 wayland-cursor = "0.31.14"
 wayland-protocols = { version = "0.32.13", features = ["client", "staging", "unstable"] }
 wayland-protocols-wlr = { version = "0.3.12", features = ["client"] }
-wgpu = "30.0.2"
+wgpu = "31.0.1"
 which = "8.0.6"
 # TODO: Bump to 0.100.0 require test. See: https://codeberg.org/GramEditor/gram/pulls/542#issuecomment-24164973
 windows-core = "0.61.2"

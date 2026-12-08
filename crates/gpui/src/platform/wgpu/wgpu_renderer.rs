@@ -166,7 +166,7 @@ impl WgpuRenderer {
             .iter()
             .find(|f| surface_caps.formats.contains(f))
             .copied()
-            .or_else(|| surface_caps.formats.iter().find(|f| !f.is_srgb()).copied())
+            .or_else(|| surface_caps.formats.iter().find(|f| !f.has_srgb_suffix()).copied())
             .or_else(|| surface_caps.formats.first().copied())
             .ok_or_else(|| {
                 anyhow::anyhow!(
@@ -189,11 +189,7 @@ impl WgpuRenderer {
                 })
         };
 
-        #[cfg(target_os = "macos")]
-        let preferred_alpha = wgpu::CompositeAlphaMode::PostMultiplied;
-        #[cfg(not(target_os = "macos"))]
         let preferred_alpha = wgpu::CompositeAlphaMode::PreMultiplied;
-
         let transparent_alpha_mode = pick_alpha_mode(&[preferred_alpha, wgpu::CompositeAlphaMode::Inherit])?;
 
         let opaque_alpha_mode =
@@ -719,6 +715,7 @@ impl WgpuRenderer {
                 | wgpu::TextureUsages::TEXTURE_BINDING
                 | wgpu::TextureUsages::COPY_SRC,
             view_formats: &[],
+            texture_binding_view_dimension: None,
         });
         let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
         (texture, view)
@@ -747,6 +744,7 @@ impl WgpuRenderer {
             format,
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
             view_formats: &[],
+            texture_binding_view_dimension: None,
         });
         let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
         Some((texture, view))
