@@ -8,13 +8,15 @@ usage() {
 Usage: ./script/dev.sh <target> [args...]
 
 Targets:
+	check      Check formatting, clippy, and shellcheck
+	clean      Remove cargo artifacts
 	debug      Run Gram with GRAM_STATELESS=1
 	debug-cli  Run Gram CLI
+	deny       Run cargo-deny checks (advisories, bans, licenses, sources)
 	fmt        Format all Rust files
-	check      Check formatting
 	lint       Run clippy
 	test       Run the test suite
-	clean      Remove cargo artifacts
+	upgrade    Run cargo-upgrade dry run to find outdated dependencies
 EOF
 }
 
@@ -26,6 +28,15 @@ fi
 shift
 
 case "$target" in
+check)
+	cargo fmt --all -- --check
+	cargo check --workspace --all-targets --locked
+	"$script_dir/shellcheck.sh"
+	"$script_dir/clippy.sh"
+	;;
+clean)
+	exec cargo clean "$@"
+	;;
 debug)
 	GRAM_STATELESS=1 exec cargo run "$@"
 	;;
@@ -33,14 +44,16 @@ debug-cli)
 	cargo build -p gram
 	exec cargo run -p cli -- --foreground "--gram=${CARGO_TARGET_DIR:-target}/debug/gram" "$@"
 	;;
+deny)
+	if command -v cargo-deny >/dev/null 2>&1; then
+		exec cargo deny check advisories bans licenses sources "$@"
+	else
+		echo "cargo-deny not found." >&2
+		exit 1
+	fi
+	;;
 fmt)
 	exec cargo fmt --all "$@"
-	;;
-check)
-	cargo fmt --all -- --check
-	cargo check --workspace --all-targets --locked
-	exec "$script_dir/shellcheck.sh"
-	exec "$script_dir/clippy.sh"
 	;;
 lint)
 	exec "$script_dir/clippy.sh" "$@"
@@ -52,8 +65,13 @@ test)
 	echo "cargo-nextest not found, using 'cargo test'." >&2
 	exec cargo test --workspace --no-fail-fast --locked "$@"
 	;;
-clean)
-	exec cargo clean "$@"
+upgrade)
+	if command -v cargo-upgrade >/dev/null 2>&1; then
+		exec cargo upgrade --compatible ignore --incompatible --dry-run "$@"
+	else
+		echo "cargo-upgrade not found." >&2
+		exit 1
+	fi
 	;;
 *)
 	echo "Unknown target: $target" >&2
