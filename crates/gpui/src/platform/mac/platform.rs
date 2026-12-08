@@ -115,7 +115,7 @@ define_class!(
         }
 
         #[unsafe(method(applicationShouldHandleReopen:hasVisibleWindows:))]
-        fn should_handle_reopen(&self, _notification: &NSNotification, has_open_windows: bool) {
+        fn should_handle_reopen(&self, _app: &NSApplication, has_open_windows: bool) -> bool {
             if !has_open_windows {
                 let platform = self.platform();
                 let mut lock = platform.0.lock();
@@ -125,6 +125,7 @@ define_class!(
                     platform.0.lock().reopen.get_or_insert(callback);
                 }
             }
+            true
         }
 
         #[unsafe(method(applicationWillTerminate:))]
