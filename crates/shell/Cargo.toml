@@ -17,16 +17,16 @@ doctest = false
 anyhow.workspace = true
 async-process.workspace = true
 collections.workspace = true
+command.workspace = true
+libc.workspace = true
 log.workspace = true
+paths.workspace = true
 schemars.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 shlex.workspace = true
-paths.workspace = true
-which.workspace = true
-libc.workspace = true
 util.workspace = true
-command.workspace = true
+which.workspace = true
 
 [target."cfg(not(windows))".dependencies]
 command-fds.workspace = true

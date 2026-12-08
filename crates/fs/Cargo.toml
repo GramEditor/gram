@@ -19,6 +19,7 @@ async-tar.workspace = true
 async-trait.workspace = true
 blocking.workspace = true
 collections.workspace = true
+command.workspace = true
 futures.workspace = true
 futures-lite.workspace = true
 git.workspace = true
@@ -36,11 +37,10 @@ serde.workspace = true
 serde_json.workspace = true
 tempfile.workspace = true
 text.workspace = true
-trash.workspace = true
 tokio.workspace = true
 tokio-util.workspace = true
+trash.workspace = true
 util.workspace = true
-command.workspace = true
 
 [dev-dependencies]
 git = { workspace = true, features = ["test-support"] }

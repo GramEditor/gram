@@ -22,17 +22,17 @@ gpui.workspace = true
 itertools.workspace = true
 language.workspace = true
 lsp.workspace = true
+paths.workspace = true
 project.workspace = true
 proto.workspace = true
 serde_json.workspace = true
 settings.workspace = true
+sysinfo.workspace = true
 theme.workspace = true
 tree-sitter.workspace = true
-sysinfo.workspace = true
 ui.workspace = true
 util.workspace = true
 workspace.workspace = true
-paths.workspace = true
 
 [dev-dependencies]
 editor = { workspace = true, features = ["test-support"] }

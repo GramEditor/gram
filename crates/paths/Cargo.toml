@@ -11,13 +11,13 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
-dirs.workspace = true
-ignore.workspace = true
-serde.workspace = true
-regex.workspace = true
 anyhow.workspace = true
+dirs.workspace = true
 globset.workspace = true
+ignore.workspace = true
 itertools.workspace = true
+regex.workspace = true
+serde.workspace = true
 
 [dev-dependencies]
 pretty_assertions.workspace = true
