@@ -266,8 +266,8 @@ define_class!(
             self.handle_view_event(event)
         }
 
-        #[unsafe(method(mouseDownCanMoveWindow:))]
-        fn handle_mouse_down_can_move_window(&self, _: &NSEvent) -> bool {
+        #[unsafe(method(mouseDownCanMoveWindow))]
+        fn handle_mouse_down_can_move_window(&self) -> bool {
             false
         }
 
