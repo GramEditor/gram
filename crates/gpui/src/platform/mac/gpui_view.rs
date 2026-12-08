@@ -1,6 +1,6 @@
 use crate::{
     KeyDownEvent, MacWindowState, Modifiers, ModifiersChangedEvent, MouseButton, MouseDownEvent, MouseMoveEvent,
-    MouseUpEvent, Pixels, PlatformInput, PlatformInputHandler, Point, Size, point, px, synthetic_drag,
+    MouseUpEvent, Pixels, PlatformInput, PlatformInputHandler, Point, Size, draw_frame, point, px, synthetic_drag,
     update_window_scale_factor,
 };
 use objc2::{
@@ -13,7 +13,7 @@ use objc2_foundation::{
     NSArray, NSAttributedString, NSAttributedStringKey, NSNotFound, NSObjectProtocol, NSPoint, NSRange, NSRangePointer,
     NSRect, NSSize, NSString,
 };
-use objc2_quartz_core::{CALayer, CALayerDelegate};
+use objc2_quartz_core::{CALayer, CALayerDelegate, CAMetalLayer};
 use std::{cell::RefCell, ops::Range, sync::Arc};
 
 use parking_lot::Mutex;
@@ -33,19 +33,7 @@ define_class!(
     unsafe impl CALayerDelegate for GPUIView {
         #[unsafe(method(displayLayer:))]
         fn display_layer(&self, _: &CALayer) {
-            let window_state = self.window_state();
-            let mut lock = window_state.lock();
-            if let Some(mut callback) = lock.request_frame_callback.take() {
-                lock.renderer.set_presents_with_transaction(true);
-                lock.stop_display_link();
-                drop(lock);
-                callback(Default::default());
-
-                let mut lock = window_state.lock();
-                lock.request_frame_callback = Some(callback);
-                lock.renderer.set_presents_with_transaction(false);
-                lock.start_display_link();
-            }
+            draw_frame(&*self.window_state(), false);
         }
     }
 
@@ -291,6 +279,13 @@ define_class!(
             self.handle_view_event(event)
         }
 
+        #[unsafe(method_id(makeBackingLayer))]
+        fn make_backing_layer(&self) -> Retained<CALayer> {
+            let backing_layer = CAMetalLayer::new();
+            backing_layer.setNeedsDisplayOnBoundsChange(true);
+            backing_layer.into_super()
+        }
+
         #[unsafe(method(viewDidChangeBackingProperties))]
         fn view_did_change_backing_properties(&self) {
             let state = self.window_state();
@@ -329,7 +324,7 @@ define_class!(
                 drop(lock);
                 callback(content_size, scale_factor);
                 window_state.lock().resize_callback = Some(callback);
-            };
+            }
         }
 
         #[unsafe(method(viewDidChangeEffectiveAppearance))]

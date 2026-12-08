@@ -829,7 +829,6 @@ impl WgpuRenderer {
         if let Some(hal_surface) = unsafe { self.surface.as_hal::<wgpu::hal::api::Metal>() } {
             let guard = hal_surface.render_layer().lock();
             guard.setPresentsWithTransaction(enable);
-            self.configure_surface();
         }
     }
 

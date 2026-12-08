@@ -23,9 +23,9 @@ use objc2_app_kit::{
     NSAlert, NSAlertStyle, NSAppearanceCustomization, NSApplication, NSAutoresizingMaskOptions, NSBackingStoreType,
     NSButton, NSColor, NSDragOperation, NSDraggingInfo, NSEvent, NSEventModifierFlags, NSNormalWindowLevel, NSPanel,
     NSPasteboardTypeFileURL, NSPopUpMenuWindowLevel, NSScreen, NSTextInputContext, NSTitlebarAccessoryViewController,
-    NSTrackingArea, NSTrackingAreaOptions, NSView, NSWindow, NSWindowAnimationBehavior, NSWindowButton,
-    NSWindowCollectionBehavior, NSWindowDelegate, NSWindowOcclusionState, NSWindowOrderingMode, NSWindowStyleMask,
-    NSWindowTabbingMode, NSWindowTitleVisibility,
+    NSTrackingArea, NSTrackingAreaOptions, NSView, NSViewLayerContentsRedrawPolicy, NSWindow,
+    NSWindowAnimationBehavior, NSWindowButton, NSWindowCollectionBehavior, NSWindowDelegate, NSWindowOcclusionState,
+    NSWindowOrderingMode, NSWindowStyleMask, NSWindowTabbingMode, NSWindowTitleVisibility,
 };
 use objc2_core_foundation::CGPoint;
 use objc2_foundation::{
@@ -156,24 +156,7 @@ pub trait GpuiWindowShared {
         // path is properly established. Without this guard, the focus state would remain unset until
         // the first mouse click, causing keybindings to be non-functional.
         if cmd == sel!(windowDidBecomeKey:) && is_active {
-            let window_state = self.state();
-            let mut lock = window_state.lock();
-
-            if lock.activated_least_once {
-                if let Some(mut callback) = lock.request_frame_callback.take() {
-                    // lock.renderer.set_presents_with_transaction(true);
-                    lock.stop_display_link();
-                    drop(lock);
-                    callback(Default::default());
-
-                    let mut lock = window_state.lock();
-                    lock.request_frame_callback = Some(callback);
-                    // lock.renderer.set_presents_with_transaction(false);
-                    lock.start_display_link();
-                }
-            } else {
-                lock.activated_least_once = true;
-            }
+            draw_frame(&*self.state(), true);
         }
 
         executor
@@ -958,7 +941,7 @@ impl MacWindow {
         // on we explicitly make the view layer-backed up front so that AppKit doesn't do it
         // itself and break the association with its context.
         native_view.setWantsLayer(true);
-        native_view.setLayerContentsRedrawPolicy(objc2_app_kit::NSViewLayerContentsRedrawPolicy::DuringViewResize);
+        native_view.setLayerContentsRedrawPolicy(NSViewLayerContentsRedrawPolicy::DuringViewResize);
 
         content_view.inspect(|view| {
             view.addSubview(&native_view);
@@ -1838,5 +1821,26 @@ pub(crate) fn remove_layer_background(layer: &CALayer) {
             let sublayer = sublayers.objectAtIndex(i);
             remove_layer_background(&sublayer);
         }
+    }
+}
+
+pub(crate) fn draw_frame(state: &Mutex<MacWindowState>, window_did_become_key: bool) {
+    let mut lock = state.lock();
+
+    if !window_did_become_key || lock.activated_least_once {
+        if let Some(mut callback) = lock.request_frame_callback.take() {
+            lock.renderer.set_presents_with_transaction(true);
+            lock.stop_display_link();
+            drop(lock);
+
+            callback(Default::default());
+
+            let mut lock = state.lock();
+            lock.request_frame_callback = Some(callback);
+            lock.renderer.set_presents_with_transaction(false);
+            lock.start_display_link();
+        }
+    } else {
+        lock.activated_least_once = true;
     }
 }

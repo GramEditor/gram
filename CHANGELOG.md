@@ -66,6 +66,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - docs: Updated nixd configuration example (#814) by @Yo3-Y
 - Fix terminal freeze after non zero exit (zed#52520) (#819) by @stickerfield
 - Improve error messages when trying to connect to a Windows remote (zed#45084)
+- Fix weird UI scaling while resizing the window on Mac OS (#812)
 
 ## [3.7.0] - 2026-12-01
 
