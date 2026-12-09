@@ -5,7 +5,10 @@ use crate::{
 use image::Frame;
 use resvg::tiny_skia::Pixmap;
 use smallvec::SmallVec;
-use std::{hash::Hash, sync::Arc};
+use std::{
+    hash::Hash,
+    sync::{Arc, LazyLock, Mutex},
+};
 
 /// When rendering SVGs, we render them at twice the size to get a higher-quality result.
 pub const SMOOTH_SVG_SCALE_FACTOR: f32 = 2.;
@@ -20,7 +23,7 @@ pub(crate) struct RenderSvgParams {
 /// A struct holding everything necessary to render SVGs.
 pub struct SvgRenderer {
     asset_source: Arc<dyn AssetSource>,
-    fontdb: Arc<usvg::fontdb::Database>,
+    usvg_options: Arc<usvg::Options<'static>>,
 }
 
 /// The size in which to render the SVG.
@@ -34,25 +37,40 @@ pub enum SvgSize {
 impl SvgRenderer {
     /// Creates a new SVG renderer with the provided asset source.
     pub fn new(asset_source: Arc<dyn AssetSource>) -> Self {
-        let mut fontdb = usvg::fontdb::Database::new();
-
-        if let Ok(font_paths) = asset_source.list("fonts") {
-            for font_path in font_paths {
-                if font_path.ends_with(".ttf")
-                    && let Ok(Some(bytes)) = asset_source.load(&font_path)
-                {
-                    fontdb.load_font_source(usvg::fontdb::Source::Binary(Arc::new(bytes)));
+        static FONT_DB: LazyLock<Mutex<Arc<usvg::fontdb::Database>>> = LazyLock::new(Mutex::default);
+        let default_font_resolver = usvg::FontResolver::default_font_selector();
+        let assets = asset_source.clone();
+        let font_resolver = Box::new(move |font: &usvg::Font, db: &mut Arc<usvg::fontdb::Database>| {
+            if db.is_empty()
+                && let Ok(mut lock) = FONT_DB.lock()
+            {
+                let mut fontdb = usvg::fontdb::Database::new();
+                if let Ok(font_paths) = assets.list("fonts") {
+                    for font_path in font_paths {
+                        if font_path.ends_with(".ttf") {
+                            let bytes = assets.load(&font_path).unwrap().unwrap();
+                            fontdb.load_font_source(usvg::fontdb::Source::Binary(Arc::new(bytes)));
+                        }
+                    }
+                    fontdb.set_serif_family(font_name_with_fallbacks(".GramSans", "Fira Sans"));
+                    fontdb.set_sans_serif_family(font_name_with_fallbacks(".GramSans", "Fira Sans"));
+                    fontdb.set_monospace_family(font_name_with_fallbacks(".GramMono", "Myna"));
                 }
+                *lock = Arc::new(fontdb);
+                *db = (*lock).clone();
             }
-        }
-
-        fontdb.set_serif_family(font_name_with_fallbacks(".GramSans", "Fira Sans"));
-        fontdb.set_sans_serif_family(font_name_with_fallbacks(".GramSans", "Fira Sans"));
-        fontdb.set_monospace_family(font_name_with_fallbacks(".GramMono", "Myna"));
-
+            default_font_resolver(font, db)
+        });
+        let options = usvg::Options {
+            font_resolver: usvg::FontResolver {
+                select_font: font_resolver,
+                select_fallback: usvg::FontResolver::default_fallback_selector(),
+            },
+            ..Default::default()
+        };
         Self {
             asset_source,
-            fontdb: Arc::new(fontdb),
+            usvg_options: Arc::new(options),
         }
     }
 
@@ -109,15 +127,7 @@ impl SvgRenderer {
     }
 
     fn render_pixmap(&self, bytes: &[u8], size: SvgSize) -> Result<Pixmap, usvg::Error> {
-        let options = usvg::Options::default();
-
-        let fontdb = self.fontdb.clone();
-        let resolvers = usvg::Resolvers {
-            image_href: usvg::ImageHrefResolver::default(),
-            font: &usvg::FontdbResolver::new(move || fontdb),
-        };
-
-        let tree = usvg::Tree::from_data(bytes, &options, &resolvers)?;
+        let tree = usvg::Tree::from_data(bytes, &self.usvg_options)?;
         let svg_size = tree.size();
         let scale = match size {
             SvgSize::Size(size) => size.width.0 as f32 / svg_size.width(),
