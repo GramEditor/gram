@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [ -z "${CI:-}" ]; then
+	set -x
+fi
+
 # if root or if sudo/unavailable, define an empty variable
 if [ "$(id -u)" -eq 0 ]; then
 	maysudo=''
