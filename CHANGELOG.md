@@ -72,6 +72,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix terminal freeze after non zero exit (zed#52520) (#819) by @stickerfield
 - Improve error messages when trying to connect to a Windows remote (zed#45084)
 - Fix weird UI scaling while resizing the window on Mac OS (#812)
+- Fix the merging of adjacent selection edits (zed#45363)
 
 ## [3.7.0] - 2026-12-01
 
