@@ -1393,7 +1393,7 @@ checksum = "7f8f80099a98041a3d1622845c271458a2d73e688351bf3cb999266764b81d48"
 [[package]]
 name = "cosmic-text"
 version = "0.19.0"
-source = "git+https://codeberg.org/GramEditor/cosmic-text?rev=4649fd872a6099edebd12c97fc08eb578c4a8062#4649fd872a6099edebd12c97fc08eb578c4a8062"
+source = "git+https://codeberg.org/GramEditor/cosmic-text?rev=b07cb90a872cb9fec7fea1c72d734f81907fe3ad#b07cb90a872cb9fec7fea1c72d734f81907fe3ad"
 dependencies = [
  "bitflags 2.13.2",
  "fontdb",
