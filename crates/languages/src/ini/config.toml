@@ -1,4 +1,4 @@
-name = "ini"
+name = "INI"
 grammar = "ini"
 # For '.editorconfig' we can create new language. See: https://github.com/notpeter/editorconfig-zed
 path_suffixes = [
