@@ -60,13 +60,10 @@ jobs:
         run: ./script/ci.sh prepare ci
 
       - name: Nextest run
-        if: runner.os == 'Windows'
+        shell: bash
         env:
-          MAKEOPTS: "-j2 -l2"
-          CARGO_BUILD_JOBS: "2"
-
-      - name: "Nextest: non-Windows"
-        if: runner.os != 'Windows'
+          MAKEOPTS: ${{ runner.os == 'Windows' && '-j2 -l2' || '-j4' }}
+          CARGO_BUILD_JOBS: ${{ runner.os == 'Windows' && '2' || '4' }}
         run: ./script/ci.sh test
 
   release-linux:
