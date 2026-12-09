@@ -7,6 +7,7 @@ use futures::AsyncSeek;
 use futures::{AsyncRead, io::BufReader};
 
 #[cfg(windows)]
+#[allow(deprecated)]
 pub async fn extract_zip<R: AsyncRead + Unpin>(destination: &Path, reader: R) -> Result<()> {
     let mut reader = read::stream::ZipFileReader::new(BufReader::new(reader));
 
@@ -42,6 +43,7 @@ pub async fn extract_zip<R: AsyncRead + Unpin>(destination: &Path, reader: R) ->
 }
 
 #[cfg(not(windows))]
+#[allow(deprecated)]
 pub async fn extract_zip<R: AsyncRead + Unpin>(destination: &Path, reader: R) -> Result<()> {
     // Unix needs file permissions copied when extracting.
     // This is only possible to do when a reader impls `AsyncSeek` and `seek::ZipFileReader` is used.
@@ -59,6 +61,7 @@ pub async fn extract_zip<R: AsyncRead + Unpin>(destination: &Path, reader: R) ->
 }
 
 #[cfg(not(windows))]
+#[allow(deprecated)]
 pub async fn extract_seekable_zip<R: AsyncRead + AsyncSeek + Unpin>(destination: &Path, reader: R) -> Result<()> {
     let mut reader = read::seek::ZipFileReader::new(BufReader::new(reader))
         .await
@@ -104,6 +107,7 @@ pub async fn extract_seekable_zip<R: AsyncRead + AsyncSeek + Unpin>(destination:
 }
 
 #[cfg(test)]
+#[allow(deprecated)]
 mod tests {
     use async_zip::ZipEntryBuilder;
     use async_zip::base::write::ZipFileWriter;

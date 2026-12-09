@@ -133,6 +133,7 @@ pub async fn init(crash_init: InitCrashHandler) {
 }
 
 #[cfg(target_os = "macos")]
+#[allow(deprecated)]
 unsafe fn suspend_all_other_threads() {
     let task = unsafe { mach2::traps::current_task() };
     let mut threads: mach2::mach_types::thread_act_array_t = std::ptr::null_mut();

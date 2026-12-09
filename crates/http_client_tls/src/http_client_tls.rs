@@ -5,6 +5,7 @@ use rustls_platform_verifier::ConfigVerifierExt;
 
 static TLS_CONFIG: OnceLock<rustls::ClientConfig> = OnceLock::new();
 
+#[allow(deprecated)]
 pub fn tls_config() -> ClientConfig {
     TLS_CONFIG
         .get_or_init(|| {
