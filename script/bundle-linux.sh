@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 shopt -s extglob
+
+if [ -z "${CI:-}" ]; then
+	set -x
+fi
+
 help_info() {
 	echo "
 Usage: ${0##*/} [options]
