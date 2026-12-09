@@ -39,9 +39,10 @@ impl SvgRenderer {
         if let Ok(font_paths) = asset_source.list("fonts") {
             for font_path in font_paths {
                 if font_path.ends_with(".ttf")
-                    && let Ok(Some(bytes)) = asset_source.load(&font_path) {
-                        fontdb.load_font_source(usvg::fontdb::Source::Binary(Arc::new(bytes)));
-                    }
+                    && let Ok(Some(bytes)) = asset_source.load(&font_path)
+                {
+                    fontdb.load_font_source(usvg::fontdb::Source::Binary(Arc::new(bytes)));
+                }
             }
         }
 
