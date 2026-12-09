@@ -166,6 +166,10 @@ fi
 
 if [ "$DO_BUILD" = "true" ]; then
 	RUSTFLAGS="${RUSTFLAGS:-} -C link-args=-Wl,--disable-new-dtags,-rpath,\$ORIGIN/../lib"
+	# env RUSTFLAGS replaces target.*.rustflags from cargo config, so re-add mold
+	if command -v mold &>/dev/null && command -v clang &>/dev/null; then
+		RUSTFLAGS="${RUSTFLAGS} -C linker=clang -C link-arg=-fuse-ld=mold"
+	fi
 	export RUSTFLAGS
 	cargo build --release --target "${target_triple}" --package gram --package cli
 
@@ -173,9 +177,6 @@ if [ "$DO_BUILD" = "true" ]; then
 	# from influencing dynamic libraries required by it.
 	if [[ "$remote_server_triple" == "$musl_triple" ]]; then
 		RUSTFLAGS="${RUSTFLAGS:-} -C target-feature=+crt-static"
-		if command -v mold &>/dev/null; then
-			RUSTFLAGS="${RUSTFLAGS} -C linker=clang -C link-arg=-fuse-ld=mold"
-		fi
 		export RUSTFLAGS
 	fi
 
