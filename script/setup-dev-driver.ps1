@@ -22,9 +22,18 @@ Mount-VHD -Path C:/gram_dev_drive.vhdx
 Write-Output $Volume
 Write-Output "Using Dev Drive at $Drive"
 
-# Move Cargo to the dev drive
+# Move Cargo and installed toolchains to the dev drive
+$CargoHome = Join-Path $env:USERPROFILE ".cargo"
+$RustupHome = Join-Path $env:USERPROFILE ".rustup"
 New-Item -Path "$($Drive)/.cargo/bin" -ItemType Directory -Force
-Copy-Item -Path "C:/Users/runneradmin/.cargo/*" -Destination "$($Drive)/.cargo/" -Recurse -Force
+Copy-Item -Path "$CargoHome/*" -Destination "$($Drive)/.cargo/" -Recurse -Force
+if (Test-Path $RustupHome) {
+    New-Item -Path "$($Drive)/.rustup" -ItemType Directory -Force
+    Copy-Item -Path "$RustupHome/*" -Destination "$($Drive)/.rustup/" -Recurse -Force
+}
+
+$env:DEV_DRIVE = $Drive
+$env:GRAM_WORKSPACE = "$($Drive)/gram"
 
 Write-Output `
     "DEV_DRIVE=$($Drive)" `
