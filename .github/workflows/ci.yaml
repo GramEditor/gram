@@ -22,9 +22,13 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: limited
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: "1"
-  CARGO_INCREMENTAL: "0"
+  RUSTC_WRAPPER: sccache
+  SCCACHE_CACHE_SIZE: 4G
+  SCCACHE_GHA_ENABLED: "true"
 
 jobs:
   build:
@@ -50,6 +54,19 @@ jobs:
           ./script/setup-dev-driver.ps1
           "CARGO_TARGET_DIR=$env:DEV_DRIVE/target" >> $env:GITHUB_ENV
           "cargo_home=$env:DEV_DRIVE/.cargo" >> $env:GITHUB_OUTPUT
+
+      - name: Sccache
+        uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11 # zizmor: ignore[cache-poisoning]
+
+      - name: Cache
+        uses: actions/cache@3edfce9056124e459a23f683a21433670d47daca # v6.1.0 # zizmor: ignore[cache-poisoning]
+        with:
+          path: |
+            ${{ steps.drive.outputs.cargo_home || '~/.cargo' }}/registry/index/
+            ${{ steps.drive.outputs.cargo_home || '~/.cargo' }}/registry/cache/
+            ${{ steps.drive.outputs.cargo_home || '~/.cargo' }}/git/db/
+          key: cargo-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', '**/Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-
 
       - name: Cleanup
         if: runner.os == 'Linux'
@@ -79,6 +96,7 @@ jobs:
     name: Release Linux (${{ matrix.arch }})
     if: github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/test-release') || startsWith(github.ref, 'refs/heads/test-all')
     runs-on: ${{ matrix.runner }}
+    cache-mode: none
     strategy:
       matrix:
         include:
@@ -89,6 +107,7 @@ jobs:
             runner: ubuntu-24.04-arm
             artifact_name: linux-aarch64
     env:
+      RUSTC_WRAPPER: ""
       CC: clang
       CXX: clang++
       CC_x86_64_unknown_linux_musl: musl-gcc
@@ -104,10 +123,16 @@ jobs:
         run: ./script/ci.sh prepare release
 
       - name: Flatpak dependencies
+        if: github.ref_type == 'tag'
         run: ./script/ci-flatpak-deps.sh
 
       - name: Flatpak
+        if: github.ref_type == 'tag'
         run: ./script/ci-flatpak-bundle.sh
+
+      - name: Bundle Linux
+        if: github.ref_type != 'tag'
+        run: ./script/bundle-linux.sh --tarball
 
       - name: Copy artifacts
         shell: bash
@@ -120,17 +145,21 @@ jobs:
         with:
           name: ${{ matrix.artifact_name }}
           path: artifacts/*
+          if-no-files-found: error
 
   release-windows:
     name: Release Windows
     if: github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/test-release') || startsWith(github.ref, 'refs/heads/test-all')
     runs-on: ${{ matrix.os }}
+    cache-mode: none
     strategy:
       matrix:
         include:
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             artifact_name: windows-x64
+    env:
+      RUSTC_WRAPPER: ""
     steps:
       - name: Code
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
