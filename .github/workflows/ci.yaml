@@ -57,18 +57,17 @@ jobs:
 
       - name: Dependencies
         if: runner.os == 'Linux'
-        run: ./script/prepare-ci.sh ci
+        run: ./script/ci.sh prepare ci
 
       - name: "Nextest: Windows"
         if: runner.os == 'Windows'
         env:
           MAKEOPTS: "-j2 -l2"
           CARGO_BUILD_JOBS: "2"
-        run: cargo nextest run --workspace --no-fail-fast --success-output never --show-progress none
 
       - name: "Nextest: non-Windows"
         if: runner.os != 'Windows'
-        run: cargo nextest run --workspace --no-fail-fast --success-output never --show-progress none
+        run: ./script/ci.sh test
 
   release-linux:
     name: Release Linux (${{ matrix.arch }})
@@ -96,7 +95,7 @@ jobs:
           persist-credentials: false
 
       - name: Dependencies
-        run: ./script/prepare-ci.sh release
+        run: ./script/ci.sh prepare release
 
       - name: Flatpak dependencies
         run: ./script/ci-flatpak-deps.sh

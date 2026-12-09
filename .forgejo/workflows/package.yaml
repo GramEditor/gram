@@ -40,20 +40,9 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      - name: Dependencies
-        run: ./script/prepare-ci.sh release
-
-      - name: Bundle Linux
-        run: ./script/bundle-linux.sh --deb --rpm
-
-      - name: Package paths
-        id: set_package_paths
-        shell: bash
-        run: ./script/ci-package-paths.sh
-
-      - name: Publish
+      - name: Build and publish packages
         env:
           DEB_FILE: ${{ steps.set_package_paths.outputs.deb }}
           RPM_FILE: ${{ steps.set_package_paths.outputs.rpm }}
           TOKEN: ${{ secrets.CODEBERG_PACKAGE_TOKEN }}
-        run: ./script/ci-package-publish.sh
+        run: ./script/ci.sh package

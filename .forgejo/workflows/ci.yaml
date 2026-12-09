@@ -45,13 +45,13 @@ jobs:
           persist-credentials: false
 
       - name: Dependencies
-        run: ./script/prepare-ci.sh ci
+        run: ./script/ci.sh prepare ci
 
       - name: Licenses
         run: ./script/check-licenses.sh
 
       - name: Nextest
-        run: cargo nextest run --workspace --no-fail-fast --success-output never --show-progress none
+        run: ./script/ci.sh test
 
   release:
     name: Release
@@ -71,7 +71,7 @@ jobs:
 
       - name: Dependencies
         if: github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/test-release')
-        run: ./script/prepare-ci.sh release
+        run: ./script/ci.sh prepare release
 
       - name: Bundle Linux
         if: github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/test-release')
