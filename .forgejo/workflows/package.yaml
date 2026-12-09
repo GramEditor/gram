@@ -7,11 +7,9 @@ on:
       tag:
         type: string
         required: true
-  release:
-    types: [published]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.release.tag_name || inputs.tag }}
+  group: ${{ github.workflow }}-${{ inputs.tag }}
   cancel-in-progress: false
 
 env:
@@ -25,7 +23,6 @@ env:
 jobs:
   publish:
     name: Publish
-    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
     runs-on: rust-22.04-amd64
     environment: release
     env:
@@ -37,13 +34,11 @@ jobs:
       - name: Code
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
-          ref: ${{ github.event.release.tag_name || inputs.tag }}
+          ref: ${{ inputs.tag }}
           fetch-depth: 1
           persist-credentials: false
 
       - name: Build and publish packages
         env:
-          DEB_FILE: ${{ steps.set_package_paths.outputs.deb }}
-          RPM_FILE: ${{ steps.set_package_paths.outputs.rpm }}
           TOKEN: ${{ secrets.CODEBERG_PACKAGE_TOKEN }}
         run: ./script/ci.sh package
