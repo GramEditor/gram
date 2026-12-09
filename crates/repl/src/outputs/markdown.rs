@@ -2,9 +2,7 @@ use anyhow::Result;
 use gpui::{App, ClipboardItem, Context, Entity, RetainAllImageCache, Task, Window, div, prelude::*};
 use language::Buffer;
 use markdown_preview::{
-    markdown_elements::ParsedMarkdown,
-    markdown_parser::parse_markdown,
-    markdown_renderer::{MermaidState, render_markdown_block},
+    markdown_elements::ParsedMarkdown, markdown_parser::parse_markdown, markdown_renderer::render_markdown_block,
 };
 use ui::v_flex;
 
@@ -15,7 +13,6 @@ pub struct MarkdownView {
     image_cache: Entity<RetainAllImageCache>,
     contents: Option<ParsedMarkdown>,
     parsing_markdown_task: Option<Task<Result<()>>>,
-    mermaid_state: MermaidState,
 }
 
 impl MarkdownView {
@@ -39,7 +36,6 @@ impl MarkdownView {
             image_cache: RetainAllImageCache::new(cx),
             contents: None,
             parsing_markdown_task: Some(task),
-            mermaid_state: Default::default(),
         }
     }
 }
@@ -74,8 +70,7 @@ impl Render for MarkdownView {
             return div().into_any_element();
         };
 
-        let mut markdown_render_context =
-            markdown_preview::markdown_renderer::RenderContext::new(None, &self.mermaid_state, window, cx);
+        let mut markdown_render_context = markdown_preview::markdown_renderer::RenderContext::new(None, window, cx);
 
         v_flex()
             .image_cache(self.image_cache.clone())

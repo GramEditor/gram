@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add support for JPEG XL (jxl) images (#816) by @Emilinya
 - Add tree-sitter grammar for INI file support (#647) (#823) by @cpforbes
 
+### Removed
+
+- Removed mermaid diagram support
+
 ### Changed
 
 - Swap q/Q in Helix mode to match Helix macro semantics (zed#57622)

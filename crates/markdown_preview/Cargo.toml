@@ -22,7 +22,6 @@ language.workspace = true
 linkify.workspace = true
 log.workspace = true
 markdown.workspace = true
-mermaid-rs-renderer.workspace = true
 pretty_assertions.workspace = true
 pulldown-cmark.workspace = true
 settings.workspace = true

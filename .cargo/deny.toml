@@ -35,7 +35,6 @@ unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
 allow-git = [
   "https://codeberg.org/GramEditor/cosmic-text",
-  "https://codeberg.org/GramEditor/mermaid-rs-renderer",
   "https://codeberg.org/GramEditor/notify",
   "https://codeberg.org/GramEditor/rust-protobuf-native",
   "https://codeberg.org/NLnetLabs/tree-sitter-roto"

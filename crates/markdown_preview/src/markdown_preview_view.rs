@@ -21,7 +21,7 @@ use workspace::{Pane, Workspace};
 use crate::markdown_elements::{
     MarkdownParagraphChunk, ParsedMarkdownElement, ParsedMarkdownHeading, ParsedMarkdownText,
 };
-use crate::markdown_renderer::{CheckboxClickedEvent, MermaidState};
+use crate::markdown_renderer::CheckboxClickedEvent;
 use crate::{
     OpenFollowingPreview, OpenPreview, OpenPreviewToTheSide, ScrollPageDown, ScrollPageUp,
     markdown_elements::ParsedMarkdown,
@@ -41,7 +41,6 @@ pub struct MarkdownPreviewView {
     selected_block: usize,
     list_state: ListState,
     language_registry: Arc<LanguageRegistry>,
-    mermaid_state: MermaidState,
     parsing_markdown_task: Option<Task<Result<()>>>,
     mode: MarkdownPreviewMode,
 }
@@ -209,7 +208,6 @@ impl MarkdownPreviewView {
                 contents: None,
                 list_state,
                 language_registry,
-                mermaid_state: Default::default(),
                 parsing_markdown_task: None,
                 image_cache: RetainAllImageCache::new(cx),
                 mode,
@@ -341,7 +339,6 @@ impl MarkdownPreviewView {
             let contents = parsing_task.await;
 
             view.update(cx, move |view, cx| {
-                view.mermaid_state.update(&contents, cx);
                 let markdown_blocks_count = contents.children.len();
                 view.contents = Some(contents);
                 let scroll_top = view.list_state.logical_scroll_top();
@@ -585,33 +582,31 @@ impl Render for MarkdownPreviewView {
                                 return div().into_any();
                             };
 
-                            let mut render_cx =
-                                RenderContext::new(Some(this.workspace.clone()), &this.mermaid_state, window, cx)
-                                    .with_fragment_jump_callback(cx.listener(move |this, id: &str, window, cx| {
-                                        this.scroll_to_heading(id, window, cx);
-                                        cx.notify();
-                                    }))
-                                    .with_checkbox_clicked_callback(cx.listener(
-                                        move |this, e: &CheckboxClickedEvent, window, cx| {
-                                            if let Some(editor) = this.active_editor.as_ref().map(|s| s.editor.clone())
-                                            {
-                                                editor.update(cx, |editor, cx| {
-                                                    let task_marker = if e.checked() { "[x]" } else { "[ ]" };
+                            let mut render_cx = RenderContext::new(Some(this.workspace.clone()), window, cx)
+                                .with_fragment_jump_callback(cx.listener(move |this, id: &str, window, cx| {
+                                    this.scroll_to_heading(id, window, cx);
+                                    cx.notify();
+                                }))
+                                .with_checkbox_clicked_callback(cx.listener(
+                                    move |this, e: &CheckboxClickedEvent, window, cx| {
+                                        if let Some(editor) = this.active_editor.as_ref().map(|s| s.editor.clone()) {
+                                            editor.update(cx, |editor, cx| {
+                                                let task_marker = if e.checked() { "[x]" } else { "[ ]" };
 
-                                                    editor.edit(
-                                                        [(
-                                                            MultiBufferOffset(e.source_range().start)
-                                                                ..MultiBufferOffset(e.source_range().end),
-                                                            task_marker,
-                                                        )],
-                                                        cx,
-                                                    );
-                                                });
-                                                this.parse_markdown_from_active_editor(false, window, cx);
-                                                cx.notify();
-                                            }
-                                        },
-                                    ));
+                                                editor.edit(
+                                                    [(
+                                                        MultiBufferOffset(e.source_range().start)
+                                                            ..MultiBufferOffset(e.source_range().end),
+                                                        task_marker,
+                                                    )],
+                                                    cx,
+                                                );
+                                            });
+                                            this.parse_markdown_from_active_editor(false, window, cx);
+                                            cx.notify();
+                                        }
+                                    },
+                                ));
 
                             let block = contents.children.get(ix).unwrap();
                             let rendered_block = render_markdown_block(block, &mut render_cx);

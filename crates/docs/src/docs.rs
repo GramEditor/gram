@@ -13,7 +13,7 @@ use gpui::{
 use language::LanguageRegistry;
 use markdown_preview::markdown_elements::{Link, ParsedMarkdown, ParsedMarkdownElement};
 use markdown_preview::markdown_parser::parse_markdown;
-use markdown_preview::markdown_renderer::{MermaidState, RenderContext, render_markdown_block};
+use markdown_preview::markdown_renderer::{RenderContext, render_markdown_block};
 use markdown_preview::{ScrollDown, ScrollDownByItem, ScrollPageDown, ScrollPageUp, ScrollUp, ScrollUpByItem};
 use regex::Regex;
 use settings::Settings as _;
@@ -38,7 +38,6 @@ pub(crate) struct DocumentationView {
     current: SharedString,
     back: Vec<SharedString>,
     forward: Vec<SharedString>,
-    mermaid_state: MermaidState,
     parsing_markdown_task: Option<Task<Result<()>>>,
 }
 
@@ -171,8 +170,8 @@ impl DocumentationView {
             return div().into_any();
         };
 
-        let mut render_cx = RenderContext::new(Some(self.workspace.clone()), &self.mermaid_state, window, cx)
-            .with_link_clicked_callback(move |link: Link, window, cx| match link {
+        let mut render_cx = RenderContext::new(Some(self.workspace.clone()), window, cx).with_link_clicked_callback(
+            move |link: Link, window, cx| match link {
                 Link::Web { url } => open_doc_url(url.into(), window, cx),
                 Link::Fragment { id } => open_doc_url(id.into(), window, cx),
                 Link::Path { path, .. } => {
@@ -191,7 +190,8 @@ impl DocumentationView {
 
                     open_doc_url(SharedString::from(from.to_str().unwrap().to_string()), window, cx)
                 }
-            });
+            },
+        );
 
         let block = contents.children.get(ix).unwrap();
         let rendered_block = render_markdown_block(block, &mut render_cx);
@@ -259,7 +259,6 @@ impl DocumentationView {
             current: SharedString::from(""),
             back: Vec::new(),
             forward: Vec::new(),
-            mermaid_state: Default::default(),
             parsing_markdown_task: None,
             image_cache: RetainAllImageCache::new(cx),
             contents: None,
