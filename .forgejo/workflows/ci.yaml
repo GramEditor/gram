@@ -22,11 +22,14 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_NET_RETRY: "10"
+  CARGO_PROFILE_DEV_DEBUG: limited
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: "1"
-  CARGO_INCREMENTAL: "0"
+  RUSTC_WRAPPER: sccache
   RUSTUP_MAX_RETRIES: "10"
-  CARGO_NET_RETRY: "10"
+  SCCACHE_CACHE_SIZE: 2G
 
 jobs:
   build:
@@ -43,6 +46,21 @@ jobs:
         with:
           fetch-depth: 1
           persist-credentials: false
+
+      - name: Sccache
+        uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+        with:
+          tool: sccache
+
+      - name: Cache
+        uses: actions/cache@3edfce9056124e459a23f683a21433670d47daca # v6.1.0 # zizmor: ignore[cache-poisoning]
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+          key: cargo-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', '**/Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-
 
       - name: Dependencies
         run: ./script/ci.sh prepare ci
@@ -62,6 +80,7 @@ jobs:
       CXX: clang++
       CC_x86_64_unknown_linux_musl: musl-gcc
       GRAM_RPM_COMPRESSION: gzip
+      RUSTC_WRAPPER: ""
     steps:
       - name: Code
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
