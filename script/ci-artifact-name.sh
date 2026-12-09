@@ -4,14 +4,17 @@ set -eu
 arch=$(uname -m)
 version=-dev
 debversion=dev
-case "${FORGEJO_REF_TYPE:-}" in
+ref_type=${FORGEJO_REF_TYPE:-${GITHUB_REF_TYPE:-}}
+ref_name=${FORGEJO_REF_NAME:-${GITHUB_REF_NAME:-}}
+sha=${FORGEJO_SHA:-${GITHUB_SHA:-}}
+case "$ref_type" in
 tag)
-	version="-$FORGEJO_REF_NAME"
-	debversion="$FORGEJO_REF_NAME"
+	version="-$ref_name"
+	debversion="$ref_name"
 	;;
 branch)
-	version="-$FORGEJO_SHA"
-	debversion="$FORGEJO_SHA"
+	version="-$sha"
+	debversion="$sha"
 	;;
 esac
 
@@ -32,4 +35,4 @@ mv "$rpm_name" "gram_${debversion}-1_$arch.rpm"
 	echo "remote_server_amd64=gram-remote-server-linux-$arch$version.gz"
 	echo "deb_amd64=gram_${debversion}-1_$arch.deb"
 	echo "rpm_amd64=gram_${debversion}-1_$arch.rpm"
-} >>"${FORGEJO_OUTPUT:?FORGEJO_OUTPUT is not set}"
+} >>"${FORGEJO_OUTPUT:-${GITHUB_OUTPUT:?neither FORGEJO_OUTPUT nor GITHUB_OUTPUT is set}}"
