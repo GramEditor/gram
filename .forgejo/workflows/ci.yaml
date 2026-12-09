@@ -109,6 +109,8 @@ jobs:
           name: ${{ steps.set_artifact_name.outputs.tarball_amd64 }}
           path: ${{ steps.set_artifact_name.outputs.tarball_amd64 }}
           compression-level: 0
+          if-no-files-found: error
+          retention-days: ${{ github.ref_type == 'tag' && 30 || 7 }}
 
       - name: Upload remote server
         if: github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/test-release')
@@ -117,6 +119,8 @@ jobs:
           name: ${{ steps.set_artifact_name.outputs.remote_server_amd64 }}
           path: ${{ steps.set_artifact_name.outputs.remote_server_amd64 }}
           compression-level: 0
+          if-no-files-found: error
+          retention-days: ${{ github.ref_type == 'tag' && 30 || 7 }}
 
       - name: Upload DEB
         if: github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/test-release')
@@ -125,6 +129,8 @@ jobs:
           name: ${{ steps.set_artifact_name.outputs.deb_amd64 }}
           path: ${{ steps.set_artifact_name.outputs.deb_amd64 }}
           compression-level: 0
+          if-no-files-found: error
+          retention-days: ${{ github.ref_type == 'tag' && 30 || 7 }}
 
       - name: Upload RPM
         if: github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/test-release')
@@ -133,3 +139,5 @@ jobs:
           name: ${{ steps.set_artifact_name.outputs.rpm_amd64 }}
           path: ${{ steps.set_artifact_name.outputs.rpm_amd64 }}
           compression-level: 0
+          if-no-files-found: error
+          retention-days: ${{ github.ref_type == 'tag' && 30 || 7 }}
