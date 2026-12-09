@@ -156,7 +156,7 @@ pub trait GpuiWindowShared {
         // path is properly established. Without this guard, the focus state would remain unset until
         // the first mouse click, causing keybindings to be non-functional.
         if cmd == sel!(windowDidBecomeKey:) && is_active {
-            draw_frame(&*self.state(), true);
+            draw_frame(&self.state(), true);
         }
 
         executor

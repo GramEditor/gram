@@ -33,7 +33,7 @@ define_class!(
     unsafe impl CALayerDelegate for GPUIView {
         #[unsafe(method(displayLayer:))]
         fn display_layer(&self, _: &CALayer) {
-            draw_frame(&*self.window_state(), false);
+            draw_frame(&self.window_state(), false);
         }
     }
 
