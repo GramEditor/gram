@@ -50,7 +50,7 @@ jobs:
         if: runner.os == 'macOS'
         run: echo "/Users/runner/.cargo/bin" >> $GITHUB_PATH
 
-      - name: "Nextest: install"
+      - name: Nextest install
         uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: cargo-nextest
@@ -59,7 +59,7 @@ jobs:
         if: runner.os == 'Linux'
         run: ./script/ci.sh prepare ci
 
-      - name: "Nextest: Windows"
+      - name: Nextest run
         if: runner.os == 'Windows'
         env:
           MAKEOPTS: "-j2 -l2"
@@ -77,7 +77,7 @@ jobs:
       matrix:
         include:
           - arch: x86_64
-            runner: ubuntu-24.04
+            runner: ubuntu-24.04 # TODO: use latest. See: https://codeberg.org/GramEditor/gram/commit/65df6f45732ab075ce252816716537baf29931d6
             artifact_name: linux-x86_64
           - arch: aarch64
             runner: ubuntu-24.04-arm
