@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add Helix keybindings for search and pane switching (zed#51434)
 - Add git blame toggle to gutter context menu (zed#59460)
 - Add support for JPEG XL (jxl) images (#816) by @Emilinya
+- Add tree-sitter grammar for INI file support (#647) (#823) by @cpforbes
 
 ### Changed
 
