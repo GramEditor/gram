@@ -559,7 +559,7 @@ impl StateInner {
             let scroll_top_in_pixels = f64::from(self.scroll_top_in_pixels(scroll_top).0);
             let delta_y = f64::from(delta.y);
             if let Some(animation) = self.animation.as_mut() {
-                let new_target = (animation.target.y + delta_y).min(scroll_top_in_pixels - animation.current.y);
+                let new_target = (animation.target.y + delta_y).min(scroll_top_in_pixels + animation.current.y);
                 animation.restart(point(0., new_target));
             } else {
                 self.animation = Some(SmoothAnimation::new(point(0., 0.), point(0., delta_y), Instant::now()));
