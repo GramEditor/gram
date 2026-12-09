@@ -3529,7 +3529,6 @@ name = "gpui_macros"
 version = "3.7.0"
 dependencies = [
  "gpui",
- "heck",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
@@ -10741,7 +10740,6 @@ dependencies = [
  "component",
  "documented",
  "gpui",
- "gpui_macros",
  "icons",
  "itertools 0.14.0",
  "menu",

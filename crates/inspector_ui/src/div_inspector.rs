@@ -5,19 +5,15 @@ use editor::{
 use fuzzy::StringMatch;
 use gpui::{
     AsyncWindowContext, DivInspectorState, Entity, InspectorElementId, IntoElement, StyleRefinement, Task, Window,
-    inspector_reflection::FunctionReflection, styled_reflection,
 };
 use language::{
-    Anchor, Buffer, CodeLabel, Diagnostic, DiagnosticEntry, DiagnosticSet, DiagnosticSeverity, LanguageBufferSnapshot,
+    Anchor, Buffer, Diagnostic, DiagnosticEntry, DiagnosticSet, DiagnosticSeverity, LanguageBufferSnapshot,
     LanguageServerId, Point, ToOffset as _, ToPoint as _, language_settings::SoftWrap,
 };
 use paths::rel_path::RelPath;
-use project::{
-    Completion, CompletionDisplayOptions, CompletionResponse, CompletionSource, Project, ProjectPath,
-    lsp_store::CompletionDocumentation,
-};
-use std::{fmt::Write as _, ops::Range, path::Path, rc::Rc, sync::LazyLock};
-use ui::{Label, LabelSize, Tooltip, prelude::*, styled_ext_reflection, v_flex};
+use project::{CompletionDisplayOptions, CompletionResponse, Project, ProjectPath};
+use std::{ops::Range, path::Path, rc::Rc};
+use ui::{Label, LabelSize, Tooltip, prelude::*, v_flex};
 use util::split_str_with_ranges;
 
 /// Path used for unsaved buffer that contains style json. To support the json language server, this
@@ -370,12 +366,10 @@ impl DivInspector {
                 .collect::<Vec<_>>()
         };
 
-        let mut style = StyleRefinement::default();
+        let style = StyleRefinement::default();
         let mut unrecognized_ranges = Vec::new();
-        for (range, name) in method_names {
-            if let Some((_, method)) = STYLE_METHODS.iter().find(|(_, m)| m.name == name) {
-                style = method.invoke(style);
-            } else if let Some(range) = range {
+        for (range, _name) in method_names {
+            if let Some(range) = range {
                 unrecognized_ranges.push(snapshot.anchor_before(range.start)..snapshot.anchor_before(range.end));
             }
         }
@@ -532,35 +526,9 @@ fn render_layout_state(inspector_state: &DivInspectorState, cx: &App) -> Div {
         )
 }
 
-static STYLE_METHODS: LazyLock<Vec<(Box<StyleRefinement>, FunctionReflection<StyleRefinement>)>> =
-    LazyLock::new(|| {
-        // Include StyledExt methods first so that those methods take precedence.
-        styled_ext_reflection::methods::<StyleRefinement>()
-            .into_iter()
-            .chain(styled_reflection::methods::<StyleRefinement>())
-            .map(|method| (Box::new(method.invoke(StyleRefinement::default())), method))
-            .collect()
-    });
-
-fn guess_rust_code_from_style(goal_style: &StyleRefinement) -> (String, StyleRefinement) {
-    let mut subset_methods = Vec::new();
-    for (style, method) in STYLE_METHODS.iter() {
-        if goal_style.is_superset_of(style) {
-            subset_methods.push(method);
-        }
-    }
-
-    let mut code = "fn build() -> Div {\n    div()".to_string();
-    let mut style = StyleRefinement::default();
-    for method in subset_methods {
-        let before_change = style.clone();
-        style = method.invoke(style);
-        if before_change != style {
-            let _ = write!(code, "\n        .{}()", method.name);
-        }
-    }
-    code.push_str("\n}");
-
+fn guess_rust_code_from_style(_goal_style: &StyleRefinement) -> (String, StyleRefinement) {
+    let code = "fn build() -> Div {\n    div()\n}".to_string();
+    let style = StyleRefinement::default();
     (code, style)
 }
 
@@ -591,23 +559,7 @@ impl CompletionProvider for RustStyleCompletionProvider {
         });
 
         Task::ready(Ok(vec![CompletionResponse {
-            completions: STYLE_METHODS
-                .iter()
-                .map(|(_, method)| Completion {
-                    replace_range: replace_range.clone(),
-                    new_text: format!(".{}()", method.name),
-                    label: CodeLabel::plain(method.name.to_string(), None),
-                    match_start: None,
-                    snippet_deduplication_key: None,
-                    icon_path: None,
-                    documentation: method
-                        .documentation
-                        .map(|documentation| CompletionDocumentation::MultiLineMarkdown(documentation.into())),
-                    source: CompletionSource::Custom,
-                    insert_text_mode: None,
-                    confirm: None,
-                })
-                .collect(),
+            completions: Vec::new(),
             display_options: CompletionDisplayOptions::default(),
             is_incomplete: false,
         }]))
