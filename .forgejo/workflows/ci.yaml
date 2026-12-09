@@ -39,7 +39,7 @@ jobs:
       CC_x86_64_unknown_linux_musl: musl-gcc
     steps:
       - name: Code
-        uses: actions/checkout@v7
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
           fetch-depth: 1
           persist-credentials: false
@@ -64,7 +64,7 @@ jobs:
       GRAM_RPM_COMPRESSION: gzip
     steps:
       - name: Code
-        uses: actions/checkout@v7
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
           fetch-depth: 1
           persist-credentials: false
@@ -85,7 +85,7 @@ jobs:
 
       - name: Upload tarball
         if: github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/test-release')
-        uses: forgejo/upload-artifact@v5
+        uses: forgejo/upload-artifact@cb8afe72b42edc798abfb8fcb556cf660d894245 # v5
         with:
           name: ${{ steps.set_artifact_name.outputs.tarball_amd64 }}
           path: ${{ steps.set_artifact_name.outputs.tarball_amd64 }}
@@ -93,7 +93,7 @@ jobs:
 
       - name: Upload remote server
         if: github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/test-release')
-        uses: forgejo/upload-artifact@v5
+        uses: forgejo/upload-artifact@cb8afe72b42edc798abfb8fcb556cf660d894245 # v5
         with:
           name: ${{ steps.set_artifact_name.outputs.remote_server_amd64 }}
           path: ${{ steps.set_artifact_name.outputs.remote_server_amd64 }}
@@ -101,7 +101,7 @@ jobs:
 
       - name: Upload DEB
         if: github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/test-release')
-        uses: forgejo/upload-artifact@v5
+        uses: forgejo/upload-artifact@cb8afe72b42edc798abfb8fcb556cf660d894245 # v5
         with:
           name: ${{ steps.set_artifact_name.outputs.deb_amd64 }}
           path: ${{ steps.set_artifact_name.outputs.deb_amd64 }}
@@ -109,7 +109,7 @@ jobs:
 
       - name: Upload RPM
         if: github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/test-release')
-        uses: forgejo/upload-artifact@v5
+        uses: forgejo/upload-artifact@cb8afe72b42edc798abfb8fcb556cf660d894245 # v5
         with:
           name: ${{ steps.set_artifact_name.outputs.rpm_amd64 }}
           path: ${{ steps.set_artifact_name.outputs.rpm_amd64 }}
