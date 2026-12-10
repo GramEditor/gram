@@ -87,7 +87,6 @@ jobs:
     name: Release Linux (${{ matrix.arch }})
     if: github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/test-release') || startsWith(github.ref, 'refs/heads/test-all')
     runs-on: ${{ matrix.runner }}
-    cache-mode: none
     strategy:
       matrix:
         include:
@@ -142,7 +141,6 @@ jobs:
     name: Release Windows
     if: github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/test-release') || startsWith(github.ref, 'refs/heads/test-all')
     runs-on: ${{ matrix.os }}
-    cache-mode: none
     strategy:
       matrix:
         include:
