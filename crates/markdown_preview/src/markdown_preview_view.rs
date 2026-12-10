@@ -354,7 +354,7 @@ impl MarkdownPreviewView {
         if let Some(state) = &self.active_editor {
             state.editor.update(cx, |editor, cx| {
                 editor.change_selections(
-                    SelectionEffects::scroll(Autoscroll::center()),
+                    SelectionEffects::scroll(Autoscroll::center()).unfold(),
                     window,
                     cx,
                     |selections| selections.select_ranges([selection]),

@@ -269,9 +269,12 @@ impl PickerDelegate for OutlineViewDelegate {
         self.active_editor.update(cx, |active_editor, cx| {
             let highlight = active_editor.highlighted_rows::<OutlineRowHighlights>().next();
             if let Some((rows, _)) = highlight {
-                active_editor.change_selections(SelectionEffects::scroll(Autoscroll::center()), window, cx, |s| {
-                    s.select_ranges([rows.start..rows.start])
-                });
+                active_editor.change_selections(
+                    SelectionEffects::scroll(Autoscroll::center()).unfold(),
+                    window,
+                    cx,
+                    |s| s.select_ranges([rows.start..rows.start]),
+                );
                 active_editor.clear_row_highlights::<OutlineRowHighlights>();
                 window.focus(&active_editor.focus_handle(cx), cx);
             }

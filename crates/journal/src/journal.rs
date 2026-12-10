@@ -146,9 +146,12 @@ pub fn new_journal_entry(workspace: &Workspace, window: &mut Window, cx: &mut Ap
             {
                 editor.update_in(cx, |editor, window, cx| {
                     let len = editor.buffer().read(cx).len(cx);
-                    editor.change_selections(SelectionEffects::scroll(Autoscroll::center()), window, cx, |s| {
-                        s.select_ranges([len..len])
-                    });
+                    editor.change_selections(
+                        SelectionEffects::scroll(Autoscroll::center()).unfold(),
+                        window,
+                        cx,
+                        |s| s.select_ranges([len..len]),
+                    );
                     if len.0 > 0 {
                         editor.insert("\n\n", window, cx);
                     }

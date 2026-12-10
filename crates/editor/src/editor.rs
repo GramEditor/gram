@@ -1250,6 +1250,7 @@ pub struct SelectionEffects {
     nav_history: Option<bool>,
     completions: bool,
     scroll: Option<Autoscroll>,
+    unfold: bool,
 }
 
 impl Default for SelectionEffects {
@@ -1258,6 +1259,7 @@ impl Default for SelectionEffects {
             nav_history: None,
             completions: true,
             scroll: Some(Autoscroll::fit()),
+            unfold: false,
         }
     }
 }
@@ -1289,6 +1291,11 @@ impl SelectionEffects {
             nav_history: Some(nav_history),
             ..self
         }
+    }
+
+    /// Open a folded section before navigating into it.
+    pub fn unfold(self) -> Self {
+        Self { unfold: true, ..self }
     }
 }
 
@@ -3123,6 +3130,7 @@ impl Editor {
         let buffer_ids: HashSet<BufferId> = self
             .selections
             .disjoint_anchor_ranges()
+            .chain(self.selections.pending_anchor().map(|selection| selection.range()))
             .flat_map(|range| snapshot.buffer_ids_for_range(range))
             .collect();
         for buffer_id in buffer_ids {
@@ -3141,10 +3149,23 @@ impl Editor {
         change: impl FnOnce(&mut MutableSelectionsCollection<'_, '_>) -> R,
     ) -> R {
         let snapshot = self.display_snapshot(cx);
+        let unfold = effects.unfold
+            || self
+                .deferred_selection_effects_state
+                .as_ref()
+                .is_some_and(|state| state.effects.unfold);
+        let change = |selections: &mut MutableSelectionsCollection<'_, '_>| {
+            if unfold {
+                // Folded display coordinates would otherwise move anchor-based jump destinations.
+                selections.preserve_buffer_positions();
+            }
+            change(selections)
+        };
         if let Some(state) = &mut self.deferred_selection_effects_state {
             state.effects.scroll = effects.scroll.or(state.effects.scroll);
             state.effects.completions = effects.completions;
             state.effects.nav_history = effects.nav_history.or(state.effects.nav_history);
+            state.effects.unfold |= effects.unfold;
             let (changed, result) = self.selections.change_with(&snapshot, change);
             state.changed |= changed;
             return result;
@@ -11390,9 +11411,7 @@ impl Editor {
     }
 
     fn navigation_entry(&self, cursor_anchor: Anchor, cx: &App) -> Option<NavigationEntry> {
-        let Some(history) = self.nav_history.clone() else {
-            return None;
-        };
+        let history = self.nav_history.clone()?;
         let data = self.navigation_data(cursor_anchor, cx);
         Some(history.navigation_entry(Some(Arc::new(data) as Arc<dyn Any + Send + Sync>)))
     }
@@ -13710,6 +13729,11 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if let Some(buffer_id) = position.text_anchor.buffer_id {
+            self.unfold_buffer(buffer_id, cx);
+        }
+        self.unfold_ranges(&[position..position], false, false, cx);
+
         let snapshot = self.snapshot(window, cx).display_snapshot;
         let position = position.to_point(snapshot.buffer_snapshot());
         let start = snapshot
@@ -14517,15 +14541,10 @@ impl Editor {
         editor.update(cx, |editor, cx| match multibuffer_selection_mode {
             MultibufferSelectionMode::First => {
                 if let Some(first_range) = ranges.first() {
-                    editor.change_selections(
-                        SelectionEffects::no_scroll().nav_history(false),
-                        window,
-                        cx,
-                        |selections| {
-                            selections.clear_disjoint();
-                            selections.select_anchor_ranges(std::iter::once(first_range.clone()));
-                        },
-                    );
+                    editor.change_selections(SelectionEffects::no_scroll().unfold(), window, cx, |selections| {
+                        selections.clear_disjoint();
+                        selections.select_anchor_ranges(std::iter::once(first_range.clone()));
+                    });
                 }
                 editor.highlight_background::<Self>(
                     &ranges,
@@ -14534,15 +14553,10 @@ impl Editor {
                 );
             }
             MultibufferSelectionMode::All => {
-                editor.change_selections(
-                    SelectionEffects::no_scroll().nav_history(false),
-                    window,
-                    cx,
-                    |selections| {
-                        selections.clear_disjoint();
-                        selections.select_anchor_ranges(ranges);
-                    },
-                );
+                editor.change_selections(SelectionEffects::no_scroll().unfold(), window, cx, |selections| {
+                    selections.clear_disjoint();
+                    selections.select_anchor_ranges(ranges);
+                });
             }
         });
 

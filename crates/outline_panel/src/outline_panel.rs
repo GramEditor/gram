@@ -1048,9 +1048,12 @@ impl OutlinePanel {
                 self.select_entry(entry.clone(), true, window, cx);
                 if change_selection {
                     active_editor.update(cx, |editor, cx| {
-                        editor.change_selections(SelectionEffects::scroll(Autoscroll::center()), window, cx, |s| {
-                            s.select_ranges(Some(anchor..anchor))
-                        });
+                        editor.change_selections(
+                            SelectionEffects::scroll(Autoscroll::center()).unfold(),
+                            window,
+                            cx,
+                            |s| s.select_ranges(Some(anchor..anchor)),
+                        );
                     });
                 } else {
                     let mut offset = Point::default();
