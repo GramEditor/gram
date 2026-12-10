@@ -30,6 +30,7 @@ use crate::{
         scroll_amount::ScrollAmount,
     },
 };
+use app_actions::{DecreaseBufferFontSize, DecreaseUiFontSize, IncreaseBufferFontSize, IncreaseUiFontSize};
 use buffer_diff::{DiffHunkStatus, DiffHunkStatusKind};
 use collections::{BTreeMap, HashMap, HashSet};
 use file_icons::FileIcons;
@@ -6971,6 +6972,33 @@ impl EditorElement {
             let fast_scroll_sensitivity = EditorSettings::get_global(cx).fast_scroll_sensitivity.max(0.01);
 
             move |event: &ScrollWheelEvent, phase, window, cx| {
+                // Scale UI if control is held on scrollwheel
+                if event.modifiers.control {
+                    match event.delta {
+                        gpui::ScrollDelta::Pixels(pixels) => {
+                            if (pixels.x + pixels.y) > Pixels::from(0.0) {
+                                window.dispatch_action(IncreaseUiFontSize { persist: true }.boxed_clone(), cx);
+                                window.dispatch_action(IncreaseBufferFontSize { persist: true }.boxed_clone(), cx);
+                            } else {
+                                window.dispatch_action(DecreaseUiFontSize { persist: true }.boxed_clone(), cx);
+                                window.dispatch_action(DecreaseBufferFontSize { persist: true }.boxed_clone(), cx);
+                            }
+                            return;
+                        }
+
+                        gpui::ScrollDelta::Lines(lines) => {
+                            if (lines.x + lines.y) > 0.0 {
+                                window.dispatch_action(IncreaseUiFontSize { persist: true }.boxed_clone(), cx);
+                                window.dispatch_action(IncreaseBufferFontSize { persist: true }.boxed_clone(), cx);
+                            } else {
+                                window.dispatch_action(DecreaseUiFontSize { persist: true }.boxed_clone(), cx);
+                                window.dispatch_action(DecreaseBufferFontSize { persist: true }.boxed_clone(), cx);
+                            }
+                            return;
+                        }
+                    };
+                }
+
                 let scroll_sensitivity = {
                     if event.modifiers.alt {
                         fast_scroll_sensitivity
