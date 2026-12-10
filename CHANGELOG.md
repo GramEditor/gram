@@ -75,6 +75,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix the merging of adjacent selection edits (zed#45363)
 - Fix preview pane navigation bug (zed#52871)
 - Fix closed pane items not reopening due to stale preview state (zed#45286)
+- Fix window background blur for macos27 (#826) by @ognevny
 
 ## [3.7.0] - 2026-12-01
 
