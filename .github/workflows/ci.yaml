@@ -46,15 +46,6 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      - name: Drive
-        id: drive
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          ./script/setup-dev-driver.ps1
-          "CARGO_TARGET_DIR=$env:DEV_DRIVE/target" >> $env:GITHUB_ENV
-          "cargo_home=$env:DEV_DRIVE/.cargo" >> $env:GITHUB_OUTPUT
-
       - name: Sccache
         uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11 # zizmor: ignore[cache-poisoning]
 
@@ -62,9 +53,9 @@ jobs:
         uses: actions/cache@3edfce9056124e459a23f683a21433670d47daca # v6.1.0 # zizmor: ignore[cache-poisoning]
         with:
           path: |
-            ${{ steps.drive.outputs.cargo_home || '~/.cargo' }}/registry/index/
-            ${{ steps.drive.outputs.cargo_home || '~/.cargo' }}/registry/cache/
-            ${{ steps.drive.outputs.cargo_home || '~/.cargo' }}/git/db/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
           key: cargo-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', '**/Cargo.lock') }}
           restore-keys: cargo-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-
 
@@ -167,34 +158,24 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      - name: Drive
-        shell: pwsh
-        run: |
-          ./script/setup-dev-driver.ps1
-          New-Item -ItemType Directory -Force -Path $env:GRAM_WORKSPACE | Out-Null
-          Copy-Item -Path .\* -Destination $env:GRAM_WORKSPACE -Recurse -Force
-          "CI_WORKSPACE=$env:GRAM_WORKSPACE" >> $env:GITHUB_ENV
-
       - name: Bundle
         shell: pwsh
-        working-directory: ${{ env.CI_WORKSPACE }}
         run: script/bundle-windows.ps1 -Architecture x86_64
 
       - name: List
         shell: bash
-        working-directory: ${{ env.CI_WORKSPACE }}
         run: ls -la target/*
 
       - name: Upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Gram-${{ matrix.artifact_name }}-${{ matrix.target }}.exe
-          path: ${{ env.CI_WORKSPACE }}/target/Gram-x86_64.exe
+          path: target/Gram-x86_64.exe
           if-no-files-found: error
 
       - name: Upload remote server
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: gram-remote-server-${{ matrix.artifact_name}}-${{ matrix.target }}.zip
-          path: ${{ env.CI_WORKSPACE }}/target/gram-remote-server-windows-x86_64.zip
+          path: target/gram-remote-server-windows-x86_64.zip
           if-no-files-found: warn
