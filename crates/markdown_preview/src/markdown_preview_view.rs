@@ -357,7 +357,7 @@ impl MarkdownPreviewView {
                     SelectionEffects::scroll(Autoscroll::center()),
                     window,
                     cx,
-                    |selections| selections.select_ranges(vec![selection]),
+                    |selections| selections.select_ranges([selection]),
                 );
                 window.focus(&editor.focus_handle(cx), cx);
             });

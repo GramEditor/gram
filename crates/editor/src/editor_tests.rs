@@ -17030,7 +17030,7 @@ fn test_split_words() {
 #[test]
 fn test_split_words_for_snippet_prefix() {
     fn split(text: &str) -> Vec<&str> {
-        snippet_candidate_suffixes(text, |c| c.is_alphanumeric() || c == '_').collect()
+        snippet_candidate_suffixes(text, &|c| c.is_alphanumeric() || c == '_').collect()
     }
 
     assert_eq!(split("HelloWorld"), &["HelloWorld"]);
@@ -22239,7 +22239,7 @@ async fn test_folding_buffers(cx: &mut TestAppContext) {
             "bbbb"
         );
         editor.change_selections(SelectionEffects::no_scroll(), window, cx, |selections| {
-            selections.select_ranges(vec![Point::new(1, 0)..Point::new(1, 0)]);
+            selections.select_ranges([Point::new(1, 0)..Point::new(1, 0)]);
         });
         editor.handle_input("B", window, cx);
     });
@@ -26796,7 +26796,7 @@ async fn test_paste_url_from_other_app_creates_markdown_link_selectively_in_mult
         );
         let mut editor = Editor::new(EditorMode::full(), multi_buffer.clone(), None, window, cx);
         editor.change_selections(SelectionEffects::no_scroll(), window, cx, |s| {
-            s.select_ranges(vec![
+            s.select_ranges([
                 Point::new(0, 19)..Point::new(0, 23),
                 Point::new(1, 21)..Point::new(1, 25),
             ])

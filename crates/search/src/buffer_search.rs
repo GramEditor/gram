@@ -2672,7 +2672,7 @@ mod tests {
 
         editor.update_in(cx, |editor, window, cx| {
             editor.change_selections(SelectionEffects::no_scroll(), window, cx, |s| {
-                s.select_ranges(vec![Point::new(1, 0)..Point::new(2, 4)])
+                s.select_ranges([Point::new(1, 0)..Point::new(2, 4)])
             })
         });
 
@@ -2751,10 +2751,7 @@ mod tests {
 
         editor.update_in(cx, |editor, window, cx| {
             editor.change_selections(SelectionEffects::no_scroll(), window, cx, |s| {
-                s.select_ranges(vec![
-                    Point::new(1, 0)..Point::new(1, 4),
-                    Point::new(5, 3)..Point::new(6, 4),
-                ])
+                s.select_ranges([Point::new(1, 0)..Point::new(1, 4), Point::new(5, 3)..Point::new(6, 4)])
             })
         });
 

@@ -79,7 +79,7 @@ impl TextDiffView {
 
         source_editor.update(cx, |source_editor, cx| {
             source_editor.change_selections(Default::default(), window, cx, |s| {
-                s.select_ranges(vec![expanded_selection_range.start..expanded_selection_range.end]);
+                s.select_ranges([expanded_selection_range.start..expanded_selection_range.end]);
             })
         });
 

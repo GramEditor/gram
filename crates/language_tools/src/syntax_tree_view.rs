@@ -402,7 +402,7 @@ impl SyntaxTreeView {
                                             window,
                                             cx,
                                             |selections| {
-                                                selections.select_ranges(vec![range]);
+                                                selections.select_ranges([range]);
                                             },
                                         );
                                     },
