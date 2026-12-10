@@ -80,6 +80,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix window background blur for macos27 (#826) by @ognevny
 - Fix crash when closing active item mid-update (zed#61336)
 - Fix go to line in multibuffers (zed#57700)
+- Fix "cannot seek backward" crash in summaries_for_anchors (zed#49047)
+- Fix panic in `text_layout_details` pre layout (zed#55816)
 
 ## [3.7.0] - 2026-12-01
 
