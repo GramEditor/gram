@@ -1,9 +1,10 @@
 //! The implementation of the this crate is kept in a separate module
 //! so that it is easy to publish this crate as part of GPUI's dependencies
 
+use std::{num::NonZero, time::Duration};
+
 use collections::HashMap;
 use serde::{Deserialize, Serialize};
-use std::{num::NonZero, time::Duration};
 
 pub mod consts {
     //! Preset identifiers and constants so that the profiler and proc macro agree
