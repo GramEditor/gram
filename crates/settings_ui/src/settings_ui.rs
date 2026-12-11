@@ -684,6 +684,7 @@ pub struct SettingsWindow {
     search_index: Option<Arc<SearchIndex>>,
     list_state: ListState,
     shown_errors: HashSet<String>,
+    last_copied_link_path: Option<&'static str>,
 }
 
 struct SearchIndex {
@@ -1077,12 +1078,11 @@ fn render_settings_item_link(
     sub_field: bool,
     cx: &mut Context<'_, SettingsWindow>,
 ) -> impl IntoElement {
-    let clipboard_has_link = cx
-        .read_from_clipboard()
-        .and_then(|entry| entry.text())
-        .is_some_and(|maybe_url| json_path.is_some() && maybe_url.strip_prefix("gram://settings/") == json_path);
+    let copied_link_matches = json_path
+        .filter(|p| Some(*p) == cx.entity().read(cx).last_copied_link_path)
+        .is_some();
 
-    let (link_icon, link_icon_color) = if clipboard_has_link {
+    let (link_icon, link_icon_color) = if copied_link_matches {
         (IconName::Check, Color::Success)
     } else {
         (IconName::Link, Color::Muted)
@@ -1105,9 +1105,10 @@ fn render_settings_item_link(
                 .shape(IconButtonShape::Square)
                 .tooltip(Tooltip::text("Copy Link"))
                 .when_some(json_path, |this, path| {
-                    this.on_click(cx.listener(move |_, _, _, cx| {
+                    this.on_click(cx.listener(move |this, _, _, cx| {
                         let link = format!("gram://settings/{}", path);
                         cx.write_to_clipboard(ClipboardItem::new_string(link));
+                        this.last_copied_link_path = Some(path);
                         cx.notify();
                     }))
                 }),
@@ -1457,6 +1458,7 @@ impl SettingsWindow {
             search_index: None,
             shown_errors: HashSet::default(),
             list_state,
+            last_copied_link_path: None,
         };
 
         this.fetch_files(window, cx);
@@ -3668,6 +3670,7 @@ pub mod test {
             search_index: None,
             list_state: ListState::new(0, gpui::ListAlignment::Top, px(0.0)),
             shown_errors: HashSet::default(),
+            last_copied_link_path: None,
         };
 
         settings_window.build_filter_table();

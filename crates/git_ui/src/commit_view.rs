@@ -68,6 +68,7 @@ pub struct CommitView {
     multibuffer: Entity<MultiBuffer>,
     repository: Entity<Repository>,
     remote: Option<GitRemote>,
+    clipboard_data: Option<SharedString>,
 }
 
 struct GitBlob {
@@ -449,6 +450,7 @@ impl CommitView {
             stash,
             repository,
             remote,
+            clipboard_data: None,
         }
     }
 
@@ -552,12 +554,7 @@ impl CommitView {
                 .full_width()
         });
 
-        let clipboard_has_link = cx
-            .read_from_clipboard()
-            .and_then(|entry| entry.text())
-            .is_some_and(|clipboard_text| clipboard_text.trim() == commit_sha.as_ref());
-
-        let (copy_icon, copy_icon_color) = if clipboard_has_link {
+        let (copy_icon, copy_icon_color) = if self.clipboard_data.as_ref().filter(|d| **d == commit_sha).is_some() {
             (IconName::Check, Color::Success)
         } else {
             (IconName::Copy, Color::Muted)
@@ -617,12 +614,13 @@ impl CommitView {
                                                     Tooltip::with_meta("Copy Commit SHA", None, commit_sha.clone(), cx)
                                                 }
                                             })
-                                            .on_click(move |_, _, cx| {
+                                            .on_click(cx.listener(move |this, _, _, cx| {
                                                 cx.stop_propagation();
                                                 cx.write_to_clipboard(ClipboardItem::new_string(
                                                     commit_sha.to_string(),
                                                 ));
-                                            })
+                                                this.clipboard_data = Some(commit_sha.clone());
+                                            }))
                                     }),
                             )
                             .child(
@@ -1090,6 +1088,7 @@ impl Item for CommitView {
                 stash: self.stash,
                 repository: self.repository.clone(),
                 remote: self.remote.clone(),
+                clipboard_data: None,
             }
         })))
     }
