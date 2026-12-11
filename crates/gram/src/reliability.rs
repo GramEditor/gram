@@ -4,7 +4,7 @@ use futures_lite::stream::StreamExt;
 use gpui::{App, SerializedThreadTaskTimings};
 use itertools::Itertools;
 use log::info;
-use std::{os::unix::fs::MetadataExt, thread::ThreadId, time::Duration};
+use std::{fs::DirEntry, thread::ThreadId, time::Duration};
 use util::ResultExt;
 
 const MAX_HANG_TRACES: usize = 3;
@@ -60,6 +60,18 @@ fn monitor_hangs(cx: &App) {
         .detach();
 }
 
+#[cfg(windows)]
+fn mtime(entry: &DirEntry) -> u64 {
+    use std::os::windows::fs::MetadataExt;
+    entry.metadata().map(|m| m.last_write_time()).unwrap_or(0)
+}
+
+#[cfg(not(windows))]
+fn mtime(entry: &DirEntry) -> i64 {
+    use std::os::unix::fs::MetadataExt;
+    entry.metadata().map(|m| m.mtime()).unwrap_or(0)
+}
+
 fn cleanup_old_hang_traces(to_keep: usize) {
     let Ok(entries) = std::fs::read_dir(paths::locations::hang_traces_dir()) else {
         return;
@@ -67,7 +79,7 @@ fn cleanup_old_hang_traces(to_keep: usize) {
     let files: Vec<_> = entries
         .filter_map(|entry| entry.ok())
         .filter(|entry| entry.path().extension().is_some_and(|ext| ext == "miniprof"))
-        .sorted_unstable_by_key(|entry| entry.metadata().map(|m| m.mtime()).unwrap_or(0))
+        .sorted_unstable_by_key(mtime)
         .collect();
 
     let len = files.len();
