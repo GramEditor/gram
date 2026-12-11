@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Swap q/Q in Helix mode to match Helix macro semantics (zed#57622)
 - Make `g i` and `g a` match Helix semantics in Helix mode (zed#57621)
 - Unfold folded sections when jumping to location (zed#65217)
+- Display scope in the Settings UI breadcrumbs (zed#57437)
 
 ### Fixed
 
@@ -92,6 +93,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Avoid blocking main thread during git stage/unstage (zed#47806)
 - Stop reading the clipboard on every frame (zed#56075)
 - Fix a panic when opening the settings UI (zed#50488)
+- Fix incorrect json_path for hover_popover_delay
 
 ## [3.7.0] - 2026-12-01
 
