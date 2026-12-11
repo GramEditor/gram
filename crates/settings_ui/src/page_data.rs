@@ -1537,7 +1537,7 @@ pub(crate) fn settings_data(cx: &App) -> Vec<SettingsPage> {
                         description: "Time to wait in milliseconds before showing the informational hover box.",
                         aliases: None,
                         field: Box::new(SettingField {
-                            json_path: Some("hover_popover_enabled"),
+                            json_path: Some("hover_popover_delay"),
                             pick: |settings_content| {
                                 settings_content.editor.hover_popover_delay.as_ref()
                             },
