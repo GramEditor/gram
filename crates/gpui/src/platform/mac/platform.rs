@@ -3,7 +3,7 @@ use crate::{
     Action, AnyWindowHandle, BackgroundExecutor, ClipboardItem, CursorStyle, ForegroundExecutor, KeyContext, Keymap,
     MacDispatcher, MacDisplay, MacWindow, Menu, MenuItem, OsMenu, OwnedMenu, PathPromptOptions, Platform,
     PlatformDisplay, PlatformKeyboardLayout, PlatformKeyboardMapper, PlatformTextSystem, PlatformWindow, Result,
-    SystemMenuType, Task, WindowAppearance, WindowParams,
+    SystemMenuType, Task, ThermalState, WindowAppearance, WindowParams,
     platform::{mac::pasteboard::Pasteboard, wgpu::WgpuContext},
 };
 use anyhow::{Context, anyhow};
@@ -107,6 +107,17 @@ define_class!(
                     None,
                 )
             };
+
+            let thermal_name = ns_string!("NSProcessInfoThermalStateDidChangeNotification");
+            let process_info = NSProcessInfo::processInfo();
+            unsafe {
+                notification_center.addObserver_selector_name_object(
+                    self,
+                    sel!(onThermalStateChange:),
+                    Some(thermal_name),
+                    Some(&process_info),
+                );
+            }
 
             let callback = self.platform().0.lock().finish_launching.take();
             if let Some(callback) = callback {
@@ -270,6 +281,17 @@ define_class!(
                     .get_or_insert(callback);
             }
         }
+
+        #[unsafe(method(onThermalStateChange:))]
+        fn on_thermal_state_change(&self, _: Option<&AnyObject>) {
+            let platform = self.platform();
+            let mut lock = platform.0.lock();
+            if let Some(mut callback) = lock.on_thermal_state_change.take() {
+                drop(lock);
+                callback();
+                platform.0.lock().on_thermal_state_change.get_or_insert(callback);
+            }
+        }
     }
 );
 
@@ -328,6 +350,7 @@ pub(crate) struct MacPlatformState {
     find_pasteboard: Pasteboard,
     reopen: Option<Box<dyn FnMut()>>,
     on_keyboard_layout_change: Option<Box<dyn FnMut()>>,
+    on_thermal_state_change: Option<Box<dyn FnMut()>>,
     quit: Option<Box<dyn FnMut()>>,
     menu_command: Option<Box<dyn FnMut(&dyn Action)>>,
     validate_menu_command: Option<Box<dyn FnMut(&dyn Action) -> bool>>,
@@ -390,6 +413,7 @@ impl MacPlatform {
             finish_launching: None,
             dock_menu: None,
             on_keyboard_layout_change: None,
+            on_thermal_state_change: None,
             menus: None,
             keyboard_mapper,
         }))
@@ -973,6 +997,19 @@ impl Platform for MacPlatform {
 
     fn on_validate_app_menu_command(&self, callback: Box<dyn FnMut(&dyn Action) -> bool>) {
         self.0.lock().validate_menu_command = Some(callback);
+    }
+
+    fn on_thermal_state_change(&self, callback: Box<dyn FnMut()>) {
+        self.0.lock().on_thermal_state_change = Some(callback);
+    }
+
+    fn thermal_state(&self) -> ThermalState {
+        match NSProcessInfo::processInfo().thermalState().0 {
+            1 => ThermalState::Fair,
+            2 => ThermalState::Serious,
+            3 => ThermalState::Critical,
+            _ => ThermalState::Nominal,
+        }
     }
 
     fn keyboard_layout(&self) -> Box<dyn PlatformKeyboardLayout> {

@@ -1,7 +1,7 @@
 use crate::{
     AnyWindowHandle, BackgroundExecutor, ClipboardItem, CursorStyle, DummyKeyboardMapper, ForegroundExecutor, Keymap,
     NoopTextSystem, Platform, PlatformDisplay, PlatformKeyboardLayout, PlatformKeyboardMapper, PlatformTextSystem,
-    PromptButton, Task, TestDisplay, TestWindow, WindowAppearance, WindowParams,
+    PromptButton, Task, TestDisplay, TestWindow, ThermalState, WindowAppearance, WindowParams,
 };
 use anyhow::Result;
 use collections::VecDeque;
@@ -356,6 +356,12 @@ impl Platform for TestPlatform {
     fn open_with_system(&self, _path: &Path) {
         unimplemented!()
     }
+
+    fn thermal_state(&self) -> ThermalState {
+        ThermalState::default()
+    }
+
+    fn on_thermal_state_change(&self, _callback: Box<dyn FnMut()>) {}
 }
 
 #[cfg(target_os = "windows")]

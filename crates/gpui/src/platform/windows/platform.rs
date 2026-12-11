@@ -649,6 +649,12 @@ impl Platform for WindowsPlatform {
     ) -> Task<Vec<SmallVec<[PathBuf; 2]>>> {
         self.update_jump_list(menus, entries)
     }
+
+    fn thermal_state(&self) -> ThermalState {
+        ThermalState::default()
+    }
+
+    fn on_thermal_state_change(&self, _callback: Box<dyn FnMut()>) {}
 }
 
 impl WindowsPlatformInner {

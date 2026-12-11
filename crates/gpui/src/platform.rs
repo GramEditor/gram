@@ -205,6 +205,9 @@ pub(crate) trait Platform: 'static {
     fn on_will_open_app_menu(&self, callback: Box<dyn FnMut()>);
     fn on_validate_app_menu_command(&self, callback: Box<dyn FnMut(&dyn Action) -> bool>);
 
+    fn thermal_state(&self) -> ThermalState;
+    fn on_thermal_state_change(&self, callback: Box<dyn FnMut()>);
+
     fn compositor_name(&self) -> &'static str {
         ""
     }
@@ -260,6 +263,39 @@ pub trait PlatformDisplay: Send + Sync + Debug {
         let offset = clipped_window_size / 2.0;
         let origin = point(center.x - offset.width, center.y - offset.height);
         Bounds::new(origin, clipped_window_size)
+    }
+}
+
+/// Thermal state of the system
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub enum ThermalState {
+    /// System has no thermal constraints
+    #[default]
+    Nominal,
+    /// System is slightly constrained, reduce discretionary work
+    Fair,
+    /// System is moderately constrained, reduce CPU/GPU intensive work
+    Serious,
+    /// System is critically constrained, minimize all resource usage
+    Critical,
+}
+
+impl ThermalState {
+    /// System has no thermal constraints
+    pub fn nominal(self) -> bool {
+        self == Self::Nominal
+    }
+    /// System is slightly constrained, reduce discretionary work
+    pub fn fair(self) -> bool {
+        self == Self::Fair
+    }
+    /// System is moderately constrained, reduce CPU/GPU intensive work
+    pub fn serious(self) -> bool {
+        self == Self::Serious
+    }
+    /// System is critically constrained, minimize all resource usage
+    pub fn critical(self) -> bool {
+        self == Self::Critical
     }
 }
 
