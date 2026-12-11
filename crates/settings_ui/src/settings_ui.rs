@@ -1257,6 +1257,14 @@ enum SettingsUiFile {
 }
 
 impl SettingsUiFile {
+    fn setting_type(&self) -> &'static str {
+        match self {
+            SettingsUiFile::User => "User",
+            SettingsUiFile::Project(_) => "Project",
+            SettingsUiFile::Server(_) => "Server",
+        }
+    }
+
     fn is_server(&self) -> bool {
         matches!(self, SettingsUiFile::Server(_))
     }
@@ -2544,24 +2552,25 @@ impl SettingsWindow {
     }
 
     fn render_sub_page_breadcrumbs(&self) -> impl IntoElement {
-        let mut items = vec![];
-        items.push(self.current_page().title.into());
-        items.extend(
-            sub_page_stack()
-                .iter()
-                .flat_map(|page| [page.section_header.into(), page.link.title.clone()]),
-        );
+        let scope_name: SharedString = self
+            .display_name(&self.current_file)
+            .unwrap_or_else(|| self.current_file.setting_type().to_string())
+            .into();
 
-        let last = items.pop().unwrap();
-        h_flex()
-            .gap_1()
-            .children(
-                items
-                    .into_iter()
-                    .flat_map(|item| [item, "/".into()])
-                    .map(|item| Label::new(item).color(Color::Muted)),
+        h_flex().min_w_0().gap_1().overflow_x_hidden().children(
+            itertools::intersperse(
+                std::iter::once(scope_name)
+                    .chain(std::iter::once(self.current_page().title.into()))
+                    .chain(sub_page_stack().iter().enumerate().flat_map(|(index, page)| {
+                        (index == 0)
+                            .then(|| page.section_header.into())
+                            .into_iter()
+                            .chain(std::iter::once(page.link.title.clone()))
+                    })),
+                "/".into(),
             )
-            .child(Label::new(last))
+            .map(|item| Label::new(item).color(Color::Muted)),
+        )
     }
 
     fn render_empty_state(&self, search_query: SharedString) -> impl IntoElement {
