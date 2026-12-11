@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add support for JPEG XL (jxl) images (#816) by @Emilinya
 - Add tree-sitter grammar for INI file support (#647) (#823) by @cpforbes
 - Add `pane::GoToOlderTag` (bound to `ctrl-t`) to vim mode (zed#46002)
+- Add `ctrl+wheel` accessibility zoom support (#802) (#825) by @atheni 
 
 ### Removed
 
