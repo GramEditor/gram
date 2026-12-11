@@ -2,9 +2,12 @@ use crate::STARTUP_TIME;
 use anyhow::Context as _;
 use futures_lite::stream::StreamExt;
 use gpui::{App, SerializedThreadTaskTimings};
+use itertools::Itertools;
 use log::info;
-use std::{thread::ThreadId, time::Duration};
+use std::{os::unix::fs::MetadataExt, thread::ThreadId, time::Duration};
 use util::ResultExt;
+
+const MAX_HANG_TRACES: usize = 3;
 
 pub fn init(cx: &mut App) {
     monitor_hangs(cx);
@@ -26,6 +29,8 @@ fn monitor_hangs(cx: &App) {
         .spawn({
             let background_executor = background_executor.clone();
             async move {
+                cleanup_old_hang_traces(MAX_HANG_TRACES);
+
                 let mut hang_time = None;
 
                 let mut hanging = false;
@@ -55,6 +60,24 @@ fn monitor_hangs(cx: &App) {
         .detach();
 }
 
+fn cleanup_old_hang_traces(to_keep: usize) {
+    let Ok(entries) = std::fs::read_dir(paths::locations::hang_traces_dir()) else {
+        return;
+    };
+    let files: Vec<_> = entries
+        .filter_map(|entry| entry.ok())
+        .filter(|entry| entry.path().extension().is_some_and(|ext| ext == "miniprof"))
+        .sorted_unstable_by_key(|entry| entry.metadata().map(|m| m.mtime()).unwrap_or(0))
+        .collect();
+
+    let len = files.len();
+    if len > to_keep {
+        for entry in files.iter().take(len.saturating_sub(to_keep)) {
+            std::fs::remove_file(entry.path()).log_err();
+        }
+    }
+}
+
 fn save_hang_trace(
     main_thread_id: ThreadId,
     background_executor: &gpui::BackgroundExecutor,
@@ -81,6 +104,8 @@ fn save_hang_trace(
     else {
         return;
     };
+
+    cleanup_old_hang_traces(MAX_HANG_TRACES - 1);
 
     std::fs::write(&trace_path, timings)
         .context("hang trace file writing")
