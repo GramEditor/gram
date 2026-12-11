@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://www.schemastore.org/github-workflow.json
+name: Package
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        type: string
+        required: true
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.tag }}
+  cancel-in-progress: false
+
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_NET_RETRY: "10"
+  CARGO_PROFILE_DEV_DEBUG: limited
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: "1"
+  RUSTUP_MAX_RETRIES: "10"
+
+jobs:
+  publish:
+    name: Publish
+    runs-on: rust-22.04-amd64
+    environment: release
+    env:
+      CC: clang
+      CXX: clang++
+      CC_x86_64_unknown_linux_musl: musl-gcc
+      GRAM_RPM_COMPRESSION: gzip
+    steps:
+      - name: Code
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Build and publish packages
+        env:
+          TOKEN: ${{ secrets.CODEBERG_PACKAGE_TOKEN }}
+        run: ./script/ci.sh package

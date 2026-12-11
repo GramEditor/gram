@@ -22,9 +22,13 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: limited
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: "1"
-  CARGO_INCREMENTAL: "0"
+  RUSTC_WRAPPER: sccache
+  SCCACHE_CACHE_SIZE: 4G
+  SCCACHE_GHA_ENABLED: "true"
 
 jobs:
   build:
@@ -37,10 +41,23 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - name: Code
-        uses: actions/checkout@v7
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
           fetch-depth: 1
           persist-credentials: false
+
+      - name: Sccache
+        uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11 # zizmor: ignore[cache-poisoning]
+
+      - name: Cache
+        uses: actions/cache@3edfce9056124e459a23f683a21433670d47daca # v6.1.0 # zizmor: ignore[cache-poisoning]
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+          key: cargo-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', '**/Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-
 
       - name: Cleanup
         if: runner.os == 'Linux'
@@ -50,25 +67,21 @@ jobs:
         if: runner.os == 'macOS'
         run: echo "/Users/runner/.cargo/bin" >> $GITHUB_PATH
 
-      - name: "Nextest: install"
-        uses: taiki-e/install-action@v2
+      - name: Nextest install
+        uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: cargo-nextest
 
       - name: Dependencies
         if: runner.os == 'Linux'
-        run: ./script/prepare-ci.sh ci
+        run: ./script/ci.sh prepare ci
 
-      - name: "Nextest: Windows"
-        if: runner.os == 'Windows'
+      - name: Nextest run
+        shell: bash
         env:
-          MAKEOPTS: "-j2 -l2"
-          CARGO_BUILD_JOBS: "2"
-        run: cargo nextest run --workspace --no-fail-fast --success-output never --show-progress none
-
-      - name: "Nextest: non-Windows"
-        if: runner.os != 'Windows'
-        run: cargo nextest run --workspace --no-fail-fast --success-output never --show-progress none
+          MAKEOPTS: ${{ runner.os == 'Windows' && '-j2 -l2' || '-j4' }}
+          CARGO_BUILD_JOBS: ${{ runner.os == 'Windows' && '2' || '4' }}
+        run: ./script/ci.sh test
 
   release-linux:
     name: Release Linux (${{ matrix.arch }})
@@ -78,31 +91,38 @@ jobs:
       matrix:
         include:
           - arch: x86_64
-            runner: ubuntu-24.04
+            runner: ubuntu-24.04 # TODO: use latest. See: https://codeberg.org/GramEditor/gram/commit/65df6f45732ab075ce252816716537baf29931d6
             artifact_name: linux-x86_64
           - arch: aarch64
             runner: ubuntu-24.04-arm
             artifact_name: linux-aarch64
     env:
+      RUSTC_WRAPPER: ""
       CC: clang
       CXX: clang++
       CC_x86_64_unknown_linux_musl: musl-gcc
       CC_aarch64_unknown_linux_musl: musl-gcc
     steps:
       - name: Code
-        uses: actions/checkout@v7
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
           fetch-depth: 1
           persist-credentials: false
 
       - name: Dependencies
-        run: ./script/prepare-ci.sh release
+        run: ./script/ci.sh prepare release
 
       - name: Flatpak dependencies
+        if: github.ref_type == 'tag'
         run: ./script/ci-flatpak-deps.sh
 
       - name: Flatpak
+        if: github.ref_type == 'tag'
         run: ./script/ci-flatpak-bundle.sh
+
+      - name: Bundle Linux
+        if: github.ref_type != 'tag'
+        run: ./script/bundle-linux.sh --tarball
 
       - name: Copy artifacts
         shell: bash
@@ -111,10 +131,11 @@ jobs:
         run: ./script/ci-artifact-gh.sh
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.artifact_name }}
           path: artifacts/*
+          if-no-files-found: error
 
   release-windows:
     name: Release Windows
@@ -126,9 +147,11 @@ jobs:
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             artifact_name: windows-x64
+    env:
+      RUSTC_WRAPPER: ""
     steps:
       - name: Code
-        uses: actions/checkout@v7
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
           fetch-depth: 1
           persist-credentials: false
@@ -142,14 +165,14 @@ jobs:
         run: ls -la target/*
 
       - name: Upload
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Gram-${{ matrix.artifact_name }}-${{ matrix.target }}.exe
           path: target/Gram-x86_64.exe
           if-no-files-found: error
 
       - name: Upload remote server
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: gram-remote-server-${{ matrix.artifact_name}}-${{ matrix.target }}.zip
           path: target/gram-remote-server-windows-x86_64.zip

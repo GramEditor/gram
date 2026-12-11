@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
-set -euxo pipefail
-
+set -euo pipefail
 shopt -s extglob
+
+if [ -z "${CI:-}" ]; then
+	set -x
+fi
+
 help_info() {
 	echo "
 Usage: ${0##*/} [options]
@@ -19,7 +23,7 @@ Options:
   --rpm               Build a .rpm package
   --arch              Build an Arch package
   --appimage          Build an AppImage
-  "
+"
 }
 
 DO_BUILD=true
@@ -125,7 +129,6 @@ fi
 export GRAM_BUNDLE=true
 
 arch=$(uname -m)
-
 version_info=$(rustc --version --verbose)
 host_line=$(echo "$version_info" | grep host)
 target_triple=${host_line#*: }
@@ -145,7 +148,6 @@ fi
 
 channel=$(<crates/gram/RELEASE_CHANNEL)
 target_dir="${CARGO_TARGET_DIR:-target}"
-
 version="$(script/get-crate-version.sh gram)"
 RELEASE_VERSION="${version}"
 export RELEASE_VERSION
@@ -164,17 +166,20 @@ fi
 
 if [ "$DO_BUILD" = "true" ]; then
 	RUSTFLAGS="${RUSTFLAGS:-} -C link-args=-Wl,--disable-new-dtags,-rpath,\$ORIGIN/../lib"
+	# env RUSTFLAGS replaces target.*.rustflags from cargo config, so re-add mold
+	if command -v mold &>/dev/null && command -v clang &>/dev/null; then
+		RUSTFLAGS="${RUSTFLAGS} -C linker=clang -C link-arg=-fuse-ld=mold"
+	fi
 	export RUSTFLAGS
 	cargo build --release --target "${target_triple}" --package gram --package cli
+
 	# Build remote_server separately to prevent feature unification from other crates
 	# from influencing dynamic libraries required by it.
 	if [[ "$remote_server_triple" == "$musl_triple" ]]; then
 		RUSTFLAGS="${RUSTFLAGS:-} -C target-feature=+crt-static"
-		if command -v mold &>/dev/null; then
-			RUSTFLAGS="${RUSTFLAGS} -C linker=clang -C link-arg=-fuse-ld=mold"
-		fi
 		export RUSTFLAGS
 	fi
+
 	if [ "$BUILD_REMOTE" = "true" ]; then
 		cargo build --release --target "${remote_server_triple}" --package remote_server
 	fi
@@ -203,7 +208,6 @@ if [[ "$channel" == "dev" ]]; then
 else
 	export APP_NAME="Gram"
 fi
-
 export APP_ICON="$APP_ID"
 
 write_desktop_file() {
@@ -230,7 +234,6 @@ fi
 if [ "$DO_TARBALL" = "true" ]; then
 	temp_dir=$(mktemp -d)
 	gram_dir="${temp_dir}/gram${suffix}.app"
-
 	mkdir -p "${gram_dir}/bin" "${gram_dir}/libexec"
 	cp "${target_dir}/${target_triple}/release/gram" "${gram_dir}/libexec/gram-editor"
 	cp "${target_dir}/${target_triple}/release/cli" "${gram_dir}/bin/gram"
