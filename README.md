@@ -152,7 +152,8 @@ I've set up a donation link via [ko-fi](https://ko-fi.com/kristoffer15632) if
 anyone feels inclined to help support the cost of development for Gram. Any
 support (monetary or not) is greatly appreciated, but only donate if you have
 the means and want to. I would also encourage anyone with the means to do so to
-support a humanitarian cause, such as [Médecins Sans Frontières](https://www.msf.org).
+support a humanitarian cause, such as
+[Médecins Sans Frontières](https://www.msf.org).
 
 Thank you!
 
