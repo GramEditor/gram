@@ -6,8 +6,8 @@
       "label": "Build Gram",
       "command": "cargo",
       "env": { "GRAM_STATELESS": "1" },
-      "args": ["build"],
-    },
+      "args": ["build"]
+    }
   },
   {
     "label": "Debug Gram (GDB)",
@@ -16,7 +16,7 @@
       "label": "Build Gram",
       "command": "cargo",
       "env": { "GRAM_STATELESS": "1" },
-      "args": ["build"],
-    },
-  },
+      "args": ["build"]
+    }
+  }
 ]
