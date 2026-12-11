@@ -33,12 +33,7 @@ registries = []
 unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
-allow-git = [
-  "https://codeberg.org/GramEditor/cosmic-text",
-  "https://codeberg.org/GramEditor/notify",
-  "https://codeberg.org/GramEditor/rust-protobuf-native",
-  "https://codeberg.org/NLnetLabs/tree-sitter-roto"
-]
+allow-git = ["https://codeberg.org/GramEditor/cosmic-text", "https://codeberg.org/GramEditor/notify", "https://codeberg.org/GramEditor/rust-protobuf-native", "https://codeberg.org/NLnetLabs/tree-sitter-roto"]
 
 [sources.allow-org]
 github = ["zed-industries", "microsoft", "tree-sitter", "tree-sitter-grammars", "smol-rs", "camdencheek", "phoenixframework", "nix-community", "6cdh", "DerekStride", "gleam-lang", "the-mikedavis", "gbprod", "WhatsApp"]
