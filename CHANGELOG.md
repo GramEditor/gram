@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add support for JPEG XL (jxl) images (#816) by @Emilinya
 - Add tree-sitter grammar for INI file support (#647) (#823) by @cpforbes
 - Add `pane::GoToOlderTag` (bound to `ctrl-t`) to vim mode (zed#46002)
-- Add `ctrl+wheel` accessibility zoom support (#802) (#825) by @atheni 
+- Add `ctrl+wheel` accessibility zoom support (#802) (#825) by @atheni
 
 ### Removed
 
@@ -70,7 +70,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix "Add Folder to Project" menu hidden on remote projects (zed#47283)
 - Fix vim/helix's replace action to use grapheme count, not bytes (zed#51776)
 - Set sqlite pragmas for better performance
-- Fix incorrect transparency blending when using transparent windows (zed#65571) 
+- Fix incorrect transparency blending when using transparent windows (zed#65571)
 - docs: Updated nixd configuration example (#814) by @Yo3-Y
 - Fix terminal freeze after non zero exit (zed#52520) (#819) by @stickerfield
 - Improve error messages when trying to connect to a Windows remote (zed#45084)
