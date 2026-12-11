@@ -91,6 +91,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix memory leak when restarting a language server (zed#58866)
 - Avoid blocking main thread during git stage/unstage (zed#47806)
 - Stop reading the clipboard on every frame (zed#56075)
+- Fix a panic when opening the settings UI (zed#50488)
 
 ## [3.7.0] - 2026-12-01
 
