@@ -4949,8 +4949,14 @@ impl Workspace {
         )
     }
 
+    fn is_empty(&self, cx: &mut App) -> bool {
+        let has_worktrees = self.worktrees(cx).next().is_some();
+        let has_items = self.items(cx).next().is_some();
+        !(has_worktrees || has_items)
+    }
+
     fn render_dock(&self, position: DockPosition, dock: &Entity<Dock>, cx: &mut App) -> Option<Div> {
-        if self.zoomed_position == Some(position) {
+        if self.zoomed_position == Some(position) || self.is_empty(cx) {
             return None;
         }
 

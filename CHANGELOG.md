@@ -38,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Make `g i` and `g a` match Helix semantics in Helix mode (zed#57621)
 - Unfold folded sections when jumping to location (zed#65217)
 - Display scope in the Settings UI breadcrumbs (zed#57437)
+- Hide docks when workspace is empty (launchpad / welcome screen)
 
 ### Fixed
 
