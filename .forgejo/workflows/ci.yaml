@@ -3,19 +3,11 @@ name: CI
 
 on:
   workflow_dispatch:
-    inputs:
-      skip_rust_build:
-        type: boolean
-        default: false
   push:
     branches:
       - main
       - test/*
       - test-fj/*
-      - test-release/*
-      - test-release-fj/*
-    tags:
-      - "*"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -27,14 +19,11 @@ env:
   CARGO_PROFILE_DEV_DEBUG: limited
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: "1"
-  RUSTC_WRAPPER: sccache
   RUSTUP_MAX_RETRIES: "10"
-  SCCACHE_CACHE_SIZE: 2G
 
 jobs:
   build:
-    name: Build
-    if: github.ref_type == 'branch' && !startsWith(github.ref, 'refs/heads/test-release') && !inputs.skip_rust_build
+    if: github.ref_type == 'branch' && !startsWith(github.ref, 'refs/heads/test-release')
     runs-on: rust-22.04-amd64
     env:
       CC: clang
@@ -46,21 +35,6 @@ jobs:
         with:
           fetch-depth: 1
           persist-credentials: false
-
-      - name: Sccache
-        uses: https://github.com/taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
-        with:
-          tool: sccache
-
-      - name: Cache
-        uses: actions/cache@3edfce9056124e459a23f683a21433670d47daca # v6.1.0 # zizmor: ignore[cache-poisoning]
-        with:
-          path: |
-            ~/.cargo/registry/index/
-            ~/.cargo/registry/cache/
-            ~/.cargo/git/db/
-          key: cargo-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', '**/Cargo.lock') }}
-          restore-keys: cargo-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-
 
       - name: Dependencies
         run: ./script/ci.sh prepare ci
@@ -70,74 +44,3 @@ jobs:
 
       - name: Nextest
         run: ./script/ci.sh test
-
-  release:
-    name: Release
-    if: github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/test-release') || inputs.skip_rust_build
-    runs-on: rust-22.04-amd64
-    env:
-      CC: clang
-      CXX: clang++
-      CC_x86_64_unknown_linux_musl: musl-gcc
-      GRAM_RPM_COMPRESSION: gzip
-      RUSTC_WRAPPER: ""
-    steps:
-      - name: Code
-        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-        with:
-          fetch-depth: 1
-          persist-credentials: false
-
-      - name: Dependencies
-        if: github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/test-release')
-        run: ./script/ci.sh prepare release
-
-      - name: Bundle Linux
-        if: github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/test-release')
-        run: ./script/bundle-linux.sh --tarball --deb --rpm
-
-      - name: Artifact name
-        if: github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/test-release')
-        id: set_artifact_name
-        shell: bash
-        run: ./script/ci-artifact-name.sh
-
-      - name: Upload tarball
-        if: github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/test-release')
-        uses: forgejo/upload-artifact@cb8afe72b42edc798abfb8fcb556cf660d894245 # v5
-        with:
-          name: ${{ steps.set_artifact_name.outputs.tarball_amd64 }}
-          path: ${{ steps.set_artifact_name.outputs.tarball_amd64 }}
-          compression-level: 0
-          if-no-files-found: error
-          retention-days: ${{ github.ref_type == 'tag' && 30 || 7 }}
-
-      - name: Upload remote server
-        if: github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/test-release')
-        uses: forgejo/upload-artifact@cb8afe72b42edc798abfb8fcb556cf660d894245 # v5
-        with:
-          name: ${{ steps.set_artifact_name.outputs.remote_server_amd64 }}
-          path: ${{ steps.set_artifact_name.outputs.remote_server_amd64 }}
-          compression-level: 0
-          if-no-files-found: error
-          retention-days: ${{ github.ref_type == 'tag' && 30 || 7 }}
-
-      - name: Upload DEB
-        if: github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/test-release')
-        uses: forgejo/upload-artifact@cb8afe72b42edc798abfb8fcb556cf660d894245 # v5
-        with:
-          name: ${{ steps.set_artifact_name.outputs.deb_amd64 }}
-          path: ${{ steps.set_artifact_name.outputs.deb_amd64 }}
-          compression-level: 0
-          if-no-files-found: error
-          retention-days: ${{ github.ref_type == 'tag' && 30 || 7 }}
-
-      - name: Upload RPM
-        if: github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/test-release')
-        uses: forgejo/upload-artifact@cb8afe72b42edc798abfb8fcb556cf660d894245 # v5
-        with:
-          name: ${{ steps.set_artifact_name.outputs.rpm_amd64 }}
-          path: ${{ steps.set_artifact_name.outputs.rpm_amd64 }}
-          compression-level: 0
-          if-no-files-found: error
-          retention-days: ${{ github.ref_type == 'tag' && 30 || 7 }}
