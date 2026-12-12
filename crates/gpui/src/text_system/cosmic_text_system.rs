@@ -58,7 +58,7 @@ struct LoadedFont {
 impl CosmicTextSystem {
     /// Create cosmic-text font system
     pub fn new(system_font_fallback: &str) -> Self {
-        let font_system = FontSystem::new_cached();
+        let font_system = FontSystem::new();
 
         Self(RwLock::new(CosmicTextSystemState {
             font_system,
