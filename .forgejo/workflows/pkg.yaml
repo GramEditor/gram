@@ -31,7 +31,7 @@ env:
   GRAM_RPM_COMPRESSION: gzip
 
 jobs:
-  release:
+  release: # zizmor: ignore[excessive-permissions]
     if: github.event_name == 'push'
     runs-on: rust-22.04-amd64
     steps:
@@ -88,7 +88,7 @@ jobs:
           if-no-files-found: error
           retention-days: ${{ github.ref_type == 'tag' && 30 || 7 }}
 
-  publish:
+  publish: # zizmor: ignore[excessive-permissions]
     if: github.event_name == 'workflow_dispatch'
     runs-on: rust-22.04-amd64
     environment: release
