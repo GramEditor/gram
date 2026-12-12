@@ -284,12 +284,24 @@ define_class!(
 
         #[unsafe(method(onThermalStateChange:))]
         fn on_thermal_state_change(&self, _: Option<&AnyObject>) {
+            // Defer to the next run loop iteration to avoid re-entrant borrows of the App RefCell,
+            // as NSNotificationCenter delivers this notification synchronously and it may fire while
+            // the App is already borrowed (same pattern as quit() above).
             let platform = self.platform();
-            let mut lock = platform.0.lock();
-            if let Some(mut callback) = lock.on_thermal_state_change.take() {
-                drop(lock);
-                callback();
-                platform.0.lock().on_thermal_state_change.get_or_insert(callback);
+            let platform_ptr = platform as *const MacPlatform as *mut c_void;
+
+            unsafe {
+                DispatchQueue::main().exec_async_f(platform_ptr, on_thermal_state_change);
+            }
+
+            extern "C" fn on_thermal_state_change(context: *mut c_void) {
+                let platform = unsafe { &*(context as *const MacPlatform) };
+                let mut lock = platform.0.lock();
+                if let Some(mut callback) = lock.on_thermal_state_change.take() {
+                    drop(lock);
+                    callback();
+                    platform.0.lock().on_thermal_state_change.get_or_insert(callback);
+                }
             }
         }
     }
