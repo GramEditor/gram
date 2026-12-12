@@ -43,7 +43,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix wsl interop detection failing on some setups (zed#49708)
 - Fix streamed request bodies being truncated (zed#60314)
 - Allow Prettier to read the .editorconfig files of the project when formatting (zed#59149)
-- vim: Respect search settings in buffer search (zed#48127)
 - git_ui: Fix tree view next selection out of bounds (zed#49283)
 - Fix panic in minimap selection rendering (zed#49692)
 - Prevent panic when attempting to resolve a breakpoint anchor against the wrong buffer (zed#49893)
