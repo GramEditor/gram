@@ -1115,7 +1115,6 @@ impl Pane {
     pub fn close_current_preview_item(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<usize> {
         let item_idx = self.preview_item_idx()?;
         let id = self.preview_item_id()?;
-        self.set_preview_item_id(None, cx);
         self.preview_item_id = None;
 
         let prev_active_item_index = self.active_item_index;
