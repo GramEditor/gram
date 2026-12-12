@@ -8,6 +8,15 @@ on:
       - main
       - test/*
       - test-fj/*
+    paths-ignore:
+      - "**.md"
+      - "**.py"
+      - ".forgejo/issue_template/**"
+      - ".gram/**"
+      - "docs/**"
+      - ".editorconfig"
+      - ".gitattributes"
+      - ".mailmap"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
