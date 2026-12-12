@@ -1,0 +1,25 @@
+<!--
+    0: Extension (including '.')
+    1: Uppercase extension (excluding '.')
+-->
+
+<Component Guid="*">
+    <RegistryKey Root="HKMU" Key="SOFTWARE\Classes">
+        <RegistryKey Key="{0}\OpenWithProgids">
+            <RegistryValue Name="Gram{0}" Type="string" Value="" KeyPath="yes" />
+        </RegistryKey>
+        <RegistryKey Key="Gram{0}">
+            <RegistryKey Key="DefaultIcon">
+              <RegistryValue Type="string" Value='"[APP_DIR]Gram.exe"' />
+            </RegistryKey>
+            <RegistryKey Key="shell\open">
+                <RegistryKey Key="command">
+                    <RegistryValue Type="string" Value='"[APP_DIR]Gram.exe" "%1"' />
+                </RegistryKey>
+                <RegistryValue Name="Icon" Type="string" Value='"[APP_DIR]Gram.exe"' />
+            </RegistryKey>
+            <RegistryValue Type="string" Value="{1} File" />
+            <RegistryValue Name="AppUserModelID" Type="string" Value="Gram.Gram" />
+        </RegistryKey>
+    </RegistryKey>
+</Component>
