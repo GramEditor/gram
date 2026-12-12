@@ -779,14 +779,6 @@ pub mod simple_message_notification {
             self
         }
 
-        pub fn secondary_on_click_arc<F>(mut self, on_click: Arc<F>) -> Self
-        where
-            F: 'static + Fn(&mut Window, &mut Context<Self>),
-        {
-            self.secondary_on_click = Some(on_click);
-            self
-        }
-
         pub fn more_info_message<S>(mut self, message: S) -> Self
         where
             S: Into<SharedString>,

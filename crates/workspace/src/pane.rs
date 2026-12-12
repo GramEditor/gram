@@ -20,7 +20,7 @@ use gpui::{
     Action, AnyElement, App, AsyncWindowContext, Bounds, ClickEvent, ClipboardItem, Context, Corner, Div,
     DragMoveEvent, Entity, EntityId, EventEmitter, ExternalPaths, FocusHandle, FocusOutEvent, Focusable, KeyContext,
     MouseButton, NavigationDirection, Pixels, Point, PromptLevel, Render, ScrollHandle, Stateful, Subscription, Task,
-    WeakEntity, WeakFocusHandle, Window, actions, anchored, canvas, deferred, prelude::*,
+    WeakEntity, WeakFocusHandle, Window, actions, canvas, prelude::*,
 };
 use itertools::Itertools;
 use language::DiagnosticSeverity;
@@ -781,11 +781,6 @@ impl Pane {
 
     pub fn set_can_toggle_zoom(&mut self, can_toggle_zoom: bool, cx: &mut Context<Self>) {
         self.can_toggle_zoom = can_toggle_zoom;
-        cx.notify();
-    }
-
-    pub fn set_close_pane_if_empty(&mut self, close_pane_if_empty: bool, cx: &mut Context<Self>) {
-        self.close_pane_if_empty = close_pane_if_empty;
         cx.notify();
     }
 
@@ -3931,15 +3926,6 @@ impl Pane {
             .log_err();
     }
 
-    pub fn render_menu_overlay(menu: &Entity<ContextMenu>) -> Div {
-        div()
-            .absolute()
-            .bottom_0()
-            .right_0()
-            .size_0()
-            .child(deferred(anchored().anchor(Corner::TopRight).child(menu.clone())).with_priority(1))
-    }
-
     pub fn set_zoomed(&mut self, zoomed: bool, cx: &mut Context<Self>) {
         self.zoomed = zoomed;
         cx.notify();
@@ -4681,10 +4667,6 @@ impl ItemNavHistory {
 
     pub fn pop_backward(&mut self, cx: &mut App) -> Option<NavigationEntry> {
         self.history.pop(NavigationMode::GoingBack, cx)
-    }
-
-    pub fn pop_forward(&mut self, cx: &mut App) -> Option<NavigationEntry> {
-        self.history.pop(NavigationMode::GoingForward, cx)
     }
 }
 

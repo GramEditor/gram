@@ -11925,11 +11925,6 @@ impl LspStore {
         }
     }
 
-    #[cfg(any(test, feature = "test-support"))]
-    pub fn forget_code_lens_task(&mut self, buffer_id: BufferId) -> Option<CodeLensTask> {
-        Some(self.lsp_data.get_mut(&buffer_id)?.code_lens.take()?.update.take()?.1)
-    }
-
     pub fn downstream_client(&self) -> Option<(AnyProtoClient, u64)> {
         self.downstream_client.clone()
     }

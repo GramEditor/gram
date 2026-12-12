@@ -72,7 +72,7 @@ use project::{
 };
 use remote::{RemoteClientDelegate, RemoteConnection, RemoteConnectionOptions, remote_client::ConnectionIdentifier};
 use rpc::{
-    ErrorExt, TypedEnvelope,
+    ErrorExt,
     proto::{self, ErrorCode, PanelId},
 };
 use schemars::JsonSchema;
@@ -3283,13 +3283,6 @@ impl Workspace {
         item.and_then(|item| item.downcast::<T>())
     }
 
-    pub fn is_project_item_open<T>(&self, pane: &Entity<Pane>, project_item: &Entity<T::Item>, cx: &App) -> bool
-    where
-        T: ProjectItem,
-    {
-        self.find_project_item::<T>(pane, project_item, cx).is_some()
-    }
-
     pub fn open_project_item<T>(
         &mut self,
         pane: Entity<Pane>,
@@ -5698,17 +5691,6 @@ impl WorkspaceStore {
         Self {
             workspaces: Default::default(),
         }
-    }
-
-    pub async fn handle_follow(
-        this: Entity<Self>,
-        _envelope: TypedEnvelope<proto::Follow>,
-        mut cx: AsyncApp,
-    ) -> Result<proto::FollowResponse> {
-        this.update(&mut cx, |_, _| {
-            let response = proto::FollowResponse::default();
-            Ok(response)
-        })?
     }
 
     pub fn workspaces(&self) -> &HashSet<WindowHandle<Workspace>> {

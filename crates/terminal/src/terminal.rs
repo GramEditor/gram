@@ -10,7 +10,7 @@ use alacritty_terminal::{
     Term,
     event::{Event as AlacTermEvent, EventListener, Notify, WindowSize},
     event_loop::{EventLoop, Msg, Notifier},
-    grid::{Dimensions, Row, Scroll as AlacScroll},
+    grid::{Dimensions, Scroll as AlacScroll},
     index::{Boundary, Column, Direction as AlacDirection, Line, Point as AlacPoint},
     selection::{Selection, SelectionRange, SelectionType},
     sync::FairMutex,
@@ -2176,11 +2176,6 @@ impl Terminal {
             self.activation_script.clone(),
         )
     }
-}
-
-// Helper function to convert a grid row to a string
-pub fn row_to_string(row: &Row<Cell>) -> String {
-    row[..Column(row.len())].iter().map(|cell| cell.c).collect::<String>()
 }
 
 const TASK_DELIMITER: &str = "⏵ ";

@@ -6,7 +6,7 @@ use crate::{
 use anyhow::Result;
 use gpui::{
     Along, AnyView, AnyWeakView, Axis, Bounds, Entity, Hsla, IntoElement, Pixels, Point, StyleRefinement, WeakEntity,
-    Window, point, size,
+    Window,
 };
 use parking_lot::Mutex;
 use project::Project;
@@ -756,27 +756,6 @@ impl SplitDirection {
             Self::Down => rect.bottom_left().y,
             Self::Left => rect.bottom_left().x,
             Self::Right => rect.bottom_right().x,
-        }
-    }
-
-    pub fn along_edge(&self, bounds: Bounds<Pixels>, length: Pixels) -> Bounds<Pixels> {
-        match self {
-            Self::Up => Bounds {
-                origin: bounds.origin,
-                size: size(bounds.size.width, length),
-            },
-            Self::Down => Bounds {
-                origin: point(bounds.bottom_left().x, bounds.bottom_left().y - length),
-                size: size(bounds.size.width, length),
-            },
-            Self::Left => Bounds {
-                origin: bounds.origin,
-                size: size(length, bounds.size.height),
-            },
-            Self::Right => Bounds {
-                origin: point(bounds.bottom_right().x - length, bounds.bottom_left().y),
-                size: size(length, bounds.size.height),
-            },
         }
     }
 

@@ -616,10 +616,6 @@ impl Dock {
         }
     }
 
-    pub fn panels_len(&self) -> usize {
-        self.panel_entries.len()
-    }
-
     pub fn activate_panel(&mut self, panel_ix: usize, window: &mut Window, cx: &mut Context<Self>) {
         if Some(panel_ix) != self.active_panel_index {
             if let Some(active_panel) = self.active_panel_entry() {
@@ -647,15 +643,6 @@ impl Dock {
 
     fn visible_entry(&self) -> Option<&PanelEntry> {
         if self.is_open { self.active_panel_entry() } else { None }
-    }
-
-    pub fn zoomed_panel(&self, window: &Window, cx: &App) -> Option<Arc<dyn PanelHandle>> {
-        let entry = self.visible_entry()?;
-        if entry.panel.is_zoomed(window, cx) {
-            Some(entry.panel.clone())
-        } else {
-            None
-        }
     }
 
     pub fn panel_size(&self, panel: &dyn PanelHandle, window: &Window, cx: &App) -> Option<Pixels> {
