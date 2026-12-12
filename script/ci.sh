@@ -22,6 +22,11 @@ if [ "$command" = "" ] || [ "$command" = "-h" ] || [ "$command" = "--help" ]; th
 fi
 shift
 
+config() {
+	mkdir -p ../.cargo
+	cp ./.cargo/ci-config.toml ../.cargo/config.toml
+}
+
 prepare() {
 	mode=${1:-ci}
 	case "$mode" in
@@ -32,8 +37,7 @@ prepare() {
 		;;
 	esac
 
-	mkdir -p ../.cargo
-	cp ./.cargo/ci-config.toml ../.cargo/config.toml
+	config
 
 	./script/linux.sh
 
@@ -51,6 +55,8 @@ prepare() {
 }
 
 test_suite() {
+	config
+
 	if command -v cargo-nextest >/dev/null 2>&1; then
 		exec cargo nextest run --workspace --no-fail-fast --success-output never --show-progress none "$@"
 	fi
