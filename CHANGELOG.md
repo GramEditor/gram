@@ -52,7 +52,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Prevent overwriting window bounds when window is not active (zed#60950)
 - Fix missing LSP metadata after restart (zed#55162)
 - Do not run `git stash list` on every file save (zed#59042)
-- Keep focus across window deactivation
 - Fix autoindent in Zig (#719)
 - Fix cmd.exe quoting when capturing Windows environment (#800) by @DaZhi-the-Revelator
 - Fix more VSCode keybinds on Windows (zed#44684)
