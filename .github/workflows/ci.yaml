@@ -9,6 +9,15 @@ on:
       - test/*
       - test-gh/*
       - test-all/*
+    paths-ignore:
+      - "**.md"
+      - "**.py"
+      - ".forgejo/issue_template/**"
+      - ".gram/**"
+      - "docs/**"
+      - ".editorconfig"
+      - ".gitattributes"
+      - ".mailmap"
 
 permissions:
   contents: read
