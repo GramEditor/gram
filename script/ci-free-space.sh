@@ -1,8 +1,8 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/bin/sh
+set -eu
 
-sudo apt-get remove -y 'php.*'
-sudo apt-get remove -y azure-cli microsoft-edge-stable google-chrome-stable firefox powershell mono-devel
+sudo apt-get remove -y 'php.*' || true
+sudo apt-get remove -y azure-cli microsoft-edge-stable google-chrome-stable firefox powershell mono-devel || true
 sudo apt-get autoremove -y
 sudo apt-get clean
 
