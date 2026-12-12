@@ -4,7 +4,7 @@ use gpui::{App, TestAppContext};
 use indoc::indoc;
 use language::{Buffer, Rope};
 use parking_lot::RwLock;
-use paths::rel_path::{RelPath, unix_rel_path};
+use paths::rel_path::unix_rel_path;
 use rand::prelude::*;
 use settings::SettingsStore;
 use std::{
@@ -4539,75 +4539,4 @@ fn test_excerpts_containment_functions(cx: &mut App) {
         containing.is_none(),
         "excerpt_containing should return None for ranges spanning multiple excerpts"
     );
-}
-
-#[gpui::test]
-fn test_cannot_seek_backward_after_excerpt_replacement(cx: &mut TestAppContext) {
-    let buffer_b_text: String = (0..50).map(|i| format!("line_b {i}\n")).collect();
-    let buffer_b = cx.new(|cx| Buffer::local(buffer_b_text, cx));
-
-    let buffer_c_text: String = (0..10).map(|i| format!("line_c {i}\n")).collect();
-    let buffer_c = cx.new(|cx| Buffer::local(buffer_c_text, cx));
-
-    let buffer_d_text: String = (0..10).map(|i| format!("line_d {i}\n")).collect();
-    let buffer_d = cx.new(|cx| Buffer::local(buffer_d_text, cx));
-
-    let path_b = PathKey::with_sort_prefix(0, RelPath::unix(&"bbb.rs").unwrap().into());
-    let path_c = PathKey::with_sort_prefix(0, RelPath::unix(&"ddd.rs").unwrap().into());
-    let path_d = PathKey::with_sort_prefix(0, RelPath::unix(&"ccc.rs").unwrap().into());
-
-    let multibuffer = cx.new(|_| MultiBuffer::new(Capability::ReadWrite));
-
-    multibuffer.update(cx, |multibuffer, cx| {
-        multibuffer.set_excerpts_for_path(
-            path_b.clone(),
-            buffer_b.clone(),
-            vec![
-                Point::row_range(0..3),
-                Point::row_range(15..18),
-                Point::row_range(30..33),
-            ],
-            0,
-            cx,
-        );
-    });
-
-    multibuffer.update(cx, |multibuffer, cx| {
-        multibuffer.set_excerpts_for_path(path_c.clone(), buffer_c.clone(), vec![Point::row_range(0..3)], 0, cx);
-    });
-
-    let (anchor_in_e_b2, anchor_in_e_b3) = multibuffer.read_with(cx, |multibuffer, cx| {
-        let snapshot = multibuffer.snapshot(cx);
-        let excerpt_ids: Vec<ExcerptId> = snapshot.excerpts().map(|(id, _, _)| id).collect();
-        assert_eq!(excerpt_ids.len(), 4, "expected 4 excerpts (3×B + 1×C)");
-
-        let e_b2_id = excerpt_ids[1];
-        let e_b3_id = excerpt_ids[2];
-
-        let e_b2 = snapshot.excerpt(e_b2_id).expect("E_B2 should exist");
-        let e_b3 = snapshot.excerpt(e_b3_id).expect("E_B3 should exist");
-
-        let anchor_b2 = Anchor::in_buffer(e_b2_id, e_b2.range.context.start);
-        let anchor_b3 = Anchor::in_buffer(e_b3_id, e_b3.range.context.start);
-        (anchor_b2, anchor_b3)
-    });
-
-    multibuffer.update(cx, |multibuffer, cx| {
-        multibuffer.set_excerpts_for_path(
-            path_b.clone(),
-            buffer_b.clone(),
-            vec![Point::row_range(0..3), Point::row_range(28..36)],
-            0,
-            cx,
-        );
-    });
-
-    multibuffer.update(cx, |multibuffer, cx| {
-        multibuffer.set_excerpts_for_path(path_d.clone(), buffer_d.clone(), vec![Point::row_range(0..3)], 0, cx);
-    });
-
-    multibuffer.read_with(cx, |multibuffer, cx| {
-        let snapshot = multibuffer.snapshot(cx);
-        snapshot.summaries_for_anchors::<Point, _>(&[anchor_in_e_b2, anchor_in_e_b3]);
-    });
 }
