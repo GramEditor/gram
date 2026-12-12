@@ -93,12 +93,6 @@ jobs:
         shell: pwsh
         run: script/bundle-windows.ps1
 
-      - name: List
-        shell: bash
-        run: find target -name '*.msi' -o -name '*.exe'
-        # target/x86_64-pc-windows-msvc/release/wix/Gram-x86_64-System.msi
-        # target/x86_64-pc-windows-msvc/release/wix/Gram-x86_64-User.msi
-
       - name: Upload system
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
