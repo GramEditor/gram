@@ -57,10 +57,7 @@ async fn ensure_devcontainer_cli(node_runtime: NodeRuntime) -> Result<PathBuf, D
     command.arg("--version");
 
     if let Err(e) = command.output().await {
-        log::error!(
-            "Unable to find devcontainer CLI in $PATH. Checking for a zed installed version. Error: {:?}",
-            e
-        );
+        log::error!("Unable to find devcontainer CLI in $PATH. Error: {:?}", e);
 
         let container_dir = paths::locations::devcontainer_dir();
 
