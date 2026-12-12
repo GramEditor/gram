@@ -7,9 +7,15 @@ on:
       tag:
         type: string
         required: true
+  push:
+    branches:
+      - test-release/*
+      - test-release-fj/*
+    tags:
+      - "*"
 
 concurrency:
-  group: ${{ github.workflow }}-${{ inputs.tag }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 env:
@@ -19,17 +25,73 @@ env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: "1"
   RUSTUP_MAX_RETRIES: "10"
+  CC: clang
+  CXX: clang++
+  CC_x86_64_unknown_linux_musl: musl-gcc
+  GRAM_RPM_COMPRESSION: gzip
 
 jobs:
+  release:
+    if: github.event_name == 'push'
+    runs-on: rust-22.04-amd64
+    steps:
+      - name: Code
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Dependencies
+        run: ./script/ci.sh prepare release
+
+      - name: Bundle Linux
+        run: ./script/bundle-linux.sh --tarball --deb --rpm
+
+      - name: Artifact name
+        id: set_artifact_name
+        shell: bash
+        run: ./script/ci-artifact-name.sh
+
+      - name: Upload tarball
+        uses: forgejo/upload-artifact@cb8afe72b42edc798abfb8fcb556cf660d894245 # v5
+        with:
+          name: ${{ steps.set_artifact_name.outputs.tarball_amd64 }}
+          path: ${{ steps.set_artifact_name.outputs.tarball_amd64 }}
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: ${{ github.ref_type == 'tag' && 30 || 7 }}
+
+      - name: Upload remote server
+        uses: forgejo/upload-artifact@cb8afe72b42edc798abfb8fcb556cf660d894245 # v5
+        with:
+          name: ${{ steps.set_artifact_name.outputs.remote_server_amd64 }}
+          path: ${{ steps.set_artifact_name.outputs.remote_server_amd64 }}
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: ${{ github.ref_type == 'tag' && 30 || 7 }}
+
+      - name: Upload DEB
+        uses: forgejo/upload-artifact@cb8afe72b42edc798abfb8fcb556cf660d894245 # v5
+        with:
+          name: ${{ steps.set_artifact_name.outputs.deb_amd64 }}
+          path: ${{ steps.set_artifact_name.outputs.deb_amd64 }}
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: ${{ github.ref_type == 'tag' && 30 || 7 }}
+
+      - name: Upload RPM
+        uses: forgejo/upload-artifact@cb8afe72b42edc798abfb8fcb556cf660d894245 # v5
+        with:
+          name: ${{ steps.set_artifact_name.outputs.rpm_amd64 }}
+          path: ${{ steps.set_artifact_name.outputs.rpm_amd64 }}
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: ${{ github.ref_type == 'tag' && 30 || 7 }}
+
   publish:
-    name: Publish
+    if: github.event_name == 'workflow_dispatch'
     runs-on: rust-22.04-amd64
     environment: release
-    env:
-      CC: clang
-      CXX: clang++
-      CC_x86_64_unknown_linux_musl: musl-gcc
-      GRAM_RPM_COMPRESSION: gzip
     steps:
       - name: Code
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
