@@ -90,6 +90,28 @@ impl TaffyLayoutEngine {
             .into()
     }
 
+    /// Stretch auto to fill size
+    pub fn stretch_auto_to_fill_size(&mut self, id: LayoutId, size: Size<Pixels>, scale_factor: f32) {
+        let style = self.taffy.style(id.0).expect(EXPECT_MESSAGE);
+        let auto_width = style.size.width.is_auto();
+        let auto_height = style.size.height.is_auto();
+        if !auto_width && !auto_height {
+            return;
+        }
+
+        let mut style = style.clone();
+
+        if auto_width {
+            style.size.width = taffy::style::Dimension::length(round_to_device_pixel(size.width.0, scale_factor));
+        }
+
+        if auto_height {
+            style.size.height = taffy::style::Dimension::length(round_to_device_pixel(size.height.0, scale_factor));
+        }
+
+        self.taffy.set_style(id.0, style).expect(EXPECT_MESSAGE);
+    }
+
     // Used to understand performance
     #[allow(dead_code)]
     fn count_all_children(&self, parent: LayoutId) -> anyhow::Result<u32> {
