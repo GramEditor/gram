@@ -313,7 +313,7 @@ impl Render for GoToLine {
         };
 
         v_flex()
-            .w(rems(24.))
+            .min_w(rems(24.))
             .elevation_2(cx)
             .key_context("GoToLine")
             .on_action(cx.listener(Self::cancel))
