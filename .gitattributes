@@ -4,6 +4,7 @@
 *              text=auto eol=lf
 *.af           binary
 *.bmp          binary
+*.cmd          crlf
 *.entitlements linguist-language=XML
 *.ico          binary
 *.in           linguist-language=Shell
