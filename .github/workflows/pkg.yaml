@@ -29,9 +29,10 @@ jobs:
     runs-on: ${{ matrix.runner }}
     strategy:
       matrix:
+        # NOTE: use latest (26.04) later.
         include:
           - arch: x86_64
-            runner: ubuntu-24.04 # TODO: use latest. See: https://codeberg.org/GramEditor/gram/commit/65df6f45732ab075ce252816716537baf29931d6
+            runner: ubuntu-24.04
             artifact_name: linux-x86_64
           - arch: aarch64
             runner: ubuntu-24.04-arm
