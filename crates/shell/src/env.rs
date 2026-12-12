@@ -4,9 +4,6 @@ use collections::HashMap;
 use serde::Deserialize;
 use std::path::Path;
 
-#[cfg(windows)]
-use paths::PathExt;
-
 fn parse_env_map_from_noisy_output(output: &str) -> Result<collections::HashMap<String, String>> {
     for (position, _) in output.match_indices('{') {
         let candidate = &output[position..];
