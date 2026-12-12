@@ -2,8 +2,8 @@
 
 ## Installing Gram
 
-There are now basic Windows binaries provided with the [Codeberg
-releases](https://codeberg.org/GramEditor/gram/releases).
+There are both system-wide and per-user Windows installers provided with the
+[Codeberg releases](https://codeberg.org/GramEditor/gram/releases).
 
 Otherwise, the editor can be installed by building
 [from source](./development/windows.md).

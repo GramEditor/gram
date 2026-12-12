@@ -37,6 +37,7 @@ xcuserdata/
 /crates/gram/resources/arch/gram-*
 /crates/gram/resources/flatpak/flatpak-cargo-sources.json
 /crates/gram/resources/gram.desktop
+/crates/gram/resources/wix/generated
 /crates/project_panel/benches/linux_repo_snapshot.txt
 /crates/theme/schemas/theme.json
 /gram.xcworkspace
