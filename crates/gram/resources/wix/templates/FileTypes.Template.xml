@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Include
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://schemas.microsoft.com/wix/2006/wi wix.xsd"
+    xmlns="http://schemas.microsoft.com/wix/2006/wi"
+>
+    <ComponentGroup Id="FileAssociationEntries" Directory="TARGETDIR">
+        {0}
+    </ComponentGroup>
+</Include>

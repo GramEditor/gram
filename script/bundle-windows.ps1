@@ -1,215 +1,378 @@
+#Requires -Version 7.4
+
+using namespace System
+using namespace System.IO
+using namespace System.Text
+
+<#
+    .SYNOPSIS
+    Creates a Windows package for distribution.
+
+    .DESCRIPTION
+    Creates a Windows package for distribution.
+
+    .PARAMETER WixPath
+    Specifies the path to the WiX v3 toolkit.
+#>
+
 [CmdletBinding()]
-Param(
-    [Parameter()][Alias('i')][switch]$Install,
-    [Parameter()][Alias('h')][switch]$Help,
-    [Parameter()][Alias('a')][string]$Architecture,
-    [Parameter()][string]$Name
+param(
+    [string] $WixPath = $Env:WIX
 )
 
-. "$PSScriptRoot/workspace.ps1"
-
-# https://stackoverflow.com/questions/57949031/powershell-script-stops-if-program-fails-like-bash-set-o-errexit
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 
-$buildSuccess = $false
+<#
+    Functions
+#>
 
-$OSArchitecture = switch ([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture) {
-    "X64" { "x86_64" }
-    "Arm64" { "aarch64" }
-    default { throw "Unsupported architecture" }
+function Get-SupportedExtension
+{
+    <#
+        .SYNOPSIS
+        Retrieves a list of file extensions supported by Gram.
+
+        .DESCRIPTION
+        Retrieves a list of file extensions supported by Gram.
+
+        .NOTES
+        This script uses the `config.toml` files in `.\crates\languages\src\<LANG>`
+        to generate its output.
+
+        However, not all path suffixes represent file extensions, and while this
+        script attempts to filter out non-extension suffixes, some entries may slip
+        through regardless.
+    #>
+
+    $ErrorActionPreference = 'Stop'
+
+    $PathSuffixesRegex = '(?s)path_suffixes\s*=\s*\[(.*?)\]'
+    $PathSuffixRegex = '"(.*?)"'
+
+    $params = @{
+        Path    = '.\crates\languages\src'
+        Filter  = 'config.toml'
+        Recurse = $true
+        Depth   = 1
+        File    = $true
+    }
+    $ConfigPaths = Get-ChildItem @params
+
+    $Extensions = @()
+    foreach ($configPath in $ConfigPaths)
+    {
+        $ConfigContent = Get-Content -Path $configPath -Raw
+
+        $PathSuffixesMatches = [regex]::Matches($ConfigContent, $PathSuffixesRegex)
+        foreach ($pathSuffixesMatch in $PathSuffixesMatches)
+        {
+            $PathSuffixMatches = [regex]::Matches($pathSuffixesMatch.Groups[1].Value, $PathSuffixRegex)
+            foreach ($pathSuffixMatch in $PathSuffixMatches)
+            {
+                $Extension = $pathSuffixMatch.Groups[1].Value
+                if (-not $Extension)
+                {
+                    continue
+                }
+
+                # Presume that a path suffix with capital letters is not an extension.
+
+                if ($Extension -cmatch '[A-Z]')
+                {
+                    continue
+                }
+
+                # Presume that a path suffix with a period sandwiched between letters is not an extension.
+
+                if ($Extension -cmatch '[a-z]\.[a-z]')
+                {
+                    continue
+                }
+
+                $Extensions += $Extension.TrimStart('.')
+            }
+        }
+    }
+
+    return $Extensions | Sort-Object -Unique
 }
 
-$Architecture = if ($Architecture) {
-    $Architecture
-} else {
-    $OSArchitecture
-}
-
-$CargoOutDir = "./target/$Architecture-pc-windows-msvc/release"
-
-function Get-VSArch {
+function Build-FileTypesWxi
+{
+    [CmdletBinding()]
     param(
-        [string]$Arch
+        [Parameter(Mandatory, Position = 0)]
+        [string] $Path,
+
+        [Parameter(Mandatory, Position = 1)]
+        [string[]] $Extension
     )
 
-    switch ($Arch) {
-        "x86_64" { "amd64" }
-        "aarch64" { "arm64" }
+    $ErrorActionPreference = 'Stop'
+
+    $FileTypesTemplatePath = '.\crates\gram\resources\wix\templates\FileTypes.Template.xml'
+    $FileTypeTemplatePath = '.\crates\gram\resources\wix\templates\FileType.Template.xml'
+
+    Write-Debug 'Loading templates.'
+
+    $FileTypesTemplate = Get-Content -Path $FileTypesTemplatePath -Raw
+    $FileTypeTemplate = Get-Content -Path $FileTypeTemplatePath -Raw
+
+    Write-Debug 'Populating templates.'
+
+    $FileTypeXmls = [StringBuilder]::new()
+    foreach ($ext in $Extension)
+    {
+        $FileTypeXml = $FileTypeTemplate -f ".$ext", $ext.ToUpper()
+        $null = $FileTypeXmls.Append($FileTypeXml)
     }
+
+    $FileTypesWxi = $FileTypesTemplate -f $FileTypeXmls.ToString()
+
+    Write-Debug 'Exporting result.'
+
+    $null = New-Item -Path ([Path]::GetDirectoryName($Path)) -ItemType Directory -Force
+    $FileTypesWxi | Out-File -FilePath $Path -Force
 }
 
-$VSDevPath = Join-Path -Path ((& 'C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe' -latest -format json | ConvertFrom-Json).installationPath) -ChildPath "\Common7\Tools\Launch-VsDevShell.ps1"
+function ConvertTo-WixPath
+{
+    <#
+        .SYNOPSIS
+        Converts a path into an escaped WiX path.
 
-Push-Location
-& $VSDevPath -Arch (Get-VSArch -Arch $Architecture) -HostArch (Get-VSArch -Arch $OSArchitecture)
-Pop-Location
+        .DESCRIPTION
+        Converts a path into an escaped WiX path.
 
-$target = "$Architecture-pc-windows-msvc"
+        .PARAMETER Path
+        Specifies the path to escape.
+    #>
 
-if ($Help) {
-    Write-Output "Usage: test.ps1 [-Install] [-Help]"
-    Write-Output "Build the installer for Windows.\n"
-    Write-Output "Options:"
-    Write-Output "  -Architecture, -a Which architecture to build (x86_64 or aarch64)"
-    Write-Output "  -Install, -i      Run the installer after building."
-    Write-Output "  -Help, -h         Show this help message."
-    exit 0
-}
-
-Push-Location -Path crates/gram
-$channel = Get-Content "RELEASE_CHANNEL"
-$env:GRAM_RELEASE_CHANNEL = $channel
-$env:RELEASE_CHANNEL = $channel
-Pop-Location
-
-function CheckEnvironmentVariables {
-    $requiredVars = @(
-        'GRAM_WORKSPACE', 'RELEASE_VERSION', 'GRAM_RELEASE_CHANNEL'
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory, Position = 0)]
+        [string] $Path
     )
 
-    foreach ($var in $requiredVars) {
-        if (-not (Test-Path "env:$var")) {
-            Write-Error "$var is not set"
-            exit 1
-        }
-    }
+    return [Path]::GetFullPath($Path).Replace(
+        [Path]::DirectorySeparatorChar.ToString(),
+        [Path]::DirectorySeparatorChar + [Path]::DirectorySeparatorChar
+    )
 }
 
-function PrepareForBundle {
-    if (Test-Path "$innoDir") {
-        Remove-Item -Path "$innoDir" -Recurse -Force
-    }
-    New-Item -Path "$innoDir" -ItemType Directory -Force
-    Copy-Item -Path "$env:GRAM_WORKSPACE\crates\gram\resources\windows\*" -Destination "$innoDir" -Recurse -Force
-    New-Item -Path "$innoDir\bin" -ItemType Directory -Force
-    New-Item -Path "$innoDir\tools" -ItemType Directory -Force
+function Build-WixObject
+{
+    <#
+        .SYNOPSIS
+        Compiles a Windows Installer XML document into a WiX object file.
 
-    rustup target add $target
-}
+        .DESCRIPTION
+        Compiles a Windows Installer XML document into a WiX object file.
 
-function BuildGramAndItsFriends {
-    Write-Output "Building Gram and its friends, for channel: $channel"
-    # Build gram.exe, cli.exe
-    cargo build --release --package gram --package cli --target $target
-    Copy-Item -Path ".\$CargoOutDir\gram.exe" -Destination "$innoDir\Gram.exe" -Force
-    Copy-Item -Path ".\$CargoOutDir\cli.exe" -Destination "$innoDir\cli.exe" -Force
-}
+        .PARAMETER Path
+        Specifies the path to the Windows Installer XML document.
 
-function ZipGramAndItsFriendsDebug {
-    $items = @(
-        ".\$CargoOutDir\gram.pdb",
-        ".\$CargoOutDir\cli.pdb"
+        .PARAMETER Destination
+        Specifies the output path.
+
+        .PARAMETER ContentPath
+        Specifies the path to the contents referenced in the Windows Installer XML document.
+
+        .PARAMETER Version
+        Specifies the application's version.
+
+        .PARAMETER Channel
+        Specifies the application's release channel.
+
+        .PARAMETER WixPath
+        Specifies the path to the WiX v3 toolkit.
+    #>
+
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory, Position = 0)]
+        [string] $Path,
+
+        [Parameter(Mandatory, Position = 1)]
+        [string] $Destination,
+
+        [Parameter(Mandatory, Position = 2)]
+        [string] $ContentPath,
+
+        [Parameter(Mandatory, Position = 3)]
+        [string] $Version,
+
+        [Parameter(Mandatory, Position = 4)]
+        [string] $Channel,
+
+        [Parameter(Position = 5)]
+        [string] $WixPath = $Env:WIX
     )
 
-    Compress-Archive -Path $items -DestinationPath ".\$CargoOutDir\gram-$env:RELEASE_VERSION-$env:GRAM_RELEASE_CHANNEL.dbg.zip" -Force
+    $EscapedPath = ConvertTo-WixPath $Path
+    $EscapedDestination = ConvertTo-WixPath $Destination
+    $EscapedContentPath = ConvertTo-WixPath $ContentPath
+
+    $params = @(
+        '-nologo'
+        $EscapedPath
+        "-dSOURCE_PATH=$EscapedContentPath"
+        "-dVERSION=$Version"
+        "-dRELEASE_CHANNEL=$Channel"
+        '-fips'
+        '-v'
+        '-o'
+        $EscapedDestination
+    )
+    . "$WixPath\bin\candle" @params
 }
 
-function CollectFiles {
-    Move-Item -Path "$innoDir\cli.exe" -Destination "$innoDir\bin\gram.exe" -Force
-    Move-Item -Path "$innoDir\gram.sh" -Destination "$innoDir\bin\gram" -Force
+function Build-WixPackage
+{
+    <#
+        .SYNOPSIS
+        Builds an MSI package from a WiX object file.
+
+        .DESCRIPTION
+        Builds an MSI package from a WiX object file.
+
+        .PARAMETER Path
+        Specifies the path to the WiX object file.
+
+        .PARAMETER Destination
+        Specifies the output path.
+
+        .PARAMETER WixPath
+        Specifies the path to the WiX v3 toolkit.
+    #>
+
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory, Position = 0)]
+        [string] $Path,
+
+        [Parameter(Mandatory, Position = 1)]
+        [string] $Destination,
+
+        [Parameter(Position = 2)]
+        [string] $WixPath = $Env:WIX
+    )
+
+    $EscapedPath = ConvertTo-WixPath $Path
+    $EscapedDestination = ConvertTo-WixPath $Destination
+
+    $params = @(
+        '-nologo'
+        $EscapedPath
+        '-ext'
+        'WixUIExtension'
+        '-cultures:en-us'
+        '-out'
+        $EscapedDestination
+    )
+    . "$WixPath\bin\light" @params
 }
 
-function BuildInstaller {
-    $issFilePath = "$innoDir\gram.iss"
-    switch ($channel) {
-        "stable" {
-            $appId = "{{E62BA84E-40DF-471F-97EF-B85924F488FB}"
-            $appIconName = "app-icon"
-            $appName = "Gram"
-            $appDisplayName = "Gram"
-            $appSetupName = "Gram-$Architecture"
-            # The mutex name here should match the mutex name in crates\gram\src\gram\windows_only_instance.rs
-            $appMutex = "Gram-Stable-Instance-Mutex"
-            $appExeName = "Gram"
-            $regValueName = "Gram"
-            $appUserId = "Gram.Gram"
-            $appShellNameShort = "G&ram"
-        }
-        "dev" {
-            $appId = "{{4FEF353A-EA46-468C-95DD-2B343A71416F}"
-            $appIconName = "app-icon-dev"
-            $appName = "Gram Dev"
-            $appDisplayName = "Gram Dev"
-            $appSetupName = "Gram-$Architecture"
-            # The mutex name here should match the mutex name in crates\gram\src\gram\windows_only_instance.rs
-            $appMutex = "Gram-Dev-Instance-Mutex"
-            $appExeName = "Gram"
-            $regValueName = "GramDev"
-            $appUserId = "Gram.Gram.Dev"
-            $appShellNameShort = "G&ram Dev"
-        }
-        default {
-            Write-Error "can't bundle installer for $channel."
-            exit 1
-        }
-    }
+<#
+    Entry Point
+#>
 
-    # Windows runner 2022 default has iscc in PATH, https://github.com/actions/runner-images/blob/main/images/windows/Windows2022-Readme.md
-    # Currently, we are using Windows 2022 runner.
-    # Windows runner 2025 doesn't have iscc in PATH for now, https://github.com/actions/runner-images/issues/11228
-    $innoSetupPath = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+$ReleasePath = '.\target\x86_64-pc-windows-msvc\release'
+$WixContentPath = '.\target\x86_64-pc-windows-msvc\release\wix\x86_64'
+$WindowsResourcesPath = '.\crates\gram\resources\windows'
+$WixResourcesPath = '.\crates\gram\resources\wix'
 
-    $definitions = @{
-        "AppId"          = $appId
-        "AppIconName"    = $appIconName
-        "OutputDir"      = "$env:GRAM_WORKSPACE\target"
-        "AppSetupName"   = $appSetupName
-        "AppName"        = $appName
-        "AppDisplayName" = $appDisplayName
-        "RegValueName"   = $regValueName
-        "AppMutex"       = $appMutex
-        "AppExeName"     = $appExeName
-        "ResourcesDir"   = "$innoDir"
-        "ShellNameShort" = $appShellNameShort
-        "AppUserId"      = $appUserId
-        "Version"        = "$env:RELEASE_VERSION"
-        "SourceDir"      = "$env:GRAM_WORKSPACE"
-    }
+Write-Debug 'Checking architecture.'
 
-    $defs = @()
-    foreach ($key in $definitions.Keys) {
-        $defs += "/d$key=`"$($definitions[$key])`""
-    }
-
-    $innoArgs = @($issFilePath) + $defs
-
-    # Execute Inno Setup
-    Write-Host "🚀 Running Inno Setup: $innoSetupPath $innoArgs"
-    $process = Start-Process -FilePath $innoSetupPath -ArgumentList $innoArgs -NoNewWindow -Wait -PassThru
-
-    if ($process.ExitCode -eq 0) {
-        Write-Host "✅ Inno Setup successfully compiled the installer"
-        Write-Output "SETUP_PATH=target/$appSetupName.exe" >> $env:GITHUB_ENV
-        $script:buildSuccess = $true
-    }
-    else {
-        Write-Host "❌ Inno Setup failed: $($process.ExitCode)"
-        $script:buildSuccess = $false
-    }
+if ($Env:PROCESSOR_ARCHITECTURE -ne 'AMD64')
+{
+    throw [PlatformNotSupportedException]::new()
 }
 
-ParseGramWorkspace
-$innoDir = "$env:GRAM_WORKSPACE\inno\$Architecture"
-$debugArchive = "$CargoOutDir\gram-$env:RELEASE_VERSION-$env:GRAM_RELEASE_CHANNEL.dbg.zip"
-$debugStoreKey = "$env:GRAM_RELEASE_CHANNEL/gram-$env:RELEASE_VERSION-$env:GRAM_RELEASE_CHANNEL.dbg.zip"
+Write-Debug 'Installing target platform.'
 
-CheckEnvironmentVariables
-PrepareForBundle
-BuildGramAndItsFriends
-ZipGramAndItsFriendsDebug
-CollectFiles
-BuildInstaller
+rustup target add 'x86_64-pc-windows-msvc'
 
-if ($buildSuccess) {
-    Write-Output "Build successful"
-    if ($Install) {
-        Write-Output "Installing Gram..."
-        Start-Process -FilePath "$env:GRAM_WORKSPACE/target/GramEditorUserSetup-x64-$env:RELEASE_VERSION.exe"
-    }
-    exit 0
+Write-Debug 'Fetching metadata.'
+
+$rawMetadata = cargo metadata --no-deps --offline | ConvertFrom-Json
+$Metadata = [pscustomobject]@{
+    ReleaseVersion = $rawMetadata.packages |
+        Where-Object { $_.name -eq 'gram' } |
+        Select-Object -ExpandProperty 'version'
+    ReleaseChannel = Get-Content -Path '.\crates\gram\RELEASE_CHANNEL'
 }
-else {
-    Write-Output "Build failed"
-    exit 1
+
+Write-Debug 'Building Gram.'
+
+$Env:RELEASE_CHANNEL = $Metadata.ReleaseChannel
+$Env:GRAM_RELEASE_CHANNEL = $Metadata.ReleaseChannel
+cargo build --release --package gram --package cli --target 'x86_64-pc-windows-msvc'
+
+Write-Debug 'Gathering components.'
+
+if (Test-Path $WixContentPath)
+{
+    Remove-Item -Path $WixContentPath -Recurse -Force
 }
+
+$null = New-Item -Path $WixContentPath -ItemType Directory -Force
+$null = New-Item -Path "$WixContentPath\bin" -ItemType Directory -Force
+$null = New-Item -Path "$WixContentPath\tools" -ItemType Directory -Force
+
+Copy-Item -Path "$ReleasePath\gram.exe" -Destination "$WixContentPath\Gram.exe" -Force
+Copy-Item -Path "$ReleasePath\cli.exe" -Destination "$WixContentPath\bin\gram.exe" -Force
+Copy-Item -Path "$WindowsResourcesPath\gram.sh" -Destination "$WixContentPath\bin\gram" -Force
+Copy-Item -Path "$WindowsResourcesPath\app-icon.ico" -Destination $WixContentPath -Force
+Copy-Item -Path "$WindowsResourcesPath\app-icon-dev.ico" -Destination $WixContentPath -Force
+Copy-Item -Path "$WixResourcesPath\WixDialog.bmp" -Destination $WixContentPath -Force
+Copy-Item -Path "$WixResourcesPath\WixBanner.bmp" -Destination $WixContentPath -Force
+Copy-Item -Path "$WixResourcesPath\LICENSE.rtf" -Destination $WixContentPath -Force
+
+Write-Debug 'Building WXIs.'
+
+$Extensions = Get-SupportedExtension
+Build-FileTypesWxi -Path "$WixResourcesPath\generated\FileTypes.wxi" -Extension $Extensions
+
+Write-Debug 'Compiling WiX object (system).'
+
+$params = @{
+    Path        = "$WixResourcesPath\SystemPackage.wxs"
+    Destination = "$ReleasePath\wix\Gram-x86_64-System.wixobj"
+    ContentPath = $WixContentPath
+    Version     = $Metadata.ReleaseVersion
+    Channel     = $Metadata.ReleaseChannel
+    WixPath     = $WixPath
+}
+Build-WixObject @params
+
+Write-Debug 'Compiling WiX object (user).'
+
+$params = @{
+    Path        = "$WixResourcesPath\UserPackage.wxs"
+    Destination = "$ReleasePath\wix\Gram-x86_64-User.wixobj"
+    ContentPath = $WixContentPath
+    Version     = $Metadata.ReleaseVersion
+    Channel     = $Metadata.ReleaseChannel
+    WixPath     = $WixPath
+}
+Build-WixObject @params
+
+Write-Debug 'Building MSIs (system).'
+
+$params = @{
+    Path        = "$ReleasePath\wix\Gram-x86_64-System.wixobj"
+    Destination = "$ReleasePath\wix\Gram-x86_64-System.msi"
+    WixPath     = $WixPath
+}
+Build-WixPackage @params
+
+Write-Debug 'Building MSIs (user).'
+
+$params = @{
+    Path        = "$ReleasePath\wix\Gram-x86_64-User.wixobj"
+    Destination = "$ReleasePath\wix\Gram-x86_64-User.msi"
+    WixPath     = $WixPath
+}
+Build-WixPackage @params

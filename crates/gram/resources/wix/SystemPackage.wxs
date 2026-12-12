@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Wix
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://schemas.microsoft.com/wix/2006/wi wix.xsd"
+    xmlns="http://schemas.microsoft.com/wix/2006/wi"
+>
+    <Product
+        Id="*"
+        Codepage="1252"
+        Language="1033"
+        Manufacturer="Gram Project"
+        Name="Gram"
+        Version="$(var.VERSION)"
+        UpgradeCode="15D4237F-0628-4A81-B56B-298B319D63AC"
+    >
+        <Package
+            Compressed="yes"
+            Description="A code editor for humanoid apes and grumpy toads"
+            InstallerVersion="500"
+            InstallPrivileges="elevated"
+            InstallScope="perMachine"
+            Keywords="Gram, Editor"
+            Languages="1033"
+            Manufacturer="Gram Project"
+            Platform="x64"
+            ReadOnly="yes"
+            SummaryCodepage="1252"
+        />
+        <Media Id="1" Cabinet="gram.cab" CompressionLevel="high" EmbedCab="yes" />
+
+        <MajorUpgrade AllowSameVersionUpgrades="yes"
+            DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+
+        <!--
+            Properties
+        -->
+        <?if $(var.RELEASE_CHANNEL) = stable?>
+        <Icon Id="icon.ico" SourceFile="$(var.SOURCE_PATH)\app-icon.ico" />
+        <?else?>
+        <Icon Id="icon.ico" SourceFile="$(var.SOURCE_PATH)\app-icon-dev.ico" />
+        <?endif?>
+        <Property Id="ARPPRODUCTICON" Value="icon.ico" />
+
+        <!--
+            User Interface
+        -->
+
+        <UIRef Id="WixUI_FeatureTree" />
+        <WixVariable Id="WixUILicenseRtf" Value="$(var.SOURCE_PATH)\LICENSE.rtf" />
+        <WixVariable Id="WixUIBannerBmp" Value="$(var.SOURCE_PATH)\WixBanner.bmp" />
+        <WixVariable Id="WixUIDialogBmp" Value="$(var.SOURCE_PATH)\WixDialog.bmp" />
+
+        <!--
+            Directory Structure
+        -->
+
+        <Directory Id="TARGETDIR" Name="SourceDir">
+            <Directory Id="DesktopFolder" />
+            <Directory Id="ProgramFiles64Folder">
+                <Directory Id="APP_DIR" Name="Gram">
+                    <Directory Id="APP_BIN_DIR" Name="bin" />
+                </Directory>
+            </Directory>
+            <Directory Id="ProgramMenuFolder">
+                <Directory Id="AppStartMenuFolder" Name="Gram" />
+            </Directory>
+        </Directory>
+
+        <DirectoryRef Id="APP_DIR">
+            <Component Id="Gram.exe" Guid="*" Win64="yes">
+                <File
+                    Id="Gram.exe"
+                    Source="$(var.SOURCE_PATH)\Gram.exe"
+                    KeyPath="yes"
+                    Checksum="yes"
+                />
+                <Shortcut Id="StartMenuShortcut"
+                    Advertise="yes"
+                    Name="Gram"
+                    Description="A code editor for humanoid apes and grumpy toads"
+                    Directory="AppStartMenuFolder"
+                    Icon="icon.ico"
+                    WorkingDirectory="APP_DIR"
+                />
+                <RemoveFolder Id="Remove_AppStartMenuFolder" Directory="AppStartMenuFolder"
+                    On="uninstall" />
+            </Component>
+
+            <Component Id="PathVariable" Guid="*" Win64="yes">
+                <Environment Id="Path" Name="Path" Action="set" Part="last" System="yes"
+                    Value="[APP_BIN_DIR]" />
+                <RegistryValue Root="HKLM" Key="SOFTWARE\Gram Project\Gram"
+                    Name="Installed_PathVariable"
+                    Type="integer" Value="1" KeyPath="yes" />
+            </Component>
+        </DirectoryRef>
+
+        <DirectoryRef Id="APP_BIN_DIR">
+            <Component Id="cli.exe" Guid="*" Win64="yes">
+                <File Id="cli.exe" Source="$(var.SOURCE_PATH)\bin\gram.exe" KeyPath="yes"
+                    Checksum="yes" />
+            </Component>
+
+            <Component Id="gram.sh" Guid="*" Win64="yes">
+                <File Id="gram.sh" Source="$(var.SOURCE_PATH)\bin\gram" KeyPath="yes" Checksum="yes" />
+            </Component>
+        </DirectoryRef>
+
+        <DirectoryRef Id="DesktopFolder">
+            <Component Id="DesktopShortcut" Guid="*">
+                <Shortcut Id="DesktopShortcut"
+                    Advertise="no"
+                    Name="Gram"
+                    Description="A code editor for humanoid apes and grumpy toads"
+                    Icon="icon.ico"
+                    Target="[APP_DIR]Gram.exe"
+                    WorkingDirectory="APP_DIR"
+                />
+                <RegistryValue Root="HKCU" Key="Software\Gram Project\Gram"
+                    Name="Installed_PublicDesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+            </Component>
+        </DirectoryRef>
+
+        <!--
+            Components
+        -->
+
+        <Component Id="FileContextMenu" Guid="*" Directory="TARGETDIR">
+            <RegistryKey Root="HKLM" Key="SOFTWARE\Classes\*\shell\Gram">
+                <RegistryKey Key="command">
+                    <RegistryValue Type="expandable" Value='"[APP_DIR]Gram.exe" "%1"' KeyPath="yes" />
+                </RegistryKey>
+                <RegistryValue Type="expandable" Value="Open with Gram" />
+                <RegistryValue Name="Icon" Type="expandable" Value='"[APP_DIR]Gram.exe"' />
+            </RegistryKey>
+        </Component>
+
+        <Component Id="FolderContextMenu" Guid="*" Directory="TARGETDIR">
+            <RegistryKey Root="HKLM" Key="SOFTWARE\Classes">
+                <RegistryKey Key="directory">
+                    <RegistryKey Key="background\shell\Gram">
+                        <RegistryKey Key="command">
+                            <RegistryValue Type="expandable" Value='"[APP_DIR]Gram.exe" "%V"'
+                                KeyPath="yes" />
+                        </RegistryKey>
+                        <RegistryValue Type="expandable" Value="Open with Gram" />
+                        <RegistryValue Name="Icon" Type="expandable" Value='"[APP_DIR]Gram.exe"' />
+                    </RegistryKey>
+                    <RegistryKey Key="shell\Gram">
+                        <RegistryKey Key="command">
+                            <RegistryValue Type="expandable" Value='"[APP_DIR]Gram.exe" "%V"' />
+                        </RegistryKey>
+                        <RegistryValue Name="Icon" Type="expandable" Value='"[APP_DIR]Gram.exe"' />
+                    </RegistryKey>
+                </RegistryKey>
+                <RegistryKey Key="Drive\shell">
+                    <RegistryKey Key="command">
+                        <RegistryValue Type="expandable" Value='"[APP_DIR]Gram.exe" "%V"' />
+                    </RegistryKey>
+                    <RegistryValue Type="expandable" Value="Open with Gram" />
+                    <RegistryValue Name="Icon" Type="expandable" Value='"[APP_DIR]Gram.exe"' />
+                </RegistryKey>
+            </RegistryKey>
+        </Component>
+        <?include generated\FileTypes.wxi?>
+
+        <!--
+            Features
+        -->
+
+        <Feature
+            Id="Gram"
+            Absent="disallow"
+            AllowAdvertise="no"
+            Description="A code editor for humanoid apes and grumpy toads"
+            Display="expand"
+            Level="1"
+            Title="Gram"
+            TypicalDefault="install"
+        >
+            <ComponentRef Id="Gram.exe" />
+            <ComponentRef Id="cli.exe" />
+            <ComponentRef Id="gram.sh" />
+
+            <Feature
+                Id="DesktopShortcut"
+                Absent="allow"
+                AllowAdvertise="no"
+                Description="Create a shortcut to Gram on the Desktop"
+                Display="collapse"
+                Level="2"
+                Title="Create a desktop icon"
+                TypicalDefault="install"
+            >
+                <ComponentRef Id="DesktopShortcut" />
+            </Feature>
+
+            <Feature
+                Id="FileAssociations"
+                Absent="allow"
+                AllowAdvertise="no"
+                Description="Register Gram as an editor for supported file types"
+                Display="collapse"
+                Level="2"
+                Title="Associate source files with Gram"
+                TypicalDefault="install"
+            >
+                <ComponentGroupRef Id="FileAssociationEntries" />
+            </Feature>
+
+            <Feature
+                Id="AddToPath"
+                Absent="allow"
+                AllowAdvertise="no"
+                Description="Add to PATH (reqires shell restart)"
+                Display="collapse"
+                Level="2"
+                Title="Add to PATH"
+                TypicalDefault="install"
+            >
+                <ComponentRef Id="PathVariable" />
+            </Feature>
+
+            <Feature
+                Id="FileContextMenu"
+                Absent="allow"
+                AllowAdvertise="no"
+                Description='Add "Open with Gram" action to Windows Explorer file context menu'
+                Display="collapse"
+                Level="2"
+                Title='"Open with Gram" action for files'
+                TypicalDefault="install"
+            >
+                <ComponentRef Id="FileContextMenu" />
+            </Feature>
+
+            <Feature
+                Id="FolderContextMenu"
+                Absent="allow"
+                AllowAdvertise="no"
+                Description='Add "Open with Gram" action to Windows Explorer folder context menu'
+                Display="collapse"
+                Level="2"
+                Title='"Open with Gram" action for folders'
+                TypicalDefault="install"
+            >
+                <ComponentRef Id="FolderContextMenu" />
+            </Feature>
+        </Feature>
+    </Product>
+</Wix>
