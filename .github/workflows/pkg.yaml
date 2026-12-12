@@ -93,10 +93,6 @@ jobs:
         shell: pwsh
         run: script/bundle-windows.ps1 -Architecture x86_64
 
-      - name: List
-        shell: bash
-        run: ls -la target/*
-
       - name: Upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
