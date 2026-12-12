@@ -33,7 +33,7 @@ env:
 jobs:
   release: # zizmor: ignore[excessive-permissions]
     if: github.event_name == 'push'
-    runs-on: rust-22.04-amd64
+    runs-on: rust
     steps:
       - name: Code
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
@@ -90,7 +90,7 @@ jobs:
 
   publish: # zizmor: ignore[excessive-permissions]
     if: github.event_name == 'workflow_dispatch'
-    runs-on: rust-22.04-amd64
+    runs-on: rust
     environment: release
     steps:
       - name: Code
