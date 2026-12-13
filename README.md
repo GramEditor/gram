@@ -39,6 +39,8 @@ to push anything potentially malicious, distracting or confusing at them.
 > [web UI available](https://slidge.im/gram/#/guest?join=gram@rooms.slidge.im).
 > There are chat logs available in an
 > [online archive](https://rooms.slidge.im:5281/muc_log/gram) as well.
+> [Gajim](https://gajim.org) works well and is available on Linux, Mac OS and
+> Windows.
 
 ## Features
 
