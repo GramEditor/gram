@@ -95,6 +95,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix incorrect json_path for hover_popover_delay
 - Fix Settings UI minimum window width (zed#60786)
 - Fix reversed HLSL linear/sRGB transfer functions (zed#57543)
+- Fix eslint failing with ERROR_INVALID_NAME on Windows (#831) by @andrewchon
 
 ## [3.7.0] - 2026-12-01
 
