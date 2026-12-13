@@ -86,5 +86,9 @@ set "LIB=%MSVC_ROOT%\lib\x64;%KITS_LIB%\%SDK_VER%\um\x64;%KITS_LIB%\%SDK_VER%\uc
 rem Windows gives the main thread 1 MiB, Linux and macOS give 8 MiB
 if not defined GRAM_LINK_STACK_RESERVE set "GRAM_LINK_STACK_RESERVE=8388608"
 
-"%LINK_EXE%" -flavor link /STACK:%GRAM_LINK_STACK_RESERVE% %*
+if /i "%~1"=="-flavor" (
+  "%LINK_EXE%" %* /STACK:%GRAM_LINK_STACK_RESERVE%
+) else (
+  "%LINK_EXE%" -flavor link /STACK:%GRAM_LINK_STACK_RESERVE% %*
+)
 exit /b %ERRORLEVEL%
