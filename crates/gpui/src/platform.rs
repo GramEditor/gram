@@ -37,7 +37,8 @@ use collections::FxHasher;
 use futures::channel::oneshot;
 use image::codecs::gif::GifDecoder;
 use image::codecs::webp::WebPDecoder;
-use image::{AnimationDecoder as _, DynamicImage, Frame, ImageDecoder, Rgba, RgbaImage};
+use image::metadata::Orientation;
+use image::{AnimationDecoder as _, DynamicImage, Frame, ImageDecoder, ImageReader, Rgba, RgbaImage};
 use jxl::api::JxlSignature;
 use jxl_image_rs_integration::JxlDecoder;
 use raw_window_handle::{HasDisplayHandle, HasWindowHandle};
@@ -1854,14 +1855,18 @@ impl Image {
     /// Convert the clipboard image to an `ImageData` object.
     pub fn to_image_data(&self, svg_renderer: SvgRenderer) -> Result<Arc<RenderImage>> {
         fn frames_for_bytes(bytes: &[u8], format: image::ImageFormat) -> Result<SmallVec<[Frame; 1]>> {
-            Ok(frames_for_image(
-                image::load_from_memory_with_format(bytes, format)?.into_rgba8(),
-            ))
+            let mut reader = ImageReader::new(Cursor::new(bytes));
+            reader.set_format(format);
+            frames_for_decoder(Box::new(reader.into_decoder()?))
         }
 
-        fn frames_for_image(mut image: RgbaImage) -> SmallVec<[Frame; 1]> {
+        fn frames_for_decoder<D: ImageDecoder>(mut decoder: D) -> Result<SmallVec<[Frame; 1]>> {
+            let orientation = decoder.orientation().unwrap_or(Orientation::NoTransforms);
+            let mut image = DynamicImage::from_decoder(decoder)?;
+            image.apply_orientation(orientation);
+            let mut image = image.into_rgba8();
             rgba_to_bgra(&mut image);
-            SmallVec::from_elem(Frame::new(image), 1)
+            Ok(SmallVec::from_elem(Frame::new(image), 1))
         }
 
         fn rgba_to_bgra(image: &mut RgbaImage) {
@@ -1898,7 +1903,7 @@ impl Image {
 
                     frames
                 } else {
-                    frames_for_image(DynamicImage::from_decoder(decoder)?.into_rgba8())
+                    frames_for_decoder(decoder)?
                 }
             }
             ImageFormat::Png => frames_for_bytes(&self.bytes, image::ImageFormat::Png)?,
@@ -1908,11 +1913,11 @@ impl Image {
             ImageFormat::Ico => frames_for_bytes(&self.bytes, image::ImageFormat::Ico)?,
             ImageFormat::Jxl => {
                 let decoder = JxlDecoder::new(Cursor::new(&self.bytes))?;
-                frames_for_image(DynamicImage::from_decoder(decoder)?.into_rgba8())
+                frames_for_decoder(decoder)?
             }
             ImageFormat::Avif => {
                 let decoder = AvifDecoder::new(Cursor::new(&self.bytes))?;
-                frames_for_image(DynamicImage::from_decoder(decoder)?.into_rgba8())
+                frames_for_decoder(decoder)?
             }
             ImageFormat::Svg => {
                 return svg_renderer
