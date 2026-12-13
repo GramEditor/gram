@@ -12873,7 +12873,7 @@ impl LspAdapterDelegate for LocalLspAdapterDelegate {
             .current_dir(local_package_directory)
             .output()
             .await?;
-        let global_node_modules = PathBuf::from(String::from_utf8_lossy(&output.stdout).to_string());
+        let global_node_modules = PathBuf::from(String::from_utf8_lossy(&output.stdout).trim().to_string());
 
         if let Some(version) = read_package_installed_version(global_node_modules.clone(), package_name).await? {
             return Ok(Some((global_node_modules, version)));
