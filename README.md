@@ -120,6 +120,11 @@ Linux installation instructions can be found at
 [docs/linux](https://gram-editor.com/docs/linux). See also
 [Repology](https://repology.org/project/gram/versions).
 
+### BSDs
+
+BSDs installation instructions can be found at
+[docs/freebsd.md](https://gram-editor.com/docs/freebsd).
+
 ### macOS (Homebrew)
 
 On Mac OS, Gram can be installed using [Homebrew](https://brew.sh):
