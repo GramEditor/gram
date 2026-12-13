@@ -112,17 +112,27 @@ pub struct ImageItem {
 
 impl ImageItem {
     fn compute_metadata_from_bytes(image_bytes: &[u8]) -> Result<ImageMetadata> {
+        // JXL needs special handling since it's not in the image crate's ImageFormat
+        enum Format {
+            Jxl,
+            ImageFormat(image::ImageFormat),
+        }
+
         // Guess the format from the image's bytes.
         // The image crate doesn't (currently) support guessing JPEG-XL,
         // so we have our own special logic for that.
-        let (image_format, image_crate_format) = if matches!(
+        let format = if matches!(
             jxl::api::check_signature(image_bytes),
             JxlSignature::Codestream | JxlSignature::Container
         ) {
-            (ImageFormat::Jxl, None)
+            Format::Jxl
         } else {
-            let format = image::guess_format(image_bytes)?;
-            (ImageFormat::from_image_format(format)?, Some(format))
+            Format::ImageFormat(image::guess_format(image_bytes)?)
+        };
+
+        let image_format = match format {
+            Format::Jxl => ImageFormat::Jxl,
+            Format::ImageFormat(fmt) => ImageFormat::from_image_format(fmt)?,
         };
 
         let cursor = Cursor::new(image_bytes);
@@ -133,15 +143,14 @@ impl ImageItem {
         // Even though the image crate supports guessing AVIF,
         // we keep the AVIF feature disabled in the image crate
         // because we want to use rav1d instead of dav1d-rs.
-        let decoder: Box<dyn ImageDecoder> = match (image_format, image_crate_format) {
-            (ImageFormat::Jxl, _) => Box::new(JxlDecoder::new(cursor)?),
-            (ImageFormat::Avif, _) => Box::new(AvifDecoder::new(cursor)?),
-            (_, Some(fmt)) => {
+        let decoder: Box<dyn ImageDecoder> = match format {
+            Format::Jxl => Box::new(JxlDecoder::new(cursor)?),
+            Format::ImageFormat(image::ImageFormat::Avif) => Box::new(AvifDecoder::new(cursor)?),
+            Format::ImageFormat(fmt) => {
                 let mut reader = image::ImageReader::new(cursor);
                 reader.set_format(fmt);
                 Box::new(reader.into_decoder()?)
             }
-            _ => todo!(),
         };
 
         let (width, height) = decoder.dimensions();

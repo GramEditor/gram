@@ -1,7 +1,7 @@
 use super::yuv::{
-    check_rgb_preconditions, check_yuv_plane_preconditions, qrshr, yuv420_to_rgbx_invoker,
-    yuv422_to_rgbx_invoker, CbCrInverseTransform, HalvedRowHandler, PlaneDefinition,
-    YuvChromaRange, YuvIntensityRange, YuvPlanarImage, YuvStandardMatrix,
+    CbCrInverseTransform, HalvedRowHandler, PlaneDefinition, YuvChromaRange, YuvIntensityRange, YuvPlanarImage,
+    YuvStandardMatrix, check_rgb_preconditions, check_yuv_plane_preconditions, qrshr, yuv420_to_rgbx_invoker,
+    yuv422_to_rgbx_invoker,
 };
 use image::ImageError;
 use num_traits::AsPrimitive;
@@ -124,9 +124,7 @@ fn process_halved_chroma_row_cgco<
 
     let scale_coef = ((max_value as f32 / range.range_y as f32) * (1 << PRECISION) as f32) as i32;
 
-    for (((y_src, &u_src), &v_src), rgb_dst) in
-        y_iter.iter().zip(u_plane).zip(v_plane).zip(&mut rgb_chunks)
-    {
+    for (((y_src, &u_src), &v_src), rgb_dst) in y_iter.iter().zip(u_plane).zip(v_plane).zip(&mut rgb_chunks) {
         let y_value0: i32 = y_src[0].as_() - bias_y;
         let cg_value: i32 = u_src.as_() - bias_uv;
         let co_value: i32 = v_src.as_() - bias_uv;
@@ -156,17 +154,11 @@ fn process_halved_chroma_row_cgco<
 
     // Process remainder if width is odd.
     if image.width & 1 != 0 {
-        let rgb_chunks = rgb_chunks
-            .into_remainder()
-            .as_chunks_mut::<CHANNELS>()
-            .0
-            .iter_mut();
+        let rgb_chunks = rgb_chunks.into_remainder().as_chunks_mut::<CHANNELS>().0.iter_mut();
         let u_iter = u_plane.iter().rev();
         let v_iter = v_plane.iter().rev();
 
-        for (((y_src, u_src), v_src), rgb_dst) in
-            y_left.iter().zip(u_iter).zip(v_iter).zip(rgb_chunks)
-        {
+        for (((y_src, u_src), v_src), rgb_dst) in y_left.iter().zip(u_iter).zip(v_iter).zip(rgb_chunks) {
             let y_value = y_src.as_() - bias_y;
             let cg_value = u_src.as_() - bias_uv;
             let co_value = v_src.as_() - bias_uv;
@@ -186,11 +178,7 @@ fn process_halved_chroma_row_cgco<
 /// * `rgba`: RGB image layout
 /// * `range`: see [YuvIntensityRange]
 ///
-fn ycgco444_to_rgbx_impl<
-    V: Copy + AsPrimitive<i32> + 'static + Sized,
-    const CHANNELS: usize,
-    const BIT_DEPTH: usize,
->(
+fn ycgco444_to_rgbx_impl<V: Copy + AsPrimitive<i32> + 'static + Sized, const CHANNELS: usize, const BIT_DEPTH: usize>(
     image: YuvPlanarImage<V>,
     rgba: &mut [V],
     yuv_range: YuvIntensityRange,
@@ -202,10 +190,7 @@ where
         CHANNELS == 3 || CHANNELS == 4,
         "YUV 4:4:4 -> RGB is implemented only on 3 and 4 channels"
     );
-    assert!(
-        (8..=16).contains(&BIT_DEPTH),
-        "Invalid bit depth is provided"
-    );
+    assert!((8..=16).contains(&BIT_DEPTH), "Invalid bit depth is provided");
     assert!(
         if BIT_DEPTH > 8 {
             size_of::<V>() == 2
@@ -250,11 +235,8 @@ where
         let rgb_chunks = rgb.as_chunks_mut::<CHANNELS>().0.iter_mut();
         match yuv_range {
             YuvIntensityRange::Tv => {
-                let y_coef =
-                    ((max_value as f32 / range.range_y as f32) * (1 << PRECISION) as f32) as i32;
-                for (((y_src, u_src), v_src), rgb_dst) in
-                    y_src.iter().zip(u_src).zip(v_src).zip(rgb_chunks)
-                {
+                let y_coef = ((max_value as f32 / range.range_y as f32) * (1 << PRECISION) as f32) as i32;
+                for (((y_src, u_src), v_src), rgb_dst) in y_src.iter().zip(u_src).zip(v_src).zip(rgb_chunks) {
                     let y_value = y_src.as_() - bias_y;
                     let cg_value = u_src.as_() - bias_uv;
                     let co_value = v_src.as_() - bias_uv;
@@ -265,16 +247,12 @@ where
                 }
             }
             YuvIntensityRange::Pc => {
-                for (((y_src, u_src), v_src), rgb_dst) in
-                    y_src.iter().zip(u_src).zip(v_src).zip(rgb_chunks)
-                {
+                for (((y_src, u_src), v_src), rgb_dst) in y_src.iter().zip(u_src).zip(v_src).zip(rgb_chunks) {
                     let y_value = y_src.as_() - bias_y;
                     let cg_value = u_src.as_() - bias_uv;
                     let co_value = v_src.as_() - bias_uv;
 
-                    ycgco_execute_full::<V, PRECISION, CHANNELS, BIT_DEPTH>(
-                        rgb_dst, y_value, cg_value, co_value,
-                    );
+                    ycgco_execute_full::<V, PRECISION, CHANNELS, BIT_DEPTH>(rgb_dst, y_value, cg_value, co_value);
                 }
             }
         }

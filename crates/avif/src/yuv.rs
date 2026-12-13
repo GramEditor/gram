@@ -64,18 +64,14 @@ enum YuvConversionError {
 impl Display for YuvConversionError {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
-            YuvConversionError::YuvPlaneSizeMismatch(plane, error_size) => {
-                f.write_fmt(format_args!(
-                    "For plane {} expected size is >={} but was received {}",
-                    plane, error_size.expected, error_size.received,
-                ))
-            }
-            YuvConversionError::RgbDestinationSizeMismatch(error_size) => {
-                f.write_fmt(format_args!(
-                    "For RGB destination expected size is {} but was received {}",
-                    error_size.expected, error_size.received,
-                ))
-            }
+            YuvConversionError::YuvPlaneSizeMismatch(plane, error_size) => f.write_fmt(format_args!(
+                "For plane {} expected size is >={} but was received {}",
+                plane, error_size.expected, error_size.received,
+            )),
+            YuvConversionError::RgbDestinationSizeMismatch(error_size) => f.write_fmt(format_args!(
+                "For RGB destination expected size is {} but was received {}",
+                error_size.expected, error_size.received,
+            )),
         }
     }
 }
@@ -110,11 +106,7 @@ pub(crate) fn check_yuv_plane_preconditions<V>(
 }
 
 #[inline]
-pub(crate) fn check_rgb_preconditions<V>(
-    rgb_data: &[V],
-    stride: usize,
-    height: usize,
-) -> Result<(), ImageError> {
+pub(crate) fn check_rgb_preconditions<V>(rgb_data: &[V], stride: usize, height: usize) -> Result<(), ImageError> {
     if Some(rgb_data.len()) != stride.checked_mul(height) {
         return Err(ImageError::Decoding(DecodingError::new(
             ImageFormat::Avif.into(),
@@ -323,11 +315,7 @@ pub(crate) fn yuv400_to_rgba12(
 /// * `matrix`: see [YuvStandardMatrix]
 ///
 #[inline]
-fn yuv400_to_rgbx_impl<
-    V: Copy + AsPrimitive<i32> + 'static + Sized,
-    const CHANNELS: usize,
-    const BIT_DEPTH: usize,
->(
+fn yuv400_to_rgbx_impl<V: Copy + AsPrimitive<i32> + 'static + Sized, const CHANNELS: usize, const BIT_DEPTH: usize>(
     image: YuvPlanarImage<V>,
     rgba: &mut [V],
     range: YuvIntensityRange,
@@ -340,10 +328,7 @@ where
         CHANNELS == 3 || CHANNELS == 4,
         "YUV 4:0:0 -> RGB is implemented only on 3 and 4 channels"
     );
-    assert!(
-        (8..=16).contains(&BIT_DEPTH),
-        "Invalid bit depth is provided"
-    );
+    assert!((8..=16).contains(&BIT_DEPTH), "Invalid bit depth is provided");
     assert!(
         if BIT_DEPTH > 8 {
             size_of::<V>() == 2
@@ -476,8 +461,7 @@ pub(crate) fn yuv420_to_rgba10(
     )
 }
 
-pub(crate) type HalvedRowHandler<V> =
-    fn(YuvPlanarImage<V>, &mut [V], &CbCrInverseTransform<i32>, &YuvChromaRange);
+pub(crate) type HalvedRowHandler<V> = fn(YuvPlanarImage<V>, &mut [V], &CbCrInverseTransform<i32>, &YuvChromaRange);
 
 /// Converts YUV420 12 bit-depth to Rgba 12 bit-depth
 ///
@@ -574,9 +558,7 @@ fn process_halved_chroma_row_cbcr<
     let bias_uv = range.bias_uv as i32;
     let (y_iter, y_left) = y_plane.as_chunks::<2>();
     let mut rgb_chunks = rgba.chunks_exact_mut(CHANNELS * 2);
-    for (((y_src, &u_src), &v_src), rgb_dst) in
-        y_iter.iter().zip(u_plane).zip(v_plane).zip(&mut rgb_chunks)
-    {
+    for (((y_src, &u_src), &v_src), rgb_dst) in y_iter.iter().zip(u_plane).zip(v_plane).zip(&mut rgb_chunks) {
         let y_value0: i32 = y_src[0].as_() - bias_y;
         let cb_value: i32 = u_src.as_() - bias_uv;
         let cr_value: i32 = v_src.as_() - bias_uv;
@@ -606,24 +588,16 @@ fn process_halved_chroma_row_cbcr<
 
     // Process remainder if width is odd.
     if image.width & 1 != 0 {
-        let rgb_chunks = rgb_chunks
-            .into_remainder()
-            .as_chunks_mut::<CHANNELS>()
-            .0
-            .iter_mut();
+        let rgb_chunks = rgb_chunks.into_remainder().as_chunks_mut::<CHANNELS>().0.iter_mut();
         let u_iter = u_plane.iter().rev();
         let v_iter = v_plane.iter().rev();
 
-        for (((y_src, u_src), v_src), rgb_dst) in
-            y_left.iter().zip(u_iter).zip(v_iter).zip(rgb_chunks)
-        {
+        for (((y_src, u_src), v_src), rgb_dst) in y_left.iter().zip(u_iter).zip(v_iter).zip(rgb_chunks) {
             let y_value = y_src.as_() - bias_y;
             let cb_value = u_src.as_() - bias_uv;
             let cr_value = v_src.as_() - bias_uv;
 
-            ycbcr_execute::<V, PRECISION, CHANNELS, BIT_DEPTH>(
-                rgb_dst, y_value, cb_value, cr_value, transform,
-            );
+            ycbcr_execute::<V, PRECISION, CHANNELS, BIT_DEPTH>(rgb_dst, y_value, cb_value, cr_value, transform);
         }
     }
 }
@@ -657,10 +631,7 @@ where
         CHANNELS == 3 || CHANNELS == 4,
         "YUV 4:2:0 -> RGB is implemented only on 3 and 4 channels"
     );
-    assert!(
-        (8..=16).contains(&BIT_DEPTH),
-        "Invalid bit depth is provided"
-    );
+    assert!((8..=16).contains(&BIT_DEPTH), "Invalid bit depth is provided");
     assert!(
         if BIT_DEPTH > 8 {
             size_of::<V>() == 2
@@ -749,10 +720,7 @@ where
 
     // Process remainder if height is odd
 
-    let y_iter = y_plane
-        .chunks_exact(y_stride * 2)
-        .remainder()
-        .chunks_exact(y_stride);
+    let y_iter = y_plane.chunks_exact(y_stride * 2).remainder().chunks_exact(y_stride);
     let rgb_iter = rgb.chunks_exact_mut(rgb_stride).rev();
     let u_iter = u_plane.chunks_exact(u_stride).rev();
     let v_iter = v_plane.chunks_exact(v_stride).rev();
@@ -878,10 +846,7 @@ where
         CHANNELS == 3 || CHANNELS == 4,
         "YUV 4:2:2 -> RGB is implemented only on 3 and 4 channels"
     );
-    assert!(
-        (8..=16).contains(&BIT_DEPTH),
-        "Invalid bit depth is provided"
-    );
+    assert!((8..=16).contains(&BIT_DEPTH), "Invalid bit depth is provided");
     assert!(PRECISION < 16);
     assert!(
         if BIT_DEPTH > 8 {
@@ -1031,11 +996,7 @@ pub(super) fn yuv444_to_rgba12(
 /// * `matrix`: see [YuvStandardMatrix]
 ///
 #[inline]
-fn yuv444_to_rgbx_impl<
-    V: Copy + AsPrimitive<i32> + 'static + Sized,
-    const CHANNELS: usize,
-    const BIT_DEPTH: usize,
->(
+fn yuv444_to_rgbx_impl<V: Copy + AsPrimitive<i32> + 'static + Sized, const CHANNELS: usize, const BIT_DEPTH: usize>(
     image: YuvPlanarImage<V>,
     rgba: &mut [V],
     range: YuvIntensityRange,
@@ -1048,10 +1009,7 @@ where
         CHANNELS == 3 || CHANNELS == 4,
         "YUV 4:4:4 -> RGB is implemented only on 3 and 4 channels"
     );
-    assert!(
-        (8..=16).contains(&BIT_DEPTH),
-        "Invalid bit depth is provided"
-    );
+    assert!((8..=16).contains(&BIT_DEPTH), "Invalid bit depth is provided");
     assert!(
         if BIT_DEPTH > 8 {
             size_of::<V>() == 2
@@ -1103,8 +1061,7 @@ where
     for (((y_src, u_src), v_src), rgb) in y_iter.zip(u_iter).zip(v_iter).zip(rgb_iter) {
         let rgb_chunks = rgb.as_chunks_mut::<CHANNELS>().0.iter_mut();
 
-        for (((y_src, u_src), v_src), rgb_dst) in y_src.iter().zip(u_src).zip(v_src).zip(rgb_chunks)
-        {
+        for (((y_src, u_src), v_src), rgb_dst) in y_src.iter().zip(u_src).zip(v_src).zip(rgb_chunks) {
             let y_value = y_src.as_() - bias_y;
             let cb_value = u_src.as_() - bias_uv;
             let cr_value = v_src.as_() - bias_uv;
@@ -1180,11 +1137,7 @@ pub(crate) fn gbr_to_rgba12(
 /// * `range`: see [YuvIntensityRange]
 ///
 #[inline]
-fn gbr_to_rgbx_impl<
-    V: Copy + AsPrimitive<i32> + 'static + Sized,
-    const CHANNELS: usize,
-    const BIT_DEPTH: usize,
->(
+fn gbr_to_rgbx_impl<V: Copy + AsPrimitive<i32> + 'static + Sized, const CHANNELS: usize, const BIT_DEPTH: usize>(
     image: YuvPlanarImage<V>,
     rgba: &mut [V],
     yuv_range: YuvIntensityRange,
@@ -1196,10 +1149,7 @@ where
         CHANNELS == 3 || CHANNELS == 4,
         "GBR -> RGB is implemented only on 3 and 4 channels"
     );
-    assert!(
-        (8..=16).contains(&BIT_DEPTH),
-        "Invalid bit depth is provided"
-    );
+    assert!((8..=16).contains(&BIT_DEPTH), "Invalid bit depth is provided");
     assert!(
         if BIT_DEPTH > 8 {
             size_of::<V>() == 2
@@ -1238,22 +1188,16 @@ where
             // All channels on identity should use Y range
             let range = yuv_range.get_yuv_range(BIT_DEPTH as u32);
             let range_rgba = (1 << BIT_DEPTH) - 1;
-            let y_coef =
-                ((range_rgba as f32 / range.range_y as f32) * (1 << PRECISION) as f32) as i32;
+            let y_coef = ((range_rgba as f32 / range.range_y as f32) * (1 << PRECISION) as f32) as i32;
             let y_bias = range.bias_y as i32;
 
             for (((y_src, u_src), v_src), rgb) in y_iter.zip(u_iter).zip(v_iter).zip(rgb_iter) {
                 let rgb_chunks = rgb.as_chunks_mut::<CHANNELS>().0.iter_mut();
 
-                for (((&y_src, &u_src), &v_src), rgb_dst) in
-                    y_src.iter().zip(u_src).zip(v_src).zip(rgb_chunks)
-                {
-                    rgb_dst[0] =
-                        qrshr::<PRECISION, BIT_DEPTH>((v_src.as_() - y_bias) * y_coef).as_();
-                    rgb_dst[1] =
-                        qrshr::<PRECISION, BIT_DEPTH>((y_src.as_() - y_bias) * y_coef).as_();
-                    rgb_dst[2] =
-                        qrshr::<PRECISION, BIT_DEPTH>((u_src.as_() - y_bias) * y_coef).as_();
+                for (((&y_src, &u_src), &v_src), rgb_dst) in y_src.iter().zip(u_src).zip(v_src).zip(rgb_chunks) {
+                    rgb_dst[0] = qrshr::<PRECISION, BIT_DEPTH>((v_src.as_() - y_bias) * y_coef).as_();
+                    rgb_dst[1] = qrshr::<PRECISION, BIT_DEPTH>((y_src.as_() - y_bias) * y_coef).as_();
+                    rgb_dst[2] = qrshr::<PRECISION, BIT_DEPTH>((u_src.as_() - y_bias) * y_coef).as_();
                     if CHANNELS == 4 {
                         rgb_dst[3] = max_value.as_();
                     }
@@ -1264,9 +1208,7 @@ where
             for (((y_src, u_src), v_src), rgb) in y_iter.zip(u_iter).zip(v_iter).zip(rgb_iter) {
                 let rgb_chunks = rgb.as_chunks_mut::<CHANNELS>().0.iter_mut();
 
-                for (((&y_src, &u_src), &v_src), rgb_dst) in
-                    y_src.iter().zip(u_src).zip(v_src).zip(rgb_chunks)
-                {
+                for (((&y_src, &u_src), &v_src), rgb_dst) in y_src.iter().zip(u_src).zip(v_src).zip(rgb_chunks) {
                     rgb_dst[0] = v_src;
                     rgb_dst[1] = y_src;
                     rgb_dst[2] = u_src;

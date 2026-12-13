@@ -52,6 +52,7 @@ mod tests {
             0x08, 0x6c, 0xc2, 0xa0, 0x32, 0x08, 0x10, 0x00, 0x00, 0x18, 0xde, 0xa2, 0x95, 0x50,
         ];
 
+        #[rustfmt::skip]
         let raw_bytes_greyscale: Vec<u8> = vec![
             0xff, 0x00, 0xff, 0xff, 0x00, 0xff,
             0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
@@ -60,8 +61,7 @@ mod tests {
 
         let raw_bytes_rgba = raw_bytes_greyscale
             .into_iter()
-            .map(|x| [x, x, x, 0xff])
-            .flatten()
+            .flat_map(|x| [x, x, x, 0xff])
             .collect::<Vec<_>>();
 
         let decoder = AvifDecoder::new(Cursor::new(avif_bytes)).unwrap();
