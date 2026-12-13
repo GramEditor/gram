@@ -5824,8 +5824,8 @@ dependencies = [
 
 [[package]]
 name = "notify"
-version = "9.0.0"
-source = "git+https://codeberg.org/GramEditor/notify?rev=bf18fb552afefd6232150d674a67d3f27d05fff1#bf18fb552afefd6232150d674a67d3f27d05fff1"
+version = "9.0.0-rc.6"
+source = "git+https://codeberg.org/GramEditor/notify?rev=0e9c262dbee55f8419ff8b94d51b24fc0de4d12d#0e9c262dbee55f8419ff8b94d51b24fc0de4d12d"
 dependencies = [
  "bitflags 2.13.2",
  "inotify",
@@ -5843,8 +5843,8 @@ dependencies = [
 
 [[package]]
 name = "notify-types"
-version = "2.3.1"
-source = "git+https://codeberg.org/GramEditor/notify?rev=bf18fb552afefd6232150d674a67d3f27d05fff1#bf18fb552afefd6232150d674a67d3f27d05fff1"
+version = "2.1.0"
+source = "git+https://codeberg.org/GramEditor/notify?rev=0e9c262dbee55f8419ff8b94d51b24fc0de4d12d#0e9c262dbee55f8419ff8b94d51b24fc0de4d12d"
 dependencies = [
  "bitflags 2.13.2",
 ]
