@@ -3206,6 +3206,7 @@ dependencies = [
  "futures-lite 2.7.0",
  "gpui",
  "itertools 0.14.0",
+ "jiff",
  "log",
  "net",
  "parking_lot",
@@ -3222,7 +3223,6 @@ dependencies = [
  "tempfile",
  "text",
  "thiserror 2.0.21",
- "time",
  "url",
  "urlencoding",
  "util",
@@ -3292,8 +3292,10 @@ dependencies = [
  "gpui",
  "indoc",
  "itertools 0.14.0",
+ "jiff",
  "language",
  "linkify",
+ "locale_format",
  "log",
  "markdown",
  "menu",
@@ -3313,8 +3315,6 @@ dependencies = [
  "settings",
  "strum",
  "theme",
- "time",
- "time_format",
  "ui",
  "unindent",
  "util",
@@ -7331,6 +7331,7 @@ dependencies = [
  "itertools 0.14.0",
  "jxl",
  "jxl-image-rs-integration",
+ "jiff",
  "language",
  "log",
  "lsp",
@@ -9900,15 +9901,6 @@ checksum = "7e689342a48d2ea927c87ea50cabf8594854bf940e9310208848d680d668ed85"
 dependencies = [
  "num-conv",
  "time-core",
-]
-
-[[package]]
-name = "time_format"
-version = "3.7.0"
-dependencies = [
- "objc2-core-foundation",
- "sys-locale",
- "time",
 ]
 
 [[package]]

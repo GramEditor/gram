@@ -12,6 +12,7 @@ use command::new_async_command;
 use futures::{AsyncWriteExt, FutureExt as _, channel::oneshot, future::BoxFuture, io::BufWriter, select_biased};
 use futures_lite::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
 use gpui::{AppContext as _, AsyncApp, BackgroundExecutor, SharedString, Task};
+use jiff::{Timestamp, ZonedDateTime, tz::TimeZone};
 use paths::{PathStyle, rel_path::RelPath};
 use rope::Rope;
 use schemars::JsonSchema;
@@ -244,7 +245,9 @@ impl Branch {
     pub fn priority_key(&self) -> (bool, Option<i64>) {
         (
             self.is_head,
-            self.most_recent_commit.as_ref().map(|commit| commit.commit_timestamp),
+            self.most_recent_commit
+                .as_ref()
+                .map(|commit| commit.committed_at.timestamp().as_second()),
         )
     }
 }
@@ -378,8 +381,8 @@ pub struct CommitSummary {
     pub sha: SharedString,
     pub subject: SharedString,
     /// This is a unix timestamp
-    pub commit_timestamp: i64,
     pub author_name: SharedString,
+    pub committed_at: ZonedDateTime,
     pub has_parent: bool,
 }
 
@@ -3068,7 +3071,7 @@ fn parse_branch_input(input: &str) -> Vec<Branch> {
         let Some(upstream_tracking) = fields.next().and_then(|f| parse_upstream_track(f).ok()) else {
             continue;
         };
-        let Some(commiterdate) = fields.next().and_then(|f| f.parse::<i64>().ok()) else {
+        let Some(commiter_timestamp) = fields.next().and_then(|f| f.parse::<i64>().ok()) else {
             continue;
         };
         let Some(author_name) = fields.next().map(|f| f.to_string().into()) else {
@@ -3084,7 +3087,9 @@ fn parse_branch_input(input: &str) -> Vec<Branch> {
             most_recent_commit: Some(CommitSummary {
                 sha: head_sha,
                 subject,
-                commit_timestamp: commiterdate,
+                committed_at: Timestamp::from_second(commiter_timestamp)
+                    .unwrap_or_default()
+                    .to_zoned_datetime(TimeZone::UTC),
                 author_name,
                 has_parent: !parent_sha.is_empty(),
             }),
@@ -3522,7 +3527,9 @@ mod tests {
                 most_recent_commit: Some(CommitSummary {
                     sha: "060964da10574cd9bf06463a53bf6e0769c5c45e".into(),
                     subject: "generated protobuf".into(),
-                    commit_timestamp: 1733187470,
+                    committed_at: Timestamp::from_second(1733187470)
+                        .unwrap()
+                        .to_zoned_datetime(TimeZone::UTC),
                     author_name: SharedString::new("John Doe"),
                     has_parent: false,
                 })
@@ -3547,8 +3554,10 @@ mod tests {
                     most_recent_commit: Some(CommitSummary {
                         sha: "eb0cae33272689bd11030822939dd2701c52f81e".into(),
                         subject: "Add feature".into(),
-                        commit_timestamp: 1762948725,
                         author_name: SharedString::new("Gram"),
+                        committed_at: Timestamp::from_second(1762948725)
+                            .unwrap()
+                            .to_zoned_datetime(TimeZone::UTC),
                         has_parent: true,
                     })
                 },
@@ -3559,7 +3568,9 @@ mod tests {
                     most_recent_commit: Some(CommitSummary {
                         sha: "895951d681e5561478c0acdd6905e8aacdfd2249".into(),
                         subject: "Initial commit".into(),
-                        commit_timestamp: 1762948695,
+                        committed_at: Timestamp::from_second(1762948695)
+                            .unwrap()
+                            .to_zoned_datetime(TimeZone::UTC),
                         author_name: SharedString::new("Gram"),
                         has_parent: false,
                     })

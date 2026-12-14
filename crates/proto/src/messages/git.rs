@@ -88,7 +88,7 @@ pub struct GetPermalinkToLineResponse {
 pub struct Branch {
     pub is_head: bool,
     pub ref_name: String,
-    pub unix_timestamp: Option<u64>,
+    pub unix_timestamp: Option<i64>,
     pub upstream: Option<GitUpstream>,
     pub most_recent_commit: Option<CommitSummary>,
 }

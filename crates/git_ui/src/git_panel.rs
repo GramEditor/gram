@@ -4815,7 +4815,7 @@ impl GitPanelMessageTooltip {
                     sha: details.sha.clone(),
                     author_name: details.author_name.clone(),
                     author_email: details.author_email.clone(),
-                    commit_time: OffsetDateTime::from_unix_timestamp(details.commit_timestamp)?,
+                    authored_at: OffsetDateTime::from_unix_timestamp(details.commit_timestamp)?,
                     message: Some(ParsedCommitMessage::parse(
                         details.sha.to_string(),
                         details.message.to_string(),
@@ -5070,7 +5070,7 @@ impl Component for PanelRepoFooter {
                 }),
                 most_recent_commit: Some(CommitSummary {
                     sha: "abc123".into(),
-                    subject: "Modify stuff".into(),
+                    message: "Modify stuff".into(),
                     commit_timestamp: 1710932954,
                     author_name: "John Doe".into(),
                     has_parent: true,

@@ -40,6 +40,7 @@ use git::{
     },
 };
 use gpui::{App, AppContext, AsyncApp, Context, Entity, EventEmitter, SharedString, Subscription, Task, WeakEntity};
+use jiff::{Timestamp, tz::TimeZone};
 use language::{
     Buffer, BufferEvent, Language, LanguageRegistry,
     proto::{deserialize_version, serialize_version},
@@ -5869,7 +5870,7 @@ fn branch_to_proto(branch: &git::repository::Branch) -> proto::Branch {
         unix_timestamp: branch
             .most_recent_commit
             .as_ref()
-            .map(|commit| commit.commit_timestamp as u64),
+            .map(|commit| commit.committed_at.timestamp().as_second()),
         upstream: branch.upstream.as_ref().map(|upstream| proto::GitUpstream {
             ref_name: upstream.ref_name.to_string(),
             tracking: upstream.tracking.status().map(|upstream| proto::UpstreamTracking {
@@ -5880,7 +5881,7 @@ fn branch_to_proto(branch: &git::repository::Branch) -> proto::Branch {
         most_recent_commit: branch.most_recent_commit.as_ref().map(|commit| proto::CommitSummary {
             sha: commit.sha.to_string(),
             subject: commit.subject.to_string(),
-            commit_timestamp: commit.commit_timestamp,
+            commit_timestamp: commit.committed_at.timestamp().as_second(),
             author_name: commit.author_name.to_string(),
         }),
     }
@@ -5925,7 +5926,9 @@ fn proto_to_branch(proto: &proto::Branch) -> git::repository::Branch {
             .map(|commit| git::repository::CommitSummary {
                 sha: commit.sha.to_string().into(),
                 subject: commit.subject.to_string().into(),
-                commit_timestamp: commit.commit_timestamp,
+                committed_at: Timestamp::from_second(commit.commit_timestamp)
+                    .unwrap_or_default()
+                    .to_zoned_datetime(TimeZone::UTC),
                 author_name: commit.author_name.to_string().into(),
                 has_parent: true,
             }),

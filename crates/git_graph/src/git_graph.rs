@@ -697,14 +697,10 @@ impl GitGraph {
                 if let CommitDataState::Loaded(data) = data {
                     subject = data.subject.clone();
                     author_name = data.author_name.clone();
-                    formatted_time = jiff::Timestamp::from_second(data.commit_timestamp)
-                        .map(|commit_timestamp| {
-                            locale_format::time::format_timestamp_local_tz(
-                                commit_timestamp,
-                                TimestampDisplayFormat::FullMedium,
-                            )
-                        })
-                        .unwrap_or_else(|_| "Invalid".to_owned());
+                    formatted_time = format_timestamp_local_tz(
+                        Timestamp::from_second(data.commit_timestamp).unwrap_or_default(),
+                        TimestampDisplayFormat::FullMedium,
+                    );
                 } else {
                     subject = "Loading...".into();
                     author_name = "".into();

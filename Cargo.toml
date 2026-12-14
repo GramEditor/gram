@@ -303,9 +303,8 @@ strsim = "0.11.1"
 strum = { version = "0.28.0", features = ["derive", "std"] }
 swash = "0.2.10"
 syn = { version = "2.0.119", features = ["clone-impls", "derive", "extra-traits", "full", "parsing", "printing", "proc-macro", "visit-mut"] }
-sys-locale = "0.3.2"
-sysinfo = "0.38.4"  # TODO: 0.40.5 require changes.
-taffy = "0.16.1"
+sysinfo = "0.38.4"
+taffy = "0.16.0"
 tempfile = "3.27.0"
 tendril = "0.5.1"
 thiserror = "2.0.21"
@@ -544,7 +543,6 @@ session = { codegen-units = 1 }
 snippet = { codegen-units = 1 }
 snippets_ui = { codegen-units = 1 }
 theme_selector = { codegen-units = 1 }
-time_format = { codegen-units = 1 }
 ui_input = { codegen-units = 1 }
 
 [profile.dev.build-override]
