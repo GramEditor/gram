@@ -32,6 +32,14 @@ Alternatively, build and install a development snapshot from the AUR:
 [`gram-git`](https://aur.archlinux.org/packages/gram-git). Verify AUR package
 integrity yourself.
 
+### Chimera Linux
+
+Package: <https://pkgs.chimera-linux.org/package/current/user/x86_64/gram>.
+
+```bash
+apk add gram
+```
+
 ### Debian/Ubuntu
 
 Requires Debian 12 (Bookworm), Ubuntu 24.04 (Noble), or later.
@@ -167,8 +175,9 @@ This downloads and installs the latest Gram release to `$HOME/.local`. Use
 ./install.sh --prefix /usr/local ./gram-linux-x86_64-VERSION.tar.gz
 ```
 
-Replace `VERSION` with the release version. A nonstandard prefix must be included
-in the desktop's data search path for its launcher and icons to be discoverable.
+Replace `VERSION` with the release version. A nonstandard prefix must be
+included in the desktop's data search path for its launcher and icons to be
+discoverable.
 
 ## From Source
 
