@@ -59,7 +59,7 @@ body:
       label: Logs
       description: |
         It's really important to provide pertinent logs. You must give us `DEBUG` level logs.
-        Please read <https://codeberg.org/GramEditor/gram/src/branch/main/docs/development>.
+        Please read <https://codeberg.org/GramEditor/gram/src/branch/main/docs/troubleshooting.md>.
 
         Please copy and paste your logs here, with any sensitive information (e.g. API keys) removed/hidden.
         You can wrap your logs in `<details>...</details>` tags so it doesn't take up too much space in the issue.
