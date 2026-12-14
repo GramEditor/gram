@@ -1,6 +1,40 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "JSON schema for NPM package.json files",
+  "type": "object",
+  "$id": "https://www.schemastore.org/package.json",
+  "anyOf": [
+    {
+      "type": "object",
+      "not": {
+        "required": [
+          "bundledDependencies",
+          "bundleDependencies"
+        ]
+      }
+    },
+    {
+      "type": "object",
+      "not": {
+        "required": [
+          "bundleDependencies"
+        ]
+      },
+      "required": [
+        "bundledDependencies"
+      ]
+    },
+    {
+      "type": "object",
+      "not": {
+        "required": [
+          "bundledDependencies"
+        ]
+      },
+      "required": [
+        "bundleDependencies"
+      ]
+    }
+  ],
   "definitions": {
     "person": {
       "description": "A person who has been involved in creating or maintaining this package.",
@@ -338,7 +372,6 @@
       }
     }
   },
-  "type": "object",
   "patternProperties": {
     "^_": {
       "description": "Any property starting with _ is valid.",
@@ -1272,38 +1305,5 @@
       "additionalProperties": false
     }
   },
-  "anyOf": [
-    {
-      "type": "object",
-      "not": {
-        "required": [
-          "bundledDependencies",
-          "bundleDependencies"
-        ]
-      }
-    },
-    {
-      "type": "object",
-      "not": {
-        "required": [
-          "bundleDependencies"
-        ]
-      },
-      "required": [
-        "bundledDependencies"
-      ]
-    },
-    {
-      "type": "object",
-      "not": {
-        "required": [
-          "bundledDependencies"
-        ]
-      },
-      "required": [
-        "bundleDependencies"
-      ]
-    }
-  ],
-  "$id": "https://www.schemastore.org/package.json"
+  "title": "JSON schema for NPM package.json files"
 }
