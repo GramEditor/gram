@@ -4,7 +4,7 @@ To generate a minidump when Gram panics or crashes, set the environment variable
 `GRAM_GENERATE_MINIDUMPS=1`:
 
 ```bash
-$ GRAM_GENERATE_MINIDUMPS=1 gram
+GRAM_GENERATE_MINIDUMPS=1 gram
 ```
 
 If set, Gram sends a message to a sidecar process which inspects the memory of
@@ -19,7 +19,7 @@ locally by downloading sources and an unstripped binary (or separate symbols
 file) for your Gram release and running:
 
 ```bash
-zstd -d ~/.local/share/gram/<uuid>.dmp -o minidump.dmp
+zstd -d ~/.local/share/gram/ -o minidump.dmp <uuid >.dmp
 minidump-stackwalk minidump.dmp
 ```
 
