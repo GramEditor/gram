@@ -1,7 +1,7 @@
 [
   {
     "label": "Clippy",
-    "command": "./script/clippy",
+    "command": "./script/clippy.sh",
     "args": [],
     "allow_concurrent_runs": true,
     "use_new_terminal": false

@@ -144,11 +144,9 @@ Gram has two main binaries:
   symbolic icons under `share/icons/hicolor/symbolic/apps`. Keep `Icon` as an
   icon name so the desktop can look it up through the selected icon theme.
 - You will need to ensure that the necessary libraries are installed. You can
-  get the current list by
-  [inspecting the built binary](https://github.com/zed-industries/zed/blob/935cf542aebf55122ce6ed1c91d0fe8711970c82/script/bundle-linux#L65-L67)
-  on your system.
+  get the current list by inspecting the built binary on your system.
 - For an example of a complete build script, see
-  [script/bundle-linux](https://github.com/zed-industries/zed/blob/935cf542aebf55122ce6ed1c91d0fe8711970c82/script/bundle-linux).
+  [script/bundle-linux.sh](https://codeberg.org/GramEditor/gram/src/branch/main/script/bundle-linux.sh).
 - Set the environment variable `GRAM_NO_BUNDLED_UNINSTALL` to something like
   "Use flatpak to uninstall" so that the CLI uninstall command doesn't try to
   run the uninstallation script.
