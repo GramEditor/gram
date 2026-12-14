@@ -189,7 +189,7 @@ impl FromStr for VariableName {
     type Err = ();
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let without_prefix = s.strip_prefix(GRAM_VARIABLE_NAME_PREFIX).ok_or(())?;
+        let without_prefix = s.strip_prefix(NAME_PREFIX).ok_or(())?;
         let value = match without_prefix {
             "FILE" => Self::File,
             "FILENAME" => Self::Filename,
@@ -204,7 +204,7 @@ impl FromStr for VariableName {
             "ROW" => Self::Row,
             "COLUMN" => Self::Column,
             _ => {
-                if let Some(custom_name) = without_prefix.strip_prefix(GRAM_CUSTOM_VARIABLE_NAME_PREFIX) {
+                if let Some(custom_name) = without_prefix.strip_prefix(CUSTOM_NAME_PREFIX) {
                     Self::Custom(Cow::Owned(custom_name.to_owned()))
                 } else {
                     return Err(());
@@ -216,26 +216,26 @@ impl FromStr for VariableName {
 }
 
 /// A prefix that all [`VariableName`] variants are prefixed with when used in environment variables and similar template contexts.
-pub const GRAM_VARIABLE_NAME_PREFIX: &str = "GRAM_";
-const GRAM_CUSTOM_VARIABLE_NAME_PREFIX: &str = "CUSTOM_";
+pub const NAME_PREFIX: &str = "GRAM_";
+const CUSTOM_NAME_PREFIX: &str = "CUSTOM_";
 
 impl std::fmt::Display for VariableName {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::File => write!(f, "{GRAM_VARIABLE_NAME_PREFIX}FILE"),
-            Self::Filename => write!(f, "{GRAM_VARIABLE_NAME_PREFIX}FILENAME"),
-            Self::RelativeFile => write!(f, "{GRAM_VARIABLE_NAME_PREFIX}RELATIVE_FILE"),
-            Self::RelativeDir => write!(f, "{GRAM_VARIABLE_NAME_PREFIX}RELATIVE_DIR"),
-            Self::Dirname => write!(f, "{GRAM_VARIABLE_NAME_PREFIX}DIRNAME"),
-            Self::Stem => write!(f, "{GRAM_VARIABLE_NAME_PREFIX}STEM"),
-            Self::WorktreeRoot => write!(f, "{GRAM_VARIABLE_NAME_PREFIX}WORKTREE_ROOT"),
-            Self::Symbol => write!(f, "{GRAM_VARIABLE_NAME_PREFIX}SYMBOL"),
-            Self::Row => write!(f, "{GRAM_VARIABLE_NAME_PREFIX}ROW"),
-            Self::Column => write!(f, "{GRAM_VARIABLE_NAME_PREFIX}COLUMN"),
-            Self::SelectedText => write!(f, "{GRAM_VARIABLE_NAME_PREFIX}SELECTED_TEXT"),
-            Self::RunnableSymbol => write!(f, "{GRAM_VARIABLE_NAME_PREFIX}RUNNABLE_SYMBOL"),
-            Self::PickProcessId => write!(f, "{GRAM_VARIABLE_NAME_PREFIX}PICK_PID"),
-            Self::Custom(s) => write!(f, "{GRAM_VARIABLE_NAME_PREFIX}{GRAM_CUSTOM_VARIABLE_NAME_PREFIX}{s}"),
+            Self::File => write!(f, "{NAME_PREFIX}FILE"),
+            Self::Filename => write!(f, "{NAME_PREFIX}FILENAME"),
+            Self::RelativeFile => write!(f, "{NAME_PREFIX}RELATIVE_FILE"),
+            Self::RelativeDir => write!(f, "{NAME_PREFIX}RELATIVE_DIR"),
+            Self::Dirname => write!(f, "{NAME_PREFIX}DIRNAME"),
+            Self::Stem => write!(f, "{NAME_PREFIX}STEM"),
+            Self::WorktreeRoot => write!(f, "{NAME_PREFIX}WORKTREE_ROOT"),
+            Self::Symbol => write!(f, "{NAME_PREFIX}SYMBOL"),
+            Self::Row => write!(f, "{NAME_PREFIX}ROW"),
+            Self::Column => write!(f, "{NAME_PREFIX}COLUMN"),
+            Self::SelectedText => write!(f, "{NAME_PREFIX}SELECTED_TEXT"),
+            Self::RunnableSymbol => write!(f, "{NAME_PREFIX}RUNNABLE_SYMBOL"),
+            Self::PickProcessId => write!(f, "{NAME_PREFIX}PICK_PID"),
+            Self::Custom(s) => write!(f, "{NAME_PREFIX}{CUSTOM_NAME_PREFIX}{s}"),
         }
     }
 }

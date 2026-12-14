@@ -9,8 +9,8 @@ use util::serde::default_true;
 use util::{ResultExt, truncate_and_remove_front};
 
 use crate::{
-    AttachRequest, GRAM_VARIABLE_NAME_PREFIX, ResolvedTask, RevealTarget, Shell, SpawnInTerminal, TaskContext, TaskId,
-    VariableName, serde_helpers::non_empty_string_vec,
+    AttachRequest, NAME_PREFIX, ResolvedTask, RevealTarget, Shell, SpawnInTerminal, TaskContext, TaskId, VariableName,
+    serde_helpers::non_empty_string_vec,
 };
 
 /// A template definition of a Gram task to run.
@@ -348,7 +348,7 @@ fn substitute_all_template_variables_in_str<A: AsRef<str>>(
             }
             // Got a task variable hit - use the variable value, ignore default
             return Ok(Some(name.as_ref().to_owned()));
-        } else if variable_name.starts_with(GRAM_VARIABLE_NAME_PREFIX) {
+        } else if variable_name.starts_with(NAME_PREFIX) {
             // Unknown GRAM variable - use default if available
             if !default.is_empty() {
                 // Strip the colon and return the default value
