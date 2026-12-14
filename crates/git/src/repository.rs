@@ -166,7 +166,38 @@ impl CommitDataReader {
     }
 }
 
-fn parse_cat_file_commit(sha: Oid, content: &str) -> GraphCommitData {
+/// Represents the various error states of the [`parse_cat_file_commit`] function.
+#[derive(thiserror::Error, Debug, Clone, Copy, PartialEq, Eq)]
+enum ParseCatFileCommitError {
+    #[error("git commit content was not in expected format")]
+    InvalidFormat,
+
+    #[error("git commit content did not contain author name")]
+    AuthorNameMissing,
+
+    #[error("git commit content did not contain author email")]
+    AuthorEmailMissing,
+
+    #[error("git commit content did not contain author timestamp")]
+    AuthorTimestampMissing,
+
+    #[error("git commit content did not contain author timezone offset")]
+    AuthorTimeZoneOffsetMissing,
+
+    #[error("git commit content did not contain committer name")]
+    CommitterNameMissing,
+
+    #[error("git commit content did not contain committer email")]
+    CommitterEmailMissing,
+
+    #[error("git commit content did not contain committer timestamp")]
+    CommitterTimestampMissing,
+
+    #[error("git commit content did not contain committer timezone offset")]
+    CommitterTimeZoneOffsetMissing,
+}
+
+fn parse_cat_file_commit(sha: Oid, content: &str) -> Result<GraphCommitData, ParseCatFileCommitError> {
     // TODO: Allow returning an error type in this function.
 
     static PARENTS_REGEX: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"(?mu)^parent ([\w\d]+)$"#).unwrap());
@@ -189,40 +220,51 @@ fn parse_cat_file_commit(sha: Oid, content: &str) -> GraphCommitData {
         })
         .collect::<SmallVec<[Oid; 1]>>();
 
-    let commit_details_capture = DETAILS_REGEX.captures(content);
-    if commit_details_capture.is_none() {
-        println!("{content:?}");
-    }
-    let commit_details_capture = commit_details_capture.unwrap();
+    let commit_details_capture = DETAILS_REGEX
+        .captures(content)
+        .ok_or(ParseCatFileCommitError::InvalidFormat)?;
 
-    // TODO: These `.unwrap()`s should be error instead.
-    let author_name = commit_details_capture.name("author_name").map(|m| m.as_str()).unwrap();
-    let author_email = commit_details_capture.name("author_email").map(|m| m.as_str()).unwrap();
+    // All relevant commit content fields are captured for completeness, even
+    // if some of them may not be used by `GraphCommitData`. The compiler will
+    // optimize the out the unused fields, and they remain here if necessary
+    // in the future.
+
+    let author_name = commit_details_capture
+        .name("author_name")
+        .map(|m| m.as_str())
+        .ok_or(ParseCatFileCommitError::AuthorNameMissing)?;
+    let author_email = commit_details_capture
+        .name("author_email")
+        .map(|m| m.as_str())
+        .ok_or(ParseCatFileCommitError::AuthorEmailMissing)?;
     let _author_timestamp = commit_details_capture
         .name("author_timestamp")
         .map(|m| m.as_str())
-        .unwrap();
+        .ok_or(ParseCatFileCommitError::AuthorTimestampMissing)?;
     let _author_tz_offset = commit_details_capture
         .name("author_tz_offset")
         .map(|m| m.as_str())
-        .unwrap();
+        .ok_or(ParseCatFileCommitError::AuthorTimeZoneOffsetMissing)?;
     let _committer_name = commit_details_capture
         .name("committer_name")
         .map(|m| m.as_str())
-        .unwrap();
+        .ok_or(ParseCatFileCommitError::CommitterNameMissing)?;
     let _committer_email = commit_details_capture
         .name("committer_email")
         .map(|m| m.as_str())
-        .unwrap();
+        .ok_or(ParseCatFileCommitError::CommitterEmailMissing)?;
     let committer_timestamp = commit_details_capture
         .name("committer_timestamp")
         .map(|m| m.as_str())
-        .unwrap();
+        .ok_or(ParseCatFileCommitError::CommitterTimestampMissing)?;
     let committer_tz_offset = commit_details_capture
         .name("committer_tz_offset")
         .map(|m| m.as_str())
-        .unwrap();
-    let subject = commit_details_capture.name("subject").map(|m| m.as_str());
+        .ok_or(ParseCatFileCommitError::CommitterTimeZoneOffsetMissing)?;
+    let subject = commit_details_capture
+        .name("subject")
+        .map(|m| m.as_str())
+        .unwrap_or_default();
 
     let committer_tz = BrokenDownTime::parse("%z", committer_tz_offset)
         .ok()
@@ -236,14 +278,16 @@ fn parse_cat_file_commit(sha: Oid, content: &str) -> GraphCommitData {
         .unwrap_or_default()
         .to_zoned_datetime(committer_tz);
 
-    GraphCommitData {
+    let graph_commit_data = GraphCommitData {
         sha,
         parents,
         author_name: author_name.to_owned().into(),
         author_email: author_email.to_owned().into(),
         committed_at,
-        subject: subject.unwrap_or_default().to_owned().into(),
-    }
+        subject: subject.to_owned().into(),
+    };
+
+    Ok(graph_commit_data)
 }
 
 #[derive(Clone, Debug, Hash, PartialEq, Eq)]
@@ -2718,7 +2762,9 @@ async fn read_single_commit_response(
     stdout.read_exact(&mut newline).await?;
 
     let content_str = String::from_utf8_lossy(&content);
-    Ok(parse_cat_file_commit(*sha, &content_str))
+    let graph_commit_data = parse_cat_file_commit(*sha, &content_str)?;
+
+    Ok(graph_commit_data)
 }
 
 fn parse_initial_graph_output<'a>(lines: impl Iterator<Item = &'a str>) -> Vec<Arc<InitialGraphCommitData>> {
