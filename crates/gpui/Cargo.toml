@@ -10,12 +10,11 @@ categories = ["gui"]
 publish = true
 
 [features]
-default = ["cosmic-text", "wayland", "windows-manifest", "x11"]
+default = ["cosmic-text", "wayland", "x11"]
 inspector = ["gpui_macros/inspector"]
 leak-detection = ["backtrace"]
 test-support = ["collections/test-support", "http_client/test-support", "leak-detection", "rand", "util/test-support", "wayland", "x11"]
 wayland = ["ashpd/wayland", "bitflags", "bytemuck", "calloop-wayland-source", "cosmic-text", "filedescriptor", "open", "wayland-backend", "wayland-client", "wayland-cursor", "wayland-protocols", "wayland-protocols-wlr", "wgpu", "xkbcommon"]
-windows-manifest = []
 x11 = ["as-raw-xcb-connection", "ashpd", "bytemuck", "cosmic-text", "filedescriptor", "open", "wgpu", "x11rb", "xim", "xkbcommon"]
 
 [lib]
@@ -197,7 +196,6 @@ windows-numerics.workspace = true
 windows-registry.workspace = true
 
 [target.'cfg(target_os = "windows")'.build-dependencies]
-embed-resource.workspace = true
 windows-registry.workspace = true
 
 [lints]

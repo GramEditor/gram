@@ -107,7 +107,7 @@ git_graph.workspace = true
 git_hosting_providers.workspace = true
 git_ui.workspace = true
 go_to_line.workspace = true
-gpui = { workspace = true, features = ["cosmic-text", "wayland", "windows-manifest", "x11"] }
+gpui = { workspace = true, features = ["cosmic-text", "wayland", "x11"] }
 gpui_tokio.workspace = true
 image_viewer.workspace = true
 inspector_ui.workspace = true

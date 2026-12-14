@@ -60,8 +60,11 @@ fn main() {
         };
         let icon = std::path::Path::new(icon);
 
+        let manifest = std::path::Path::new("resources/windows/gram.manifest.xml");
+
         println!("cargo:rerun-if-env-changed=RELEASE_CHANNEL");
         println!("cargo:rerun-if-changed={}", icon.display());
+        println!("cargo:rerun-if-changed={}", manifest.display());
 
         let mut res = winresource::WindowsResource::new();
 
@@ -71,6 +74,7 @@ fn main() {
         if let Ok(explicit_rc_toolkit_path) = std::env::var("GRAM_RC_TOOLKIT_PATH") {
             res.set_toolkit_path(explicit_rc_toolkit_path.as_str());
         }
+        res.set_manifest_file(manifest.to_str().unwrap());
         res.set_icon(icon.to_str().unwrap());
         res.set("FileDescription", "Gram");
         res.set("ProductName", "Gram");
