@@ -189,7 +189,10 @@ impl FromStr for VariableName {
     type Err = ();
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let without_prefix = s.strip_prefix(NAME_PREFIX).ok_or(())?;
+        let without_prefix = s
+            .strip_prefix(NAME_PREFIX)
+            .or_else(|| s.strip_prefix("ZED_"))
+            .ok_or(())?;
         let value = match without_prefix {
             "FILE" => Self::File,
             "FILENAME" => Self::Filename,
