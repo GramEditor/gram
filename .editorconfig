@@ -19,17 +19,14 @@ end_of_line = crlf
 insert_final_newline = false
 
 [*.py]
-indent_size = 4
 indent_style = space
 max_line_length = 88
 
 [*.rs]
-indent_size = 4
 indent_style = space
 max_line_length = 120
 
 [*.sh]
-indent_size = 4
 indent_style = tab
 max_line_length = 120
 
