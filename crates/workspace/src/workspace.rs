@@ -199,6 +199,10 @@ actions!(
         MoveFocusedPanelToNextPosition,
         /// Opens a new terminal in the center.
         NewCenterTerminal,
+        /// Opens a new terminal in a vertical split.
+        NewTerminalSplitVertical,
+        /// Opens a new terminal in a horizontal split.
+        NewTerminalSplitHorizontal,
         /// Creates a new file.
         NewFile,
         /// Creates a new file in a vertical split.

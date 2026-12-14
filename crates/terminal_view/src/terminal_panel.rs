@@ -45,6 +45,12 @@ actions!(
     ]
 );
 
+pub enum TerminalPlacement {
+    Center,
+    SplitVertical,
+    SplitHorizontal,
+}
+
 pub fn init(cx: &mut App) {
     cx.observe_new(|workspace: &mut Workspace, _window, _: &mut Context<Workspace>| {
         workspace.register_action(TerminalPanel::new_terminal);
@@ -564,7 +570,7 @@ impl TerminalPanel {
             RevealTarget::Center => self
                 .workspace
                 .update(cx, |workspace, cx| {
-                    Self::add_center_terminal(workspace, window, cx, |project, cx| {
+                    Self::add_center_terminal(workspace, TerminalPlacement::Center, window, cx, |project, cx| {
                         project.create_terminal_task(spawn_task, cx)
                     })
                 })
@@ -640,6 +646,7 @@ impl TerminalPanel {
 
     pub fn add_center_terminal(
         workspace: &mut Workspace,
+        placement: TerminalPlacement,
         window: &mut Window,
         cx: &mut Context<Workspace>,
         create_terminal: impl FnOnce(&mut Project, &mut Context<Project>) -> Task<Result<Entity<Terminal>>> + 'static,
@@ -659,7 +666,17 @@ impl TerminalPanel {
                         cx,
                     )
                 });
-                workspace.add_item_to_active_pane(Box::new(terminal_view), None, true, window, cx);
+                match placement {
+                    TerminalPlacement::Center => {
+                        workspace.add_item_to_active_pane(Box::new(terminal_view), None, true, window, cx)
+                    }
+                    TerminalPlacement::SplitVertical => {
+                        workspace.split_item(SplitDirection::Down, Box::new(terminal_view), window, cx)
+                    }
+                    TerminalPlacement::SplitHorizontal => {
+                        workspace.split_item(SplitDirection::Right, Box::new(terminal_view), window, cx)
+                    }
+                }
             })?;
             Ok(terminal.downgrade())
         })

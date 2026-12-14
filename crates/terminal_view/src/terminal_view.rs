@@ -39,12 +39,14 @@ use ui::{
 };
 use util::ResultExt;
 use workspace::{
-    CloseActiveItem, NewCenterTerminal, NewTerminal, ToolbarItemLocation, Workspace, WorkspaceId,
-    delete_unloaded_items,
+    CloseActiveItem, NewCenterTerminal, NewTerminal, NewTerminalSplitHorizontal, NewTerminalSplitVertical,
+    ToolbarItemLocation, Workspace, WorkspaceId, delete_unloaded_items,
     item::{BreadcrumbText, Item, ItemEvent, SerializableItem, TabContentParams, TabTooltipContent},
     register_serializable_item,
     searchable::{Direction, SearchEvent, SearchOptions, SearchableItem, SearchableItemHandle},
 };
+
+use crate::terminal_panel::TerminalPlacement;
 
 mod persistence;
 pub mod terminal_element;
@@ -91,7 +93,9 @@ pub fn init(cx: &mut App) {
     register_serializable_item::<TerminalView>(cx);
 
     cx.observe_new(|workspace: &mut Workspace, _window, _cx| {
-        workspace.register_action(TerminalView::deploy);
+        workspace.register_action(TerminalView::new_center);
+        workspace.register_action(TerminalView::new_split_vertical);
+        workspace.register_action(TerminalView::new_split_horizontal);
     })
     .detach();
 }
@@ -187,11 +191,50 @@ impl Focusable for TerminalView {
 
 impl TerminalView {
     ///Create a new Terminal in the current working directory or the user's home directory
-    pub fn deploy(workspace: &mut Workspace, _: &NewCenterTerminal, window: &mut Window, cx: &mut Context<Workspace>) {
+    pub fn new_center(
+        workspace: &mut Workspace,
+        _: &NewCenterTerminal,
+        window: &mut Window,
+        cx: &mut Context<Workspace>,
+    ) {
         let working_directory = default_working_directory(workspace, cx);
-        TerminalPanel::add_center_terminal(workspace, window, cx, |project, cx| {
+        TerminalPanel::add_center_terminal(workspace, TerminalPlacement::Center, window, cx, |project, cx| {
             project.create_terminal_shell(working_directory, cx)
         })
+        .detach_and_log_err(cx);
+    }
+
+    pub fn new_split_vertical(
+        workspace: &mut Workspace,
+        _: &NewTerminalSplitVertical,
+        window: &mut Window,
+        cx: &mut Context<Workspace>,
+    ) {
+        let working_directory = default_working_directory(workspace, cx);
+        TerminalPanel::add_center_terminal(
+            workspace,
+            TerminalPlacement::SplitVertical,
+            window,
+            cx,
+            |project, cx| project.create_terminal_shell(working_directory, cx),
+        )
+        .detach_and_log_err(cx);
+    }
+
+    pub fn new_split_horizontal(
+        workspace: &mut Workspace,
+        _: &NewTerminalSplitHorizontal,
+        window: &mut Window,
+        cx: &mut Context<Workspace>,
+    ) {
+        let working_directory = default_working_directory(workspace, cx);
+        TerminalPanel::add_center_terminal(
+            workspace,
+            TerminalPlacement::SplitHorizontal,
+            window,
+            cx,
+            |project, cx| project.create_terminal_shell(working_directory, cx),
+        )
         .detach_and_log_err(cx);
     }
 
