@@ -861,7 +861,7 @@ impl PickerDelegate for BranchListDelegate {
                 branch.most_recent_commit.as_ref().map(|commit| {
                     let subject = commit.subject.clone();
                     let formatted_datetime =
-                        format_zoned_datetime(commit.committed_at.clone(), TimestampDisplayFormat::FullShort);
+                        format_zoned_datetime(commit.committed_at.clone(), TimestampDisplayFormat::DateTimeShort);
 
                     let author = commit.author_name.clone();
                     (Some(formatted_datetime), Some(author), Some(subject))

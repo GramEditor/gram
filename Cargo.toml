@@ -73,6 +73,7 @@ language_selector = { path = "crates/language_selector" }
 language_tools = { path = "crates/language_tools" }
 languages = { path = "crates/languages" }
 line_ending_selector = { path = "crates/line_ending_selector" }
+locale_format = { path = "crates/locale_format" }
 lsp = { path = "crates/lsp" }
 markdown = { path = "crates/markdown" }
 markdown_preview = { path = "crates/markdown_preview" }
@@ -215,6 +216,10 @@ heck = "0.5.0"
 hex = "0.4.3"
 http = "1.6.0"
 http-body = "1.1.0"
+icu_calendar = "2.4.0"
+icu_datetime = "2.4.0"
+icu_locale = "2.4.0"
+icu_time = "2.4.0"
 ignore = "0.4.35"
 image = { version = "0.25.10", default-features = false, features = ["gif", "ico", "jpeg", "png", "webp"] }
 imara-diff = "0.2.0"
@@ -224,7 +229,6 @@ inventory = "0.3.25"
 ipc-channel = "0.19.0"
 is_executable = "1.0.6"
 itertools = "0.14.0"  # TODO: 0.15.0 require changes.
-itertools = "0.14.0"
 # If performance of datetime or timezone operations becomes problematic, we can enable
 # the `perf-inline` feature at the cost increased compile times.
 jiff = { version = "1.0.2", default-features = false, features = ["std", "tz-fat", "tz-system", "tzdb-bundle-platform", "tzdb-zoneinfo", "serde"] }
@@ -308,8 +312,8 @@ strsim = "0.11.1"
 strum = { version = "0.28.0", features = ["derive", "std"] }
 swash = "0.2.10"
 syn = { version = "2.0.119", features = ["clone-impls", "derive", "extra-traits", "full", "parsing", "printing", "proc-macro", "visit-mut"] }
-sysinfo = "0.38.4"
-taffy = "0.16.0"
+sysinfo = "0.38.4" # TODO: 0.40.5 require changes.
+taffy = "0.16.1"
 tempfile = "3.27.0"
 tendril = "0.5.1"
 thiserror = "2.0.21"
@@ -498,17 +502,27 @@ derive_refineable = { opt-level = 3 }
 gpui_macros = { opt-level = 3 }
 proc-macro2 = { opt-level = 3 }
 quote = { opt-level = 3 }
+serde_derive = { opt-level = 3 }
 settings_macros = { opt-level = 3 }
 sqlez_macros = { opt-level = 3, codegen-units = 1 }
 syn = { opt-level = 3 }
 ui_macros = { opt-level = 3 }
 util_macros = { opt-level = 3 }
+# proc-macros end
+
+cranelift-codegen = { opt-level = 3 }
+cranelift-codegen-meta = { opt-level = 3 }
+cranelift-codegen-shared = { opt-level = 3 }
+harfrust = { opt-level = 3 }
 minidumper = { opt-level = 3 }
 resvg = { opt-level = 3 }
 serde_json = { opt-level = 3 }
+skrifa = { opt-level = 3 }
 taffy = { opt-level = 3 }
 tree-sitter = { opt-level = 3 }
 wasmtime = { opt-level = 3 }
+wasmtime-environ = { opt-level = 3 }
+wasmtime-internal-cranelift = { opt-level = 3 }
 wgpu = { opt-level = 3 }
 
 # Build single-source-file crates with cg=1 as it helps make `cargo build` of a whole workspace a bit faster
@@ -519,6 +533,7 @@ breadcrumbs = { codegen-units = 1 }
 collections = { codegen-units = 1 }
 command_palette = { codegen-units = 1 }
 command_palette_hooks = { codegen-units = 1 }
+extension_cli = { codegen-units = 1 }
 file_icons = { codegen-units = 1 }
 image_viewer = { codegen-units = 1 }
 install_cli = { codegen-units = 1 }

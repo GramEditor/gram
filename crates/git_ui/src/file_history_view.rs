@@ -336,7 +336,8 @@ impl FileHistoryView {
             entry.sha.to_string()
         };
 
-        let datetime_formatted = format_zoned_datetime(entry.committed_at.clone(), TimestampDisplayFormat::FullMedium);
+        let datetime_formatted =
+            format_zoned_datetime(entry.committed_at.clone(), TimestampDisplayFormat::DateTimeMedium);
 
         let avatar_style = AvatarStyle::new(&entry.author_email);
 

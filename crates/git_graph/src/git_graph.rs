@@ -697,7 +697,7 @@ impl GitGraph {
                     subject = data.subject.clone();
                     author_name = data.author_name.clone();
                     formatted_datetime =
-                        format_zoned_datetime(data.committed_at.clone(), TimestampDisplayFormat::FullMedium);
+                        format_zoned_datetime(data.committed_at.clone(), TimestampDisplayFormat::DateTimeMedium);
                 } else {
                     subject = "Loading...".into();
                     author_name = "".into();

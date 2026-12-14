@@ -40,7 +40,7 @@ impl BlameRenderer for GitBlameRenderer {
         let name = util::truncate_and_trailoff(author_name, GIT_BLAME_MAX_AUTHOR_CHARS_DISPLAYED);
         let committed_at = format_zoned_datetime(
             blame_entry.committed_at().unwrap_or_default(),
-            TimestampDisplayFormat::FullMedium,
+            TimestampDisplayFormat::DateTimeMedium,
         );
 
         Some(
@@ -126,7 +126,7 @@ impl BlameRenderer for GitBlameRenderer {
         let summary_enabled = ProjectSettings::get_global(cx).git.inline_blame.show_commit_summary;
         let committed_at = format_zoned_datetime(
             blame_entry.committed_at().unwrap_or_default(),
-            TimestampDisplayFormat::FullShort,
+            TimestampDisplayFormat::DateTimeShort,
         );
 
         let text = match blame_entry.summary {
@@ -169,12 +169,9 @@ impl BlameRenderer for GitBlameRenderer {
         let commit_author_name = blame_entry.author.as_deref().unwrap_or("<no name>").to_string();
         let commit_author_email = blame_entry.author_mail.as_deref().unwrap_or_default().to_string();
 
-        // TODO: Figure out what this actually does?
-        // let avatar = CommitAvatar::new().render();
-
         let formatted_datetime = blame_entry
             .committed_at()
-            .map(|commit_datetime| format_zoned_datetime(commit_datetime, TimestampDisplayFormat::FullMedium));
+            .map(|commit_datetime| format_zoned_datetime(commit_datetime, TimestampDisplayFormat::DateTimeMedium));
 
         let link_color = cx.theme().colors().text_accent;
         let markdown_style = {
@@ -217,8 +214,6 @@ impl BlameRenderer for GitBlameRenderer {
                                     .flex_wrap()
                                     .border_b_1()
                                     .border_color(cx.theme().colors().border_variant)
-                                    // TODO: Figure out what this actually does?
-                                    // .child(avatar)
                                     .child(commit_author_name)
                                     .when(!commit_author_email.is_empty(), |this| {
                                         this.child(

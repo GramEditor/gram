@@ -1,5 +1,7 @@
 #![allow(clippy::as_conversions)]
-///! Source: [sys_locale](https://github.com/1Password/sys-locale/tree/f465ca142d74709d7f070701d57721cd8010cf66) v0.3.2 from `src/apple.rs` via the Apache 2.0 license.
+
+//! Source: [sys_locale](https://github.com/1Password/sys-locale/tree/f465ca142d74709d7f070701d57721cd8010cf66) v0.3.2 from `src/apple.rs` via the Apache 2.0 license.
+
 use crate::locales::LOCALE_FALLBACK;
 use core::ffi::c_void;
 use icu_locale::Locale;

@@ -130,7 +130,7 @@ impl Render for CommitTooltip {
 
         let formatted_datetime = format_zoned_datetime(
             self.commit.committed_at.clone().unwrap_or_default(),
-            TimestampDisplayFormat::FullMedium,
+            TimestampDisplayFormat::DateTimeMedium,
         );
         let markdown_style = MarkdownStyle::hover(window, cx);
 

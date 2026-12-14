@@ -511,7 +511,8 @@ impl CommitView {
         let commit = &self.commit;
         let author_name = commit.author_name.clone();
         let commit_sha = commit.sha.clone();
-        let formatted_datetime = format_zoned_datetime(commit.committed_at.clone(), TimestampDisplayFormat::FullMedium);
+        let formatted_datetime =
+            format_zoned_datetime(commit.committed_at.clone(), TimestampDisplayFormat::DateTimeMedium);
 
         let remote_info = self.remote.as_ref().map(|remote| {
             let provider = remote.host.name();

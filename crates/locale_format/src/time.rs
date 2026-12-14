@@ -1,6 +1,7 @@
-///! This module should mostly avoid importing `jiff` types, to maintain
-///! a clean separation between where `jiff` is used (in the app generally)
-///! and where `icu_*` is used (within this crate, only).
+//! This module should mostly avoid importing `jiff` types, to maintain
+//! a clean separation between where `jiff` is used (in the app generally)
+//! and where `icu_*` is used (within this crate, only).
+
 use crate::locales::SYSTEM_LOCALE_TIME;
 use icu_calendar::Iso;
 use icu_datetime::{
@@ -12,6 +13,7 @@ use icu_locale::Locale;
 use icu_time::{TimeZoneInfo, ZonedDateTime, zone::models::AtTime};
 
 /// The formatting style for a timestamp.
+#[allow(clippy::enum_variant_names)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TimestampDisplayFormat {
     /// Formats the timestamp as a short datetime, e.g. "12/31/2021, 3:32 AM".
@@ -33,10 +35,12 @@ pub enum TimestampDisplayFormat {
     DateLong,
 }
 
+/// Formats a [`jiff::ZonedDateTime`] using a provided display format and the user's auto-detected locale.
 pub fn format_zoned_datetime(datetime: jiff::ZonedDateTime, display_format: TimestampDisplayFormat) -> String {
     format_zoned_datetime_with_locale(datetime, display_format, &SYSTEM_LOCALE_TIME)
 }
 
+/// Formats a [`jiff::ZonedDateTime`] using a provided display format and the provided locale.
 fn format_zoned_datetime_with_locale(
     datetime: jiff::ZonedDateTime,
     display_format: TimestampDisplayFormat,
