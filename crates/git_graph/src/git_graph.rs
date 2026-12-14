@@ -9,8 +9,7 @@ use gpui::{
     FontWeight, Hsla, InteractiveElement, ParentElement, PathBuilder, Pixels, Point, Render, ScrollWheelEvent,
     SharedString, Styled, Subscription, Task, WeakEntity, Window, actions, anchored, deferred, point, px,
 };
-use jiff::Timestamp;
-use locale_format::time::{TimestampDisplayFormat, format_timestamp_local_tz};
+use locale_format::time::{TimestampDisplayFormat, format_zoned_datetime};
 use project::{
     Project,
     git_store::{CommitDataState, GitStoreEvent, Repository, RepositoryEvent},
@@ -690,17 +689,15 @@ impl GitGraph {
                 });
 
                 let short_sha = commit.data.sha.display_short();
-                let mut formatted_time = String::new();
+                let mut formatted_datetime = String::new();
                 let subject;
                 let author_name;
 
                 if let CommitDataState::Loaded(data) = data {
                     subject = data.subject.clone();
                     author_name = data.author_name.clone();
-                    formatted_time = format_timestamp_local_tz(
-                        Timestamp::from_second(data.commit_timestamp).unwrap_or_default(),
-                        TimestampDisplayFormat::FullMedium,
-                    );
+                    formatted_datetime =
+                        format_zoned_datetime(data.committed_at.clone(), TimestampDisplayFormat::FullMedium);
                 } else {
                     subject = "Loading...".into();
                     author_name = "".into();
@@ -737,7 +734,7 @@ impl GitGraph {
                                 .child(Label::new(subject).color(text_color).truncate().single_line()),
                         )
                         .into_any_element(),
-                    Label::new(formatted_time)
+                    Label::new(formatted_datetime)
                         .color(text_color)
                         .single_line()
                         .into_any_element(),
@@ -836,28 +833,20 @@ impl GitGraph {
             .copied()
             .unwrap_or_else(|| accent_colors.0.first().copied().unwrap_or_default());
 
-        let (author_name, author_email, commit_timestamp, subject) = match &data {
+        let (author_name, author_email, committed_at, subject) = match &data {
             CommitDataState::Loaded(data) => (
                 data.author_name.clone(),
                 Some(data.author_email.clone()),
-                Some(data.commit_timestamp),
+                Some(data.committed_at.clone()),
                 data.subject.clone(),
             ),
 
             CommitDataState::Loading => ("Loading...".into(), None, None, "Loading...".into()),
         };
 
-        let date_string = {
-            match commit_timestamp.map(Timestamp::from_second) {
-                Some(Ok(commit_timestamp)) => {
-                    format_timestamp_local_tz(commit_timestamp, TimestampDisplayFormat::DateMedium)
-                }
-
-                Some(Err(_)) => "Invalid".to_owned(),
-
-                None => String::default(),
-            }
-        };
+        let formatted_datetime = committed_at
+            .map(|committed_at| format_zoned_datetime(committed_at, TimestampDisplayFormat::DateMedium))
+            .unwrap_or_default();
 
         let remote = repository.update(cx, |repo, cx| self.get_remote(repo, window, cx));
 
@@ -884,7 +873,11 @@ impl GitGraph {
                                 v_flex()
                                     .gap_0p5()
                                     .child(Label::new(author_name.clone()).weight(FontWeight::SEMIBOLD))
-                                    .child(Label::new(date_string).color(Color::Muted).size(LabelSize::Small)),
+                                    .child(
+                                        Label::new(formatted_datetime)
+                                            .color(Color::Muted)
+                                            .size(LabelSize::Small),
+                                    ),
                             )
                             .child(
                                 IconButton::new("close-detail", IconName::Close)

@@ -1,7 +1,9 @@
+use crate::messages::{
+    buffer::{Range, VectorClockEntry},
+    worktree::ProjectPath,
+};
+use jiff::ZonedDateTime;
 use serde::{Deserialize, Serialize};
-
-use crate::messages::buffer::{Range, VectorClockEntry};
-use crate::messages::worktree::ProjectPath;
 
 #[derive(Default, Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct GitBranchesResponse {
@@ -290,9 +292,9 @@ pub struct GitShow {
 pub struct GitCommitDetails {
     pub sha: String,
     pub message: String,
-    pub commit_timestamp: i64,
     pub author_email: String,
     pub author_name: String,
+    pub committed_at: ZonedDateTime,
     pub refs: Vec<String>,
 }
 
@@ -374,7 +376,7 @@ pub struct FileHistoryEntry {
     pub sha: String,
     pub subject: String,
     pub message: String,
-    pub commit_timestamp: i64,
+    pub committed_at: ZonedDateTime,
     pub author_name: String,
     pub author_email: String,
     pub refs: Vec<String>,

@@ -2172,7 +2172,7 @@ impl GitStore {
         Ok(proto::GitCommitDetails {
             sha: commit.sha.into(),
             message: commit.message.into(),
-            commit_timestamp: commit.commit_timestamp,
+            committed_at: commit.committed_at.clone(),
             author_email: commit.author_email.into(),
             author_name: commit.author_name.into(),
             refs: commit.refs,
@@ -2231,7 +2231,7 @@ impl GitStore {
                     sha: entry.sha.to_string(),
                     subject: entry.subject.to_string(),
                     message: entry.message.to_string(),
-                    commit_timestamp: entry.commit_timestamp,
+                    committed_at: entry.committed_at,
                     author_name: entry.author_name.to_string(),
                     author_email: entry.author_email.to_string(),
                     refs: entry.refs,
@@ -2270,7 +2270,7 @@ impl GitStore {
                     sha: entry.sha.to_string(),
                     subject: entry.subject.to_string(),
                     message: entry.message.to_string(),
-                    commit_timestamp: entry.commit_timestamp,
+                    committed_at: entry.committed_at.clone(),
                     author_name: entry.author_name.to_string(),
                     author_email: entry.author_email.to_string(),
                     refs: entry.refs,
@@ -3855,7 +3855,7 @@ impl Repository {
                     Ok(CommitDetails {
                         sha: resp.sha.into(),
                         message: resp.message.into(),
-                        commit_timestamp: resp.commit_timestamp,
+                        committed_at: resp.committed_at,
                         author_email: resp.author_email.into(),
                         author_name: resp.author_name.into(),
                         refs: resp.refs,
@@ -3934,7 +3934,7 @@ impl Repository {
                                 sha: entry.sha.into(),
                                 subject: entry.subject.into(),
                                 message: entry.message.into(),
-                                commit_timestamp: entry.commit_timestamp,
+                                committed_at: entry.committed_at,
                                 author_name: entry.author_name.into(),
                                 author_email: entry.author_email.into(),
                                 refs: entry.refs,
@@ -5939,7 +5939,7 @@ fn commit_details_to_proto(commit: &CommitDetails) -> proto::GitCommitDetails {
     proto::GitCommitDetails {
         sha: commit.sha.to_string(),
         message: commit.message.to_string(),
-        commit_timestamp: commit.commit_timestamp,
+        committed_at: commit.committed_at.clone(),
         author_email: commit.author_email.to_string(),
         author_name: commit.author_name.to_string(),
         refs: commit.refs.clone(),
@@ -5950,7 +5950,7 @@ fn proto_to_commit_details(proto: &proto::GitCommitDetails) -> CommitDetails {
     CommitDetails {
         sha: proto.sha.clone().into(),
         message: proto.message.clone().into(),
-        commit_timestamp: proto.commit_timestamp,
+        committed_at: proto.committed_at.clone(),
         author_email: proto.author_email.clone().into(),
         author_name: proto.author_name.clone().into(),
         refs: Vec::new(), // TODO

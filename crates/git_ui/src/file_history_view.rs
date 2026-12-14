@@ -1,25 +1,25 @@
+use crate::commit_view::CommitView;
 use anyhow::Result;
 use git::repository::{CommitHistory, CommitHistoryEntry, RepoPath};
 use gpui::{
     AnyElement, AnyEntity, App, Context, Entity, EventEmitter, FocusHandle, Focusable, IntoElement, Render,
     ScrollStrategy, Task, UniformListScrollHandle, WeakEntity, Window, actions, uniform_list,
 };
+use locale_format::time::{TimestampDisplayFormat, format_zoned_datetime};
 use project::{
     Project, ProjectPath,
     git_store::{GitStore, GitStoreEvent, Repository, RepositoryEvent},
 };
-use std::any::{Any, TypeId};
-use std::sync::Arc;
-
-use time::OffsetDateTime;
+use std::{
+    any::{Any, TypeId},
+    sync::Arc,
+};
 use ui::{AvatarStyle, Chip, ListItem, Tooltip, WithScrollbar, prelude::*, render_avatar};
 use util::ResultExt;
 use workspace::{
     Item, Workspace,
     item::{ItemEvent, SaveOptions},
 };
-
-use crate::commit_view::CommitView;
 
 actions!(git, [ShowHistory]);
 
@@ -336,14 +336,7 @@ impl FileHistoryView {
             entry.sha.to_string()
         };
 
-        let commit_time =
-            OffsetDateTime::from_unix_timestamp(entry.commit_timestamp).unwrap_or(OffsetDateTime::UNIX_EPOCH);
-        let timestamp = time_format::format_localized_timestamp(
-            commit_time,
-            OffsetDateTime::now_utc(),
-            time::UtcOffset::current_local_offset().unwrap_or(time::UtcOffset::UTC),
-            time_format::TimestampFormat::Absolute,
-        );
+        let datetime_formatted = format_zoned_datetime(entry.committed_at.clone(), TimestampDisplayFormat::FullMedium);
 
         let avatar_style = AvatarStyle::new(&entry.author_email);
 
@@ -411,9 +404,11 @@ impl FileHistoryView {
                             })),
                     )
                     .child(
-                        h_flex()
-                            .text_right()
-                            .child(Label::new(timestamp).size(LabelSize::Small).color(Color::Muted)),
+                        h_flex().text_right().child(
+                            Label::new(datetime_formatted)
+                                .size(LabelSize::Small)
+                                .color(Color::Muted),
+                        ),
                     ),
             )
             .on_click(cx.listener(move |this, _, window, cx| {

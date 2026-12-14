@@ -157,7 +157,7 @@ impl BlameEntry {
             })
     }
 
-    pub fn comitted_at(&self) -> Option<ZonedDateTime> {
+    pub fn committed_at(&self) -> Option<ZonedDateTime> {
         self.committer_time
             .zip(self.committer_tz.as_deref())
             .map(|(committed_timestamp, committed_tz_offset)| {

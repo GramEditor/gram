@@ -1,29 +1,24 @@
+use crate::{branch_picker, git_panel::show_error_toast};
 use anyhow::Context as _;
+use collections::HashSet;
 use editor::Editor;
 use fuzzy::StringMatchCandidate;
-
-use collections::HashSet;
 use git::repository::Branch;
-use gpui::http_client::Url;
 use gpui::{
     Action, App, Context, DismissEvent, Entity, EventEmitter, FocusHandle, Focusable, Global, InteractiveElement,
     IntoElement, Modifiers, ModifiersChangedEvent, ParentElement, Render, SharedString, Styled, Subscription, Task,
-    WeakEntity, Window, actions, rems,
+    WeakEntity, Window, actions, http_client::Url, rems,
 };
+use locale_format::time::{TimestampDisplayFormat, format_zoned_datetime};
 use picker::{Picker, PickerDelegate, PickerEditorPosition};
-use project::git_store::Repository;
-use project::project_settings::ProjectSettings;
+use project::{git_store::Repository, project_settings::ProjectSettings};
 use settings::Settings;
 use std::sync::Arc;
-use time::OffsetDateTime;
 use ui::{
     Divider, HighlightedLabel, Indicator, KeyBinding, ListHeader, ListItem, ListItemSpacing, Tooltip, prelude::*,
 };
 use util::ResultExt;
-use workspace::notifications::DetachAndPromptErr;
-use workspace::{ModalView, Workspace};
-
-use crate::{branch_picker, git_panel::show_error_toast};
+use workspace::{ModalView, Workspace, notifications::DetachAndPromptErr};
 
 actions!(
     branch_picker,
@@ -183,7 +178,7 @@ impl BranchList {
                             branch
                                 .most_recent_commit
                                 .as_ref()
-                                .map(|commit| 0 - commit.commit_timestamp),
+                                .map(|commit| 0 - commit.committed_at.timestamp().as_second()),
                         )
                     });
 
@@ -865,17 +860,11 @@ impl PickerDelegate for BranchListDelegate {
             .and_then(|branch| {
                 branch.most_recent_commit.as_ref().map(|commit| {
                     let subject = commit.subject.clone();
-                    let commit_time = OffsetDateTime::from_unix_timestamp(commit.commit_timestamp)
-                        .unwrap_or_else(|_| OffsetDateTime::now_utc());
-                    let local_offset = time::UtcOffset::current_local_offset().unwrap_or(time::UtcOffset::UTC);
-                    let formatted_time = time_format::format_localized_timestamp(
-                        commit_time,
-                        OffsetDateTime::now_utc(),
-                        local_offset,
-                        time_format::TimestampFormat::Relative,
-                    );
+                    let formatted_datetime =
+                        format_zoned_datetime(commit.committed_at.clone(), TimestampDisplayFormat::FullShort);
+
                     let author = commit.author_name.clone();
-                    (Some(formatted_time), Some(author), Some(subject))
+                    (Some(formatted_datetime), Some(author), Some(subject))
                 })
             })
             .unwrap_or((None, None, None));
@@ -1210,6 +1199,7 @@ mod tests {
     use super::*;
     use git::repository::{CommitSummary, Remote};
     use gpui::{AppContext, TestAppContext, VisualTestContext};
+    use jiff::{Timestamp, tz::TimeZone};
     use project::{FakeFs, Project};
     use rand::{RngExt as _, rngs::StdRng};
     use serde_json::json;
@@ -1236,7 +1226,9 @@ mod tests {
             upstream: None,
             most_recent_commit: timestamp.map(|ts| CommitSummary {
                 sha: "abc123".into(),
-                commit_timestamp: ts,
+                committed_at: Timestamp::from_second(ts)
+                    .unwrap_or_default()
+                    .to_zoned_datetime(TimeZone::UTC),
                 author_name: "Test Author".into(),
                 subject: "Test commit".into(),
                 has_parent: true,

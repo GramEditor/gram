@@ -1,10 +1,9 @@
+use crate::{GLOBAL_LOCALE_FALLBACK, GLOBAL_LOCALE_OVERRIDE, GLOBAL_LOCALE_UNKNOWN};
 use icu_datetime::{DateTimeFormatter, options::TimePrecision};
 use icu_locale::Locale;
 use jiff::ZonedDateTime;
 use jiff_icu::ConvertFrom;
 use std::sync::LazyLock;
-
-use crate::{GLOBAL_LOCALE_FALLBACK, GLOBAL_LOCALE_OVERRIDE, GLOBAL_LOCALE_UNKNOWN};
 
 static TIME_LOCALE: LazyLock<Locale> = LazyLock::new(|| {
     GLOBAL_LOCALE_OVERRIDE

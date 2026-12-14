@@ -7458,6 +7458,7 @@ name = "proto"
 version = "3.7.0"
 dependencies = [
  "anyhow",
+ "jiff",
  "serde",
 ]
 

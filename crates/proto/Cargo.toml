@@ -13,6 +13,7 @@ path = "src/proto.rs"
 
 [dependencies]
 anyhow.workspace = true
+jiff.workspace = true
 serde.workspace = true
 
 [features]

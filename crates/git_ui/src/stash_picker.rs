@@ -1,23 +1,18 @@
+use crate::{commit_view::CommitView, stash_picker};
 use fuzzy::StringMatchCandidate;
-
 use git::stash::StashEntry;
 use gpui::{
     Action, AnyElement, App, Context, DismissEvent, Entity, EventEmitter, FocusHandle, Focusable, InteractiveElement,
     IntoElement, Modifiers, ModifiersChangedEvent, ParentElement, Render, SharedString, Styled, Subscription, Task,
     WeakEntity, Window, actions, rems,
 };
+use jiff::{Timestamp, tz::TimeZone};
 use picker::{Picker, PickerDelegate};
 use project::git_store::{Repository, RepositoryEvent};
 use std::sync::Arc;
-use time::{OffsetDateTime, UtcOffset};
-use time_format;
 use ui::{HighlightedLabel, KeyBinding, ListItem, ListItemSpacing, Tooltip, prelude::*};
 use util::ResultExt;
-use workspace::notifications::DetachAndPromptErr;
-use workspace::{ModalView, Workspace};
-
-use crate::commit_view::CommitView;
-use crate::stash_picker;
+use workspace::{ModalView, Workspace, notifications::DetachAndPromptErr};
 
 actions!(
     stash_picker,
@@ -198,7 +193,7 @@ impl Render for StashList {
 struct StashEntryMatch {
     entry: StashEntry,
     positions: Vec<usize>,
-    formatted_timestamp: String,
+    serialized_datetime: String,
 }
 
 pub struct StashListDelegate {
@@ -210,7 +205,7 @@ pub struct StashListDelegate {
     last_query: String,
     modifiers: Modifiers,
     focus_handle: FocusHandle,
-    timezone: UtcOffset,
+    timezone: TimeZone,
 }
 
 impl StashListDelegate {
@@ -220,8 +215,6 @@ impl StashListDelegate {
         _window: &mut Window,
         cx: &mut Context<StashList>,
     ) -> Self {
-        let timezone = UtcOffset::current_local_offset().unwrap_or(UtcOffset::UTC);
-
         Self {
             matches: vec![],
             repo,
@@ -231,22 +224,12 @@ impl StashListDelegate {
             last_query: Default::default(),
             modifiers: Default::default(),
             focus_handle: cx.focus_handle(),
-            timezone,
+            timezone: TimeZone::system(),
         }
     }
 
     fn format_message(ix: usize, message: &String) -> String {
         format!("#{}: {}", ix, message)
-    }
-
-    fn format_timestamp(timestamp: i64, timezone: UtcOffset) -> String {
-        let timestamp = OffsetDateTime::from_unix_timestamp(timestamp).unwrap_or(OffsetDateTime::now_utc());
-        time_format::format_localized_timestamp(
-            timestamp,
-            OffsetDateTime::now_utc(),
-            timezone,
-            time_format::TimestampFormat::EnhancedAbsolute,
-        )
     }
 
     fn drop_stash_at(&self, ix: usize, window: &mut Window, cx: &mut Context<Picker<Self>>) {
@@ -340,19 +323,21 @@ impl PickerDelegate for StashListDelegate {
             return Task::ready(());
         };
 
-        let timezone = self.timezone;
+        let timezone = self.timezone.clone();
 
         cx.spawn_in(window, async move |picker, cx| {
             let matches: Vec<StashEntryMatch> = if query.is_empty() {
                 all_stash_entries
                     .into_iter()
                     .map(|entry| {
-                        let formatted_timestamp = Self::format_timestamp(entry.timestamp, timezone);
+                        let stash_entry_datetime = Timestamp::from_second(entry.timestamp)
+                            .unwrap_or_default()
+                            .to_zoned_datetime(timezone.clone());
 
                         StashEntryMatch {
                             entry,
                             positions: Vec::new(),
-                            formatted_timestamp,
+                            serialized_datetime: stash_entry_datetime.to_string(),
                         }
                     })
                     .collect()
@@ -377,12 +362,14 @@ impl PickerDelegate for StashListDelegate {
                 .into_iter()
                 .map(|candidate| {
                     let entry = all_stash_entries[candidate.candidate_id].clone();
-                    let formatted_timestamp = Self::format_timestamp(entry.timestamp, timezone);
+                    let stash_entry_datetime = Timestamp::from_second(entry.timestamp)
+                        .unwrap_or_default()
+                        .to_zoned_datetime(timezone.clone());
 
                     StashEntryMatch {
                         entry,
                         positions: candidate.positions,
-                        formatted_timestamp,
+                        serialized_datetime: stash_entry_datetime.to_string(),
                     }
                 })
                 .collect()
@@ -446,7 +433,7 @@ impl PickerDelegate for StashListDelegate {
             )
             .child(Label::new("•").alpha(0.5).color(Color::Muted).size(LabelSize::Small))
             .child(
-                Label::new(entry_match.formatted_timestamp.clone())
+                Label::new(entry_match.serialized_datetime.clone())
                     .color(Color::Muted)
                     .size(LabelSize::Small),
             );

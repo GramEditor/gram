@@ -1,14 +1,10 @@
-use crate::{
-    commit_tooltip::{CommitAvatar, CommitTooltip},
-    commit_view::CommitView,
-};
+use crate::{commit_tooltip::CommitTooltip, commit_view::CommitView};
 use editor::{BlameRenderer, Editor};
-use git::{blame::BlameEntry, commit::ParsedCommitMessage, repository::CommitSummary};
+use git::{blame::BlameEntry, commit::ParsedCommitMessage};
 use gpui::{
     ClipboardItem, Entity, Hsla, MouseButton, ScrollHandle, Subscription, TextStyle, TextStyleRefinement,
     UnderlineStyle, WeakEntity, prelude::*,
 };
-use jiff::Timestamp;
 use locale_format::time::{TimestampDisplayFormat, format_zoned_datetime};
 use markdown::{Markdown, MarkdownElement, style::MarkdownStyle};
 use project::{git_store::Repository, project_settings::ProjectSettings};
@@ -39,10 +35,13 @@ impl BlameRenderer for GitBlameRenderer {
         _window: &mut Window,
         cx: &mut App,
     ) -> Option<AnyElement> {
-        let relative_timestamp = blame_entry_to_timestamp(&blame_entry);
-        let commit_id_short = blame_entry.id().display_short();
-        let author_name = blame_entry.author_name().unwrap_or("<no name>");
+        let commit_id_short = blame_entry.sha.display_short();
+        let author_name = blame_entry.author.as_deref().unwrap_or("<no name>");
         let name = util::truncate_and_trailoff(author_name, GIT_BLAME_MAX_AUTHOR_CHARS_DISPLAYED);
+        let committed_at = format_zoned_datetime(
+            blame_entry.committed_at().unwrap_or_default(),
+            TimestampDisplayFormat::FullMedium,
+        );
 
         Some(
             div()
@@ -62,7 +61,7 @@ impl BlameRenderer for GitBlameRenderer {
                                 .child(div().text_color(sha_color).child(commit_id_short))
                                 .child(name),
                         )
-                        .child(relative_timestamp)
+                        .child(committed_at)
                         .hover(|style| style.bg(cx.theme().colors().element_hover))
                         .on_mouse_down(MouseButton::Right, {
                             let blame_entry = blame_entry.clone();
@@ -123,15 +122,18 @@ impl BlameRenderer for GitBlameRenderer {
         blame_entry: BlameEntry,
         cx: &mut App,
     ) -> Option<AnyElement> {
-        let relative_timestamp = blame_entry_to_timestamp(&blame_entry);
-        let author_name = blame_entry.author_name().unwrap_or_default();
+        let author_name = blame_entry.author.as_deref().unwrap_or_default();
         let summary_enabled = ProjectSettings::get_global(cx).git.inline_blame.show_commit_summary;
+        let committed_at = format_zoned_datetime(
+            blame_entry.committed_at().unwrap_or_default(),
+            TimestampDisplayFormat::FullShort,
+        );
 
-        let text = match blame_entry.message() {
+        let text = match blame_entry.summary {
             Some(summary) if summary_enabled => {
-                format!("{}, {} - {}", author_name, relative_timestamp, summary)
+                format!("{}, {} - {}", author_name, committed_at, summary)
             }
-            _ => format!("{}, {}", author_name, relative_timestamp),
+            _ => format!("{}, {}", author_name, committed_at),
         };
 
         Some(
@@ -159,19 +161,20 @@ impl BlameRenderer for GitBlameRenderer {
         window: &mut Window,
         cx: &mut App,
     ) -> Option<AnyElement> {
-        let commit_id = blame_entry.id().to_string();
+        let commit_id_1 = blame_entry.sha.to_string();
+        let commit_id_2 = commit_id_1.clone();
         // IDEA: It's possible to use a stack-allocated string here to save on allocations.
-        let commit_id_short = blame_entry.id().display_short();
+        let commit_id_short = blame_entry.sha.display_short();
 
-        let commit_author_name = blame_entry.author_name().unwrap_or("<no name>");
-        let commit_author_email = blame_entry.author_email().unwrap_or_default();
+        let commit_author_name = blame_entry.author.as_deref().unwrap_or("<no name>").to_string();
+        let commit_author_email = blame_entry.author_mail.as_deref().unwrap_or_default().to_string();
 
         // TODO: Figure out what this actually does?
         // let avatar = CommitAvatar::new().render();
 
         let formatted_datetime = blame_entry
-            .authored_at()
-            .map(|commit_datetime| format_zoned_datetime(commit_datetime, TimestampDisplayFormat::DateMedium));
+            .committed_at()
+            .map(|commit_datetime| format_zoned_datetime(commit_datetime, TimestampDisplayFormat::FullMedium));
 
         let link_color = cx.theme().colors().text_accent;
         let markdown_style = {
@@ -270,7 +273,7 @@ impl BlameRenderer for GitBlameRenderer {
                                                     .icon_size(IconSize::Small)
                                                     .on_click(move |_, window, cx| {
                                                         CommitView::open(
-                                                            commit_id.to_string(),
+                                                            commit_id_1.clone(),
                                                             repository.downgrade(),
                                                             workspace.clone(),
                                                             None,
@@ -284,7 +287,8 @@ impl BlameRenderer for GitBlameRenderer {
                                             )
                                             .child(Divider::vertical())
                                             .child(
-                                                CopyButton::new("copy-blame-sha", commit_id).tooltip_label("Copy SHA"),
+                                                CopyButton::new("copy-blame-sha", commit_id_2)
+                                                    .tooltip_label("Copy SHA"),
                                             ),
                                     ),
                             ),

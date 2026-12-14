@@ -224,6 +224,11 @@ inventory = "0.3.25"
 ipc-channel = "0.19.0"
 is_executable = "1.0.6"
 itertools = "0.14.0"  # TODO: 0.15.0 require changes.
+itertools = "0.14.0"
+# If performance of datetime or timezone operations becomes problematic, we can enable
+# the `perf-inline` feature at the cost increased compile times.
+jiff = { version = "1.0.2", default-features = false, features = ["std", "tz-fat", "tz-system", "tzdb-bundle-platform", "tzdb-zoneinfo", "serde"] }
+jiff-icu = "1.0.0"
 jupyter-protocol = "2.0.4"
 jupyter-websocket-client = "2.0.0"
 jupyter-zmq-client = { version = "1.0.1", features = ["ring", "tokio-runtime"] }
@@ -493,27 +498,17 @@ derive_refineable = { opt-level = 3 }
 gpui_macros = { opt-level = 3 }
 proc-macro2 = { opt-level = 3 }
 quote = { opt-level = 3 }
-serde_derive = { opt-level = 3 }
 settings_macros = { opt-level = 3 }
 sqlez_macros = { opt-level = 3, codegen-units = 1 }
 syn = { opt-level = 3 }
 ui_macros = { opt-level = 3 }
 util_macros = { opt-level = 3 }
-# proc-macros end
-
-cranelift-codegen = { opt-level = 3 }
-cranelift-codegen-meta = { opt-level = 3 }
-cranelift-codegen-shared = { opt-level = 3 }
-harfrust = { opt-level = 3 }
 minidumper = { opt-level = 3 }
 resvg = { opt-level = 3 }
 serde_json = { opt-level = 3 }
-skrifa = { opt-level = 3 }
 taffy = { opt-level = 3 }
 tree-sitter = { opt-level = 3 }
 wasmtime = { opt-level = 3 }
-wasmtime-environ = { opt-level = 3 }
-wasmtime-internal-cranelift = { opt-level = 3 }
 wgpu = { opt-level = 3 }
 
 # Build single-source-file crates with cg=1 as it helps make `cargo build` of a whole workspace a bit faster
@@ -524,7 +519,6 @@ breadcrumbs = { codegen-units = 1 }
 collections = { codegen-units = 1 }
 command_palette = { codegen-units = 1 }
 command_palette_hooks = { codegen-units = 1 }
-extension_cli = { codegen-units = 1 }
 file_icons = { codegen-units = 1 }
 image_viewer = { codegen-units = 1 }
 install_cli = { codegen-units = 1 }

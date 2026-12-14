@@ -12,8 +12,9 @@ use command::new_async_command;
 use futures::{AsyncWriteExt, FutureExt as _, channel::oneshot, future::BoxFuture, io::BufWriter, select_biased};
 use futures_lite::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
 use gpui::{AppContext as _, AsyncApp, BackgroundExecutor, SharedString, Task};
-use jiff::{Timestamp, ZonedDateTime, tz::TimeZone};
+use jiff::{Timestamp, ZonedDateTime, fmt::strtime::BrokenDownTime, tz::TimeZone};
 use paths::{PathStyle, rel_path::RelPath};
+use regex::Regex;
 use rope::Rope;
 use schemars::JsonSchema;
 use serde::Deserialize;
@@ -25,7 +26,7 @@ use std::{
     path::{Path, PathBuf},
     process::{ExitStatus, Stdio},
     str::FromStr,
-    sync::Arc,
+    sync::{Arc, LazyLock},
 };
 use sum_tree::MapSeekTarget;
 use thiserror::Error;
@@ -131,7 +132,7 @@ pub struct GraphCommitData {
     pub parents: SmallVec<[Oid; 1]>,
     pub author_name: SharedString,
     pub author_email: SharedString,
-    pub commit_timestamp: i64,
+    pub committed_at: ZonedDateTime,
     pub subject: SharedString,
 }
 
@@ -166,48 +167,82 @@ impl CommitDataReader {
 }
 
 fn parse_cat_file_commit(sha: Oid, content: &str) -> GraphCommitData {
-    let mut parents = SmallVec::new();
-    let mut author_name = SharedString::default();
-    let mut author_email = SharedString::default();
-    let mut commit_timestamp = 0i64;
-    let mut in_headers = true;
-    let mut subject = None;
+    // TODO: Allow returning an error type in this function.
 
-    for line in content.lines() {
-        if in_headers {
-            if line.is_empty() {
-                in_headers = false;
-                continue;
-            }
+    static PARENTS_REGEX: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"(?mu)^parent ([\w\d]+)$"#).unwrap());
+    static DETAILS_REGEX: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(
+        r#"(?mu)^author (?<author_name>.+) <(?<author_email>.+)> (?<author_timestamp>\d+) (?<author_tz_offset>[+-]\d{4})$
+^committer (?<committer_name>.+) <(?<committer_email>.+)> (?<committer_timestamp>\d+) (?<committer_tz_offset>[+-]\d{4})$
+(?:(?:^.+$)\n?)*
+(?:^(?<subject>.+)$)?"#,
+    ).unwrap()
+    });
 
-            if let Some(parent_sha) = line.strip_prefix("parent ") {
-                if let Ok(oid) = Oid::from_str(parent_sha.trim()) {
-                    parents.push(oid);
-                }
-            } else if let Some(author_line) = line.strip_prefix("author ")
-                && let Some((name_email, _timestamp_tz)) = author_line.rsplit_once(' ')
-                && let Some((name_email, timestamp_str)) = name_email.rsplit_once(' ')
-            {
-                if let Ok(ts) = timestamp_str.parse::<i64>() {
-                    commit_timestamp = ts;
-                }
-                if let Some((name, email)) = name_email.rsplit_once(" <") {
-                    author_name = SharedString::from(name.to_string());
-                    author_email = SharedString::from(email.trim_end_matches('>').to_string());
-                }
-            }
-        } else if subject.is_none() {
-            subject = Some(SharedString::from(line.to_string()));
-        }
+    let parents = PARENTS_REGEX
+        .captures_iter(content)
+        .filter_map(|commit_parent_capture| {
+            let (_, [commit_parent_id]) = commit_parent_capture.extract();
+            let commit_parent_id = Oid::from_str(commit_parent_id).ok()?;
+
+            Some(commit_parent_id)
+        })
+        .collect::<SmallVec<[Oid; 1]>>();
+
+    let commit_details_capture = DETAILS_REGEX.captures(content);
+    if commit_details_capture.is_none() {
+        println!("{content:?}");
     }
+    let commit_details_capture = commit_details_capture.unwrap();
+
+    // TODO: These `.unwrap()`s should be error instead.
+    let author_name = commit_details_capture.name("author_name").map(|m| m.as_str()).unwrap();
+    let author_email = commit_details_capture.name("author_email").map(|m| m.as_str()).unwrap();
+    let _author_timestamp = commit_details_capture
+        .name("author_timestamp")
+        .map(|m| m.as_str())
+        .unwrap();
+    let _author_tz_offset = commit_details_capture
+        .name("author_tz_offset")
+        .map(|m| m.as_str())
+        .unwrap();
+    let _committer_name = commit_details_capture
+        .name("committer_name")
+        .map(|m| m.as_str())
+        .unwrap();
+    let _committer_email = commit_details_capture
+        .name("committer_email")
+        .map(|m| m.as_str())
+        .unwrap();
+    let committer_timestamp = commit_details_capture
+        .name("committer_timestamp")
+        .map(|m| m.as_str())
+        .unwrap();
+    let committer_tz_offset = commit_details_capture
+        .name("committer_tz_offset")
+        .map(|m| m.as_str())
+        .unwrap();
+    let subject = commit_details_capture.name("subject").map(|m| m.as_str());
+
+    let committer_tz = BrokenDownTime::parse("%z", committer_tz_offset)
+        .ok()
+        .and_then(|t| t.offset())
+        .map(TimeZone::fixed)
+        .unwrap_or(TimeZone::UTC);
+    let committed_at = committer_timestamp
+        .parse::<i64>()
+        .ok()
+        .and_then(|committer_timestamp| Timestamp::from_second(committer_timestamp).ok())
+        .unwrap_or_default()
+        .to_zoned_datetime(committer_tz);
 
     GraphCommitData {
         sha,
         parents,
-        author_name,
-        author_email,
-        commit_timestamp,
-        subject: subject.unwrap_or_default(),
+        author_name: author_name.to_owned().into(),
+        author_email: author_email.to_owned().into(),
+        committed_at,
+        subject: subject.unwrap_or_default().to_owned().into(),
     }
 }
 
@@ -390,9 +425,9 @@ pub struct CommitSummary {
 pub struct CommitDetails {
     pub sha: SharedString,
     pub message: SharedString,
-    pub commit_timestamp: i64,
     pub author_email: SharedString,
     pub author_name: SharedString,
+    pub committed_at: ZonedDateTime,
     pub refs: Vec<String>,
 }
 
@@ -401,7 +436,7 @@ pub struct CommitHistoryEntry {
     pub sha: SharedString,
     pub subject: SharedString,
     pub message: SharedString,
-    pub commit_timestamp: i64,
+    pub committed_at: ZonedDateTime,
     pub author_name: SharedString,
     pub author_email: SharedString,
     pub refs: Vec<String>,
@@ -1066,7 +1101,11 @@ impl GitRepository for RealGitRepository {
                 }
                 let sha = fields[0].to_string().into();
                 let message = fields[1].to_string().into();
-                let commit_timestamp = fields[2].parse()?;
+                let committed_at = fields[2].parse::<i64>().map(|timestamp| {
+                    Timestamp::from_second(timestamp)
+                        .unwrap_or_default()
+                        .to_zoned_datetime(TimeZone::UTC)
+                })?;
                 let author_email = fields[3].to_string().into();
                 let author_name = fields[4].to_string().into();
                 let refs: Vec<String> = fields[5]
@@ -1078,7 +1117,7 @@ impl GitRepository for RealGitRepository {
                 Ok(CommitDetails {
                     sha,
                     message,
-                    commit_timestamp,
+                    committed_at,
                     author_email,
                     author_name,
                     refs,
@@ -1803,7 +1842,7 @@ impl GitRepository for RealGitRepository {
                         let sha = fields[0].trim().to_string().into();
                         let subject = fields[1].trim().to_string().into();
                         let message = fields[2].trim().to_string().into();
-                        let commit_timestamp = fields[3].trim().parse().unwrap_or(0);
+                        let committed_at = fields[3].trim().parse::<i64>().ok().and_then(|committed_at| Timestamp::from_second(committed_at).ok()).unwrap_or_default().to_zoned_datetime(TimeZone::UTC);
                         let author_name = fields[4].trim().to_string().into();
                         let author_email = fields[5].trim().to_string().into();
                         let refs: Vec<String> = fields[6].trim().split(',').filter(|s| !s.is_empty()).map(|s| s.to_string()).collect();
@@ -1812,7 +1851,7 @@ impl GitRepository for RealGitRepository {
                             sha,
                             subject,
                             message,
-                            commit_timestamp,
+                            committed_at,
                             author_name,
                             author_email,
                             refs,

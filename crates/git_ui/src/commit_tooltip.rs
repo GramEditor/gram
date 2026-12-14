@@ -4,12 +4,11 @@ use gpui::{
     Element, Entity, MouseButton, ParentElement, Render, ScrollHandle, StatefulInteractiveElement, WeakEntity,
     prelude::*,
 };
-use jiff::{Timestamp, ZonedDateTime, tz::Offset};
-use locale_format::time::{TimestampDisplayFormat, format_timestamp_with_offset};
+use jiff::ZonedDateTime;
+use locale_format::time::{TimestampDisplayFormat, format_zoned_datetime};
 use markdown::{Markdown, MarkdownElement, style::MarkdownStyle};
 use project::git_store::Repository;
 use settings::Settings;
-use std::borrow::Cow;
 use theme::ThemeSettings;
 use ui::{CopyButton, Divider, prelude::*, tooltip_container};
 use workspace::Workspace;
@@ -19,14 +18,8 @@ pub struct CommitDetails {
     pub sha: SharedString,
     pub author_name: SharedString,
     pub author_email: SharedString,
-    committed_at: Option<ZonedDateTime>,
+    pub committed_at: Option<ZonedDateTime>,
     pub message: Option<ParsedCommitMessage>,
-}
-
-impl CommitDetails {
-    pub fn committed_at(&self) -> Option<ZonedDateTime> {
-        self.cmomitted_at
-    }
 }
 
 pub struct CommitAvatar {
@@ -135,12 +128,9 @@ impl Render for CommitTooltip {
             .unwrap_or_else(|| self.commit.sha.clone());
         let full_sha = self.commit.sha.to_string();
 
-        let local_offset = UtcOffset::current_local_offset().unwrap_or(UtcOffset::UTC);
-        let absolute_timestamp = time_format::format_localized_timestamp(
-            self.commit.cmomitted_at,
-            OffsetDateTime::now_utc(),
-            local_offset,
-            time_format::TimestampFormat::MediumAbsolute,
+        let formatted_datetime = format_zoned_datetime(
+            self.commit.committed_at.clone().unwrap_or_default(),
+            TimestampDisplayFormat::FullMedium,
         );
         let markdown_style = MarkdownStyle::hover(window, cx);
 
@@ -173,7 +163,7 @@ impl Render for CommitTooltip {
                     .to_string()
                     .into()
             }),
-            committed_at: self.commit.committed_at().unwrap_or_default(),
+            committed_at: self.commit.committed_at.clone().unwrap_or_default(),
             author_name: self.commit.author_name.clone(),
             has_parent: false,
         };
@@ -216,7 +206,7 @@ impl Render for CommitTooltip {
                                 .pt_1p5()
                                 .border_t_1()
                                 .border_color(cx.theme().colors().border_variant)
-                                .child(absolute_timestamp)
+                                .child(formatted_datetime)
                                 .child(
                                     h_flex()
                                         .gap_1p5()
@@ -263,11 +253,4 @@ impl Render for CommitTooltip {
                 )
         })
     }
-}
-
-fn format_blame_entry_author_datetime(blame_entry: &BlameEntry, display_format: TimestampDisplayFormat) -> Cow<str> {
-    blame_entry.authored_datetime().map_or_else(
-        || "Error parsing date".into(),
-        |(timestamp, offset)| format_timestamp_with_offset(timestamp, offset, display_format).into(),
-    )
 }
