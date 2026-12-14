@@ -87,3 +87,262 @@ fn format_zoned_datetime_with_locale(
             .to_string(),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::format_zoned_datetime_with_locale;
+    use crate::time::TimestampDisplayFormat;
+    use icu_locale::locale;
+    use jiff::ZonedDateTime;
+    use std::str::FromStr;
+
+    static REFERENCE_TIME: &str = "2026-12-14T03:54:06.380873601-09:30[Pacific/Marquesas]";
+
+    //
+    // Test formatting dateimes
+    //
+
+    //
+    // Test `TimestampDisplayFormat::FullShort`
+    //
+
+    #[test]
+    fn test_format_datetime_short_en_us() {
+        assert_eq!(
+            format_zoned_datetime_with_locale(
+                ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
+                TimestampDisplayFormat::DateTimeShort,
+                &locale!("en-US")
+            ),
+            "12/14/26, 7:24\u{202f}AM"
+        );
+    }
+
+    #[test]
+    fn test_format_datetime_short_en_gb() {
+        assert_eq!(
+            format_zoned_datetime_with_locale(
+                ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
+                TimestampDisplayFormat::DateTimeShort,
+                &locale!("en-GB")
+            ),
+            "14/12/2026, 07:24"
+        );
+    }
+
+    #[test]
+    fn test_format_datetime_short_ja_jp() {
+        assert_eq!(
+            format_zoned_datetime_with_locale(
+                ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
+                TimestampDisplayFormat::DateTimeShort,
+                &locale!("ja-JP")
+            ),
+            "2026/12/14 7:24"
+        );
+    }
+
+    //
+    // Test `TimestampDisplayFormat::FullMedium`
+    //
+
+    #[test]
+    fn test_format_datetime_medium_en_us() {
+        assert_eq!(
+            format_zoned_datetime_with_locale(
+                ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
+                TimestampDisplayFormat::DateTimeMedium,
+                &locale!("en-US")
+            ),
+            "Dec 14, 2026, 7:24\u{202f}AM"
+        );
+    }
+
+    #[test]
+    fn test_format_datetime_medium_en_gb() {
+        assert_eq!(
+            format_zoned_datetime_with_locale(
+                ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
+                TimestampDisplayFormat::DateTimeMedium,
+                &locale!("en-GB")
+            ),
+            "14 Dec 2026, 07:24"
+        );
+    }
+
+    #[test]
+    fn test_format_datetime_medium_ja_jp() {
+        assert_eq!(
+            format_zoned_datetime_with_locale(
+                ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
+                TimestampDisplayFormat::DateTimeMedium,
+                &locale!("ja-JP")
+            ),
+            "2026/12/14 7:24"
+        );
+    }
+
+    //
+    // Test `TimestampDisplayFormat::FullLong`
+    //
+
+    #[test]
+    fn test_format_datetime_long_en_us() {
+        assert_eq!(
+            format_zoned_datetime_with_locale(
+                ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
+                TimestampDisplayFormat::DateTimeLong,
+                &locale!("en-US")
+            ),
+            "December 14, 2026 at 7:24\u{202f}AM"
+        );
+    }
+
+    #[test]
+    fn test_format_datetime_long_en_gb() {
+        assert_eq!(
+            format_zoned_datetime_with_locale(
+                ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
+                TimestampDisplayFormat::DateTimeLong,
+                &locale!("en-GB")
+            ),
+            "14 December 2026 at 07:24"
+        );
+    }
+
+    #[test]
+    fn test_format_datetime_long_ja_jp() {
+        assert_eq!(
+            format_zoned_datetime_with_locale(
+                ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
+                TimestampDisplayFormat::DateTimeLong,
+                &locale!("ja-JP")
+            ),
+            "2026年12月14日 7:24"
+        );
+    }
+
+    //
+    // Test formatting dates
+    //
+
+    //
+    // Test `TimestampDisplayFormat::FullShort`
+    //
+
+    #[test]
+    fn test_format_date_short_en_us() {
+        assert_eq!(
+            format_zoned_datetime_with_locale(
+                ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
+                TimestampDisplayFormat::DateShort,
+                &locale!("en-US")
+            ),
+            "12/14/26"
+        );
+    }
+
+    #[test]
+    fn test_format_date_short_en_gb() {
+        assert_eq!(
+            format_zoned_datetime_with_locale(
+                ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
+                TimestampDisplayFormat::DateShort,
+                &locale!("en-GB")
+            ),
+            "14/12/2026"
+        );
+    }
+
+    #[test]
+    fn test_format_date_short_ja_jp() {
+        assert_eq!(
+            format_zoned_datetime_with_locale(
+                ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
+                TimestampDisplayFormat::DateShort,
+                &locale!("ja-JP")
+            ),
+            "2026/12/14"
+        );
+    }
+
+    //
+    // Test `TimestampDisplayFormat::FullMedium`
+    //
+
+    #[test]
+    fn test_format_date_medium_en_us() {
+        assert_eq!(
+            format_zoned_datetime_with_locale(
+                ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
+                TimestampDisplayFormat::DateMedium,
+                &locale!("en-US")
+            ),
+            "Dec 14, 2026"
+        );
+    }
+
+    #[test]
+    fn test_format_date_medium_en_gb() {
+        assert_eq!(
+            format_zoned_datetime_with_locale(
+                ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
+                TimestampDisplayFormat::DateMedium,
+                &locale!("en-GB")
+            ),
+            "14 Dec 2026"
+        );
+    }
+
+    #[test]
+    fn test_format_date_medium_ja_jp() {
+        assert_eq!(
+            format_zoned_datetime_with_locale(
+                ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
+                TimestampDisplayFormat::DateMedium,
+                &locale!("ja-JP")
+            ),
+            "2026/12/14"
+        );
+    }
+
+    //
+    // Test `TimestampDisplayFormat::FullLong`
+    //
+
+    #[test]
+    fn test_format_date_long_en_us() {
+        assert_eq!(
+            format_zoned_datetime_with_locale(
+                ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
+                TimestampDisplayFormat::DateLong,
+                &locale!("en-US")
+            ),
+            "December 14, 2026"
+        );
+    }
+
+    #[test]
+    fn test_format_date_long_en_gb() {
+        assert_eq!(
+            format_zoned_datetime_with_locale(
+                ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
+                TimestampDisplayFormat::DateLong,
+                &locale!("en-GB")
+            ),
+            "14 December 2026"
+        );
+    }
+
+    #[test]
+    fn test_format_date_long_ja_jp() {
+        assert_eq!(
+            format_zoned_datetime_with_locale(
+                ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
+                TimestampDisplayFormat::DateLong,
+                &locale!("ja-JP")
+            ),
+            "2026年12月14日"
+        );
+    }
+}
