@@ -44,7 +44,7 @@ code, language servers, tasks, and the terminal all run on the remote server.
 
    For example:
 
-   ```sh
+   ```bash
    mkdir -p ~/.gram_server
    curl -L -o - \
      https://codeberg.org/GramEditor/gram/releases/download/1.1.0/gram-remote-server-linux-x86_64-1.1.0.gz \

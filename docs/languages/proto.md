@@ -47,7 +47,7 @@ which protols
 
 ProtoLS supports formatting if you have `clang-format` installed.
 
-```sh
+```bash
 # MacOS:
 brew install clang-format
 # Ubuntu

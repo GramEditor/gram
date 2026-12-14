@@ -25,7 +25,7 @@ environment as per the instructions.
 
 Verify that the `ocamllsp` command line tool for LSP is installed:
 
-```sh
+```bash
 ocamllsp --help
 ```
 
@@ -37,7 +37,7 @@ terminal, so make sure to install the Gram cli.
 
 From a terminal, navigate to an OCaml project and run
 
-```sh
+```bash
 gram .
 ```
 

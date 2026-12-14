@@ -11,18 +11,18 @@
 //! it to take a little while.
 //!
 //! To test an individual crate, run:
-//! ```sh
+//! ```bash
 //! cargo perf-test -p $CRATE
 //! ```
 //!
 //! To test everything (which will be **VERY SLOW**), run:
-//! ```sh
+//! ```bash
 //! cargo perf-test --workspace
 //! ```
 //!
 //! Some command-line parameters are also recognised by this profiler. To filter
 //! out all tests below a certain importance (e.g. `important`), run:
-//! ```sh
+//! ```bash
 //! cargo perf-test $WHATEVER -- --important
 //! ```
 //!

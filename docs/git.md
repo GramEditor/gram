@@ -288,13 +288,13 @@ If you would like to also use Gram for your
 [git commit message editor](https://git-scm.com/book/en/v2/Customizing-Git-Git-Configuration#_core_editor)
 when committing from the command line you can use `gram --wait`:
 
-```sh
+```bash
 git config --global core.editor "gram --wait"
 ```
 
 Or add the following to your shell environment (in `~/.zshrc`, `~/.bashrc`,
 etc):
 
-```sh
+```bash
 export GIT_EDITOR="gram --wait"
 ```

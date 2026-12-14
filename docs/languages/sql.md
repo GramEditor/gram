@@ -11,13 +11,13 @@ SQL auto-formatting can be added to the editor using external tools like
 
 1. Install `sql-formatter`:
 
-```sh
+```bash
 npm install -g sql-formatter
 ```
 
 2. Ensure `sql-formatter` is available in your path and check the version:
 
-```sh
+```bash
 which sql-formatter
 sql-formatter --version
 ```

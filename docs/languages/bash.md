@@ -14,7 +14,7 @@ Bash language support is provided natively by Gram.
 `bash-language-server` supports `shellcheck` and will make use of it
 automatically, if installed. This must be done manually by the user.
 
-```sh
+```bash
 brew install shellcheck             # macOS (HomeBrew)
 apt install shellcheck              # Ubuntu / Debian
 pacman -S shellcheck                # Arch Linux
@@ -26,7 +26,7 @@ choco install shellcheck            # Windows (Chocolatey)
 
 And verify it is available from your path:
 
-```sh
+```bash
 which shellcheck
 shellcheck --version
 ```
@@ -42,7 +42,7 @@ for more.
 Similarly, `bash-language-server` will make automatic use of `shfmt` for
 formatting, if it is available in `$PATH`. Install it with:
 
-```sh
+```bash
 brew install shfmt          # MacOS (HomeBrew)
 apt install shfmt           # Ubuntu / Debian
 pacman -S shfmt             # Arch Linux

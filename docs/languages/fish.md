@@ -15,7 +15,7 @@ is included with fish.
 
 1. Ensure `fish_indent` is available in your path and check the version:
 
-```sh
+```bash
 which fish_indent
 fish_indent --version
 ```

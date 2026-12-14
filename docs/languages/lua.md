@@ -45,7 +45,7 @@ To use [LÖVE (Love2D)](https://love2d.org/) in Gram, checkout
 [LuaCATS/love2d](https://github.com/LuaCATS/love2d) into a folder called
 `love2d-luacats` into the parent folder of your project:
 
-```sh
+```bash
 cd .. && git clone https://github.com/LuaCATS/love2d love2d-luacats
 ```
 
@@ -68,7 +68,7 @@ To use [Playdate Lua SDK](https://play.date/dev/) in Gram, checkout
 [playdate-luacats](https://github.com/notpeter/playdate-luacats) into the parent
 folder of your project:
 
-```sh
+```bash
 cd .. && git clone https://github.com/notpeter/playdate-luacats
 ```
 

@@ -41,7 +41,7 @@ The simplest way to do this, is to use the `--config` flag to override the
 `debug` field in the root `Cargo.toml` file when running `cargo run` or `cargo
 build` like so:
 
-```sh
+```bash
 cargo run --config 'profile.release.debug="full"'
 cargo build --config 'profile.release.debug="full"'
 ```

@@ -10,7 +10,7 @@ Clone the [Gram repository](https://codeberg.org/GramEditor/gram).
 
 - Install the necessary system libraries:
 
-  ```sh
+  ```bash
   script/linux.sh
   ```
 
@@ -56,20 +56,20 @@ Once the dependencies are installed, you can build using
 
 For a debug build of the editor:
 
-```sh
+```bash
 cargo run
 ```
 
 To run the tests:
 
-```sh
+```bash
 cargo test --workspace
 ```
 
 In release mode, the primary user interface is the `cli` crate. You can run it
 in development with:
 
-```sh
+```bash
 cargo run -p cli
 ```
 
@@ -77,7 +77,7 @@ cargo run -p cli
 
 You can install a local build on your machine with:
 
-```sh
+```bash
 ./script/install.sh --build
 ```
 
@@ -209,14 +209,14 @@ To build & install the Flatpak package locally follow the steps below:
 [`heaptrack`](https://github.com/KDE/heaptrack) is quite useful for diagnosing
 memory leaks. To install it:
 
-```sh
+```bash
 $ sudo apt install heaptrack heaptrack-gui
 $ cargo install cargo-heaptrack
 ```
 
 Then, to build and run Gram with the profiler attached:
 
-```sh
+```bash
 $ cargo heaptrack -b gram
 ```
 

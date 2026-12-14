@@ -68,13 +68,13 @@ To switch to `lexical`, add the following to your `settings.jsonc`:
 
 1. Install `elixir`:
 
-```sh
+```bash
 brew install elixir
 ```
 
 2. Install `elixir-ls`:
 
-```sh
+```bash
 brew install elixir-ls
 ```
 

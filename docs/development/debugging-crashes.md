@@ -3,7 +3,7 @@
 To generate a minidump when Gram panics or crashes, set the environment variable
 `GRAM_GENERATE_MINIDUMPS=1`:
 
-```sh
+```bash
 $ GRAM_GENERATE_MINIDUMPS=1 gram
 ```
 
@@ -18,7 +18,7 @@ they don't contain spans or symbol information. You can still work with them
 locally by downloading sources and an unstripped binary (or separate symbols
 file) for your Gram release and running:
 
-```sh
+```bash
 zstd -d ~/.local/share/gram/<uuid>.dmp -o minidump.dmp
 minidump-stackwalk minidump.dmp
 ```

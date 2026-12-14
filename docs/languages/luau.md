@@ -26,7 +26,7 @@ formatter.
 
 Install with:
 
-```sh
+```bash
 # macOS via Homebrew
 brew install stylua
 # Or via Cargo

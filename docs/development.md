@@ -26,7 +26,7 @@ parallel.
 
 To build with less than 12GB of RAM, try setting these environment variables:
 
-```sh
+```bash
 MAKEOPTS="-j2 -l2"
 CARGO_BUILD_JOBS=1
 ```
@@ -46,7 +46,7 @@ rendering code.
 To enable performance measurements, set the `GRAM_MEASUREMENTS` environment
 variable:
 
-```sh
+```bash
 export GRAM_MEASUREMENTS=1
 ```
 
@@ -60,7 +60,7 @@ different versions:
 
 1. **Enable measurements:**
 
-   ```sh
+   ```bash
    export GRAM_MEASUREMENTS=1
    ```
 
@@ -78,7 +78,7 @@ different versions:
 
 4. **Generate comparison:**
 
-   ```sh
+   ```bash
    script/histogram.py version-a version-b
    ```
 

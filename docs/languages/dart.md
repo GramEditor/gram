@@ -19,7 +19,7 @@ the
 
 The dart extension requires no configuration if you have `dart` in your path:
 
-```sh
+```bash
 which dart
 dart --version
 ```

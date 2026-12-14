@@ -1091,7 +1091,7 @@ async fn human_readable_package_name(
 
 // For providing local `cargo check -p $pkgid` task, we do not need most of the information we have returned.
 // Output example in the root of Gram project:
-// ```sh
+// ```bash
 // ❯ cargo pkgid gram
 // path+file:///absolute/path/to/project/gram/crates/gram#0.131.0
 // ```

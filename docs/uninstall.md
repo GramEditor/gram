@@ -31,7 +31,7 @@ To completely remove all Gram configuration files and data:
 
 If Gram was installed using the default installation script, run:
 
-```sh
+```bash
 gram --uninstall
 ```
 
@@ -40,13 +40,13 @@ choice, you should see a message that Gram was successfully uninstalled.
 
 If the `gram` command is not found in your PATH, try:
 
-```sh
+```bash
 $HOME/.local/bin/gram --uninstall
 ```
 
 or:
 
-```sh
+```bash
 $HOME/.local/gram.app/bin/gram --uninstall
 ```
 
