@@ -32,11 +32,13 @@ use crate::{
 };
 use anyhow::Result;
 use async_task::Runnable;
+use avif::AvifDecoder;
 use collections::FxHasher;
 use futures::channel::oneshot;
 use image::codecs::gif::GifDecoder;
 use image::codecs::webp::WebPDecoder;
-use image::{AnimationDecoder as _, DynamicImage, Frame, Rgba, RgbaImage};
+use image::metadata::Orientation;
+use image::{AnimationDecoder as _, DynamicImage, Frame, ImageDecoder, ImageReader, Rgba, RgbaImage};
 use jxl::api::JxlSignature;
 use jxl_image_rs_integration::JxlDecoder;
 use raw_window_handle::{HasDisplayHandle, HasWindowHandle};
@@ -1689,6 +1691,8 @@ pub enum ImageFormat {
     Ico,
     /// .jxl
     Jxl,
+    /// .avif
+    Avif,
 }
 
 impl ImageFormat {
@@ -1704,6 +1708,7 @@ impl ImageFormat {
             ImageFormat::Tiff => "image/tiff",
             ImageFormat::Ico => "image/ico",
             ImageFormat::Jxl => "image/jxl",
+            ImageFormat::Avif => "image/avif",
         }
     }
 
@@ -1719,6 +1724,7 @@ impl ImageFormat {
             "image/tiff" | "image/tif" => Some(Self::Tiff),
             "image/ico" => Some(Self::Ico),
             "image/jxl" => Some(Self::Jxl),
+            "image/avif" => Some(Self::Avif),
             _ => None,
         }
     }
@@ -1735,6 +1741,7 @@ impl ImageFormat {
             ImageFormat::Tiff => ".tiff",
             ImageFormat::Ico => ".ico",
             ImageFormat::Jxl => ".jxl",
+            ImageFormat::Avif => ".avif",
         }
     }
 
@@ -1748,6 +1755,7 @@ impl ImageFormat {
             image::ImageFormat::Bmp => Self::Bmp,
             image::ImageFormat::Tiff => Self::Tiff,
             image::ImageFormat::Ico => Self::Ico,
+            image::ImageFormat::Avif => Self::Avif,
             format => anyhow::bail!("Image format {format:?} not supported"),
         })
     }
@@ -1847,14 +1855,18 @@ impl Image {
     /// Convert the clipboard image to an `ImageData` object.
     pub fn to_image_data(&self, svg_renderer: SvgRenderer) -> Result<Arc<RenderImage>> {
         fn frames_for_bytes(bytes: &[u8], format: image::ImageFormat) -> Result<SmallVec<[Frame; 1]>> {
-            Ok(frames_for_image(
-                image::load_from_memory_with_format(bytes, format)?.into_rgba8(),
-            ))
+            let mut reader = ImageReader::new(Cursor::new(bytes));
+            reader.set_format(format);
+            frames_for_decoder(Box::new(reader.into_decoder()?))
         }
 
-        fn frames_for_image(mut image: RgbaImage) -> SmallVec<[Frame; 1]> {
+        fn frames_for_decoder<D: ImageDecoder>(mut decoder: D) -> Result<SmallVec<[Frame; 1]>> {
+            let orientation = decoder.orientation().unwrap_or(Orientation::NoTransforms);
+            let mut image = DynamicImage::from_decoder(decoder)?;
+            image.apply_orientation(orientation);
+            let mut image = image.into_rgba8();
             rgba_to_bgra(&mut image);
-            SmallVec::from_elem(Frame::new(image), 1)
+            Ok(SmallVec::from_elem(Frame::new(image), 1))
         }
 
         fn rgba_to_bgra(image: &mut RgbaImage) {
@@ -1891,7 +1903,7 @@ impl Image {
 
                     frames
                 } else {
-                    frames_for_image(DynamicImage::from_decoder(decoder)?.into_rgba8())
+                    frames_for_decoder(decoder)?
                 }
             }
             ImageFormat::Png => frames_for_bytes(&self.bytes, image::ImageFormat::Png)?,
@@ -1901,7 +1913,11 @@ impl Image {
             ImageFormat::Ico => frames_for_bytes(&self.bytes, image::ImageFormat::Ico)?,
             ImageFormat::Jxl => {
                 let decoder = JxlDecoder::new(Cursor::new(&self.bytes))?;
-                frames_for_image(DynamicImage::from_decoder(decoder)?.into_rgba8())
+                frames_for_decoder(decoder)?
+            }
+            ImageFormat::Avif => {
+                let decoder = AvifDecoder::new(Cursor::new(&self.bytes))?;
+                frames_for_decoder(decoder)?
             }
             ImageFormat::Svg => {
                 return svg_renderer
@@ -1999,7 +2015,7 @@ mod tests {
                 }
             }
         }
-        create_mime_type_test! { Png, Jpeg, Webp, Gif, Svg, Bmp, Tiff, Ico, Jxl }
+        create_mime_type_test! { Png, Jpeg, Webp, Gif, Svg, Bmp, Tiff, Ico, Jxl, Avif }
     }
 
     #[gpui::test]
@@ -2035,6 +2051,35 @@ mod tests {
 
         let image = Image::from_bytes(jxl_bytes).unwrap();
         assert_eq!(image.format, ImageFormat::Jxl);
+
+        let rendered_image = image.to_image_data(cx.app.borrow().svg_renderer()).unwrap();
+        assert_matches!(rendered_image.as_bytes(0), Some(&[0xff, 0xff, 0xff, 0xff]));
+    }
+
+    #[gpui::test]
+    fn test_read_avif(cx: &mut gpui::TestAppContext) {
+        // Single white pixel AVIF
+        let avif_bytes = vec![
+            0x00, 0x00, 0x00, 0x1c, 0x66, 0x74, 0x79, 0x70, 0x61, 0x76, 0x69, 0x66, 0x00, 0x00, 0x00, 0x00, 0x6d, 0x69,
+            0x66, 0x31, 0x61, 0x76, 0x69, 0x66, 0x6d, 0x69, 0x61, 0x66, 0x00, 0x00, 0x00, 0xd6, 0x6d, 0x65, 0x74, 0x61,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x21, 0x68, 0x64, 0x6c, 0x72, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x70, 0x69, 0x63, 0x74, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x00, 0x22, 0x69, 0x6c, 0x6f, 0x63, 0x00, 0x00, 0x00, 0x00, 0x44, 0x40, 0x00, 0x01, 0x00,
+            0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0xfa, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x16, 0x00,
+            0x00, 0x00, 0x23, 0x69, 0x69, 0x6e, 0x66, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x15, 0x69,
+            0x6e, 0x66, 0x65, 0x02, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x61, 0x76, 0x30, 0x31, 0x00, 0x00, 0x00,
+            0x00, 0x0e, 0x70, 0x69, 0x74, 0x6d, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x56, 0x69, 0x70,
+            0x72, 0x70, 0x00, 0x00, 0x00, 0x38, 0x69, 0x70, 0x63, 0x6f, 0x00, 0x00, 0x00, 0x0c, 0x61, 0x76, 0x31, 0x43,
+            0x81, 0x20, 0x02, 0x00, 0x00, 0x00, 0x00, 0x14, 0x69, 0x73, 0x70, 0x65, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x10, 0x70, 0x69, 0x78, 0x69, 0x00, 0x00, 0x00, 0x00,
+            0x03, 0x08, 0x08, 0x08, 0x00, 0x00, 0x00, 0x16, 0x69, 0x70, 0x6d, 0x61, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x00, 0x01, 0x00, 0x01, 0x03, 0x81, 0x02, 0x03, 0x00, 0x00, 0x00, 0x1e, 0x6d, 0x64, 0x61, 0x74, 0x12, 0x00,
+            0x0a, 0x07, 0x38, 0x00, 0x06, 0x10, 0x10, 0xd0, 0x69, 0x32, 0x09, 0x10, 0x00, 0x00, 0x00, 0x0f, 0xf8, 0x8f,
+            0x67, 0x83,
+        ];
+
+        let image = Image::from_bytes(avif_bytes).unwrap();
+        assert_eq!(image.format, ImageFormat::Avif);
 
         let rendered_image = image.to_image_data(cx.app.borrow().svg_renderer()).unwrap();
         assert_matches!(rendered_image.as_bytes(0), Some(&[0xff, 0xff, 0xff, 0xff]));

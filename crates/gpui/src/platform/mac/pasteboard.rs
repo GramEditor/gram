@@ -235,6 +235,7 @@ impl From<ImageFormat> for UTType {
             ImageFormat::Svg => Self::svg(),
             ImageFormat::Ico => Self::ico(),
             ImageFormat::Jxl => Self::jxl(),
+            ImageFormat::Avif => Self::avif(),
         }
     }
 }
@@ -286,6 +287,13 @@ impl UTType {
     pub fn jxl() -> Self {
         // https://developer.apple.com/documentation/uniformtypeidentifiers/uttype-swift.struct/jpegxl
         Self(ns_string!("public.jpeg-xl"))
+    }
+
+    pub fn avif() -> Self {
+        // avif is not listed in the uttype-swift.struct documentation, but
+        // from searching around this seems commonly used, e.g:
+        // https://github.com/FuzzyIdeas/Clop/blob/main/Shared.swift#L225
+        Self(ns_string!("public.avif"))
     }
 
     fn inner(&self) -> &'static NSPasteboardType {

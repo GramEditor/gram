@@ -20,6 +20,7 @@ async-io.workspace = true
 async-net.workspace = true
 async-process.workspace = true
 async-trait.workspace = true
+avif.workspace = true
 base64.workspace = true
 blocking.workspace = true
 buffer_diff.workspace = true
