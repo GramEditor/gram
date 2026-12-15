@@ -37,6 +37,7 @@ use gpui::{
     UniformListScrollHandle, WeakEntity, actions, anchored, deferred, point, size, uniform_list,
 };
 use itertools::Itertools;
+use jiff::{Timestamp, tz::TimeZone};
 use language::{Buffer, File};
 use menu;
 use multi_buffer::ExcerptInfo;
@@ -54,7 +55,6 @@ use serde::{Deserialize, Serialize};
 use settings::{Settings, SettingsStore, StatusStyle};
 use std::{fmt, future::Future, ops::Range, path::Path, sync::Arc, time::Duration};
 use strum::{IntoEnumIterator, VariantNames};
-use time::OffsetDateTime;
 use ui::{
     ButtonLike, Checkbox, ContextMenu, DiffStat as DiffStatLabel, ElevationIndex, IndentGuideColors, PopoverMenu,
     RenderedIndentGuide, ScrollAxes, Scrollbars, SplitButton, Tooltip, WithScrollbar, prelude::*,
@@ -4815,7 +4815,7 @@ impl GitPanelMessageTooltip {
                     sha: details.sha.clone(),
                     author_name: details.author_name.clone(),
                     author_email: details.author_email.clone(),
-                    commit_time: OffsetDateTime::from_unix_timestamp(details.commit_timestamp)?,
+                    committed_at: Some(details.committed_at.clone()),
                     message: Some(ParsedCommitMessage::parse(
                         details.sha.to_string(),
                         details.message.to_string(),
@@ -5053,7 +5053,9 @@ impl Component for PanelRepoFooter {
                 most_recent_commit: Some(CommitSummary {
                     sha: "abc123".into(),
                     subject: "Modify stuff".into(),
-                    commit_timestamp: 1710932954,
+                    committed_at: Timestamp::from_second(1710932954)
+                        .unwrap_or_default()
+                        .to_zoned_datetime(TimeZone::UTC),
                     author_name: "John Doe".into(),
                     has_parent: true,
                 }),
@@ -5071,7 +5073,9 @@ impl Component for PanelRepoFooter {
                 most_recent_commit: Some(CommitSummary {
                     sha: "abc123".into(),
                     subject: "Modify stuff".into(),
-                    commit_timestamp: 1710932954,
+                    committed_at: Timestamp::from_second(1710932954)
+                        .unwrap_or_default()
+                        .to_zoned_datetime(TimeZone::UTC),
                     author_name: "John Doe".into(),
                     has_parent: true,
                 }),

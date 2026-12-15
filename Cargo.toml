@@ -73,6 +73,7 @@ language_selector = { path = "crates/language_selector" }
 language_tools = { path = "crates/language_tools" }
 languages = { path = "crates/languages" }
 line_ending_selector = { path = "crates/line_ending_selector" }
+locale_format = { path = "crates/locale_format" }
 lsp = { path = "crates/lsp" }
 markdown = { path = "crates/markdown" }
 markdown_preview = { path = "crates/markdown_preview" }
@@ -130,7 +131,6 @@ text = { path = "crates/text" }
 theme = { path = "crates/theme" }
 theme_extension = { path = "crates/theme_extension" }
 theme_selector = { path = "crates/theme_selector" }
-time_format = { path = "crates/time_format" }
 title_bar = { path = "crates/title_bar" }
 toolchain_selector = { path = "crates/toolchain_selector" }
 ui = { path = "crates/ui" }
@@ -216,6 +216,10 @@ heck = "0.5.0"
 hex = "0.4.3"
 http = "1.6.0"
 http-body = "1.1.0"
+icu_calendar = "2.4.0"
+icu_datetime = "2.4.0"
+icu_locale = "2.4.0"
+icu_time = "2.4.0"
 ignore = "0.4.35"
 image = { version = "0.25.10", default-features = false, features = ["gif", "ico", "jpeg", "png", "webp"] }
 imara-diff = "0.2.0"
@@ -225,6 +229,10 @@ inventory = "0.3.25"
 ipc-channel = "0.19.0"
 is_executable = "1.0.6"
 itertools = "0.14.0"  # TODO: 0.15.0 require changes.
+# If performance of datetime or timezone operations becomes problematic, we can enable
+# the `perf-inline` feature at the cost increased compile times.
+jiff = { version = "1.0.2", default-features = false, features = ["std", "tz-fat", "tz-system", "tzdb-bundle-platform", "tzdb-zoneinfo", "serde"] }
+jiff-icu = "1.0.0"
 jupyter-protocol = "2.0.4"
 jupyter-websocket-client = "2.0.0"
 jupyter-zmq-client = { version = "1.0.1", features = ["ring", "tokio-runtime"] }
@@ -304,8 +312,7 @@ strsim = "0.11.1"
 strum = { version = "0.28.0", features = ["derive", "std"] }
 swash = "0.2.10"
 syn = { version = "2.0.119", features = ["clone-impls", "derive", "extra-traits", "full", "parsing", "printing", "proc-macro", "visit-mut"] }
-sys-locale = "0.3.2"
-sysinfo = "0.38.4"  # TODO: 0.40.5 require changes.
+sysinfo = "0.38.4" # TODO: 0.40.5 require changes.
 taffy = "0.16.1"
 tempfile = "3.27.0"
 tendril = "0.5.1"
@@ -545,7 +552,6 @@ session = { codegen-units = 1 }
 snippet = { codegen-units = 1 }
 snippets_ui = { codegen-units = 1 }
 theme_selector = { codegen-units = 1 }
-time_format = { codegen-units = 1 }
 ui_input = { codegen-units = 1 }
 
 [profile.dev.build-override]

@@ -44,6 +44,7 @@ indexmap.workspace = true
 itertools.workspace = true
 jxl.workspace = true
 jxl-image-rs-integration.workspace = true
+jiff.workspace = true
 language.workspace = true
 log.workspace = true
 lsp.workspace = true

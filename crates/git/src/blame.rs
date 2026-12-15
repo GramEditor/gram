@@ -1,16 +1,19 @@
-use crate::Oid;
-use crate::commit::get_messages;
-use crate::repository::{GitBinary, RepoPath};
+use crate::{
+    Oid,
+    commit::get_messages,
+    repository::{GitBinary, RepoPath},
+};
 use anyhow::{Context as _, Result};
 use collections::{HashMap, HashSet};
 use futures::AsyncWriteExt;
+use jiff::{
+    Timestamp, ZonedDateTime,
+    fmt::strtime::BrokenDownTime,
+    tz::{Offset, TimeZone},
+};
 use serde::{Deserialize, Serialize};
-use std::ops::Range;
-use std::process::Stdio;
+use std::{ops::Range, process::Stdio};
 use text::Rope;
-use time::OffsetDateTime;
-use time::UtcOffset;
-use time::macros::format_description;
 
 #[derive(Debug, Clone, Default)]
 pub struct Blame {
@@ -140,17 +143,32 @@ impl BlameEntry {
         })
     }
 
-    pub fn author_offset_date_time(&self) -> Result<time::OffsetDateTime> {
-        if let (Some(author_time), Some(author_tz)) = (self.author_time, &self.author_tz) {
-            let format = format_description!("[offset_hour][offset_minute]");
-            let offset = UtcOffset::parse(author_tz, &format)?;
-            let date_time_utc = OffsetDateTime::from_unix_timestamp(author_time)?;
+    pub fn authored_at(&self) -> Option<ZonedDateTime> {
+        self.author_time
+            .zip(self.author_tz.as_deref())
+            .map(|(authored_timestamp, authored_tz_offset)| {
+                let authored_timestamp = Timestamp::from_second(authored_timestamp).unwrap_or_default();
+                let authored_tz_offset = BrokenDownTime::parse("%z", authored_tz_offset)
+                    .ok()
+                    .and_then(|t| t.offset())
+                    .unwrap_or(Offset::UTC);
 
-            Ok(date_time_utc.to_offset(offset))
-        } else {
-            // Directly return current time in UTC if there's no committer time or timezone
-            Ok(time::OffsetDateTime::now_utc())
-        }
+                authored_timestamp.to_zoned_datetime(TimeZone::fixed(authored_tz_offset))
+            })
+    }
+
+    pub fn committed_at(&self) -> Option<ZonedDateTime> {
+        self.committer_time
+            .zip(self.committer_tz.as_deref())
+            .map(|(committed_timestamp, committed_tz_offset)| {
+                let committed_timestamp = Timestamp::from_second(committed_timestamp).unwrap_or_default();
+                let committed_tz_offset = BrokenDownTime::parse("%z", committed_tz_offset)
+                    .ok()
+                    .and_then(|t| t.offset())
+                    .unwrap_or(Offset::UTC);
+
+                committed_timestamp.to_zoned_datetime(TimeZone::fixed(committed_tz_offset))
+            })
     }
 }
 

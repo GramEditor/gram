@@ -22,6 +22,7 @@ use language::{
     Anchor, Buffer, Capability, DiskState, File, LanguageRegistry, LineEnding, OffsetRangeExt as _, Point, ReplicaId,
     Rope, TextBuffer,
 };
+use locale_format::time::{TimestampDisplayFormat, format_zoned_datetime};
 use multi_buffer::PathKey;
 use paths::{PathStyle, rel_path::RelPath};
 use project::{Project, WorktreeId, git_store::Repository};
@@ -34,10 +35,9 @@ use std::{
 use theme::ActiveTheme;
 use ui::{ButtonLike, Chip, DiffStat, Tooltip, prelude::*};
 use util::{ResultExt, truncate_and_trailoff};
-use workspace::item::TabTooltipContent;
 use workspace::{
     Item, ItemHandle, ItemNavHistory, ToolbarItemEvent, ToolbarItemLocation, ToolbarItemView, Workspace,
-    item::{BreadcrumbText, ItemEvent, TabContentParams},
+    item::{BreadcrumbText, ItemEvent, TabContentParams, TabTooltipContent},
     notifications::NotifyTaskExt,
     pane::SaveIntent,
     searchable::SearchableItemHandle,
@@ -511,15 +511,8 @@ impl CommitView {
         let commit = &self.commit;
         let author_name = commit.author_name.clone();
         let commit_sha = commit.sha.clone();
-        let commit_date = time::OffsetDateTime::from_unix_timestamp(commit.commit_timestamp)
-            .unwrap_or_else(|_| time::OffsetDateTime::now_utc());
-        let local_offset = time::UtcOffset::current_local_offset().unwrap_or(time::UtcOffset::UTC);
-        let date_string = time_format::format_localized_timestamp(
-            commit_date,
-            time::OffsetDateTime::now_utc(),
-            local_offset,
-            time_format::TimestampFormat::Absolute,
-        );
+        let formatted_datetime =
+            format_zoned_datetime(commit.committed_at.clone(), TimestampDisplayFormat::DateTimeMedium);
 
         let remote_info = self.remote.as_ref().map(|remote| {
             let provider = remote.host.name();
@@ -626,7 +619,11 @@ impl CommitView {
                             .child(
                                 h_flex()
                                     .gap_1p5()
-                                    .child(Label::new(date_string).color(Color::Muted).size(LabelSize::Small))
+                                    .child(
+                                        Label::new(formatted_datetime)
+                                            .color(Color::Muted)
+                                            .size(LabelSize::Small),
+                                    )
                                     .child(Icon::new(IconName::Diff).color(Color::Ignored).size(IconSize::XSmall))
                                     .children(commit_diff_stat),
                             )

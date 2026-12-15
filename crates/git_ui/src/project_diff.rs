@@ -1287,10 +1287,10 @@ impl RenderOnce for ProjectDiffEmptyState {
 }
 
 mod preview {
-    use git::repository::{Branch, CommitSummary, Upstream, UpstreamTracking, UpstreamTrackingStatus};
-    use ui::prelude::*;
-
     use super::ProjectDiffEmptyState;
+    use git::repository::{Branch, CommitSummary, Upstream, UpstreamTracking, UpstreamTrackingStatus};
+    use jiff::{Timestamp, tz::TimeZone};
+    use ui::prelude::*;
 
     // View this component preview using `workspace: open component-preview`
     impl Component for ProjectDiffEmptyState {
@@ -1317,7 +1317,9 @@ mod preview {
                     most_recent_commit: Some(CommitSummary {
                         sha: "abc123".into(),
                         subject: "Modify stuff".into(),
-                        commit_timestamp: 1710932954,
+                        committed_at: Timestamp::from_second(1710932954)
+                            .unwrap_or_default()
+                            .to_zoned_datetime(TimeZone::UTC),
                         author_name: "John Doe".into(),
                         has_parent: true,
                     }),

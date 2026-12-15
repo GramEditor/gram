@@ -9,15 +9,15 @@ use gpui::{
     FontWeight, Hsla, InteractiveElement, ParentElement, PathBuilder, Pixels, Point, Render, ScrollWheelEvent,
     SharedString, Styled, Subscription, Task, WeakEntity, Window, actions, anchored, deferred, point, px,
 };
+use locale_format::time::{TimestampDisplayFormat, format_zoned_datetime};
 use project::{
     Project,
     git_store::{CommitDataState, GitStoreEvent, Repository, RepositoryEvent},
 };
 use settings::Settings;
 use smallvec::{SmallVec, smallvec};
-use std::{ops::Range, rc::Rc, sync::Arc, sync::OnceLock};
+use std::{ops::Range, rc::Rc, sync::Arc};
 use theme::{AccentColors, ThemeSettings};
-use time::{OffsetDateTime, UtcOffset, format_description::FormatDescriptionV3};
 use ui::{CommonAnimationExt as _, ContextMenu, ScrollableHandle, Table, TableInteractionState, Tooltip, prelude::*};
 use workspace::{
     Workspace,
@@ -37,24 +37,6 @@ actions!(
         OpenCommitView,
     ]
 );
-
-fn timestamp_format() -> &'static FormatDescriptionV3<'static> {
-    static FORMAT: OnceLock<FormatDescriptionV3<'static>> = OnceLock::new();
-    FORMAT.get_or_init(|| {
-        time::format_description::parse_borrowed::<3>("[day] [month repr:short] [year] [hour]:[minute]").unwrap()
-    })
-}
-
-fn format_timestamp(timestamp: i64) -> String {
-    let Ok(datetime) = OffsetDateTime::from_unix_timestamp(timestamp) else {
-        return "Unknown".to_string();
-    };
-
-    let local_offset = UtcOffset::current_local_offset().unwrap_or(UtcOffset::UTC);
-    let local_datetime = datetime.to_offset(local_offset);
-
-    local_datetime.format(timestamp_format()).unwrap_or_default()
-}
 
 fn accent_colors_count(accents: &AccentColors) -> usize {
     accents.0.len()
@@ -707,14 +689,15 @@ impl GitGraph {
                 });
 
                 let short_sha = commit.data.sha.display_short();
-                let mut formatted_time = String::new();
+                let mut formatted_datetime = String::new();
                 let subject;
                 let author_name;
 
                 if let CommitDataState::Loaded(data) = data {
                     subject = data.subject.clone();
                     author_name = data.author_name.clone();
-                    formatted_time = format_timestamp(data.commit_timestamp);
+                    formatted_datetime =
+                        format_zoned_datetime(data.committed_at.clone(), TimestampDisplayFormat::DateTimeMedium);
                 } else {
                     subject = "Loading...".into();
                     author_name = "".into();
@@ -751,7 +734,7 @@ impl GitGraph {
                                 .child(Label::new(subject).color(text_color).truncate().single_line()),
                         )
                         .into_any_element(),
-                    Label::new(formatted_time)
+                    Label::new(formatted_datetime)
                         .color(text_color)
                         .single_line()
                         .into_any_element(),
@@ -850,24 +833,19 @@ impl GitGraph {
             .copied()
             .unwrap_or_else(|| accent_colors.0.first().copied().unwrap_or_default());
 
-        let (author_name, author_email, commit_timestamp, subject) = match &data {
+        let (author_name, author_email, committed_at, subject) = match &data {
             CommitDataState::Loaded(data) => (
                 data.author_name.clone(),
-                data.author_email.clone(),
-                Some(data.commit_timestamp),
+                Some(data.author_email.clone()),
+                Some(data.committed_at.clone()),
                 data.subject.clone(),
             ),
-            CommitDataState::Loading => ("Loading...".into(), "".into(), None, "Loading...".into()),
+
+            CommitDataState::Loading => ("Loading...".into(), None, None, "Loading...".into()),
         };
 
-        let date_string = commit_timestamp
-            .and_then(|ts| OffsetDateTime::from_unix_timestamp(ts).ok())
-            .map(|datetime| {
-                let local_offset = UtcOffset::current_local_offset().unwrap_or(UtcOffset::UTC);
-                let local_datetime = datetime.to_offset(local_offset);
-                let format = time::format_description::parse_borrowed::<3>("[month repr:short] [day], [year]").ok();
-                format.and_then(|f| local_datetime.format(&f).ok()).unwrap_or_default()
-            })
+        let formatted_datetime = committed_at
+            .map(|committed_at| format_zoned_datetime(committed_at, TimestampDisplayFormat::DateMedium))
             .unwrap_or_default();
 
         let remote = repository.update(cx, |repo, cx| self.get_remote(repo, window, cx));
@@ -895,7 +873,11 @@ impl GitGraph {
                                 v_flex()
                                     .gap_0p5()
                                     .child(Label::new(author_name.clone()).weight(FontWeight::SEMIBOLD))
-                                    .child(Label::new(date_string).color(Color::Muted).size(LabelSize::Small)),
+                                    .child(
+                                        Label::new(formatted_datetime)
+                                            .color(Color::Muted)
+                                            .size(LabelSize::Small),
+                                    ),
                             )
                             .child(
                                 IconButton::new("close-detail", IconName::Close)
@@ -922,9 +904,9 @@ impl GitGraph {
                                     .gap_1()
                                     .child(Icon::new(IconName::Person).size(IconSize::Small).color(Color::Muted))
                                     .child(Label::new(author_name).size(LabelSize::Small).color(Color::Muted))
-                                    .when(!author_email.is_empty(), |this| {
+                                    .when_some(author_email, |this, author_email| {
                                         this.child(
-                                            Label::new(format!("<{}>", author_email))
+                                            Label::new(format!("<{author_email}>"))
                                                 .size(LabelSize::Small)
                                                 .color(Color::Ignored),
                                         )

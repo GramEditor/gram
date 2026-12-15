@@ -1,16 +1,15 @@
 use crate::commit_view::CommitView;
-use git::blame::BlameEntry;
-use git::commit::ParsedCommitMessage;
-use git::repository::CommitSummary;
+use git::{blame::BlameEntry, commit::ParsedCommitMessage, repository::CommitSummary};
 use gpui::{
     Element, Entity, MouseButton, ParentElement, Render, ScrollHandle, StatefulInteractiveElement, WeakEntity,
     prelude::*,
 };
+use jiff::ZonedDateTime;
+use locale_format::time::{TimestampDisplayFormat, format_zoned_datetime};
 use markdown::{Markdown, MarkdownElement, style::MarkdownStyle};
 use project::git_store::Repository;
 use settings::Settings;
 use theme::ThemeSettings;
-use time::{OffsetDateTime, UtcOffset};
 use ui::{CopyButton, Divider, prelude::*, tooltip_container};
 use workspace::Workspace;
 
@@ -19,7 +18,7 @@ pub struct CommitDetails {
     pub sha: SharedString,
     pub author_name: SharedString,
     pub author_email: SharedString,
-    pub commit_time: OffsetDateTime,
+    pub committed_at: Option<ZonedDateTime>,
     pub message: Option<ParsedCommitMessage>,
 }
 
@@ -71,17 +70,12 @@ impl CommitTooltip {
         workspace: WeakEntity<Workspace>,
         cx: &mut Context<Self>,
     ) -> Self {
-        let commit_time = blame
-            .committer_time
-            .and_then(|t| OffsetDateTime::from_unix_timestamp(t).ok())
-            .unwrap_or(OffsetDateTime::now_utc());
-
         Self::new(
             CommitDetails {
                 sha: blame.sha.to_string().into(),
-                commit_time,
                 author_name: blame.author.clone().unwrap_or("<no name>".to_string()).into(),
                 author_email: blame.author_mail.clone().unwrap_or("".to_string()).into(),
+                committed_at: blame.committed_at(),
                 message: details,
             },
             repository,
@@ -133,12 +127,10 @@ impl Render for CommitTooltip {
             .map(|sha| sha.to_string().into())
             .unwrap_or_else(|| self.commit.sha.clone());
         let full_sha = self.commit.sha.to_string();
-        let local_offset = UtcOffset::current_local_offset().unwrap_or(UtcOffset::UTC);
-        let absolute_timestamp = time_format::format_localized_timestamp(
-            self.commit.commit_time,
-            OffsetDateTime::now_utc(),
-            local_offset,
-            time_format::TimestampFormat::MediumAbsolute,
+
+        let formatted_datetime = format_zoned_datetime(
+            self.commit.committed_at.clone().unwrap_or_default(),
+            TimestampDisplayFormat::DateTimeMedium,
         );
         let markdown_style = MarkdownStyle::hover(window, cx);
 
@@ -171,7 +163,7 @@ impl Render for CommitTooltip {
                     .to_string()
                     .into()
             }),
-            commit_timestamp: self.commit.commit_time.unix_timestamp(),
+            committed_at: self.commit.committed_at.clone().unwrap_or_default(),
             author_name: self.commit.author_name.clone(),
             has_parent: false,
         };
@@ -214,7 +206,7 @@ impl Render for CommitTooltip {
                                 .pt_1p5()
                                 .border_t_1()
                                 .border_color(cx.theme().colors().border_variant)
-                                .child(absolute_timestamp)
+                                .child(formatted_datetime)
                                 .child(
                                     h_flex()
                                         .gap_1p5()
@@ -261,18 +253,4 @@ impl Render for CommitTooltip {
                 )
         })
     }
-}
-
-fn blame_entry_timestamp(blame_entry: &BlameEntry, format: time_format::TimestampFormat) -> String {
-    match blame_entry.author_offset_date_time() {
-        Ok(timestamp) => {
-            let local_offset = UtcOffset::current_local_offset().unwrap_or(UtcOffset::UTC);
-            time_format::format_localized_timestamp(timestamp, time::OffsetDateTime::now_utc(), local_offset, format)
-        }
-        Err(_) => "Error parsing date".to_string(),
-    }
-}
-
-pub fn blame_entry_relative_timestamp(blame_entry: &BlameEntry) -> String {
-    blame_entry_timestamp(blame_entry, time_format::TimestampFormat::Relative)
 }
