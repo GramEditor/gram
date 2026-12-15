@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Removed mermaid diagram support
 - Revert use of font cache (#827)
+- Remove vendor-specific driver version queries (zed#67404) (#837) by @ognevny
 
 ### Changed
 
