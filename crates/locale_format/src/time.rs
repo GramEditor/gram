@@ -37,7 +37,7 @@ pub enum TimestampDisplayFormat {
 
 /// Formats a [`jiff::ZonedDateTime`] using a provided display format and the user's auto-detected locale.
 pub fn format_zoned_datetime(datetime: jiff::ZonedDateTime, display_format: TimestampDisplayFormat) -> String {
-    format_zoned_datetime_with_locale(datetime, display_format, &SYSTEM_LOCALE_TIME)
+    format_zoned_datetime_with_locale(datetime, display_format, &SYSTEM_LOCALE_TIME, true)
 }
 
 /// Formats a [`jiff::ZonedDateTime`] using a provided display format and the provided locale.
@@ -45,8 +45,14 @@ fn format_zoned_datetime_with_locale(
     datetime: jiff::ZonedDateTime,
     display_format: TimestampDisplayFormat,
     locale: &Locale,
+    to_system_timezone: bool,
 ) -> String {
-    let datetime = datetime.timestamp().to_zoned_datetime(jiff::tz::TimeZone::system());
+    let datetime = if to_system_timezone {
+        datetime.timestamp().to_zoned_datetime(jiff::tz::TimeZone::system())
+    } else {
+        datetime
+    };
+
     let localizable_datetime =
         <ZonedDateTime<Iso, TimeZoneInfo<AtTime>> as jiff_icu::ConvertFrom<_>>::convert_from(&datetime);
 
@@ -116,9 +122,10 @@ mod tests {
             format_zoned_datetime_with_locale(
                 ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
                 TimestampDisplayFormat::DateTimeShort,
-                &locale!("en-US")
+                &locale!("en-US"),
+                false
             ),
-            "12/14/26, 7:24\u{202f}AM"
+            "12/14/26, 3:54\u{202f}AM"
         );
     }
 
@@ -128,9 +135,10 @@ mod tests {
             format_zoned_datetime_with_locale(
                 ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
                 TimestampDisplayFormat::DateTimeShort,
-                &locale!("en-GB")
+                &locale!("en-GB"),
+                false
             ),
-            "14/12/2026, 07:24"
+            "14/12/2026, 03:54"
         );
     }
 
@@ -140,9 +148,10 @@ mod tests {
             format_zoned_datetime_with_locale(
                 ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
                 TimestampDisplayFormat::DateTimeShort,
-                &locale!("ja-JP")
+                &locale!("ja-JP"),
+                false
             ),
-            "2026/12/14 7:24"
+            "2026/12/14 3:54"
         );
     }
 
@@ -156,9 +165,10 @@ mod tests {
             format_zoned_datetime_with_locale(
                 ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
                 TimestampDisplayFormat::DateTimeMedium,
-                &locale!("en-US")
+                &locale!("en-US"),
+                false
             ),
-            "Dec 14, 2026, 7:24\u{202f}AM"
+            "Dec 14, 2026, 3:54\u{202f}AM"
         );
     }
 
@@ -168,9 +178,10 @@ mod tests {
             format_zoned_datetime_with_locale(
                 ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
                 TimestampDisplayFormat::DateTimeMedium,
-                &locale!("en-GB")
+                &locale!("en-GB"),
+                false
             ),
-            "14 Dec 2026, 07:24"
+            "14 Dec 2026, 03:54"
         );
     }
 
@@ -180,9 +191,10 @@ mod tests {
             format_zoned_datetime_with_locale(
                 ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
                 TimestampDisplayFormat::DateTimeMedium,
-                &locale!("ja-JP")
+                &locale!("ja-JP"),
+                false
             ),
-            "2026/12/14 7:24"
+            "2026/12/14 3:54"
         );
     }
 
@@ -196,9 +208,10 @@ mod tests {
             format_zoned_datetime_with_locale(
                 ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
                 TimestampDisplayFormat::DateTimeLong,
-                &locale!("en-US")
+                &locale!("en-US"),
+                false
             ),
-            "December 14, 2026 at 7:24\u{202f}AM"
+            "December 14, 2026 at 3:54\u{202f}AM"
         );
     }
 
@@ -208,9 +221,10 @@ mod tests {
             format_zoned_datetime_with_locale(
                 ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
                 TimestampDisplayFormat::DateTimeLong,
-                &locale!("en-GB")
+                &locale!("en-GB"),
+                false
             ),
-            "14 December 2026 at 07:24"
+            "14 December 2026 at 03:54"
         );
     }
 
@@ -220,9 +234,10 @@ mod tests {
             format_zoned_datetime_with_locale(
                 ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
                 TimestampDisplayFormat::DateTimeLong,
-                &locale!("ja-JP")
+                &locale!("ja-JP"),
+                false
             ),
-            "2026年12月14日 7:24"
+            "2026年12月14日 3:54"
         );
     }
 
@@ -240,7 +255,8 @@ mod tests {
             format_zoned_datetime_with_locale(
                 ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
                 TimestampDisplayFormat::DateShort,
-                &locale!("en-US")
+                &locale!("en-US"),
+                false
             ),
             "12/14/26"
         );
@@ -252,7 +268,8 @@ mod tests {
             format_zoned_datetime_with_locale(
                 ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
                 TimestampDisplayFormat::DateShort,
-                &locale!("en-GB")
+                &locale!("en-GB"),
+                false
             ),
             "14/12/2026"
         );
@@ -264,7 +281,8 @@ mod tests {
             format_zoned_datetime_with_locale(
                 ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
                 TimestampDisplayFormat::DateShort,
-                &locale!("ja-JP")
+                &locale!("ja-JP"),
+                false
             ),
             "2026/12/14"
         );
@@ -280,7 +298,8 @@ mod tests {
             format_zoned_datetime_with_locale(
                 ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
                 TimestampDisplayFormat::DateMedium,
-                &locale!("en-US")
+                &locale!("en-US"),
+                false
             ),
             "Dec 14, 2026"
         );
@@ -292,7 +311,8 @@ mod tests {
             format_zoned_datetime_with_locale(
                 ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
                 TimestampDisplayFormat::DateMedium,
-                &locale!("en-GB")
+                &locale!("en-GB"),
+                false
             ),
             "14 Dec 2026"
         );
@@ -304,7 +324,8 @@ mod tests {
             format_zoned_datetime_with_locale(
                 ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
                 TimestampDisplayFormat::DateMedium,
-                &locale!("ja-JP")
+                &locale!("ja-JP"),
+                false
             ),
             "2026/12/14"
         );
@@ -320,7 +341,8 @@ mod tests {
             format_zoned_datetime_with_locale(
                 ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
                 TimestampDisplayFormat::DateLong,
-                &locale!("en-US")
+                &locale!("en-US"),
+                false
             ),
             "December 14, 2026"
         );
@@ -332,7 +354,8 @@ mod tests {
             format_zoned_datetime_with_locale(
                 ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
                 TimestampDisplayFormat::DateLong,
-                &locale!("en-GB")
+                &locale!("en-GB"),
+                false
             ),
             "14 December 2026"
         );
@@ -344,7 +367,8 @@ mod tests {
             format_zoned_datetime_with_locale(
                 ZonedDateTime::from_str(REFERENCE_TIME).unwrap(),
                 TimestampDisplayFormat::DateLong,
-                &locale!("ja-JP")
+                &locale!("ja-JP"),
+                false
             ),
             "2026年12月14日"
         );
