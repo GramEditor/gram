@@ -15,6 +15,7 @@ Targets:
 	deny       Run cargo-deny checks (advisories, bans, licenses, sources)
 	fmt        Format all Rust files
 	lint       Run clippy
+	new-crate  Create a new workspace crate
 	test       Run the test suite
 	upgrade    Run cargo-upgrade dry run to find outdated dependencies
 EOF
@@ -58,6 +59,9 @@ fmt)
 	;;
 lint)
 	exec "$script_dir/clippy.sh" "$@"
+	;;
+new-crate)
+	exec "$script_dir/new-crate.sh" "$@"
 	;;
 test)
 	if command -v cargo-nextest >/dev/null 2>&1; then
