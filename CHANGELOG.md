@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Detect thermal state and reduce frame rate if critical (zed#45638)
 - Throttle framerate for unfocused windows (zed#52970)
 - Add actions to open terminal in vertical/horizontal split
+- Add support for avif using rav1d, and respect exif orientation (#832) by @xmort and @Emilinya
 
 ### Removed
 
