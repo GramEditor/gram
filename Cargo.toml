@@ -199,8 +199,6 @@ documented = "0.10.0"
 dotenvy = "0.15.7"
 dunce = "1.0.5"
 ec4rs = "1.2.0"
-# TODO: let's try 3.0.12, probably fixed?
-embed-resource = "=3.0.9"  # Later versions break the build for `aarch64-pc-windows-gnullvm`. See: https://github.com/nabijaczleweli/rust-embed-resource/commit/d72b4496810f5c2adea9a2647ec1dd9ffa047f7c#commitcomment-194257398
 encoding_rs = "0.8.44"
 env_logger = "0.11.13"
 etagere = "0.3.1"
