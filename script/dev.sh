@@ -31,6 +31,7 @@ case "$target" in
 check)
 	cargo fmt --all -- --check
 	cargo check --workspace --all-targets --locked
+	"$script_dir/check-licenses.sh"
 	"$script_dir/shellcheck.sh"
 	"$script_dir/clippy.sh"
 	;;
