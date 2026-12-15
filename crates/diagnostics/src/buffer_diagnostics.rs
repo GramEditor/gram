@@ -760,7 +760,7 @@ impl Item for BufferDiagnosticsEditor {
             .into_any_element()
     }
 
-    fn tab_content_text(&self, _detail: usize, _app: &App) -> SharedString {
+    fn tab_content_text(&self, _detail: usize, _cx: &App) -> SharedString {
         "Buffer Diagnostics".into()
     }
 

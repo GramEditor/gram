@@ -48,36 +48,36 @@ pub(crate) fn input_base_styles(border_color: Hsla, map: impl FnOnce(Div) -> Div
         .rounded_md()
 }
 
-pub(crate) fn render_text_input(editor: &Entity<Editor>, color_override: Option<Color>, app: &App) -> impl IntoElement {
-    let (color, use_syntax) = if editor.read(app).read_only(app) {
-        (app.theme().colors().text_disabled, false)
+pub(crate) fn render_text_input(editor: &Entity<Editor>, color_override: Option<Color>, cx: &App) -> impl IntoElement {
+    let (color, use_syntax) = if editor.read(cx).read_only(cx) {
+        (cx.theme().colors().text_disabled, false)
     } else {
         match color_override {
-            Some(color_override) => (color_override.color(app), false),
-            None => (app.theme().colors().text, true),
+            Some(color_override) => (color_override.color(cx), false),
+            None => (cx.theme().colors().text, true),
         }
     };
 
-    let settings = ThemeSettings::get_global(app);
+    let settings = ThemeSettings::get_global(cx);
     let text_style = TextStyle {
         color,
         font_family: settings.buffer_font.family.clone(),
         font_features: settings.buffer_font.features.clone(),
         font_fallbacks: settings.buffer_font.fallbacks.clone(),
-        font_size: rems(0.875).into(),
+        font_size: settings.buffer_font_size(cx).into(),
         font_weight: settings.buffer_font.weight,
         line_height: relative(1.3),
         ..TextStyle::default()
     };
 
     let mut editor_style = EditorStyle {
-        background: app.theme().colors().toolbar_background,
-        local_player: app.theme().players().local(),
+        background: cx.theme().colors().toolbar_background,
+        local_player: cx.theme().players().local(),
         text: text_style,
         ..EditorStyle::default()
     };
     if use_syntax {
-        editor_style.syntax = app.theme().syntax().clone();
+        editor_style.syntax = cx.theme().syntax().clone();
     }
 
     EditorElement::new(editor, editor_style)
