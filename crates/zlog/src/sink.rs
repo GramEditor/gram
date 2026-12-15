@@ -162,7 +162,7 @@ pub fn submit(mut record: Record) {
             _ = writeln!(
                 &mut writer,
                 "{} {} {} {}",
-                chrono::Local::now().format("%Y-%m-%dT%H:%M:%S%:z"),
+                jiff::Timestamp::now(),
                 LEVEL_OUTPUT_STRINGS[record.level as usize],
                 SourceFmt {
                     scope: record.scope,
