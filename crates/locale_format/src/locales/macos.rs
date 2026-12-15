@@ -159,7 +159,7 @@ static SYSTEM_LOCALES: LazyLock<Box<[Locale]>> = LazyLock::new(|| {
             // SAFETY: The system has written `out_len` elements, so they are
             // initialized and inside the buffer's capacity bounds.
             unsafe {
-                buffer.set_len(bytes_written_count as usize);
+                buffer.set_len(bytes_written_count);
             }
 
             // This should always contain UTF-8 since we told the system to
@@ -173,4 +173,4 @@ static SYSTEM_LOCALES: LazyLock<Box<[Locale]>> = LazyLock::new(|| {
 });
 
 pub static SYSTEM_LOCALE_TIME: LazyLock<Locale> =
-    LazyLock::new(|| SYSTEM_LOCALES.get(0).unwrap_or(&LOCALE_FALLBACK).clone());
+    LazyLock::new(|| SYSTEM_LOCALES.first().unwrap_or(&LOCALE_FALLBACK).clone());
