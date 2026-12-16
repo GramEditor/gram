@@ -188,7 +188,7 @@ pub struct X11ClientState {
     xkb_device_id: i32,
     client_side_decorations_supported: bool,
     pub(crate) x_root_index: usize,
-    pub(crate) _resource_database: Database,
+    pub(crate) resource_database: Database,
     pub(crate) atoms: XcbAtoms,
     pub(crate) windows: HashMap<xproto::Window, WindowRef>,
     pub(crate) mouse_focused_window: Option<xproto::Window>,
@@ -501,7 +501,7 @@ impl X11Client {
             xkb_device_id,
             client_side_decorations_supported,
             x_root_index,
-            _resource_database: resource_database,
+            resource_database,
             atoms,
             windows: HashMap::default(),
             mouse_focused_window: None,
@@ -1418,6 +1418,10 @@ impl LinuxClient for X11Client {
             .xcb_connection
             .generate_id()
             .context("X11: Failed to generate window ID")?;
+        let is_bgr = state
+            .resource_database
+            .get_string("Xft.rgba", "Xft.Rgba")
+            .is_some_and(|v| v.eq_ignore_ascii_case("bgr"));
 
         let window = X11Window::new(
             handle,
@@ -1433,6 +1437,7 @@ impl LinuxClient for X11Client {
             state.scale_factor,
             state.common.appearance,
             parent_window,
+            is_bgr,
         )?;
         check_reply(
             || "Failed to set XdndAware property",

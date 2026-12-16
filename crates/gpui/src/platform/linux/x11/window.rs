@@ -396,6 +396,7 @@ impl X11WindowState {
         scale_factor: f32,
         appearance: WindowAppearance,
         parent_window: Option<xproto::Window>,
+        is_bgr: bool,
     ) -> anyhow::Result<Self> {
         let x_screen_index = params.display_id.map_or(x_main_screen_index, |did| did.0 as usize);
 
@@ -661,7 +662,11 @@ impl X11WindowState {
                     transparent: false,
                     preferred_present_mode: None,
                 };
-                WgpuRenderer::new(gpu_context, &raw_window, config)?
+                let mut renderer = WgpuRenderer::new(gpu_context, &raw_window, config)?;
+
+                renderer.set_subpixel_layout(is_bgr);
+
+                renderer
             };
 
             let display = Rc::new(X11Display::new(xcb, scale_factor, x_screen_index)?);
@@ -770,6 +775,7 @@ impl X11Window {
         scale_factor: f32,
         appearance: WindowAppearance,
         parent_window: Option<xproto::Window>,
+        is_bgr: bool,
     ) -> anyhow::Result<Self> {
         let ptr = X11WindowStatePtr {
             state: Rc::new(RefCell::new(X11WindowState::new(
@@ -786,6 +792,7 @@ impl X11Window {
                 scale_factor,
                 appearance,
                 parent_window,
+                is_bgr,
             )?)),
             callbacks: Rc::new(RefCell::new(Callbacks::default())),
             xcb: xcb.clone(),

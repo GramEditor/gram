@@ -45,7 +45,8 @@ struct GammaParams {
     gamma_ratios: [f32; 4],
     grayscale_enhanced_contrast: f32,
     subpixel_enhanced_contrast: f32,
-    _pad: [f32; 2],
+    is_bgr: u32,
+    _pad: u32,
 }
 
 #[derive(Clone, Debug)]
@@ -120,6 +121,7 @@ pub struct WgpuRenderer {
     path_msaa_texture: Option<wgpu::Texture>,
     path_msaa_view: Option<wgpu::TextureView>,
     rendering_params: RenderingParameters,
+    is_bgr: bool,
     dual_source_blending: bool,
     adapter_info: wgpu::AdapterInfo,
 }
@@ -301,6 +303,7 @@ impl WgpuRenderer {
             path_msaa_texture,
             path_msaa_view,
             rendering_params,
+            is_bgr: false,
             dual_source_blending,
             adapter_info,
         })
@@ -778,6 +781,11 @@ impl WgpuRenderer {
         }
     }
 
+    #[allow(unused)]
+    pub fn set_subpixel_layout(&mut self, is_bgr: bool) {
+        self.is_bgr = is_bgr;
+    }
+
     pub fn update_transparency(&mut self, transparent: bool) {
         let new_alpha_mode = if transparent {
             self.transparent_alpha_mode
@@ -913,7 +921,8 @@ impl WgpuRenderer {
             gamma_ratios: self.rendering_params.gamma_ratios,
             grayscale_enhanced_contrast: self.rendering_params.grayscale_enhanced_contrast,
             subpixel_enhanced_contrast: self.rendering_params.subpixel_enhanced_contrast,
-            _pad: [0.0; 2],
+            is_bgr: self.is_bgr as u32,
+            _pad: 0,
         };
         self.queue
             .write_buffer(&self.gamma_buffer, 0, bytemuck::bytes_of(&gamma_params));
@@ -1152,7 +1161,8 @@ impl WgpuRenderer {
                                 gamma_ratios: self.rendering_params.gamma_ratios,
                                 grayscale_enhanced_contrast: self.rendering_params.grayscale_enhanced_contrast,
                                 subpixel_enhanced_contrast: self.rendering_params.subpixel_enhanced_contrast,
-                                _pad: [0.0; 2],
+                                is_bgr: self.is_bgr as u32,
+                                _pad: 0,
                             };
                             self.queue
                                 .write_buffer(&self.gamma_buffer, 0, bytemuck::bytes_of(&subpixel_gamma));
