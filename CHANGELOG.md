@@ -28,6 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Throttle framerate for unfocused windows (zed#52970)
 - Add actions to open terminal in vertical/horizontal split
 - Add support for avif using rav1d, and respect exif orientation (#832) by @xmort and @Emilinya
+- Support BGR subpixel layout (zed#55174)
+- Prewarm cosmic text font match caches (zed#63158)
+- Cache resolved fonts (zed#65852)
 
 ### Removed
 
@@ -100,6 +103,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix Settings UI minimum window width (zed#60786)
 - Fix reversed HLSL linear/sRGB transfer functions (zed#57543)
 - Fix eslint failing with ERROR_INVALID_NAME on Windows (#831) by @andrewchon
+- Detect color glyphs from font tables (zed#67539)
+- Snap recomputed padding to the device pixel grid before clamping scroll (zed#62296)
 
 ## [3.7.0] - 2026-12-01
 
