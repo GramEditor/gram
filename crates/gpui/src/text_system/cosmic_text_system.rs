@@ -11,9 +11,10 @@ use gpui::{
 };
 
 use itertools::Itertools;
+use lru::LruCache;
 use parking_lot::RwLock;
 use smallvec::SmallVec;
-use std::{borrow::Cow, sync::Arc};
+use std::{borrow::Cow, num::NonZero, sync::Arc};
 use swash::{
     NormalizedCoord,
     scale::{Render, ScaleContext, Source, StrikeWith},
@@ -22,6 +23,8 @@ use swash::{
 use unicode_segmentation::UnicodeSegmentation;
 
 use crate::{FontStyle, FontWeight, IsZero, font_name_with_fallbacks};
+
+const GLYPH_CACHE_SIZE: usize = 2048;
 
 /// Text rendering / layout using cosmic-text
 pub struct CosmicTextSystem(RwLock<CosmicTextSystemState>);
@@ -39,7 +42,7 @@ struct CosmicTextSystemState {
     font_system: FontSystem,
     scratch: ShapeBuffer,
     swash_scale_context: ScaleContext,
-    pending_glyph_images: HashMap<RenderGlyphParams, swash::scale::image::Image>,
+    glyph_cache: LruCache<RenderGlyphParams, swash::scale::image::Image>,
     /// FIXME: FontId is an index into this array, so unloading fonts is annoying
     loaded_fonts: Vec<LoadedFont>,
     /// Fast lookup cache for FontKey -> FontId
@@ -86,7 +89,7 @@ impl CosmicTextSystem {
             font_system,
             scratch: ShapeBuffer::default(),
             swash_scale_context: ScaleContext::new(),
-            pending_glyph_images: HashMap::default(),
+            glyph_cache: LruCache::new(NonZero::new(GLYPH_CACHE_SIZE).unwrap()),
             loaded_fonts: Vec::new(),
             font_id_cache: HashMap::default(),
             system_font_fallback: system_font_fallback.to_string(),
@@ -355,11 +358,6 @@ impl CosmicTextSystemState {
             origin: point(image.placement.left.into(), (-image.placement.top).into()),
             size: size(image.placement.width.into(), image.placement.height.into()),
         };
-
-        if !bounds.is_zero() {
-            self.pending_glyph_images.insert(params.clone(), image);
-        }
-
         Ok(bounds)
     }
 
@@ -373,12 +371,9 @@ impl CosmicTextSystemState {
             anyhow::bail!("glyph bounds are empty");
         }
 
-        let mut image = match self.pending_glyph_images.remove(params) {
-            Some(image) => image,
-            None => self
-                .render_glyph_image(params)?
-                .context("no glyph image for nonempty raster bounds")?,
-        };
+        let mut image = self
+            .render_glyph_image(params)?
+            .context("no glyph image for nonempty raster bounds")?;
         let bitmap_size = glyph_bounds.size;
         match image.content {
             swash::scale::image::Content::Color | swash::scale::image::Content::SubpixelMask => {
@@ -401,6 +396,10 @@ impl CosmicTextSystemState {
     }
 
     fn render_glyph_image(&mut self, params: &RenderGlyphParams) -> Result<Option<swash::scale::image::Image>> {
+        if let Some(image) = self.glyph_cache.get(params) {
+            return Ok(Some(image.clone()));
+        }
+
         let loaded_font = &self.loaded_fonts[params.font_id.0];
         let font_ref = loaded_font.font.as_swash();
         let pixel_size = f32::from(params.font_size);
@@ -438,7 +437,15 @@ impl CosmicTextSystemState {
         }
 
         let glyph_id: u16 = params.glyph_id.0.try_into()?;
-        Ok(renderer.render(&mut scaler, glyph_id))
+        let image = renderer.render(&mut scaler, glyph_id);
+
+        if let Some(ref image) = image {
+            let bounds_size: Size<DevicePixels> = size(image.placement.width.into(), image.placement.height.into());
+            if !bounds_size.is_zero() {
+                self.glyph_cache.put(params.clone(), image.clone());
+            }
+        }
+        Ok(image)
     }
 
     /// This is used when cosmic_text has chosen a fallback font instead of using the requested

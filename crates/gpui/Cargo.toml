@@ -157,6 +157,7 @@ calloop-wayland-source = { workspace = true, optional = true }
 cosmic-text = { workspace = true, optional = true }
 filedescriptor = { workspace = true, optional = true }
 flume.workspace = true
+lru.workspace = true
 open = { workspace = true, optional = true }
 swash.workspace = true
 ttf-parser.workspace = true
@@ -177,6 +178,7 @@ bytemuck.workspace = true
 cosmic-text = { workspace = true, optional = true }
 dispatch2.workspace = true
 foreign-types.workspace = true
+lru.workspace = true
 objc2.workspace = true
 objc2-app-kit.workspace = true
 objc2-color-sync.workspace = true
