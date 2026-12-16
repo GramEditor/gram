@@ -159,6 +159,7 @@ filedescriptor = { workspace = true, optional = true }
 flume.workspace = true
 open = { workspace = true, optional = true }
 swash.workspace = true
+ttf-parser.workspace = true
 wayland-backend = { workspace = true, optional = true }
 wayland-client = { workspace = true, optional = true }
 wayland-cursor = { workspace = true, optional = true }
@@ -184,6 +185,7 @@ objc2-core-graphics.workspace = true
 objc2-foundation.workspace = true
 objc2-quartz-core.workspace = true
 swash.workspace = true
+ttf-parser.workspace = true
 wgpu.workspace = true
 
 [target.'cfg(target_os = "windows")'.dependencies]

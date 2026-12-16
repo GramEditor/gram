@@ -3583,6 +3583,7 @@ dependencies = [
  "swash",
  "taffy",
  "thiserror 2.0.21",
+ "ttf-parser",
  "unicode-segmentation",
  "url",
  "usvg",

@@ -52,7 +52,7 @@ struct LoadedFont {
     weight: cosmic_text::Weight,
     coords: SmallVec<[NormalizedCoord; 2]>,
     features: CosmicFontFeatures,
-    is_known_emoji_font: bool,
+    has_color_glyphs: bool,
     fallbacks: Arc<[(FontId, SharedString)]>,
 }
 
@@ -293,7 +293,7 @@ impl CosmicTextSystemState {
             weight,
             coords,
             features: cosmic_font_features(&font.features)?,
-            is_known_emoji_font: check_is_known_emoji_font(&postscript_name),
+            has_color_glyphs: has_color_glyphs(self.font_system.db(), id),
             fallbacks,
         });
         self.font_id_cache.insert(key, font_id);
@@ -356,7 +356,9 @@ impl CosmicTextSystemState {
     }
 
     fn raster_bounds(&mut self, params: &RenderGlyphParams) -> Result<Bounds<DevicePixels>> {
-        let image = self.render_glyph_image(params)?;
+        let Some(image) = self.render_glyph_image(params)? else {
+            return Ok(Bounds::default());
+        };
         let bounds = Bounds {
             origin: point(image.placement.left.into(), (-image.placement.top).into()),
             size: size(image.placement.width.into(), image.placement.height.into()),
@@ -381,7 +383,9 @@ impl CosmicTextSystemState {
 
         let mut image = match self.pending_glyph_images.remove(params) {
             Some(image) => image,
-            None => self.render_glyph_image(params)?,
+            None => self
+                .render_glyph_image(params)?
+                .context("no glyph image for nonempty raster bounds")?,
         };
         let bitmap_size = glyph_bounds.size;
         match image.content {
@@ -404,7 +408,7 @@ impl CosmicTextSystemState {
         }
     }
 
-    fn render_glyph_image(&mut self, params: &RenderGlyphParams) -> Result<swash::scale::image::Image> {
+    fn render_glyph_image(&mut self, params: &RenderGlyphParams) -> Result<Option<swash::scale::image::Image>> {
         let loaded_font = &self.loaded_fonts[params.font_id.0];
         let font_ref = loaded_font.font.as_swash();
         let pixel_size = f32::from(params.font_size);
@@ -442,9 +446,7 @@ impl CosmicTextSystemState {
         }
 
         let glyph_id: u16 = params.glyph_id.0.try_into()?;
-        renderer
-            .render(&mut scaler, glyph_id)
-            .with_context(|| format!("unable to render glyph via swash for {params:?}"))
+        Ok(renderer.render(&mut scaler, glyph_id))
     }
 
     /// This is used when cosmic_text has chosen a fallback font instead of using the requested
@@ -468,11 +470,6 @@ impl CosmicTextSystemState {
                 .get_font(id, weight)
                 .or_else(|| self.font_system.get_font(id, cosmic_text::Weight::NORMAL));
             let font = font_with_weight.context("failed to get fallback font from cosmic-text font system")?;
-            let face = self
-                .font_system
-                .db()
-                .face(id)
-                .context("fallback font face not found in cosmic-text database")?;
 
             let coords = calculate_coords(&font, weight);
             let font_id = FontId(self.loaded_fonts.len());
@@ -481,7 +478,7 @@ impl CosmicTextSystemState {
                 features: CosmicFontFeatures::new(),
                 weight,
                 coords,
-                is_known_emoji_font: check_is_known_emoji_font(&face.post_script_name),
+                has_color_glyphs: has_color_glyphs(self.font_system.db(), id),
                 fallbacks: Arc::from(Vec::new()),
             });
 
@@ -581,12 +578,6 @@ impl CosmicTextSystemState {
                     }
                 }
             }
-            let is_emoji = loaded_font.is_known_emoji_font;
-
-            // HACK: Prevent crash caused by variation selectors.
-            if glyph.glyph_id == 3 && is_emoji {
-                continue;
-            }
 
             let shaped_glyph = ShapedGlyph {
                 id: GlyphId(glyph.glyph_id as u32),
@@ -595,7 +586,7 @@ impl CosmicTextSystemState {
                     (glyph.y - glyph.y_offset * f32::from(font_size)).into(),
                 ),
                 index: glyph.start,
-                is_emoji,
+                is_emoji: loaded_font.has_color_glyphs,
             };
 
             if let Some(last_run) = runs.last_mut().filter(|last_run| last_run.font_id == font_id) {
@@ -737,9 +728,16 @@ fn cosmic_font_features(features: &FontFeatures) -> Result<CosmicFontFeatures> {
     Ok(result)
 }
 
-fn check_is_known_emoji_font(postscript_name: &str) -> bool {
-    // TODO: Include other common emoji fonts
-    matches!(postscript_name, "NotoColorEmoji" | "AppleColorEmoji")
+fn has_color_glyphs(db: &cosmic_text::fontdb::Database, id: cosmic_text::fontdb::ID) -> bool {
+    db.with_face_data(id, |data, face_index| {
+        ttf_parser::Face::parse(data, face_index)
+            .map(|face| {
+                let tables = face.tables();
+                tables.colr.is_some() || tables.cbdt.is_some() || tables.sbix.is_some()
+            })
+            .unwrap_or(false)
+    })
+    .unwrap_or(false)
 }
 
 fn calculate_coords(font: &CosmicTextFont, weight: cosmic_text::Weight) -> SmallVec<[NormalizedCoord; 2]> {
