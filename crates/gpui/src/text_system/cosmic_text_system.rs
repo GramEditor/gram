@@ -269,20 +269,12 @@ impl CosmicTextSystemState {
 
         let cosmic_font = self.font_system.get_font(id, weight).context("font for id")?;
 
-        let face_info = self.font_system.db().face(id).context("faceinfo from db")?;
-        let postscript_name = face_info.post_script_name.clone();
-        let face_weight = face_info.weight;
-
-        // HACK: To let the storybook run and render Windows caption icons. We should actually do better font fallback.
-        let allowed_bad_font_names = [
-            "SegoeFluentIcons", // NOTE: Segoe fluent icons postscript name is inconsistent
-            "Segoe Fluent Icons",
-        ];
-
-        if cosmic_font.as_swash().charmap().map('m') == 0 && !allowed_bad_font_names.contains(&postscript_name.as_str())
-        {
+        if cosmic_font.as_swash().charmap().map('m') == 0 {
             anyhow::bail!("unusable font");
         };
+
+        let face_info = self.font_system.db().face(id).context("faceinfo from db")?;
+        let face_weight = face_info.weight;
 
         let fallbacks = self.create_fallback_chain(&font.features, &font.weight, &font.style, font.fallbacks.as_ref());
         let font_id = FontId(self.loaded_fonts.len());
