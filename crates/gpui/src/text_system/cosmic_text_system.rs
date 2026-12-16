@@ -21,7 +21,7 @@ use swash::{
 };
 use unicode_segmentation::UnicodeSegmentation;
 
-use crate::{FontStyle, FontWeight, font_name_with_fallbacks};
+use crate::{FontStyle, FontWeight, IsZero, font_name_with_fallbacks};
 
 /// Text rendering / layout using cosmic-text
 pub struct CosmicTextSystem(RwLock<CosmicTextSystemState>);
@@ -39,6 +39,7 @@ struct CosmicTextSystemState {
     font_system: FontSystem,
     scratch: ShapeBuffer,
     swash_scale_context: ScaleContext,
+    pending_glyph_images: HashMap<RenderGlyphParams, swash::scale::image::Image>,
     /// FIXME: FontId is an index into this array, so unloading fonts is annoying
     loaded_fonts: Vec<LoadedFont>,
     /// Fast lookup cache for FontKey -> FontId
@@ -85,6 +86,7 @@ impl CosmicTextSystem {
             font_system,
             scratch: ShapeBuffer::default(),
             swash_scale_context: ScaleContext::new(),
+            pending_glyph_images: HashMap::default(),
             loaded_fonts: Vec::new(),
             font_id_cache: HashMap::default(),
             system_font_fallback: system_font_fallback.to_string(),
@@ -355,10 +357,16 @@ impl CosmicTextSystemState {
 
     fn raster_bounds(&mut self, params: &RenderGlyphParams) -> Result<Bounds<DevicePixels>> {
         let image = self.render_glyph_image(params)?;
-        Ok(Bounds {
+        let bounds = Bounds {
             origin: point(image.placement.left.into(), (-image.placement.top).into()),
             size: size(image.placement.width.into(), image.placement.height.into()),
-        })
+        };
+
+        if !bounds.is_zero() {
+            self.pending_glyph_images.insert(params.clone(), image);
+        }
+
+        Ok(bounds)
     }
 
     #[profiling::function]
@@ -371,7 +379,10 @@ impl CosmicTextSystemState {
             anyhow::bail!("glyph bounds are empty");
         }
 
-        let mut image = self.render_glyph_image(params)?;
+        let mut image = match self.pending_glyph_images.remove(params) {
+            Some(image) => image,
+            None => self.render_glyph_image(params)?,
+        };
         let bitmap_size = glyph_bounds.size;
         match image.content {
             swash::scale::image::Content::Color | swash::scale::image::Content::SubpixelMask => {
