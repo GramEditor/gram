@@ -19,7 +19,6 @@ db.workspace = true
 git.workspace = true
 git_ui.workspace = true
 gpui.workspace = true
-jiff.workspace = true
 locale_format.workspace = true
 project.workspace = true
 settings.workspace = true

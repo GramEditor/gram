@@ -8,6 +8,7 @@ license = "MIT OR Apache-2.0"
 publish.workspace = true
 
 [lib]
+doctest = false
 path = "src/avif.rs"
 
 [dependencies]
