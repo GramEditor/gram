@@ -45,8 +45,8 @@ actions!(
     ]
 );
 
-const MIN_ZOOM: f32 = 0.1;
-const MAX_ZOOM: f32 = 20.0;
+const MIN_ZOOM: f32 = 0.01;
+const MAX_ZOOM: f32 = 200.0;
 const ZOOM_STEP: f32 = 1.1;
 const SCROLL_LINE_MULTIPLIER: f32 = 20.0;
 const BASE_SQUARE_SIZE: f32 = 48.0;
@@ -134,7 +134,7 @@ impl ImageView {
             let container_height: f32 = bounds.size.height.into();
             let scale_x = container_width / img_width as f32;
             let scale_y = container_height / img_height as f32;
-            self.zoom_level = scale_x.min(scale_y).min(1.0);
+            self.zoom_level = f32::min(scale_x, scale_y);
             self.pan_offset = Point::default();
             cx.notify();
         }
@@ -325,20 +325,27 @@ impl Element for ImageContentElement {
                                 let bounds_y: f32 = bounds.origin.y.into();
                                 let bounds_width: f32 = bounds.size.width.into();
                                 let bounds_height: f32 = bounds.size.height.into();
-                                let square_size = BASE_SQUARE_SIZE * zoom_level;
-                                let cols = (bounds_width / square_size).ceil() as i32 + 1;
-                                let rows = (bounds_height / square_size).ceil() as i32 + 1;
-                                for row in 0..rows {
-                                    for col in 0..cols {
+
+                                let cols = (bounds_width / BASE_SQUARE_SIZE).ceil() as i32 + 1;
+                                let rows = (bounds_height / BASE_SQUARE_SIZE).ceil() as i32 + 1;
+                                for row in (-rows / 2)..(rows / 2) {
+                                    for col in (-cols / 2)..(cols / 2) {
                                         if (row + col) % 2 == 0 {
                                             continue;
                                         }
-                                        let x = bounds_x + col as f32 * square_size;
-                                        let y = bounds_y + row as f32 * square_size;
-                                        let w = square_size.min(bounds_x + bounds_width - x);
-                                        let h = square_size.min(bounds_y + bounds_height - y);
-                                        if w > 0.0 && h > 0.0 {
-                                            let rect = Bounds::new(point(px(x), px(y)), size(px(w), px(h)));
+
+                                        let x = bounds_width / 2.0 + col as f32 * BASE_SQUARE_SIZE;
+                                        let y = bounds_height / 2.0 + row as f32 * BASE_SQUARE_SIZE;
+                                        let left = x.max(0.0);
+                                        let top = y.max(0.0);
+                                        let bottom = (y + BASE_SQUARE_SIZE).min(bounds_height);
+                                        let right = (x + BASE_SQUARE_SIZE).min(bounds_width);
+
+                                        if right - left > 0.0 && bottom - top > 0.0 {
+                                            let rect = Bounds::new(
+                                                point(px(left + bounds_x), px(top + bounds_y)),
+                                                size(px(right - left), px(bottom - top)),
+                                            );
                                             window.paint_quad(gpui::fill(rect, opaque_grey(0.6, 1.0)));
                                         }
                                     }
