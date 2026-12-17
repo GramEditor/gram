@@ -35,12 +35,15 @@ use crate::{
     App, ArenaBox, AvailableSpace, Bounds, Context, DispatchNodeId, ELEMENT_ARENA, ElementId, FocusHandle,
     InspectorElementId, LayoutId, Pixels, Point, Size, Style, Window, util::FluentBuilder,
 };
-use derive_more::{Deref, DerefMut};
+use collections::HashMap;
+use parking_lot::Mutex;
+use smallvec::SmallVec;
 use std::{
     any::{Any, type_name},
     fmt::{self, Debug, Display},
+    hash::Hash,
     mem, panic,
-    sync::Arc,
+    sync::LazyLock,
 };
 
 /// Implemented by types that participate in laying out and painting the contents of a window.
@@ -265,17 +268,77 @@ impl<C: RenderOnce> IntoElement for Component<C> {
     }
 }
 
+static INTERNED_ELEMENTS: LazyLock<Mutex<HashMap<SmallVec<[ElementId; 4]>, usize>>> =
+    LazyLock::new(|| Mutex::new(HashMap::default()));
+
+#[cfg(test)]
+static REVERSED_ELEMENTS: LazyLock<Mutex<HashMap<usize, SmallVec<[ElementId; 4]>>>> =
+    LazyLock::new(|| Mutex::new(HashMap::default()));
+
 /// A globally unique identifier for an element, used to track state across frames.
-#[derive(Deref, DerefMut, Clone, Default, Debug, Eq, PartialEq, Hash)]
-pub struct GlobalElementId(pub(crate) Arc<[ElementId]>);
+#[derive(Clone, Debug)]
+pub struct GlobalElementId(pub(crate) usize);
+
+impl GlobalElementId {
+    pub(crate) fn new(ids: &[ElementId]) -> Self {
+        let mut lock = INTERNED_ELEMENTS.lock();
+        let ids: SmallVec<[ElementId; 4]> = ids.into();
+        if let Some(value) = lock.get(&ids) {
+            Self::with_value(*value)
+        } else {
+            let value = lock.len();
+            lock.insert(ids.clone(), value);
+            drop(lock);
+            #[cfg(test)]
+            {
+                let mut lock = REVERSED_ELEMENTS.lock();
+                lock.insert(value, ids);
+            }
+            Self::with_value(value)
+        }
+    }
+
+    pub(crate) fn with_value(v: usize) -> Self {
+        Self(v)
+    }
+}
+
+impl Default for GlobalElementId {
+    fn default() -> Self {
+        Self::with_value(usize::MAX)
+    }
+}
+
+impl PartialEq for GlobalElementId {
+    fn eq(&self, other: &Self) -> bool {
+        self.0 == other.0
+    }
+}
+
+impl Eq for GlobalElementId {}
+
+impl Hash for GlobalElementId {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        state.write_usize(self.0)
+    }
+}
 
 impl Display for GlobalElementId {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        for (i, element_id) in self.0.iter().enumerate() {
-            if i > 0 {
-                write!(f, ".")?;
+        if cfg!(test) {
+            #[cfg(test)]
+            {
+                let lock = REVERSED_ELEMENTS.lock();
+                let ids = lock.get(&self.0).unwrap();
+                for (i, element_id) in ids.iter().enumerate() {
+                    if i > 0 {
+                        write!(f, ".")?;
+                    }
+                    write!(f, "{}", element_id)?;
+                }
             }
-            write!(f, "{}", element_id)?;
+        } else {
+            write!(f, "{}", self.0)?;
         }
         Ok(())
     }
@@ -347,7 +410,7 @@ impl<E: Element> Drawable<E> {
             ElementDrawPhase::Start => {
                 let global_id = self.element.id().map(|element_id| {
                     window.element_id_stack.push(element_id);
-                    GlobalElementId(Arc::from(&*window.element_id_stack))
+                    GlobalElementId::new(&window.element_id_stack)
                 });
 
                 let inspector_id;
@@ -355,7 +418,7 @@ impl<E: Element> Drawable<E> {
                 {
                     inspector_id = self.element.source_location().map(|source| {
                         let path = crate::InspectorElementPath {
-                            global_id: GlobalElementId(Arc::from(&*window.element_id_stack)),
+                            global_id: GlobalElementId::new(&window.element_id_stack),
                             source_location: source,
                         };
                         window.build_inspector_element_id(path)
@@ -403,7 +466,10 @@ impl<E: Element> Drawable<E> {
             } => {
                 if let Some(element_id) = self.element.id() {
                     window.element_id_stack.push(element_id);
-                    debug_assert_eq!(&*global_id.as_ref().unwrap().0, &*window.element_id_stack);
+                    debug_assert_eq!(
+                        global_id.as_ref().unwrap(),
+                        &GlobalElementId::new(&window.element_id_stack)
+                    );
                 }
 
                 let bounds = window.layout_bounds(layout_id);
@@ -448,7 +514,10 @@ impl<E: Element> Drawable<E> {
             } => {
                 if let Some(element_id) = self.element.id() {
                     window.element_id_stack.push(element_id);
-                    debug_assert_eq!(&*global_id.as_ref().unwrap().0, &*window.element_id_stack);
+                    debug_assert_eq!(
+                        global_id.as_ref().unwrap(),
+                        &GlobalElementId::new(&window.element_id_stack)
+                    );
                 }
 
                 window.next_frame.dispatch_tree.set_active_node(node_id);

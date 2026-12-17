@@ -1946,7 +1946,7 @@ impl Window {
     /// Only valid for the duration of the provided closure.
     pub fn with_global_id<R>(&mut self, element_id: ElementId, f: impl FnOnce(&GlobalElementId, &mut Self) -> R) -> R {
         self.element_id_stack.push(element_id);
-        let global_id = GlobalElementId(Arc::from(&*self.element_id_stack));
+        let global_id = GlobalElementId::new(&self.element_id_stack);
 
         let result = f(&global_id, self);
         self.element_id_stack.pop();
