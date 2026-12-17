@@ -1,5 +1,25 @@
 #!/usr/bin/env bash
+
 set -eu
+
+if [ -z "$BASH_VERSION" ]; then
+	echo "error: Not running bash." >&2
+	echo "Either run 'bash install.sh' or './install.sh'." >&2
+	exit 1
+fi
+
+version=$(
+	curl -s -X GET -H 'accept: application/json' https://codeberg.org/api/v1/repos/GramEditor/gram/releases/latest |
+		grep -o '"tag_name":"[^"]\+"' |
+		sed -E -e 's,"tag_name":"([^"]+)",\1,g'
+)
+
+
+if [[ "$OSTYPE" == "darwin"* ]]; then
+	echo "error: This script can't install for Mac OS." >&2
+	gram_download_url="https://codeberg.org/GramEditor/gram/releases/download/$version"
+	echo "Latest release is available from: $gram_download_url" >&2
+fi
 
 err() {
 	echo "$1" >&2
@@ -21,11 +41,13 @@ Options:
   -h, --help          Display this help and exit.
   --build             Build the tar bundle before installation.
   --build-remote      Build the remote_server binary
+  --download          Download the release tarball only
   --prefix PREFIX     Install into PREFIX (default ~/.local).
   "
 }
 
 GRAM_BUILD_TARBALL=false
+GRAM_DOWNLOAD_ONLY=false
 GRAM_BUILD_REMOTE=false
 GRAM_INSTALL_PREFIX="$HOME/.local"
 GRAM_BUNDLE_FILE=""
@@ -42,6 +64,10 @@ while [[ $# -gt 0 ]]; do
 		;;
 	--build-remote)
 		GRAM_BUILD_REMOTE=true
+		shift
+		;;
+	--download)
+		GRAM_DOWNLOAD_ONLY=true
 		shift
 		;;
 	--prefix)
@@ -71,12 +97,6 @@ while [[ $# -gt 0 ]]; do
 	esac
 done
 
-version=$(
-	curl -s -X GET -H 'accept: application/json' https://codeberg.org/api/v1/repos/GramEditor/gram/releases/latest |
-		grep -o '"tag_name":"[^"]\+"' |
-		sed -e 's,"tag_name":"\([^"]\+\)",\1,g'
-)
-
 host_line="$(rustc --version --verbose | grep "host")"
 target_triple=${host_line#*: }
 arch="$(printf '%s' "$target_triple" | awk -F - '{print $1}')"
@@ -93,7 +113,24 @@ if [[ "$GRAM_BUILD_TARBALL" = "true" ]]; then
 	GRAM_BUNDLE_FILE="${target_dir}/release/gram-linux-$arch.tar.gz"
 elif [ "$GRAM_BUNDLE_FILE" = "" ]; then
 	GRAM_BUNDLE_FILE="gram-linux-$arch-$version.tar.gz"
-	curl -fL -O https://codeberg.org/GramEditor/gram/releases/download/"$version"/"$GRAM_BUNDLE_FILE"
+	gram_download_url="https://codeberg.org/GramEditor/gram/releases/download/$version/$GRAM_BUNDLE_FILE"
+	echo "This script will try to download the latest release of Gram from codeberg.org."
+	echo "To download manually, run:"
+	echo "curl -fL -O \"$gram_download_url\""
+	if [[ "$GRAM_DOWNLOAD_ONLY" = "true" ]]; then
+		read -p "Download? [Yn] " -n 1 -r
+	else
+		read -p "Download and install? [Yn] " -n 1 -r
+	fi
+	echo
+	if [[ $REPLY =~ ^[Yy]$ ]]; then
+		curl -fL -O "$gram_download_url"
+	else
+		exit 1
+	fi
+	if [[ "$GRAM_DOWNLOAD_ONLY" = "true" ]]; then
+		exit 0
+	fi
 fi
 [[ ! -f "$GRAM_BUNDLE_FILE" ]] && err "$GRAM_BUNDLE_FILE not found, exiting..."
 
