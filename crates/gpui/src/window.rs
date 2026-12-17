@@ -47,7 +47,6 @@ use std::{
 };
 use util::post_inc;
 use util::{ResultExt, measure};
-use uuid::Uuid;
 
 mod prompts;
 
@@ -5095,8 +5094,6 @@ pub enum ElementId {
     Integer(u64),
     /// A string based ID.
     Name(SharedString),
-    /// A UUID.
-    Uuid(Uuid),
     /// An ID that's equated with a focus handle.
     FocusHandle(FocusId),
     /// A combination of a name and an integer.
@@ -5124,7 +5121,6 @@ impl Display for ElementId {
             ElementId::Name(name) => write!(f, "{}", name)?,
             ElementId::FocusHandle(_) => write!(f, "FocusHandle")?,
             ElementId::NamedInteger(s, i) => write!(f, "{}-{}", s, i)?,
-            ElementId::Uuid(uuid) => write!(f, "{}", uuid)?,
             ElementId::Path(path) => write!(f, "{}", path.display())?,
             ElementId::CodeLocation(location) => write!(f, "{}", location)?,
             ElementId::NamedChild(id, name) => write!(f, "{}-{}", id, name)?,
@@ -5221,12 +5217,6 @@ impl From<(SharedString, usize)> for ElementId {
 impl From<(&'static str, u64)> for ElementId {
     fn from((name, id): (&'static str, u64)) -> Self {
         ElementId::NamedInteger(name.into(), id)
-    }
-}
-
-impl From<Uuid> for ElementId {
-    fn from(value: Uuid) -> Self {
-        Self::Uuid(value)
     }
 }
 
