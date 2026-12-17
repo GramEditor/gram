@@ -46,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Display scope in the Settings UI breadcrumbs (zed#57437)
 - Hide docks when workspace is empty (launchpad / welcome screen)
 - Use system-locale-aware formatting for dates and times (via jiff) (#799) by @zdivelbiss
+- Improve rendering of pixel art (#847) by @Emilinya
 
 ### Fixed
 
