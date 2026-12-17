@@ -3490,10 +3490,12 @@ impl Window {
         let rem_size = self.rem_size();
         let scale_factor = self.scale_factor();
 
+        let scope = GlobalElementId::new(&self.element_id_stack).0;
+
         self.layout_engine
             .as_mut()
             .unwrap()
-            .request_layout(style, rem_size, scale_factor, &cx.layout_id_buffer)
+            .request_layout(scope, &style, rem_size, scale_factor, &cx.layout_id_buffer)
     }
 
     /// Add a node to the layout tree for the current frame. Instead of taking a `Style` and children,
@@ -3512,10 +3514,20 @@ impl Window {
 
         let rem_size = self.rem_size();
         let scale_factor = self.scale_factor();
+
+        let scope = GlobalElementId::new(&self.element_id_stack).0;
+
         self.layout_engine
             .as_mut()
             .unwrap()
-            .request_measured_layout(style, rem_size, scale_factor, measure)
+            .request_measured_layout(scope, &style, rem_size, scale_factor, measure)
+    }
+
+    /// Drops the layout nodes kept from earlier frames, so the next frame builds its
+    /// layout tree from scratch.
+    #[cfg(test)]
+    pub(crate) fn clear_layout_cache(&mut self) {
+        self.layout_engine.as_mut().unwrap().clear_layout_cache();
     }
 
     /// Compute the layout for the given id within the given available space.
