@@ -45,7 +45,7 @@ impl AskPassDelegate {
         password_prompt: impl Fn(String, oneshot::Sender<EncryptedPassword>, &mut AsyncApp) + Send + Sync + 'static,
     ) -> Self {
         let (tx, mut rx) = mpsc::unbounded::<(String, oneshot::Sender<_>)>();
-        let task = cx.spawn(async move |cx: &mut AsyncApp| {
+        let task = cx.spawn(async move |cx| {
             while let Some((prompt, channel)) = rx.next().await {
                 password_prompt(prompt, channel, cx);
             }
