@@ -33,11 +33,10 @@
 
 use crate::{
     App, ArenaBox, AvailableSpace, Bounds, Context, DispatchNodeId, ELEMENT_ARENA, ElementId, FocusHandle,
-    InspectorElementId, LayoutId, Pixels, Point, Size, Style, Window, util::FluentBuilder,
+    InspectorElementId, LayoutId, Pixels, Point, Size, Style, Window, blake3_hasher::Blake3, util::FluentBuilder,
 };
 use collections::HashMap;
 use parking_lot::Mutex;
-use smallvec::SmallVec;
 use std::{
     any::{Any, type_name},
     fmt::{self, Debug, Display},
@@ -268,11 +267,11 @@ impl<C: RenderOnce> IntoElement for Component<C> {
     }
 }
 
-static INTERNED_ELEMENTS: LazyLock<Mutex<HashMap<SmallVec<[ElementId; 4]>, usize>>> =
+static INTERNED_ELEMENTS: LazyLock<Mutex<HashMap<blake3::Hash, usize>>> =
     LazyLock::new(|| Mutex::new(HashMap::default()));
 
 #[cfg(test)]
-static REVERSED_ELEMENTS: LazyLock<Mutex<HashMap<usize, SmallVec<[ElementId; 4]>>>> =
+static REVERSED_ELEMENTS: LazyLock<Mutex<HashMap<usize, smallvec::SmallVec<[ElementId; 4]>>>> =
     LazyLock::new(|| Mutex::new(HashMap::default()));
 
 /// A globally unique identifier for an element, used to track state across frames.
@@ -281,18 +280,22 @@ pub struct GlobalElementId(pub(crate) usize);
 
 impl GlobalElementId {
     pub(crate) fn new(ids: &[ElementId]) -> Self {
+        let mut hasher = Blake3::default();
+        for id in ids {
+            id.hash(&mut hasher);
+        }
+        let hash = hasher.finalize();
         let mut lock = INTERNED_ELEMENTS.lock();
-        let ids: SmallVec<[ElementId; 4]> = ids.into();
-        if let Some(value) = lock.get(&ids) {
+        if let Some(value) = lock.get(&hash) {
             Self::with_value(*value)
         } else {
             let value = lock.len();
-            lock.insert(ids.clone(), value);
+            lock.insert(hash, value);
             drop(lock);
             #[cfg(test)]
             {
                 let mut lock = REVERSED_ELEMENTS.lock();
-                lock.insert(value, ids);
+                lock.insert(value, ids.into());
             }
             Self::with_value(value)
         }
