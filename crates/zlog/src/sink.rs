@@ -1,3 +1,5 @@
+use jiff::ZonedDateTime;
+
 use crate::{SCOPE_STRING_SEP_CHAR, ScopeRef};
 use std::{
     fs,
@@ -109,7 +111,7 @@ pub fn submit(mut record: Record) {
         _ = writeln!(
             &mut stdout,
             "{} {ANSI_BOLD}{}{}{ANSI_RESET} {} {}",
-            chrono::Local::now().format("%Y-%m-%dT%H:%M:%S%:z"),
+            ZonedDateTime::now().strftime("%Y-%m-%dT%H:%M:%S%:z"),
             LEVEL_ANSI_COLORS[record.level as usize],
             LEVEL_OUTPUT_STRINGS[record.level as usize],
             SourceFmt {
@@ -125,7 +127,7 @@ pub fn submit(mut record: Record) {
         _ = writeln!(
             &mut stdout,
             "{} {ANSI_BOLD}{}{}{ANSI_RESET} {} {}",
-            chrono::Local::now().format("%Y-%m-%dT%H:%M:%S%:z"),
+            ZonedDateTime::now().strftime("%Y-%m-%dT%H:%M:%S%:z"),
             LEVEL_ANSI_COLORS[record.level as usize],
             LEVEL_OUTPUT_STRINGS[record.level as usize],
             SourceFmt {

@@ -12,7 +12,6 @@ path = "src/zlog.rs"
 
 [dependencies]
 anyhow.workspace = true
-chrono.workspace = true
 collections.workspace = true
 jiff.workspace = true
 log.workspace = true

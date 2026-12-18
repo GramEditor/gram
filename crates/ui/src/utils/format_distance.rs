@@ -1,22 +1,23 @@
 // This won't be documented further as it is intended to be removed, or merged with the `time_format` crate.
 
-use chrono::{DateTime, Local, NaiveDateTime};
+use jiff::{Timestamp, ZonedDateTime};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum DateTimeType {
-    Naive(NaiveDateTime),
-    Local(DateTime<Local>),
+    Naive(Timestamp),
+    Local(ZonedDateTime),
 }
 
 impl DateTimeType {
-    /// Converts the [`DateTimeType`] to a [`NaiveDateTime`].
+    /// Converts the [`DateTimeType`] to a [`Timestamp`].
     ///
-    /// If the [`DateTimeType`] is already a [`NaiveDateTime`], it will be returned as is.
-    /// If the [`DateTimeType`] is a [`DateTime<Local>`], it will be converted to a [`NaiveDateTime`].
-    pub fn to_naive(self) -> NaiveDateTime {
+    /// If the [`DateTimeType`] is already a [`Timestamp`], it will be returned as is.
+    /// If the [`DateTimeType`] is a [`ZonedDateTime`], it will be converted to a [`Timestamp`].
+    pub fn into_naive(self) -> Timestamp {
+        // This method should be removed, its not used anywhere outside of this file
         match self {
             DateTimeType::Naive(naive) => naive,
-            DateTimeType::Local(local) => local.naive_local(),
+            DateTimeType::Local(local) => local.timestamp(),
         }
     }
 }
@@ -41,7 +42,7 @@ impl FormatDistance {
     }
 
     pub fn from_now(date: DateTimeType) -> Self {
-        Self::new(date, DateTimeType::Local(Local::now()))
+        Self::new(date, DateTimeType::Local(ZonedDateTime::now()))
     }
 
     pub fn include_seconds(mut self, include_seconds: bool) -> Self {
@@ -66,8 +67,8 @@ impl std::fmt::Display for FormatDistance {
             f,
             "{}",
             format_distance(
-                self.date,
-                self.base_date.to_naive(),
+                self.date.clone(),
+                self.base_date.clone().into_naive(),
                 self.include_seconds,
                 self.add_suffix,
                 self.hide_prefix,
@@ -75,16 +76,15 @@ impl std::fmt::Display for FormatDistance {
         )
     }
 }
-/// Calculates the distance in seconds between two [`NaiveDateTime`] objects.
+/// Calculates the distance in seconds between two [`Timestamp`] objects.
 /// It returns a signed integer denoting the difference. If `date` is earlier than `base_date`, the returned value will be negative.
 ///
 /// ## Arguments
 ///
-/// * `date` - A [NaiveDateTime`] object representing the date of interest
-/// * `base_date` - A [NaiveDateTime`] object representing the base date against which the comparison is made
-fn distance_in_seconds(date: NaiveDateTime, base_date: NaiveDateTime) -> i64 {
-    let duration = date.signed_duration_since(base_date);
-    -duration.num_seconds()
+/// * `date` - A [Timestamp`] object representing the date of interest
+/// * `base_date` - A [Timestamp`] object representing the base date against which the comparison is made
+fn distance_in_seconds(date: Timestamp, base_date: Timestamp) -> i64 {
+    (date - base_date).as_secs()
 }
 
 /// Generates a string describing the time distance between two dates in a human-readable way.
@@ -189,15 +189,15 @@ fn distance_string(distance: i64, include_seconds: bool, add_suffix: bool, hide_
 ///
 /// For example, "less than a minute ago", "about 2 hours ago", "3 months from now", etc.
 ///
-/// Use [`format_distance_from_now`] to compare a NaiveDateTime against now.
+/// Use [`format_distance_from_now`] to compare a Timestamp against now.
 pub fn format_distance(
     date: DateTimeType,
-    base_date: NaiveDateTime,
+    base_date: Timestamp,
     include_seconds: bool,
     add_suffix: bool,
     hide_prefix: bool,
 ) -> String {
-    let distance = distance_in_seconds(date.to_naive(), base_date);
+    let distance = distance_in_seconds(date.into_naive(), base_date);
 
     distance_string(distance, include_seconds, add_suffix, hide_prefix)
 }
@@ -211,64 +211,44 @@ pub fn format_distance_from_now(
     add_suffix: bool,
     hide_prefix: bool,
 ) -> String {
-    let now = chrono::offset::Local::now().naive_local();
-
+    let now = Timestamp::now();
     format_distance(datetime, now, include_seconds, add_suffix, hide_prefix)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::NaiveDateTime;
 
     #[test]
     fn test_format_distance() {
-        let date = DateTimeType::Naive(
-            #[allow(deprecated)]
-            NaiveDateTime::from_timestamp_opt(9600, 0).expect("Invalid NaiveDateTime for date"),
-        );
-        let base_date = DateTimeType::Naive(
-            #[allow(deprecated)]
-            NaiveDateTime::from_timestamp_opt(0, 0).expect("Invalid NaiveDateTime for base_date"),
-        );
+        let date = DateTimeType::Naive(Timestamp::from_second(9600).unwrap());
+        let base_date = DateTimeType::Naive(Timestamp::from_second(0).unwrap());
 
         assert_eq!(
             "about 2 hours",
-            format_distance(date, base_date.to_naive(), false, false, false)
+            format_distance(date, base_date.into_naive(), false, false, false)
         );
     }
 
     #[test]
     fn test_format_distance_with_suffix() {
-        let date = DateTimeType::Naive(
-            #[allow(deprecated)]
-            NaiveDateTime::from_timestamp_opt(9600, 0).expect("Invalid NaiveDateTime for date"),
-        );
-        let base_date = DateTimeType::Naive(
-            #[allow(deprecated)]
-            NaiveDateTime::from_timestamp_opt(0, 0).expect("Invalid NaiveDateTime for base_date"),
-        );
+        let date = DateTimeType::Naive(Timestamp::from_second(0).unwrap());
+        let base_date = DateTimeType::Naive(Timestamp::from_second(9600).unwrap());
 
         assert_eq!(
             "about 2 hours from now",
-            format_distance(date, base_date.to_naive(), false, true, false)
+            format_distance(date, base_date.into_naive(), false, true, false)
         );
     }
 
     #[test]
     fn test_format_distance_from_hms() {
-        let date = DateTimeType::Naive(
-            NaiveDateTime::parse_from_str("1969-07-20T11:22:33Z", "%Y-%m-%dT%H:%M:%SZ")
-                .expect("Invalid NaiveDateTime for date"),
-        );
-        let base_date = DateTimeType::Naive(
-            NaiveDateTime::parse_from_str("2024-02-01T00:00:00Z", "%Y-%m-%dT%H:%M:%SZ")
-                .expect("Invalid NaiveDateTime for base_date"),
-        );
+        let base_date = DateTimeType::Naive("1969-07-20T11:22:33Z".parse().unwrap());
+        let date = DateTimeType::Naive("2024-02-01T00:00:00Z".parse().unwrap());
 
         assert_eq!(
             "over 54 years ago",
-            format_distance(date, base_date.to_naive(), false, true, false)
+            format_distance(date, base_date.into_naive(), false, true, false)
         );
     }
 

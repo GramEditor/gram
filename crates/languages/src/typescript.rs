@@ -1,11 +1,11 @@
 use anyhow::{Context as _, Result};
 use async_lock::RwLock;
 use async_trait::async_trait;
-use chrono::{DateTime, Local};
 use collections::HashMap;
 use futures::future::join_all;
 use gpui::{App, AppContext, AsyncApp, Task};
 use itertools::Itertools as _;
+use jiff::ZonedDateTime;
 use language::{
     ContextLocation, ContextProvider, File, LanguageName, LanguageToolchainStore, LspAdapter, LspAdapterDelegate,
     LspInstaller, Toolchain,
@@ -312,7 +312,10 @@ impl TypeScriptContextProvider {
                 .await
                 .with_context(|| format!("getting metadata for {package_json_path:?}"))?
                 .with_context(|| format!("missing FS metadata for {package_json_path:?}"))?;
-            let mtime = DateTime::<Local>::from(metadata.mtime.timestamp_for_user());
+            // https://docs.rs/jiff/latest/jiff/struct.Timestamp.html#impl-TryFrom%3CTimestamp%3E-for-SystemTime
+            // ZonedDateTime::try_from uses Timestamp's implementation under the hood
+            let mtime = ZonedDateTime::try_from(metadata.mtime.timestamp_for_user())
+                .expect("the timestamp is outside of the platform's supported range");
             let existing_data = {
                 let contents = existing_package_json.0.read().await;
                 contents
