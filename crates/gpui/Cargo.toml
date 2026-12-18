@@ -96,7 +96,6 @@ async-task.workspace = true
 avif.workspace = true
 backtrace = { workspace = true, optional = true }
 bitflags = { workspace = true, optional = true }
-blake3.workspace = true
 bytemuck = { workspace = true, optional = true }
 collections.workspace = true
 command.workspace = true

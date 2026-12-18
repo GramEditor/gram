@@ -33,16 +33,15 @@
 
 use crate::{
     App, ArenaBox, AvailableSpace, Bounds, Context, DispatchNodeId, ELEMENT_ARENA, ElementId, FocusHandle,
-    InspectorElementId, LayoutId, Pixels, Point, Size, Style, Window, blake3_hasher::Blake3, util::FluentBuilder,
+    InspectorElementId, LayoutId, Pixels, Point, Size, Style, Window, util::FluentBuilder,
 };
-use collections::HashMap;
-use parking_lot::Mutex;
+use collections::FxHasher;
 use std::{
     any::{Any, type_name},
     fmt::{self, Debug, Display},
     hash::Hash,
     mem, panic,
-    sync::LazyLock,
+    sync::Arc,
 };
 
 /// Implemented by types that participate in laying out and painting the contents of a window.
@@ -267,81 +266,83 @@ impl<C: RenderOnce> IntoElement for Component<C> {
     }
 }
 
-static INTERNED_ELEMENTS: LazyLock<Mutex<HashMap<blake3::Hash, usize>>> =
-    LazyLock::new(|| Mutex::new(HashMap::default()));
-
-#[cfg(test)]
-static REVERSED_ELEMENTS: LazyLock<Mutex<HashMap<usize, smallvec::SmallVec<[ElementId; 4]>>>> =
-    LazyLock::new(|| Mutex::new(HashMap::default()));
-
 /// A globally unique identifier for an element, used to track state across frames.
 #[derive(Clone, Debug)]
-pub struct GlobalElementId(pub(crate) usize);
+pub struct GlobalElementId {
+    ids: Arc<[ElementId]>,
+    hash: PathHash,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(crate) struct PathHash(u64);
+
+impl PathHash {
+    /// The hash of an empty id path.
+    pub(crate) const EMPTY: Self = Self(0);
+
+    /// The hash of this path with `id` appended.
+    pub(crate) fn extend(self, id: &ElementId) -> Self {
+        use std::hash::{Hash, Hasher};
+        let mut hasher = FxHasher::with_seed(self.0 as usize);
+        id.hash(&mut hasher);
+        Self(hasher.finish())
+    }
+}
 
 impl GlobalElementId {
+    /// Create and calculate hash from element IDs.
     pub(crate) fn new(ids: &[ElementId]) -> Self {
-        let mut hasher = Blake3::default();
-        for id in ids {
-            id.hash(&mut hasher);
-        }
-        let hash = hasher.finalize();
-        let mut lock = INTERNED_ELEMENTS.lock();
-        if let Some(value) = lock.get(&hash) {
-            Self::with_value(*value)
-        } else {
-            let value = lock.len();
-            lock.insert(hash, value);
-            drop(lock);
-            #[cfg(test)]
-            {
-                let mut lock = REVERSED_ELEMENTS.lock();
-                lock.insert(value, ids.into());
-            }
-            Self::with_value(value)
-        }
+        let hash = ids.iter().fold(PathHash::EMPTY, PathHash::extend);
+        Self::with_hash(ids, hash)
     }
 
-    pub(crate) fn with_value(v: usize) -> Self {
-        Self(v)
+    /// Create with precalculated hash
+    pub(crate) fn with_hash(ids: &[ElementId], hash: PathHash) -> Self {
+        debug_assert_eq!(hash, ids.iter().fold(PathHash::EMPTY, PathHash::extend));
+        Self {
+            ids: Arc::from(ids),
+            hash,
+        }
     }
 }
 
 impl Default for GlobalElementId {
     fn default() -> Self {
-        Self::with_value(usize::MAX)
+        Self::new(&[])
+    }
+}
+
+impl std::ops::Deref for GlobalElementId {
+    type Target = [ElementId];
+
+    fn deref(&self) -> &Self::Target {
+        &self.ids
     }
 }
 
 impl PartialEq for GlobalElementId {
     fn eq(&self, other: &Self) -> bool {
-        self.0 == other.0
+        let Self { ids, hash } = self;
+        *hash == other.hash && (Arc::ptr_eq(ids, &other.ids) || *ids == other.ids)
     }
 }
 
 impl Eq for GlobalElementId {}
 
-impl Hash for GlobalElementId {
+impl std::hash::Hash for GlobalElementId {
     fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
-        state.write_usize(self.0)
+        let Self { ids: _, hash } = self;
+        state.write_u64(hash.0);
     }
 }
 
 impl Display for GlobalElementId {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        if cfg!(test) {
-            #[cfg(test)]
-            {
-                let lock = REVERSED_ELEMENTS.lock();
-                let ids = lock.get(&self.0).unwrap();
-                for (i, element_id) in ids.iter().enumerate() {
-                    if i > 0 {
-                        write!(f, ".")?;
-                    }
-                    write!(f, "{}", element_id)?;
-                }
+        for (i, element_id) in self.ids.iter().enumerate() {
+            if i > 0 {
+                write!(f, ".")?;
             }
-        } else {
-            write!(f, "{}", self.0)?;
+            write!(f, "{}", element_id)?;
         }
         Ok(())
     }
@@ -413,7 +414,7 @@ impl<E: Element> Drawable<E> {
             ElementDrawPhase::Start => {
                 let global_id = self.element.id().map(|element_id| {
                     window.element_id_stack.push(element_id);
-                    GlobalElementId::new(&window.element_id_stack)
+                    window.element_id_stack.global_id()
                 });
 
                 let inspector_id;
@@ -421,7 +422,7 @@ impl<E: Element> Drawable<E> {
                 {
                     inspector_id = self.element.source_location().map(|source| {
                         let path = crate::InspectorElementPath {
-                            global_id: GlobalElementId::new(&window.element_id_stack),
+                            global_id: window.element_id_stack.global_id(),
                             source_location: source,
                         };
                         window.build_inspector_element_id(path)
@@ -469,10 +470,7 @@ impl<E: Element> Drawable<E> {
             } => {
                 if let Some(element_id) = self.element.id() {
                     window.element_id_stack.push(element_id);
-                    debug_assert_eq!(
-                        global_id.as_ref().unwrap(),
-                        &GlobalElementId::new(&window.element_id_stack)
-                    );
+                    debug_assert_eq!(&**global_id.as_ref().unwrap(), &*window.element_id_stack);
                 }
 
                 let bounds = window.layout_bounds(layout_id);
@@ -517,10 +515,7 @@ impl<E: Element> Drawable<E> {
             } => {
                 if let Some(element_id) = self.element.id() {
                     window.element_id_stack.push(element_id);
-                    debug_assert_eq!(
-                        global_id.as_ref().unwrap(),
-                        &GlobalElementId::new(&window.element_id_stack)
-                    );
+                    debug_assert_eq!(&**global_id.as_ref().unwrap(), &*window.element_id_stack);
                 }
 
                 window.next_frame.dispatch_tree.set_active_node(node_id);
@@ -829,5 +824,43 @@ impl Element for Empty {
         _window: &mut Window,
         _cx: &mut App,
     ) {
+    }
+}
+
+#[cfg(test)]
+mod global_element_id_tests {
+    use collections::FxHasher;
+
+    use super::*;
+    use std::hash::{Hash, Hasher};
+
+    fn path(depth: usize, leaf: u64) -> Vec<ElementId> {
+        let mut ids: Vec<ElementId> = (0..depth as u64)
+            .map(|level| ElementId::NamedInteger("some-container-element".into(), level))
+            .collect();
+        ids.push(ElementId::NamedInteger("leaf".into(), leaf));
+        ids
+    }
+
+    fn fx_hash(value: &impl Hash) -> u64 {
+        let mut hasher = FxHasher::default();
+        value.hash(&mut hasher);
+        hasher.finish()
+    }
+
+    #[test]
+    fn equal_paths_are_equal_and_hash_alike() {
+        let a = GlobalElementId::new(&path(8, 1));
+        let b = GlobalElementId::new(&path(8, 1));
+        let c = GlobalElementId::new(&path(8, 2));
+        let shallower = GlobalElementId::new(&path(7, 1));
+        assert_eq!(a, b);
+        assert_eq!(fx_hash(&a), fx_hash(&b));
+        assert_ne!(a, c);
+        assert_ne!(a, shallower);
+        assert_ne!(fx_hash(&a), fx_hash(&c));
+        assert_eq!(&*a, path(8, 1).as_slice());
+        assert_eq!(a.to_string(), b.to_string());
+        assert_eq!(GlobalElementId::default(), GlobalElementId::new(&[]));
     }
 }
