@@ -5,8 +5,6 @@ use crate::{
 };
 use collections::{FxHashMap, FxHashSet};
 use slotmap::{DefaultKey, KeyData, SecondaryMap};
-use smallvec::SmallVec;
-use stacksafe::{StackSafe, stacksafe};
 use std::{fmt::Debug, ops::Range};
 use taffy::{
     TaffyTree, TraversePartialTree as _, compute_leaf_layout,
@@ -17,7 +15,7 @@ use taffy::{
 };
 
 type MeasureFn = dyn FnMut(Size<Option<Pixels>>, Size<AvailableSpace>, &mut Window, &mut App) -> Size<Pixels>;
-type NodeContext = StackSafe<Box<MeasureFn>>;
+type NodeContext = Box<MeasureFn>;
 
 pub struct TaffyLayoutEngine {
     taffy: TaffyTree,
@@ -39,7 +37,7 @@ pub struct TaffyLayoutEngine {
 struct LayoutScope {
     /// How many of `nodes` were requested this frame.
     requested: usize,
-    nodes: SmallVec<[NodeId; 4]>,
+    nodes: Vec<NodeId>,
 }
 
 struct CachedNode {
@@ -120,7 +118,6 @@ impl TaffyLayoutEngine {
         measure: impl FnMut(Size<Option<Pixels>>, Size<AvailableSpace>, &mut Window, &mut App) -> Size<Pixels> + 'static,
     ) -> LayoutId {
         let measure = Box::new(measure) as Box<MeasureFn>;
-        let measure = StackSafe::new(measure);
         self.request_node(scope, style, rem_size, scale_factor, &[], Some(measure))
     }
 
@@ -275,7 +272,6 @@ impl TaffyLayoutEngine {
         Ok(edges)
     }
 
-    #[stacksafe]
     pub fn compute_layout(
         &mut self,
         id: LayoutId,

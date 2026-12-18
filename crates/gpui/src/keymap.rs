@@ -6,7 +6,6 @@ pub use context::*;
 
 use crate::{Action, AsKeystroke, Keystroke, is_no_action};
 use collections::{HashMap, HashSet};
-use smallvec::SmallVec;
 use std::any::TypeId;
 
 /// An opaque identifier of which version of the keymap is currently active.
@@ -18,7 +17,7 @@ pub struct KeymapVersion(usize);
 #[derive(Default)]
 pub struct Keymap {
     bindings: Vec<KeyBinding>,
-    binding_indices_by_action_id: HashMap<TypeId, SmallVec<[usize; 3]>>,
+    binding_indices_by_action_id: HashMap<TypeId, Vec<usize>>,
     no_action_binding_indices: Vec<usize>,
     version: KeymapVersion,
 }
@@ -81,7 +80,7 @@ impl Keymap {
         let binding_indices = self
             .binding_indices_by_action_id
             .get(&action_id)
-            .map_or(&[] as _, SmallVec::as_slice)
+            .map_or(&[] as _, Vec::as_slice)
             .iter();
 
         binding_indices.filter_map(|ix| {
@@ -138,9 +137,9 @@ impl Keymap {
         &self,
         input: &[impl AsKeystroke],
         context_stack: &[KeyContext],
-    ) -> (SmallVec<[KeyBinding; 1]>, bool) {
-        let mut matched_bindings = SmallVec::<[(usize, BindingIndex, &KeyBinding); 1]>::new();
-        let mut pending_bindings = SmallVec::<[(BindingIndex, &KeyBinding); 1]>::new();
+    ) -> (Vec<KeyBinding>, bool) {
+        let mut matched_bindings = Vec::<(usize, BindingIndex, &KeyBinding)>::new();
+        let mut pending_bindings = Vec::<(BindingIndex, &KeyBinding)>::new();
 
         for (ix, binding) in self.bindings().enumerate().rev() {
             let Some(depth) = self.binding_enabled(binding, context_stack) else {
@@ -159,7 +158,7 @@ impl Keymap {
 
         matched_bindings.sort_by(|(depth_a, ix_a, _), (depth_b, ix_b, _)| depth_b.cmp(depth_a).then(ix_b.cmp(ix_a)));
 
-        let mut bindings: SmallVec<[_; 1]> = SmallVec::new();
+        let mut bindings: Vec<_> = Vec::new();
         let mut first_binding_index = None;
 
         for (_, ix, binding) in matched_bindings {

@@ -18,7 +18,6 @@ use regex::Regex;
 use rope::Rope;
 use schemars::JsonSchema;
 use serde::Deserialize;
-use smallvec::SmallVec;
 use std::{
     cmp::Ordering,
     collections::HashSet,
@@ -128,8 +127,7 @@ pub enum ErrorCode {
 #[derive(Debug, Clone)]
 pub struct GraphCommitData {
     pub sha: Oid,
-    /// Most commits have a single parent, so we use a SmallVec to avoid allocations.
-    pub parents: SmallVec<[Oid; 1]>,
+    pub parents: Vec<Oid>,
     pub author_name: SharedString,
     pub author_email: SharedString,
     pub committed_at: ZonedDateTime,
@@ -139,7 +137,7 @@ pub struct GraphCommitData {
 #[derive(Debug)]
 pub struct InitialGraphCommitData {
     pub sha: Oid,
-    pub parents: SmallVec<[Oid; 1]>,
+    pub parents: Vec<Oid>,
     pub ref_names: Vec<SharedString>,
 }
 
@@ -218,7 +216,7 @@ fn parse_cat_file_commit(sha: Oid, content: &str) -> Result<GraphCommitData, Par
 
             Some(commit_parent_id)
         })
-        .collect::<SmallVec<[Oid; 1]>>();
+        .collect::<Vec<Oid>>();
 
     let commit_details_capture = DETAILS_REGEX
         .captures(content)

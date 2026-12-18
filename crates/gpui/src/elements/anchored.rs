@@ -1,5 +1,3 @@
-use smallvec::SmallVec;
-
 use crate::{
     AnyElement, App, Axis, Bounds, Corner, Display, Edges, Element, GlobalElementId, InspectorElementId, IntoElement,
     LayoutId, ParentElement, Pixels, Point, Position, Size, Style, Window, point, px,
@@ -7,13 +5,13 @@ use crate::{
 
 /// The state that the anchored element element uses to track its children.
 pub struct AnchoredState {
-    child_layout_ids: SmallVec<[LayoutId; 4]>,
+    child_layout_ids: Vec<LayoutId>,
 }
 
 /// An anchored element that can be used to display UI that
 /// will avoid overflowing the window bounds.
 pub struct Anchored {
-    children: SmallVec<[AnyElement; 2]>,
+    children: Vec<AnyElement>,
     anchor_corner: Corner,
     fit_mode: AnchoredFitMode,
     anchor_position: Option<Point<Pixels>>,
@@ -25,7 +23,7 @@ pub struct Anchored {
 /// Its children should have no margin to avoid measurement issues.
 pub fn anchored() -> Anchored {
     Anchored {
-        children: SmallVec::new(),
+        children: Vec::new(),
         anchor_corner: Corner::TopLeft,
         fit_mode: AnchoredFitMode::SwitchAnchor,
         anchor_position: None,
@@ -105,7 +103,7 @@ impl Element for Anchored {
             .children
             .iter_mut()
             .map(|child| child.request_layout(window, cx))
-            .collect::<SmallVec<_>>();
+            .collect::<Vec<_>>();
 
         let anchored_style = Style {
             position: Position::Absolute,

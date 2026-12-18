@@ -9,7 +9,6 @@ use crate::{
     InspectorElementId, InteractiveElement, Interactivity, IntoElement, IsZero, LayoutId, ListSizingBehavior, Overflow,
     Pixels, Point, ScrollHandle, Size, StyleRefinement, Styled, Window, point, size,
 };
-use smallvec::SmallVec;
 use std::{cell::RefCell, cmp, ops::Range, rc::Rc};
 
 use super::ListHorizontalSizingBehavior;
@@ -57,7 +56,7 @@ where
 pub struct UniformList {
     item_count: usize,
     item_to_measure_index: usize,
-    render_items: Box<dyn for<'a> Fn(Range<usize>, &'a mut Window, &'a mut App) -> SmallVec<[AnyElement; 64]>>,
+    render_items: Box<dyn for<'a> Fn(Range<usize>, &'a mut Window, &'a mut App) -> Vec<AnyElement>>,
     decorations: Vec<Box<dyn UniformListDecoration>>,
     interactivity: Interactivity,
     scroll_handle: Option<UniformListScrollHandle>,
@@ -67,8 +66,8 @@ pub struct UniformList {
 
 /// Frame state used by the [UniformList].
 pub struct UniformListFrameState {
-    items: SmallVec<[AnyElement; 32]>,
-    decorations: SmallVec<[AnyElement; 2]>,
+    items: Vec<AnyElement>,
+    decorations: Vec<AnyElement>,
 }
 
 /// A handle for controlling the scroll position of a uniform list.
@@ -288,8 +287,8 @@ impl Element for UniformList {
         (
             layout_id,
             UniformListFrameState {
-                items: SmallVec::new(),
-                decorations: SmallVec::new(),
+                items: Vec::new(),
+                decorations: Vec::new(),
             },
         )
     }

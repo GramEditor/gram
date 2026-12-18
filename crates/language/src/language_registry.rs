@@ -18,7 +18,6 @@ use parking_lot::{Mutex, RwLock};
 use postage::watch;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use smallvec::SmallVec;
 use std::{
     borrow::{Borrow, Cow},
     cell::LazyCell,
@@ -712,7 +711,7 @@ impl LanguageRegistry {
         let path_suffixes = [extension, filename, path.to_str()]
             .iter()
             .filter_map(|suffix| suffix.map(|suffix| (suffix, globset::Candidate::new(suffix))))
-            .collect::<SmallVec<[_; 3]>>();
+            .collect::<Vec<_>>();
         let content = LazyCell::new(|| {
             content.map(|content| {
                 let end = content.clip_point(Point::new(0, 256), Bias::Left);

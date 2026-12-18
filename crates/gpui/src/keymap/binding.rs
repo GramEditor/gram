@@ -4,12 +4,11 @@ use crate::{
     Action, AsKeystroke, DummyKeyboardMapper, InvalidKeystrokeError, KeyBindingContextPredicate, KeybindingKeystroke,
     Keystroke, PlatformKeyboardMapper, SharedString,
 };
-use smallvec::SmallVec;
 
 /// A keybinding and its associated metadata, from the keymap.
 pub struct KeyBinding {
     pub(crate) action: Box<dyn Action>,
-    pub(crate) keystrokes: SmallVec<[KeybindingKeystroke; 2]>,
+    pub(crate) keystrokes: Vec<KeybindingKeystroke>,
     pub(crate) context_predicate: Option<Rc<KeyBindingContextPredicate>>,
     pub(crate) meta: Option<KeyBindingMetaIndex>,
     /// The json input string used when building the keybinding, if any
@@ -52,7 +51,7 @@ impl KeyBinding {
         action_input: Option<SharedString>,
         keyboard_mapper: &dyn PlatformKeyboardMapper,
     ) -> std::result::Result<Self, InvalidKeystrokeError> {
-        let keystrokes: SmallVec<[KeybindingKeystroke; 2]> = keystrokes
+        let keystrokes: Vec<KeybindingKeystroke> = keystrokes
             .split_whitespace()
             .map(|source| {
                 let keystroke = Keystroke::parse(source)?;

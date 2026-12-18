@@ -13,7 +13,6 @@ use project::{
     git_store::{GitStoreEvent, Repository},
 };
 use proto::ServerBinaryStatus;
-use smallvec::SmallVec;
 use std::{cmp::Reverse, collections::HashSet, fmt::Write, sync::Arc};
 use ui::{ButtonLike, CommonAnimationExt, ContextMenu, PopoverMenu, PopoverMenuHandle, Tooltip, prelude::*};
 use util::truncate_and_trailoff;
@@ -262,7 +261,7 @@ impl ActivityIndicator {
                             progress_token,
                             progress,
                         })
-                        .collect::<SmallVec<[_; 4]>>();
+                        .collect::<Vec<_>>();
                     pending_work.sort_by_key(|work| Reverse(work.progress.last_update_at));
                     Some(pending_work)
                 }
@@ -392,10 +391,10 @@ impl ActivityIndicator {
         }
 
         // Show any language server installation info.
-        let mut downloading = SmallVec::<[_; 3]>::new();
-        let mut checking_for_update = SmallVec::<[_; 3]>::new();
-        let mut failed = SmallVec::<[_; 3]>::new();
-        let mut health_messages = SmallVec::<[_; 3]>::new();
+        let mut downloading = Vec::default();
+        let mut checking_for_update = Vec::default();
+        let mut failed = Vec::default();
+        let mut health_messages = Vec::default();
         let mut servers_to_clear_statuses = HashSet::<LanguageServerName>::default();
         for status in &self.statuses {
             match &status.status {

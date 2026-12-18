@@ -3,7 +3,6 @@ use gpui::{
     Pixels, StatefulInteractiveElement, Styled, Window, WindowControlArea, div, px,
 };
 use settings::Settings;
-use smallvec::SmallVec;
 use std::mem;
 use theme::ThemeSettings;
 use ui::prelude::*;
@@ -16,7 +15,7 @@ use crate::{
 pub struct PlatformTitleBar {
     id: ElementId,
     platform_style: PlatformStyle,
-    children: SmallVec<[AnyElement; 2]>,
+    children: Vec<AnyElement>,
     should_move: bool,
     system_window_tabs: Entity<SystemWindowTabs>,
 }
@@ -29,7 +28,7 @@ impl PlatformTitleBar {
         Self {
             id: id.into(),
             platform_style,
-            children: SmallVec::new(),
+            children: Vec::new(),
             should_move: false,
             system_window_tabs,
         }

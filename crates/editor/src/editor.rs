@@ -156,7 +156,6 @@ use settings::{
     GitGutterSetting, RelativeLineNumbers, Settings, SettingsLocation, SettingsStore, SupertabFallback, SyncKillRing,
     update_settings_file,
 };
-use smallvec::{SmallVec, smallvec};
 use smooth_cursor::SmoothCursorStates;
 use snippet::Snippet;
 use std::{
@@ -740,7 +739,7 @@ impl RunnableTasks {
 
 #[derive(Clone)]
 pub struct ResolvedTasks {
-    templates: SmallVec<[(TaskSourceKind, ResolvedTask); 1]>,
+    templates: Vec<(TaskSourceKind, ResolvedTask)>,
     position: Anchor,
 }
 
@@ -12343,7 +12342,7 @@ impl Editor {
                     let prefix_trimmed_lengths = full_comment_prefixes
                         .iter()
                         .map(|p| p.trim_end_matches(' ').len())
-                        .collect::<SmallVec<[usize; 4]>>();
+                        .collect::<Vec<usize>>();
 
                     let mut all_selection_lines_are_comments = true;
 
@@ -16664,8 +16663,8 @@ impl Editor {
         self.minimap.as_ref().filter(|_| self.minimap_visibility.visible())
     }
 
-    pub fn wrap_guides(&self, cx: &App) -> SmallVec<[(usize, bool); 2]> {
-        let mut wrap_guides = smallvec![];
+    pub fn wrap_guides(&self, cx: &App) -> Vec<(usize, bool)> {
+        let mut wrap_guides = vec![];
 
         if self.show_wrap_guides == Some(false) {
             return wrap_guides;
@@ -21432,7 +21431,7 @@ pub fn styled_runs_for_code_label<'a>(
             };
             let muted_style = style.highlight(fade_out);
 
-            let mut runs = SmallVec::<[(Range<usize>, HighlightStyle); 3]>::new();
+            let mut runs = Vec::<(Range<usize>, HighlightStyle)>::new();
             if range.start >= label.filter_range.end {
                 if range.start > prev_end {
                     runs.push((prev_end..range.start, fade_out));

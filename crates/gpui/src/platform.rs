@@ -44,7 +44,6 @@ use jxl_image_rs_integration::JxlDecoder;
 use raw_window_handle::{HasDisplayHandle, HasWindowHandle};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use smallvec::SmallVec;
 use std::borrow::Cow;
 use std::hash::{Hash, Hasher};
 use std::io::Cursor;
@@ -196,11 +195,7 @@ pub(crate) trait Platform: 'static {
     fn set_dock_menu(&self, menu: Vec<MenuItem>, keymap: &Keymap);
     fn perform_dock_menu_action(&self, _action: usize) {}
     fn add_recent_document(&self, _path: &Path) {}
-    fn update_jump_list(
-        &self,
-        _menus: Vec<MenuItem>,
-        _entries: Vec<SmallVec<[PathBuf; 2]>>,
-    ) -> Task<Vec<SmallVec<[PathBuf; 2]>>> {
+    fn update_jump_list(&self, _menus: Vec<MenuItem>, _entries: Vec<Vec<PathBuf>>) -> Task<Vec<Vec<PathBuf>>> {
         Task::ready(Vec::new())
     }
     fn on_app_menu_action(&self, callback: Box<dyn FnMut(&dyn Action)>);
@@ -1855,19 +1850,19 @@ impl Image {
 
     /// Convert the clipboard image to an `ImageData` object.
     pub fn to_image_data(&self, svg_renderer: SvgRenderer) -> Result<Arc<RenderImage>> {
-        fn frames_for_bytes(bytes: &[u8], format: image::ImageFormat) -> Result<SmallVec<[Frame; 1]>> {
+        fn frames_for_bytes(bytes: &[u8], format: image::ImageFormat) -> Result<Vec<Frame>> {
             let mut reader = ImageReader::new(Cursor::new(bytes));
             reader.set_format(format);
             frames_for_decoder(Box::new(reader.into_decoder()?))
         }
 
-        fn frames_for_decoder<D: ImageDecoder>(mut decoder: D) -> Result<SmallVec<[Frame; 1]>> {
+        fn frames_for_decoder<D: ImageDecoder>(mut decoder: D) -> Result<Vec<Frame>> {
             let orientation = decoder.orientation().unwrap_or(Orientation::NoTransforms);
             let mut image = DynamicImage::from_decoder(decoder)?;
             image.apply_orientation(orientation);
             let mut image = image.into_rgba8();
             rgba_to_bgra(&mut image);
-            Ok(SmallVec::from_elem(Frame::new(image), 1))
+            Ok(vec![Frame::new(image)])
         }
 
         fn rgba_to_bgra(image: &mut RgbaImage) {
@@ -1879,7 +1874,7 @@ impl Image {
         let frames = match self.format {
             ImageFormat::Gif => {
                 let decoder = GifDecoder::new(Cursor::new(&self.bytes))?;
-                let mut frames = SmallVec::new();
+                let mut frames = Vec::new();
 
                 for frame in decoder.into_frames() {
                     let mut frame = frame?;
@@ -1894,7 +1889,7 @@ impl Image {
 
                 if decoder.has_animation() {
                     let _ = decoder.set_background_color(Rgba([0, 0, 0, 0]));
-                    let mut frames = SmallVec::new();
+                    let mut frames = Vec::new();
 
                     for frame in decoder.into_frames() {
                         let mut frame = frame?;

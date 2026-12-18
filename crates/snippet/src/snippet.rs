@@ -1,5 +1,4 @@
 use anyhow::{Context as _, Result};
-use smallvec::SmallVec;
 use std::{collections::BTreeMap, ops::Range};
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10,7 +9,7 @@ pub struct Snippet {
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct TabStop {
-    pub ranges: SmallVec<[Range<isize>; 2]>,
+    pub ranges: Vec<Range<isize>>,
     pub choices: Option<Vec<String>>,
 }
 

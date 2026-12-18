@@ -1,5 +1,4 @@
 use gpui::AnyElement;
-use smallvec::SmallVec;
 
 use crate::prelude::*;
 
@@ -7,7 +6,7 @@ use super::Checkbox;
 
 #[derive(IntoElement, RegisterComponent)]
 pub struct SettingsContainer {
-    children: SmallVec<[AnyElement; 2]>,
+    children: Vec<AnyElement>,
 }
 
 impl Default for SettingsContainer {
@@ -18,9 +17,7 @@ impl Default for SettingsContainer {
 
 impl SettingsContainer {
     pub fn new() -> Self {
-        Self {
-            children: SmallVec::new(),
-        }
+        Self { children: Vec::new() }
     }
 }
 

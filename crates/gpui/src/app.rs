@@ -26,7 +26,6 @@ use collections::{FxHashMap, FxHashSet, HashMap, VecDeque};
 pub use context::*;
 pub use entity_map::*;
 use http_client::{HttpClient, Url};
-use smallvec::SmallVec;
 #[cfg(any(test, feature = "test-support"))]
 pub use test_context::*;
 use util::{ResultExt, debug_panic};
@@ -1888,11 +1887,7 @@ impl App {
 
     /// Updates the jump list with the updated list of recent paths for the application, only used on Windows for now.
     /// Note that this also sets the dock menu on Windows.
-    pub fn update_jump_list(
-        &self,
-        menus: Vec<MenuItem>,
-        entries: Vec<SmallVec<[PathBuf; 2]>>,
-    ) -> Task<Vec<SmallVec<[PathBuf; 2]>>> {
+    pub fn update_jump_list(&self, menus: Vec<MenuItem>, entries: Vec<Vec<PathBuf>>) -> Task<Vec<Vec<PathBuf>>> {
         self.platform.update_jump_list(menus, entries)
     }
 

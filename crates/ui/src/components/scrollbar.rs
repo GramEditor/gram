@@ -14,7 +14,6 @@ use gpui::{
     UniformListScrollHandle, Window, ease_in_out, prelude::FluentBuilder as _, px, quad, relative, size,
 };
 use settings::SettingsStore;
-use smallvec::SmallVec;
 use theme::ActiveTheme as _;
 use util::ResultExt;
 
@@ -982,7 +981,7 @@ impl PartialEq for ScrollbarLayout {
 
 pub struct ScrollbarPrepaintState {
     parent_bounds_hitbox: Hitbox,
-    thumbs: SmallVec<[ScrollbarLayout; 2]>,
+    thumbs: Vec<ScrollbarLayout>,
 }
 
 impl ScrollbarPrepaintState {

@@ -1,7 +1,6 @@
 use std::{path::PathBuf, sync::Arc};
 
 use itertools::Itertools;
-use smallvec::SmallVec;
 use windows::{
     Win32::{
         Foundation::PROPERTYKEY,
@@ -24,7 +23,7 @@ use crate::{Action, MenuItem, SharedString};
 
 pub(crate) struct JumpList {
     pub(crate) dock_menus: Vec<DockMenuItem>,
-    pub(crate) recent_workspaces: Arc<[SmallVec<[PathBuf; 2]>]>,
+    pub(crate) recent_workspaces: Arc<[Vec<PathBuf>]>,
 }
 
 impl JumpList {
@@ -62,9 +61,9 @@ impl DockMenuItem {
 // This code is based on the example from Microsoft:
 // https://github.com/microsoft/Windows-classic-samples/blob/main/Samples/Win7Samples/winui/shell/appshellintegration/RecipePropertyHandler/RecipePropertyHandler.cpp
 pub(crate) fn update_jump_list(
-    recent_workspaces: &[SmallVec<[PathBuf; 2]>],
+    recent_workspaces: &[Vec<PathBuf>],
     dock_menus: &[(SharedString, SharedString)],
-) -> anyhow::Result<Vec<SmallVec<[PathBuf; 2]>>> {
+) -> anyhow::Result<Vec<Vec<PathBuf>>> {
     let (list, removed) = create_destination_list()?;
     add_recent_folders(&list, recent_workspaces, removed.as_ref())?;
     add_dock_menu(&list, dock_menus)?;
@@ -79,7 +78,7 @@ const PKEY_TITLE: PROPERTYKEY = PROPERTYKEY {
     pid: 2,
 };
 
-fn create_destination_list() -> anyhow::Result<(ICustomDestinationList, Vec<SmallVec<[PathBuf; 2]>>)> {
+fn create_destination_list() -> anyhow::Result<(ICustomDestinationList, Vec<Vec<PathBuf>>)> {
     let list: ICustomDestinationList = unsafe { CoCreateInstance(&DestinationList, None, CLSCTX_INPROC_SERVER) }?;
 
     let mut slots = 0;
@@ -126,8 +125,8 @@ fn add_dock_menu(list: &ICustomDestinationList, dock_menus: &[(SharedString, Sha
 
 fn add_recent_folders(
     list: &ICustomDestinationList,
-    entries: &[SmallVec<[PathBuf; 2]>],
-    removed: &[SmallVec<[PathBuf; 2]>],
+    entries: &[Vec<PathBuf>],
+    removed: &[Vec<PathBuf>],
 ) -> anyhow::Result<()> {
     unsafe {
         let tasks: IObjectCollection = CoCreateInstance(&EnumerableObjectCollection, None, CLSCTX_INPROC_SERVER)?;

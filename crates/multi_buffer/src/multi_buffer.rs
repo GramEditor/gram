@@ -34,7 +34,6 @@ use gpui::AppContext as _;
 
 use futures_lite::future::yield_now;
 use rope::DimensionPair;
-use smallvec::SmallVec;
 use std::{
     any::type_name,
     borrow::Cow,
@@ -5866,7 +5865,7 @@ impl MultiBufferSnapshot {
         });
 
         let mut result = Vec::new();
-        let mut indent_stack = SmallVec::<[IndentGuide; 8]>::new();
+        let mut indent_stack = Vec::<IndentGuide>::new();
 
         let mut prev_settings = None;
         while let Some((first_row, mut line_indent, buffer)) = row_indents.next() {
@@ -6210,11 +6209,11 @@ impl MultiBufferSnapshot {
     }
 
     /// Returns the locators referenced by the given excerpt IDs, sorted by locator.
-    fn excerpt_locators_for_ids(&self, ids: impl IntoIterator<Item = ExcerptId>) -> SmallVec<[Locator; 1]> {
-        let mut sorted_ids = ids.into_iter().collect::<SmallVec<[_; 1]>>();
+    fn excerpt_locators_for_ids(&self, ids: impl IntoIterator<Item = ExcerptId>) -> Vec<Locator> {
+        let mut sorted_ids = ids.into_iter().collect::<Vec<_>>();
         sorted_ids.sort_unstable();
         sorted_ids.dedup();
-        let mut locators = SmallVec::new();
+        let mut locators = Vec::new();
 
         while sorted_ids.last() == Some(&ExcerptId::max()) {
             sorted_ids.pop();

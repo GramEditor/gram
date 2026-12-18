@@ -5,7 +5,6 @@ use objc2_app_kit::{
     NSPasteboardTypeString, NSPasteboardTypeTIFF,
 };
 use objc2_foundation::{NSArray, NSData, NSString, NSURL, ns_string};
-use smallvec::SmallVec;
 use std::path::PathBuf;
 use strum::IntoEnumIterator as _;
 
@@ -77,7 +76,7 @@ impl Pasteboard {
         let mut objects = objects.into_iter().peekable();
 
         // Drain NSURL items
-        let mut url_paths = SmallVec::<[PathBuf; 2]>::new();
+        let mut url_paths = Vec::<PathBuf>::new();
         while let Some(url) = objects.peek().and_then(|o| o.downcast_ref::<NSURL>()) {
             if url.isFileURL()
                 && let Some(path) = url.to_file_path()

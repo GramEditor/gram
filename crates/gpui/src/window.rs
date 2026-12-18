@@ -27,7 +27,6 @@ use parking_lot::RwLock;
 use raw_window_handle::{HandleError, HasDisplayHandle, HasWindowHandle};
 use refineable::Refineable;
 use slotmap::SlotMap;
-use smallvec::SmallVec;
 use std::{
     any::{Any, TypeId},
     borrow::Cow,
@@ -184,8 +183,8 @@ type AnyObserver = Box<dyn FnMut(&mut Window, &mut App) -> bool + 'static>;
 pub(crate) type AnyWindowFocusListener = Box<dyn FnMut(&WindowFocusEvent, &mut Window, &mut App) -> bool + 'static>;
 
 pub(crate) struct WindowFocusEvent {
-    pub(crate) previous_focus_path: SmallVec<[FocusId; 8]>,
-    pub(crate) current_focus_path: SmallVec<[FocusId; 8]>,
+    pub(crate) previous_focus_path: Vec<FocusId>,
+    pub(crate) current_focus_path: Vec<FocusId>,
 }
 
 impl WindowFocusEvent {
@@ -458,7 +457,7 @@ pub(crate) struct CursorStyleRequest {
 
 #[derive(Default, Eq, PartialEq)]
 pub(crate) struct HitTest {
-    pub(crate) ids: SmallVec<[HitboxId; 8]>,
+    pub(crate) ids: Vec<HitboxId>,
     pub(crate) hover_hitbox_count: usize,
 }
 
@@ -777,7 +776,7 @@ impl Frame {
         hit_test
     }
 
-    pub(crate) fn focus_path(&self) -> SmallVec<[FocusId; 8]> {
+    pub(crate) fn focus_path(&self) -> Vec<FocusId> {
         self.focus
             .map(|focus_id| self.dispatch_tree.focus_path(focus_id))
             .unwrap_or_default()
@@ -826,7 +825,7 @@ pub struct Window {
     ///
     /// This is used by `with_rem_size` to allow rendering an element tree with
     /// a given rem size.
-    rem_size_override_stack: SmallVec<[Pixels; 8]>,
+    rem_size_override_stack: Vec<Pixels>,
     pub(crate) viewport_size: Size<Pixels>,
     layout_engine: Option<TaffyLayoutEngine>,
     pub(crate) root: Option<AnyView>,
@@ -937,7 +936,7 @@ pub(crate) enum DrawPhase {
 
 #[derive(Default, Debug)]
 struct PendingInput {
-    keystrokes: SmallVec<[Keystroke; 1]>,
+    keystrokes: Vec<Keystroke>,
     focus: Option<FocusId>,
     timer: Option<Task<()>>,
     needs_timeout: bool,
@@ -1327,7 +1326,7 @@ impl Window {
             text_system,
             text_rendering_mode: cx.text_rendering_mode.clone(),
             rem_size: px(16.),
-            rem_size_override_stack: SmallVec::new(),
+            rem_size_override_stack: Vec::new(),
             viewport_size: content_size,
             layout_engine: Some(TaffyLayoutEngine::new()),
             root: None,
@@ -2228,7 +2227,7 @@ impl Window {
         #[cfg(any(feature = "inspector", debug_assertions))]
         let inspector_element = self.prepaint_inspector(_inspector_width, cx);
 
-        let mut sorted_deferred_draws = (0..self.next_frame.deferred_draws.len()).collect::<SmallVec<[_; 8]>>();
+        let mut sorted_deferred_draws = (0..self.next_frame.deferred_draws.len()).collect::<Vec<_>>();
         sorted_deferred_draws.sort_by_key(|ix| self.next_frame.deferred_draws[*ix].priority);
         self.prepaint_deferred_draws(&sorted_deferred_draws, cx);
 
@@ -4150,7 +4149,7 @@ impl Window {
     fn finish_dispatch_key_event(
         &mut self,
         event: &dyn Any,
-        dispatch_path: SmallVec<[DispatchNodeId; 32]>,
+        dispatch_path: Vec<DispatchNodeId>,
         context_stack: Vec<KeyContext>,
         cx: &mut App,
     ) {
@@ -4173,12 +4172,7 @@ impl Window {
             .retain(&(), &mut |callback| callback(self, cx));
     }
 
-    fn dispatch_key_down_up_event(
-        &mut self,
-        event: &dyn Any,
-        dispatch_path: &SmallVec<[DispatchNodeId; 32]>,
-        cx: &mut App,
-    ) {
+    fn dispatch_key_down_up_event(&mut self, event: &dyn Any, dispatch_path: &Vec<DispatchNodeId>, cx: &mut App) {
         // Capture phase
         for node_id in dispatch_path {
             let node = self.rendered_frame.dispatch_tree.node(*node_id);
@@ -4204,12 +4198,7 @@ impl Window {
         }
     }
 
-    fn dispatch_modifiers_changed_event(
-        &mut self,
-        event: &dyn Any,
-        dispatch_path: &SmallVec<[DispatchNodeId; 32]>,
-        cx: &mut App,
-    ) {
+    fn dispatch_modifiers_changed_event(&mut self, event: &dyn Any, dispatch_path: &[DispatchNodeId], cx: &mut App) {
         let Some(event) = event.downcast_ref::<ModifiersChangedEvent>() else {
             return;
         };
@@ -4240,7 +4229,7 @@ impl Window {
             .map(|pending_input| pending_input.keystrokes.as_slice())
     }
 
-    fn replay_pending_input(&mut self, replays: SmallVec<[Replay; 1]>, cx: &mut App) {
+    fn replay_pending_input(&mut self, replays: Vec<Replay>, cx: &mut App) {
         let node_id = self.focus_node_id_in_rendered_frame(self.focus);
         let dispatch_path = self.rendered_frame.dispatch_tree.dispatch_path(node_id);
 
@@ -5353,8 +5342,8 @@ pub fn outline(
 /// [`GlobalElementId`].
 #[derive(Clone, Default)]
 pub(crate) struct ElementIdStack {
-    ids: SmallVec<[ElementId; 32]>,
-    hashes: SmallVec<[PathHash; 32]>,
+    ids: Vec<ElementId>,
+    hashes: Vec<PathHash>,
 }
 
 impl ElementIdStack {

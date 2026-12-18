@@ -2,7 +2,6 @@ use std::{cmp::Ordering, ops::Range, rc::Rc};
 
 use gpui::{AnyElement, App, Bounds, Entity, Hsla, Point, fill, point, size};
 use gpui::{DispatchPhase, Hitbox, HitboxBehavior, MouseButton, MouseDownEvent, MouseMoveEvent};
-use smallvec::SmallVec;
 
 use crate::prelude::*;
 
@@ -31,9 +30,8 @@ impl IndentGuideColors {
 pub struct IndentGuides {
     colors: IndentGuideColors,
     indent_size: Pixels,
-    compute_indents_fn: Option<Box<dyn Fn(Range<usize>, &mut Window, &mut App) -> SmallVec<[usize; 64]>>>,
-    render_fn:
-        Option<Box<dyn Fn(RenderIndentGuideParams, &mut Window, &mut App) -> SmallVec<[RenderedIndentGuide; 12]>>>,
+    compute_indents_fn: Option<Box<dyn Fn(Range<usize>, &mut Window, &mut App) -> Vec<usize>>>,
+    render_fn: Option<Box<dyn Fn(RenderIndentGuideParams, &mut Window, &mut App) -> Vec<RenderedIndentGuide>>>,
     on_click: Option<Rc<dyn Fn(&IndentGuideLayout, &mut Window, &mut App)>>,
 }
 
@@ -58,7 +56,7 @@ impl IndentGuides {
     pub fn with_compute_indents_fn<V: Render>(
         mut self,
         entity: Entity<V>,
-        compute_indents_fn: impl Fn(&mut V, Range<usize>, &mut Window, &mut Context<V>) -> SmallVec<[usize; 64]> + 'static,
+        compute_indents_fn: impl Fn(&mut V, Range<usize>, &mut Window, &mut Context<V>) -> Vec<usize> + 'static,
     ) -> Self {
         let compute_indents_fn = Box::new(move |range, window: &mut Window, cx: &mut App| {
             entity.update(cx, |this, cx| compute_indents_fn(this, range, window, cx))
@@ -71,8 +69,7 @@ impl IndentGuides {
     pub fn with_render_fn<V: Render>(
         mut self,
         entity: Entity<V>,
-        render_fn: impl Fn(&mut V, RenderIndentGuideParams, &mut Window, &mut App) -> SmallVec<[RenderedIndentGuide; 12]>
-        + 'static,
+        render_fn: impl Fn(&mut V, RenderIndentGuideParams, &mut Window, &mut App) -> Vec<RenderedIndentGuide> + 'static,
     ) -> Self {
         let render_fn = move |params, window: &mut Window, cx: &mut App| {
             entity.update(cx, |this, cx| render_fn(this, params, window, cx))
@@ -83,7 +80,7 @@ impl IndentGuides {
 
     fn render_from_layout(
         &self,
-        indent_guides: SmallVec<[IndentGuideLayout; 12]>,
+        indent_guides: Vec<IndentGuideLayout>,
         bounds: Bounds<Pixels>,
         item_height: Pixels,
         window: &mut Window,
@@ -129,7 +126,7 @@ impl IndentGuides {
 /// Parameters for rendering indent guides.
 pub struct RenderIndentGuideParams {
     /// The calculated layouts for the indent guides to be rendered.
-    pub indent_guides: SmallVec<[IndentGuideLayout; 12]>,
+    pub indent_guides: Vec<IndentGuideLayout>,
     /// The size of each indentation level in pixels.
     pub indent_size: Pixels,
     /// The height of each item in pixels.
@@ -204,7 +201,7 @@ mod sticky_items {
     impl StickyItemsDecoration for IndentGuides {
         fn compute(
             &self,
-            indents: &SmallVec<[usize; 8]>,
+            indents: &[usize],
             bounds: Bounds<Pixels>,
             _scroll_offset: Point<Pixels>,
             item_height: Pixels,
@@ -219,14 +216,14 @@ mod sticky_items {
 
 struct IndentGuidesElement {
     colors: IndentGuideColors,
-    indent_guides: Rc<SmallVec<[RenderedIndentGuide; 12]>>,
+    indent_guides: Rc<Vec<RenderedIndentGuide>>,
     on_hovered_indent_guide_click: Option<Rc<dyn Fn(&IndentGuideLayout, &mut Window, &mut App)>>,
 }
 
 enum IndentGuidesElementPrepaintState {
     Static,
     Interactive {
-        hitboxes: Rc<SmallVec<[Hitbox; 12]>>,
+        hitboxes: Rc<Vec<Hitbox>>,
         on_hovered_indent_guide_click: Rc<dyn Fn(&IndentGuideLayout, &mut Window, &mut App)>,
     },
 }
@@ -386,13 +383,9 @@ impl IntoElement for IndentGuidesElement {
     }
 }
 
-fn compute_indent_guides(
-    indents: &[usize],
-    offset: usize,
-    includes_trailing_indent: bool,
-) -> SmallVec<[IndentGuideLayout; 12]> {
-    let mut indent_guides = SmallVec::<[IndentGuideLayout; 12]>::new();
-    let mut indent_stack = SmallVec::<[IndentGuideLayout; 8]>::new();
+fn compute_indent_guides(indents: &[usize], offset: usize, includes_trailing_indent: bool) -> Vec<IndentGuideLayout> {
+    let mut indent_guides = Vec::<IndentGuideLayout>::new();
+    let mut indent_stack = Vec::<IndentGuideLayout>::new();
 
     let mut min_depth = usize::MAX;
     for (row, &depth) in indents.iter().enumerate() {
@@ -460,7 +453,6 @@ mod tests {
             use std::collections::HashSet;
             assert_eq!(
                 compute_indent_guides(input, offset, includes_trailing_indent)
-                    .into_vec()
                     .into_iter()
                     .collect::<HashSet<_>>(),
                 expected.into_iter().collect::<HashSet<_>>(),

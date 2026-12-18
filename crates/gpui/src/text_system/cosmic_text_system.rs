@@ -13,7 +13,6 @@ use gpui::{
 use itertools::Itertools;
 use lru::LruCache;
 use parking_lot::RwLock;
-use smallvec::SmallVec;
 use std::{borrow::Cow, num::NonZero, sync::Arc};
 use swash::{
     NormalizedCoord,
@@ -53,7 +52,7 @@ struct CosmicTextSystemState {
 struct LoadedFont {
     font: Arc<CosmicTextFont>,
     weight: cosmic_text::Weight,
-    coords: SmallVec<[NormalizedCoord; 2]>,
+    coords: Vec<NormalizedCoord>,
     features: CosmicFontFeatures,
     has_color_glyphs: bool,
     fallbacks: Arc<[(FontId, SharedString)]>,
@@ -498,21 +497,19 @@ impl CosmicTextSystemState {
             };
 
             let primary_attrs = properties.attributes(run.font_id, &properties.primary_family_name);
-            let fallback_attrs: SmallVec<[Attrs<'_>; 4]> = properties
+            let fallback_attrs: Vec<Attrs<'_>> = properties
                 .fallbacks
                 .iter()
                 .map(|(font_id, family_name)| properties.attributes(*font_id, family_name))
                 .collect();
 
             let spans = if properties.fallbacks.is_empty() {
-                let mut spans = SmallVec::<[RunSpan; 4]>::new();
-                spans.push(RunSpan {
+                vec![RunSpan {
                     start: offs,
                     end: run_end,
                     slot: None,
                     font_id: run.font_id,
-                });
-                spans
+                }]
             } else {
                 let loaded_fonts = &self.loaded_fonts;
                 let covers = |id: FontId, ch: char| charmap_covers(loaded_fonts, id, ch);
@@ -629,8 +626,8 @@ fn compute_run_spans(
     primary: FontId,
     fallback_chain: &[(FontId, SharedString)],
     covers: &impl Fn(FontId, char) -> bool,
-) -> SmallVec<[RunSpan; 4]> {
-    let mut spans = SmallVec::new();
+) -> Vec<RunSpan> {
+    let mut spans = Vec::new();
     let run_end = run_offset + run_len;
     if run_end <= run_offset {
         return spans;
@@ -739,7 +736,7 @@ fn has_color_glyphs(db: &cosmic_text::fontdb::Database, id: cosmic_text::fontdb:
     .unwrap_or(false)
 }
 
-fn calculate_coords(font: &CosmicTextFont, weight: cosmic_text::Weight) -> SmallVec<[NormalizedCoord; 2]> {
+fn calculate_coords(font: &CosmicTextFont, weight: cosmic_text::Weight) -> Vec<NormalizedCoord> {
     let font_ref = font.as_swash();
     let tag = swash::Tag::from_be_bytes(*b"wght");
     let variable_width = font_ref.variations().find_by_tag(tag);
@@ -752,7 +749,7 @@ fn calculate_coords(font: &CosmicTextFont, weight: cosmic_text::Weight) -> Small
             )])
             .collect()
     } else {
-        SmallVec::new()
+        Vec::new()
     }
 }
 
@@ -779,7 +776,7 @@ mod tests {
         FontId(i)
     }
 
-    fn fallback_fonts(ids: &[usize]) -> SmallVec<[(FontId, SharedString); 4]> {
+    fn fallback_fonts(ids: &[usize]) -> Vec<(FontId, SharedString)> {
         ids.iter()
             .map(|&i| (fid(i), SharedString::from(format!("fb{i}"))))
             .collect()
@@ -830,7 +827,7 @@ mod tests {
     #[test]
     fn no_fallbacks() {
         let primary = fid(0);
-        let fb: SmallVec<[(FontId, SharedString); 4]> = SmallVec::new();
+        let fb: Vec<(FontId, SharedString)> = Vec::new();
         let covers = |_: FontId, _: char| false;
         assert_eq!(pick_covering_slot('a', None, primary, &fb, &covers), None);
     }
@@ -838,7 +835,7 @@ mod tests {
     #[test]
     fn run_spans_with_no_chain_emit_one_primary_span() {
         let primary = fid(0);
-        let fb: SmallVec<[(FontId, SharedString); 4]> = SmallVec::new();
+        let fb: Vec<(FontId, SharedString)> = Vec::new();
         let covers = |_: FontId, _: char| false;
         let text = "hello";
         let spans = compute_run_spans(text, 0, text.len(), primary, &fb, &covers);

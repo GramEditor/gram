@@ -1,7 +1,6 @@
 use crate::{NewWindow, SerializedWorkspaceLocation, WORKSPACE_DB, WorkspaceId, path_list::PathList};
 use gpui::{AppContext, Entity, Global, MenuItem};
 use paths::PathExt;
-use smallvec::SmallVec;
 use std::path::PathBuf;
 use ui::{App, Context};
 use util::ResultExt;
@@ -21,7 +20,7 @@ pub struct HistoryManager {
 #[derive(Debug)]
 pub struct HistoryManagerEntry {
     pub id: WorkspaceId,
-    pub path: SmallVec<[PathBuf; 2]>,
+    pub path: Vec<PathBuf>,
 }
 
 struct GlobalHistoryManager(Entity<HistoryManager>);
@@ -125,7 +124,7 @@ impl HistoryManagerEntry {
         let path = paths
             .ordered_paths()
             .map(|path| path.compact())
-            .collect::<SmallVec<[PathBuf; 2]>>();
+            .collect::<Vec<PathBuf>>();
         Self { id, path }
     }
 }

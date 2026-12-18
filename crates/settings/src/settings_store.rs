@@ -14,7 +14,6 @@ use paths::{
 };
 use schemars::{JsonSchema, json_schema};
 use serde_json::Value;
-use smallvec::SmallVec;
 use std::{
     any::{Any, TypeId, type_name},
     cell::RefCell,
@@ -202,7 +201,7 @@ impl Ord for SettingsFile {
 #[derive(Clone)]
 pub struct Editorconfig {
     pub is_root: bool,
-    pub sections: SmallVec<[Section; 5]>,
+    pub sections: Vec<Section>,
 }
 
 impl FromStr for Editorconfig {
@@ -212,7 +211,7 @@ impl FromStr for Editorconfig {
         let parser = ConfigParser::new_buffered(contents.as_bytes()).context("creating editorconfig parser")?;
         let is_root = parser.is_root;
         let sections = parser
-            .collect::<Result<SmallVec<_>, _>>()
+            .collect::<Result<Vec<_>, _>>()
             .context("parsing editorconfig sections")?;
         Ok(Self { is_root, sections })
     }

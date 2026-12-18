@@ -54,7 +54,6 @@ use crate::{
     ModifiersChangedEvent, Window,
 };
 use collections::FxHashMap;
-use smallvec::SmallVec;
 use std::{
     any::{Any, TypeId},
     cell::RefCell,
@@ -115,15 +114,15 @@ impl ReusedSubtree {
 #[derive(Default, Debug)]
 pub(crate) struct Replay {
     pub(crate) keystroke: Keystroke,
-    pub(crate) bindings: SmallVec<[KeyBinding; 1]>,
+    pub(crate) bindings: Vec<KeyBinding>,
 }
 
 #[derive(Default, Debug)]
 pub(crate) struct DispatchResult {
-    pub(crate) pending: SmallVec<[Keystroke; 1]>,
+    pub(crate) pending: Vec<Keystroke>,
     pub(crate) pending_has_binding: bool,
-    pub(crate) bindings: SmallVec<[KeyBinding; 1]>,
-    pub(crate) to_replay: SmallVec<[Replay; 1]>,
+    pub(crate) bindings: Vec<KeyBinding>,
+    pub(crate) to_replay: Vec<Replay>,
     pub(crate) context_stack: Vec<KeyContext>,
 }
 
@@ -424,7 +423,7 @@ impl DispatchTree {
         context_stack: &[KeyContext],
     ) -> bool {
         let (bindings, _) = keymap.bindings_for_input(&binding.keystrokes, context_stack);
-        if let Some(found) = bindings.iter().next() {
+        if let Some(found) = bindings.first() {
             found.action.partial_eq(binding.action.as_ref())
         } else {
             false
@@ -434,8 +433,8 @@ impl DispatchTree {
     fn bindings_for_input(
         &self,
         input: &[Keystroke],
-        dispatch_path: &SmallVec<[DispatchNodeId; 32]>,
-    ) -> (SmallVec<[KeyBinding; 1]>, bool, Vec<KeyContext>) {
+        dispatch_path: &[DispatchNodeId],
+    ) -> (Vec<KeyBinding>, bool, Vec<KeyContext>) {
         let context_stack: Vec<KeyContext> = dispatch_path
             .iter()
             .filter_map(|node_id| self.node(*node_id).context.clone())
@@ -465,9 +464,9 @@ impl DispatchTree {
     ///   these should be replayed first.
     pub fn dispatch_key(
         &mut self,
-        mut input: SmallVec<[Keystroke; 1]>,
+        mut input: Vec<Keystroke>,
         keystroke: Keystroke,
-        dispatch_path: &SmallVec<[DispatchNodeId; 32]>,
+        dispatch_path: &Vec<DispatchNodeId>,
     ) -> DispatchResult {
         input.push(keystroke.clone());
         let (bindings, pending, context_stack) = self.bindings_for_input(&input, dispatch_path);
@@ -503,11 +502,7 @@ impl DispatchTree {
 
     /// If the user types a matching prefix of a binding and then waits for a timeout
     /// flush_dispatch() converts any previously pending input to replay events.
-    pub fn flush_dispatch(
-        &mut self,
-        input: SmallVec<[Keystroke; 1]>,
-        dispatch_path: &SmallVec<[DispatchNodeId; 32]>,
-    ) -> SmallVec<[Replay; 1]> {
+    pub fn flush_dispatch(&mut self, input: Vec<Keystroke>, dispatch_path: &Vec<DispatchNodeId>) -> Vec<Replay> {
         let (suffix, mut to_replay) = self.replay_prefix(input, dispatch_path);
 
         if !suffix.is_empty() {
@@ -520,10 +515,10 @@ impl DispatchTree {
     /// Converts the longest prefix of input to a replay event and returns the rest.
     fn replay_prefix(
         &self,
-        mut input: SmallVec<[Keystroke; 1]>,
-        dispatch_path: &SmallVec<[DispatchNodeId; 32]>,
-    ) -> (SmallVec<[Keystroke; 1]>, SmallVec<[Replay; 1]>) {
-        let mut to_replay: SmallVec<[Replay; 1]> = Default::default();
+        mut input: Vec<Keystroke>,
+        dispatch_path: &[DispatchNodeId],
+    ) -> (Vec<Keystroke>, Vec<Replay>) {
+        let mut to_replay: Vec<Replay> = Default::default();
         for last in (0..input.len()).rev() {
             let (bindings, _, _) = self.bindings_for_input(&input[0..=last], dispatch_path);
             if !bindings.is_empty() {
@@ -543,8 +538,8 @@ impl DispatchTree {
         (input, to_replay)
     }
 
-    pub fn dispatch_path(&self, target: DispatchNodeId) -> SmallVec<[DispatchNodeId; 32]> {
-        let mut dispatch_path: SmallVec<[DispatchNodeId; 32]> = SmallVec::new();
+    pub fn dispatch_path(&self, target: DispatchNodeId) -> Vec<DispatchNodeId> {
+        let mut dispatch_path: Vec<DispatchNodeId> = Vec::new();
         let mut current_node_id = Some(target);
         while let Some(node_id) = current_node_id {
             dispatch_path.push(node_id);
@@ -554,8 +549,8 @@ impl DispatchTree {
         dispatch_path
     }
 
-    pub fn focus_path(&self, focus_id: FocusId) -> SmallVec<[FocusId; 8]> {
-        let mut focus_path: SmallVec<[FocusId; 8]> = SmallVec::new();
+    pub fn focus_path(&self, focus_id: FocusId) -> Vec<FocusId> {
+        let mut focus_path: Vec<FocusId> = Vec::new();
         let mut current_node_id = self.focusable_node_ids.get(&focus_id).copied();
         while let Some(node_id) = current_node_id {
             let node = self.node(node_id);
@@ -607,7 +602,6 @@ mod tests {
         LayoutId, Style,
     };
     use core::panic;
-    use smallvec::SmallVec;
     use std::{cell::RefCell, ops::Range, rc::Rc};
 
     use crate::{
@@ -680,18 +674,18 @@ mod tests {
         registry.load_action::<TestAction>();
         let mut tree = DispatchTree::new(keymap, Rc::new(registry));
 
-        type DispatchPath = SmallVec<[super::DispatchNodeId; 32]>;
+        type DispatchPath = Vec<super::DispatchNodeId>;
         fn dispatch(
             tree: &mut DispatchTree,
-            pending: SmallVec<[Keystroke; 1]>,
+            pending: Vec<Keystroke>,
             key: &str,
             path: &DispatchPath,
         ) -> DispatchResult {
             tree.dispatch_key(pending, Keystroke::parse(key).unwrap(), path)
         }
 
-        let dispatch_path: DispatchPath = SmallVec::new();
-        let result = dispatch(&mut tree, SmallVec::new(), "ctrl-b", &dispatch_path);
+        let dispatch_path: DispatchPath = Vec::new();
+        let result = dispatch(&mut tree, Vec::new(), "ctrl-b", &dispatch_path);
         assert_eq!(result.pending.len(), 1);
         assert!(!result.pending_has_binding);
 
@@ -705,7 +699,7 @@ mod tests {
         tree.pop_node();
 
         let dispatch_path = tree.dispatch_path(node_id);
-        let result = dispatch(&mut tree, SmallVec::new(), "space", &dispatch_path);
+        let result = dispatch(&mut tree, Vec::new(), "space", &dispatch_path);
 
         assert_eq!(result.pending.len(), 1);
         assert!(!result.pending_has_binding);

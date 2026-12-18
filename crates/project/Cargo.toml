@@ -67,7 +67,6 @@ settings.workspace = true
 sha2.workspace = true
 shell.workspace = true
 shellexpand.workspace = true
-smallvec.workspace = true
 snippet.workspace = true
 snippet_provider.workspace = true
 sum_tree.workspace = true

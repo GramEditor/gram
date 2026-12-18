@@ -1,17 +1,14 @@
 use gpui::{AnyElement, prelude::*};
-use smallvec::SmallVec;
 use ui::prelude::*;
 
 #[derive(IntoElement)]
 pub struct ExtensionCard {
-    children: SmallVec<[AnyElement; 2]>,
+    children: Vec<AnyElement>,
 }
 
 impl ExtensionCard {
     pub fn new() -> Self {
-        Self {
-            children: SmallVec::new(),
-        }
+        Self { children: Vec::new() }
     }
 }
 

@@ -16,7 +16,6 @@ use calloop_wayland_source::WaylandSource;
 use collections::HashMap;
 use filedescriptor::Pipe;
 use http_client::Url;
-use smallvec::SmallVec;
 use util::ResultExt as _;
 use wayland_backend::client::ObjectId;
 use wayland_backend::protocol::WEnum;
@@ -1906,7 +1905,7 @@ impl Dispatch<wl_data_device::WlDataDevice, ()> for WaylandClientStatePtr {
                                 }
                             };
 
-                            let paths: SmallVec<[_; 2]> = file_list
+                            let paths: Vec<_> = file_list
                                 .lines()
                                 .filter_map(|path| Url::parse(path).log_err())
                                 .filter_map(|url| url.to_file_path().log_err())

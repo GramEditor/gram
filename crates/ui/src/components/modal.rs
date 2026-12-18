@@ -3,14 +3,13 @@ use crate::{
     LabelCommon, LabelSize, h_flex, v_flex,
 };
 use gpui::{prelude::FluentBuilder, *};
-use smallvec::SmallVec;
 use theme::ActiveTheme;
 
 #[derive(IntoElement)]
 pub struct Modal {
     id: ElementId,
     header: ModalHeader,
-    children: SmallVec<[AnyElement; 2]>,
+    children: Vec<AnyElement>,
     footer: Option<ModalFooter>,
     container_id: ElementId,
     container_scroll_handler: Option<ScrollHandle>,
@@ -24,7 +23,7 @@ impl Modal {
         Self {
             id: ElementId::Name(id),
             header: ModalHeader::new(),
-            children: SmallVec::new(),
+            children: Vec::new(),
             footer: None,
             container_id,
             container_scroll_handler: scroll_handle,
@@ -91,7 +90,7 @@ pub struct ModalHeader {
     icon: Option<Icon>,
     headline: Option<SharedString>,
     description: Option<SharedString>,
-    children: SmallVec<[AnyElement; 2]>,
+    children: Vec<AnyElement>,
     show_dismiss_button: bool,
     show_back_button: bool,
 }
@@ -108,7 +107,7 @@ impl ModalHeader {
             icon: None,
             headline: None,
             description: None,
-            children: SmallVec::new(),
+            children: Vec::new(),
             show_dismiss_button: false,
             show_back_button: false,
         }
@@ -208,7 +207,7 @@ impl RenderOnce for ModalHeader {
 
 #[derive(IntoElement)]
 pub struct ModalRow {
-    children: SmallVec<[AnyElement; 2]>,
+    children: Vec<AnyElement>,
 }
 
 impl Default for ModalRow {
@@ -219,9 +218,7 @@ impl Default for ModalRow {
 
 impl ModalRow {
     pub fn new() -> Self {
-        Self {
-            children: SmallVec::new(),
-        }
+        Self { children: Vec::new() }
     }
 }
 
@@ -289,7 +286,7 @@ pub struct Section {
     padded: bool,
     header: Option<SectionHeader>,
     meta: Option<SharedString>,
-    children: SmallVec<[AnyElement; 2]>,
+    children: Vec<AnyElement>,
 }
 
 impl Default for Section {
@@ -305,7 +302,7 @@ impl Section {
             padded: true,
             header: None,
             meta: None,
-            children: SmallVec::new(),
+            children: Vec::new(),
         }
     }
 
@@ -315,7 +312,7 @@ impl Section {
             padded: true,
             header: None,
             meta: None,
-            children: SmallVec::new(),
+            children: Vec::new(),
         }
     }
 

@@ -15,7 +15,6 @@ use project::{
     git_store::{CommitDataState, GitStoreEvent, Repository, RepositoryEvent},
 };
 use settings::Settings;
-use smallvec::{SmallVec, smallvec};
 use std::{ops::Range, rc::Rc, sync::Arc};
 use theme::{AccentColors, ThemeSettings};
 use ui::{CommonAnimationExt as _, ContextMenu, ScrollableHandle, Table, TableInteractionState, Tooltip, prelude::*};
@@ -55,7 +54,7 @@ enum LaneState {
         starting_row: usize,
         starting_col: usize,
         destination_column: Option<usize>,
-        segments: SmallVec<[CommitLineSegment; 1]>,
+        segments: Vec<CommitLineSegment>,
     },
 }
 
@@ -233,7 +232,7 @@ struct CommitLine {
     child_column: usize,
     full_interval: Range<usize>,
     color_idx: usize,
-    segments: SmallVec<[CommitLineSegment; 1]>,
+    segments: Vec<CommitLineSegment>,
 }
 
 impl CommitLine {
@@ -273,9 +272,9 @@ struct CommitLineKey {
 }
 
 struct GraphData {
-    lane_states: SmallVec<[LaneState; 8]>,
+    lane_states: Vec<LaneState>,
     lane_colors: HashMap<ActiveLaneIdx, BranchColor>,
-    parent_to_lanes: HashMap<Oid, SmallVec<[usize; 1]>>,
+    parent_to_lanes: HashMap<Oid, Vec<usize>>,
     next_color: BranchColor,
     accent_colors_count: usize,
     commits: Vec<Rc<CommitEntry>>,
@@ -283,13 +282,13 @@ struct GraphData {
     max_lanes: usize,
     lines: Vec<Rc<CommitLine>>,
     active_commit_lines: HashMap<CommitLineKey, usize>,
-    active_commit_lines_by_parent: HashMap<Oid, SmallVec<[usize; 1]>>,
+    active_commit_lines_by_parent: HashMap<Oid, Vec<usize>>,
 }
 
 impl GraphData {
     fn new(accent_colors_count: usize) -> Self {
         GraphData {
-            lane_states: SmallVec::default(),
+            lane_states: Vec::default(),
             lane_colors: HashMap::default(),
             parent_to_lanes: HashMap::default(),
             next_color: BranchColor(0),
@@ -395,7 +394,7 @@ impl GraphData {
                         starting_col: commit_lane,
                         starting_row: commit_row,
                         destination_column: None,
-                        segments: smallvec![CommitLineSegment::Straight { to_row: usize::MAX }],
+                        segments: vec![CommitLineSegment::Straight { to_row: usize::MAX }],
                     };
 
                     self.parent_to_lanes.entry(*parent).or_default().push(commit_lane);
@@ -409,11 +408,11 @@ impl GraphData {
                         starting_col: commit_lane,
                         starting_row: commit_row,
                         destination_column: None,
-                        segments: smallvec![CommitLineSegment::Curve {
+                        segments: vec![CommitLineSegment::Curve {
                             to_column: usize::MAX,
                             on_row: usize::MAX,
                             curve_kind: CurveKind::Merge,
-                        },],
+                        }],
                     };
 
                     self.parent_to_lanes.entry(*parent).or_default().push(new_lane);
@@ -1575,7 +1574,6 @@ mod tests {
     use rand::prelude::*;
     use serde_json::json;
     use settings::SettingsStore;
-    use smallvec::{SmallVec, smallvec};
     use std::path::Path;
     use std::sync::Arc;
 
@@ -1612,7 +1610,7 @@ mod tests {
             let sha = oids[i];
 
             let parents = if i == num_commits - 1 {
-                smallvec![]
+                vec![]
             } else {
                 generate_parents_from_oids(rng, &oids, i, num_commits, adversarial)
             };
@@ -1641,10 +1639,10 @@ mod tests {
         current_idx: usize,
         num_commits: usize,
         adversarial: bool,
-    ) -> SmallVec<[Oid; 1]> {
+    ) -> Vec<Oid> {
         let remaining = num_commits - current_idx - 1;
         if remaining == 0 {
-            return smallvec![];
+            return vec![];
         }
 
         if adversarial {
@@ -1666,7 +1664,7 @@ mod tests {
                 parent_indices.into_iter().take(2).map(|idx| oids[idx]).collect()
             } else {
                 let parent_idx = rng.random_range(current_idx + 1..num_commits);
-                smallvec![oids[parent_idx]]
+                vec![oids[parent_idx]]
             }
         } else {
             let merge_chance = 0.15;
@@ -1675,12 +1673,12 @@ mod tests {
             if remaining >= 2 && rng.random_bool(merge_chance) {
                 let first_parent = current_idx + 1;
                 let second_parent = rng.random_range(current_idx + 2..num_commits);
-                smallvec![oids[first_parent], oids[second_parent]]
+                vec![oids[first_parent], oids[second_parent]]
             } else if rng.random_bool(skip_chance) && remaining >= 2 {
                 let skip = rng.random_range(1..remaining.min(3));
-                smallvec![oids[current_idx + 1 + skip]]
+                vec![oids[current_idx + 1 + skip]]
             } else {
-                smallvec![oids[current_idx + 1]]
+                vec![oids[current_idx + 1]]
             }
         }
     }
@@ -2017,22 +2015,22 @@ mod tests {
         let commits = vec![
             Arc::new(InitialGraphCommitData {
                 sha: oid1,
-                parents: smallvec![oid2, oid3],
+                parents: vec![oid2, oid3],
                 ref_names: vec!["HEAD".into()],
             }),
             Arc::new(InitialGraphCommitData {
                 sha: oid2,
-                parents: smallvec![oid4],
+                parents: vec![oid4],
                 ref_names: vec![],
             }),
             Arc::new(InitialGraphCommitData {
                 sha: oid3,
-                parents: smallvec![oid4],
+                parents: vec![oid4],
                 ref_names: vec![],
             }),
             Arc::new(InitialGraphCommitData {
                 sha: oid4,
-                parents: smallvec![],
+                parents: vec![],
                 ref_names: vec![],
             }),
         ];
@@ -2056,17 +2054,17 @@ mod tests {
         let commits = vec![
             Arc::new(InitialGraphCommitData {
                 sha: oid1,
-                parents: smallvec![oid2],
+                parents: vec![oid2],
                 ref_names: vec!["HEAD".into()],
             }),
             Arc::new(InitialGraphCommitData {
                 sha: oid2,
-                parents: smallvec![oid3],
+                parents: vec![oid3],
                 ref_names: vec![],
             }),
             Arc::new(InitialGraphCommitData {
                 sha: oid3,
-                parents: smallvec![],
+                parents: vec![],
                 ref_names: vec![],
             }),
         ];

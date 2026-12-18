@@ -1,12 +1,11 @@
 use crate::component_prelude::*;
 use crate::prelude::*;
 use gpui::IntoElement;
-use smallvec::{SmallVec, smallvec};
 
 #[derive(IntoElement, RegisterComponent)]
 pub struct AlertModal {
     id: ElementId,
-    children: SmallVec<[AnyElement; 2]>,
+    children: Vec<AnyElement>,
     title: SharedString,
     primary_action: SharedString,
     dismiss_label: SharedString,
@@ -16,7 +15,7 @@ impl AlertModal {
     pub fn new(id: impl Into<ElementId>, title: impl Into<SharedString>) -> Self {
         Self {
             id: id.into(),
-            children: smallvec![],
+            children: vec![],
             title: title.into(),
             primary_action: "Ok".into(),
             dismiss_label: "Cancel".into(),

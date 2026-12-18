@@ -795,7 +795,6 @@ mod element {
     use gpui::{CursorStyle, Hitbox};
     use parking_lot::Mutex;
     use settings::Settings;
-    use smallvec::SmallVec;
     use ui::prelude::*;
     use util::ResultExt;
 
@@ -819,7 +818,7 @@ mod element {
             basis,
             flexes,
             bounding_boxes,
-            children: SmallVec::new(),
+            children: Vec::new(),
             active_pane_ix: None,
             workspace,
             is_leaf_pane_mask: Vec::new(),
@@ -833,7 +832,7 @@ mod element {
         /// For example, flexes "1.33, 1, 1", instead of "40%, 30%, 30%"
         flexes: Arc<Mutex<Vec<f32>>>,
         bounding_boxes: Arc<Mutex<Vec<Option<Bounds<Pixels>>>>>,
-        children: SmallVec<[AnyElement; 2]>,
+        children: Vec<AnyElement>,
         active_pane_ix: Option<usize>,
         workspace: WeakEntity<Workspace>,
         // Track which children are leaf panes (Member::Pane) vs axes (Member::Axis)

@@ -1,7 +1,6 @@
 use crate::{FontId, GlyphId, Pixels, PlatformTextSystem, Point, SharedString, Size, point, px};
 use collections::FxHashMap;
 use parking_lot::{Mutex, RwLock, RwLockUpgradableReadGuard};
-use smallvec::SmallVec;
 use std::{
     borrow::Borrow,
     hash::{Hash, Hasher},
@@ -125,13 +124,8 @@ impl LineLayout {
         None
     }
 
-    fn compute_wrap_boundaries(
-        &self,
-        text: &str,
-        wrap_width: Pixels,
-        max_lines: Option<usize>,
-    ) -> SmallVec<[WrapBoundary; 1]> {
-        let mut boundaries = SmallVec::new();
+    fn compute_wrap_boundaries(&self, text: &str, wrap_width: Pixels, max_lines: Option<usize>) -> Vec<WrapBoundary> {
+        let mut boundaries = Vec::new();
         let mut first_non_whitespace_ix = None;
         let mut last_candidate_ix = None;
         let mut last_candidate_x = px(0.);
@@ -207,7 +201,7 @@ pub struct WrappedLineLayout {
     pub unwrapped_layout: Arc<LineLayout>,
 
     /// The boundaries at which the line was wrapped
-    pub wrap_boundaries: SmallVec<[WrapBoundary; 1]>,
+    pub wrap_boundaries: Vec<WrapBoundary>,
 
     /// The width of the line, if it was wrapped
     pub wrap_width: Option<Pixels>,
@@ -469,7 +463,7 @@ impl LineLayoutCache {
             let wrap_boundaries = if let Some(wrap_width) = wrap_width {
                 unwrapped_layout.compute_wrap_boundaries(text.as_ref(), wrap_width, max_lines)
             } else {
-                SmallVec::new()
+                Vec::new()
             };
             let layout = Arc::new(WrappedLineLayout {
                 unwrapped_layout,
@@ -479,7 +473,7 @@ impl LineLayoutCache {
             let key = Arc::new(CacheKey {
                 text,
                 font_size,
-                runs: SmallVec::from(runs),
+                runs: Vec::from(runs),
                 wrap_width,
                 force_width: None,
             });
@@ -540,7 +534,7 @@ impl LineLayoutCache {
             let key = Arc::new(CacheKey {
                 text,
                 font_size,
-                runs: SmallVec::from(runs),
+                runs: Vec::from(runs),
                 wrap_width: None,
                 force_width,
             });
@@ -567,7 +561,7 @@ trait AsCacheKeyRef {
 struct CacheKey {
     text: SharedString,
     font_size: Pixels,
-    runs: SmallVec<[FontRun; 1]>,
+    runs: Vec<FontRun>,
     wrap_width: Option<Pixels>,
     force_width: Option<Pixels>,
 }

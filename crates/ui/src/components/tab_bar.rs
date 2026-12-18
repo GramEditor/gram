@@ -1,7 +1,6 @@
 use std::rc::Rc;
 
 use gpui::{AnyElement, Bounds, Pixels, ScrollHandle, canvas};
-use smallvec::SmallVec;
 
 use crate::Tab;
 use crate::prelude::*;
@@ -9,9 +8,9 @@ use crate::prelude::*;
 #[derive(IntoElement, RegisterComponent)]
 pub struct TabBar {
     id: ElementId,
-    start_children: SmallVec<[AnyElement; 2]>,
-    children: SmallVec<[AnyElement; 2]>,
-    end_children: SmallVec<[AnyElement; 2]>,
+    start_children: Vec<AnyElement>,
+    children: Vec<AnyElement>,
+    end_children: Vec<AnyElement>,
     scroll_handle: Option<ScrollHandle>,
     wrap: bool,
     /// Whether the wrap-mode actions container paints its chrome; it stays
@@ -25,9 +24,9 @@ impl TabBar {
     pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
             id: id.into(),
-            start_children: SmallVec::new(),
-            children: SmallVec::new(),
-            end_children: SmallVec::new(),
+            start_children: Vec::new(),
+            children: Vec::new(),
+            end_children: Vec::new(),
             scroll_handle: None,
             wrap: false,
             paint_actions: true,
@@ -61,7 +60,7 @@ impl TabBar {
         self
     }
 
-    pub fn start_children_mut(&mut self) -> &mut SmallVec<[AnyElement; 2]> {
+    pub fn start_children_mut(&mut self) -> &mut Vec<AnyElement> {
         &mut self.start_children
     }
 
@@ -82,7 +81,7 @@ impl TabBar {
         self
     }
 
-    pub fn end_children_mut(&mut self) -> &mut SmallVec<[AnyElement; 2]> {
+    pub fn end_children_mut(&mut self) -> &mut Vec<AnyElement> {
         &mut self.end_children
     }
 

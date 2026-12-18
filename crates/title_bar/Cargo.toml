@@ -22,7 +22,6 @@ remote.workspace = true
 schemars.workspace = true
 serde.workspace = true
 settings.workspace = true
-smallvec.workspace = true
 theme.workspace = true
 ui.workspace = true
 util.workspace = true

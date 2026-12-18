@@ -2,7 +2,6 @@ use std::sync::Arc;
 
 use component::{Component, ComponentScope, example_group_with_title, single_example};
 use gpui::{AnyElement, AnyView, ClickEvent, MouseButton, MouseDownEvent, Pixels, px};
-use smallvec::SmallVec;
 
 use crate::{Disclosure, prelude::*};
 
@@ -39,7 +38,7 @@ pub struct ListItem {
     on_toggle: Option<Arc<dyn Fn(&ClickEvent, &mut Window, &mut App) + 'static>>,
     tooltip: Option<Box<dyn Fn(&mut Window, &mut App) -> AnyView + 'static>>,
     on_secondary_mouse_down: Option<Box<dyn Fn(&MouseDownEvent, &mut Window, &mut App) + 'static>>,
-    children: SmallVec<[AnyElement; 2]>,
+    children: Vec<AnyElement>,
     selectable: bool,
     always_show_disclosure_icon: bool,
     outlined: bool,
@@ -68,7 +67,7 @@ impl ListItem {
             on_toggle: None,
             on_hover: None,
             tooltip: None,
-            children: SmallVec::new(),
+            children: Vec::new(),
             selectable: true,
             always_show_disclosure_icon: false,
             outlined: false,

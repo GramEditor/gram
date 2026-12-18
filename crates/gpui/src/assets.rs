@@ -1,5 +1,4 @@
 use crate::{DevicePixels, Pixels, Result, SharedString, Size, size};
-use smallvec::SmallVec;
 
 use image::{Delay, Frame};
 use std::{
@@ -44,7 +43,7 @@ pub struct RenderImage {
     pub id: ImageId,
     /// The scale factor of this image on render.
     pub(crate) scale_factor: f32,
-    data: SmallVec<[Frame; 1]>,
+    data: Vec<Frame>,
 }
 
 impl PartialEq for RenderImage {
@@ -57,7 +56,7 @@ impl Eq for RenderImage {}
 
 impl RenderImage {
     /// Create a new image from the given data.
-    pub fn new(data: impl Into<SmallVec<[Frame; 1]>>) -> Self {
+    pub fn new(data: impl Into<Vec<Frame>>) -> Self {
         static NEXT_ID: AtomicUsize = AtomicUsize::new(0);
 
         Self {

@@ -16,7 +16,6 @@
 use std::{collections::BTreeMap, ops::RangeInclusive, sync::Arc};
 
 use gpui::BackgroundExecutor;
-use smallvec::SmallVec;
 
 const PAGE_SIZE: u64 = 4096;
 
@@ -33,7 +32,7 @@ impl PageContents {
     #[cfg(test)]
     fn mapped(contents: Vec<u8>) -> Self {
         PageContents::Mapped(Arc::new(MappedPageContents(
-            vec![PageChunk::Mapped(contents.into())].into(),
+            vec![PageChunk::Mapped(contents.into())],
         )))
     }
 }
@@ -71,7 +70,7 @@ impl MappedPageContents {
 pub(super) struct MappedPageContents(
     /// Most of the time there should be only one chunk (either mapped or unmapped),
     /// but we do leave the possibility open of having multiple regions of memory in a single page.
-    SmallVec<[PageChunk; 1]>,
+    Vec<PageChunk>,
 );
 
 type MemoryAddress = u64;

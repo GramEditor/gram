@@ -6,7 +6,6 @@ use std::{
 use crate::{AnyElement, App, Element, ElementId, GlobalElementId, InspectorElementId, IntoElement, Window};
 
 pub use easing::*;
-use smallvec::SmallVec;
 
 /// An animation that can be applied to an element.
 #[derive(Clone)]
@@ -62,7 +61,7 @@ pub trait AnimationExt {
             id: id.into(),
             element: Some(self),
             animator: Box::new(move |this, _, value| animator(this, value)),
-            animations: smallvec::smallvec![animation],
+            animations: vec![animation],
         }
     }
 
@@ -80,7 +79,7 @@ pub trait AnimationExt {
             id: id.into(),
             element: Some(self),
             animator: Box::new(animator),
-            animations: animations.into(),
+            animations,
         }
     }
 }
@@ -91,7 +90,7 @@ impl<E: IntoElement + 'static> AnimationExt for E {}
 pub struct AnimationElement<E> {
     id: ElementId,
     element: Option<E>,
-    animations: SmallVec<[Animation; 1]>,
+    animations: Vec<Animation>,
     animator: Box<dyn Fn(E, usize, f32) -> E + 'static>,
 }
 

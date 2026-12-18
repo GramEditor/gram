@@ -2,7 +2,6 @@ use std::cmp::Ordering;
 use std::rc::Rc;
 
 use gpui::{AnyElement, App, Bounds, IntoElement, Pixels, Stateful, canvas};
-use smallvec::SmallVec;
 
 use crate::prelude::*;
 
@@ -39,7 +38,7 @@ pub struct Tab {
     close_side: TabCloseSide,
     start_slot: Option<AnyElement>,
     end_slot: Option<AnyElement>,
-    children: SmallVec<[AnyElement; 2]>,
+    children: Vec<AnyElement>,
     wrap: bool,
     wrap_mid_row: bool,
     wrap_row_end: bool,
@@ -57,7 +56,7 @@ impl Tab {
             close_side: TabCloseSide::End,
             start_slot: None,
             end_slot: None,
-            children: SmallVec::new(),
+            children: Vec::new(),
             wrap: false,
             wrap_mid_row: false,
             wrap_row_end: false,

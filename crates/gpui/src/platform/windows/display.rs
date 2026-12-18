@@ -1,5 +1,4 @@
 use itertools::Itertools;
-use smallvec::SmallVec;
 use std::rc::Rc;
 use util::ResultExt;
 use uuid::Uuid;
@@ -213,8 +212,8 @@ impl PlatformDisplay for WindowsDisplay {
     }
 }
 
-fn available_monitors() -> SmallVec<[HMONITOR; 4]> {
-    let mut monitors: SmallVec<[HMONITOR; 4]> = SmallVec::new();
+fn available_monitors() -> Vec<HMONITOR> {
+    let mut monitors: Vec<HMONITOR> = Vec::new();
     unsafe {
         EnumDisplayMonitors(
             None,
@@ -229,7 +228,7 @@ fn available_monitors() -> SmallVec<[HMONITOR; 4]> {
 }
 
 unsafe extern "system" fn monitor_enum_proc(hmonitor: HMONITOR, _hdc: HDC, _place: *mut RECT, data: LPARAM) -> BOOL {
-    let monitors = data.0 as *mut SmallVec<[HMONITOR; 4]>;
+    let monitors = data.0 as *mut Vec<HMONITOR>;
     unsafe { (*monitors).push(hmonitor) };
     BOOL(1)
 }

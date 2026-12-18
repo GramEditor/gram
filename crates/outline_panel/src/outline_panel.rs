@@ -4222,7 +4222,7 @@ impl OutlinePanel {
                                 if let Some(entries) = entries {
                                     entries.iter().map(|item| item.depth).collect()
                                 } else {
-                                    smallvec::SmallVec::new()
+                                    Vec::new()
                                 }
                             })
                             .with_render_fn(cx.entity(), move |outline_panel, params, _, _| {

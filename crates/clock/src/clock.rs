@@ -1,7 +1,6 @@
 mod system_clock;
 
 use serde::{Deserialize, Serialize};
-use smallvec::SmallVec;
 use std::{
     cmp::{self, Ordering},
     fmt,
@@ -62,9 +61,7 @@ pub struct Lamport {
 /// A [version vector](https://en.wikipedia.org/wiki/Version_vector).
 #[derive(Clone, Default, Hash, Eq, PartialEq)]
 pub struct Global {
-    // 4 is chosen as it is the biggest count that does not increase the size of the field itself.
-    // Coincidentally, it also covers all the important replica ids.
-    values: SmallVec<[u32; 4]>,
+    values: Vec<u32>,
 }
 
 impl Global {

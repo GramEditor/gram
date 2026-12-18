@@ -62,7 +62,6 @@ use settings::{
     GitGutterSetting, GitHunkStyleSetting, IndentGuideBackgroundColoring, IndentGuideColoring, RelativeLineNumbers,
     Settings,
 };
-use smallvec::{SmallVec, smallvec};
 use std::{
     any::TypeId,
     borrow::Cow,
@@ -2618,7 +2617,7 @@ impl EditorElement {
         hitbox: &Hitbox,
         window: &Window,
         cx: &App,
-    ) -> SmallVec<[(Pixels, bool); 2]> {
+    ) -> Vec<(Pixels, bool)> {
         let scroll_left = scroll_position.x as f32 * em_advance;
         let content_origin = content_origin.x;
         let horizontal_offset = content_origin - scroll_left;
@@ -3181,7 +3180,7 @@ impl EditorElement {
             color: Hsla,
         }
 
-        let mut boundaries: SmallVec<[Boundary; 16]> = SmallVec::with_capacity(ranges.len() * 2);
+        let mut boundaries: Vec<Boundary> = Vec::with_capacity(ranges.len() * 2);
         for (index, (range, color)) in ranges.iter().enumerate() {
             debug_assert!(range.start.row() == range.end.row(), "expects single-row ranges");
             if range.start < range.end {
@@ -3207,7 +3206,7 @@ impl EditorElement {
         boundaries.sort_unstable_by(|a, b| a.pos.cmp(&b.pos).then_with(|| a.is_start.cmp(&b.is_start)));
 
         let mut processed_ranges: Vec<(Range<DisplayPoint>, Hsla)> = Vec::new();
-        let mut active_ranges: SmallVec<[(usize, Hsla); 8]> = SmallVec::new();
+        let mut active_ranges: Vec<(usize, Hsla)> = Vec::new();
 
         let mut i = 0;
         let mut start_pos = boundaries[0].pos;
@@ -3295,7 +3294,7 @@ impl EditorElement {
                     LineWithInvisibles {
                         width: line.width,
                         len: line.len,
-                        fragments: smallvec![LineFragment::Text(line)],
+                        fragments: vec![LineFragment::Text(line)],
                         invisibles: Vec::new(),
                         font_size,
                     }
@@ -3328,8 +3327,8 @@ impl EditorElement {
         content_origin: gpui::Point<Pixels>,
         window: &mut Window,
         cx: &mut App,
-    ) -> SmallVec<[AnyElement; 1]> {
-        let mut line_elements = SmallVec::new();
+    ) -> Vec<AnyElement> {
+        let mut line_elements = Vec::new();
         for (ix, line) in line_layouts.iter_mut().enumerate() {
             let row = start_row + DisplayRow(ix as u32);
             line.prepaint(
@@ -6069,9 +6068,9 @@ impl EditorElement {
         layout: &mut EditorLayout,
         window: &mut Window,
         cx: &mut App,
-    ) -> SmallVec<[Range<DisplayPoint>; 32]> {
+    ) -> Vec<Range<DisplayPoint>> {
         window.paint_layer(layout.position_map.text_hitbox.bounds, |window| {
-            let mut invisible_display_ranges = SmallVec::<[Range<DisplayPoint>; 32]>::new();
+            let mut invisible_display_ranges = Vec::<Range<DisplayPoint>>::new();
             let line_end_overshoot = 0.15 * layout.position_map.line_height;
             for (range, color) in &layout.highlighted_ranges {
                 self.paint_highlighted_range(
@@ -7457,7 +7456,7 @@ fn render_blame_entry(
 
 #[derive(Debug)]
 pub(crate) struct LineWithInvisibles {
-    fragments: SmallVec<[LineFragment; 1]>,
+    fragments: Vec<LineFragment>,
     invisibles: Vec<Invisible>,
     len: usize,
     pub(crate) width: Pixels,
@@ -7500,7 +7499,7 @@ impl LineWithInvisibles {
     ) -> Vec<Self> {
         let text_style = &editor_style.text;
         let mut layouts = Vec::with_capacity(max_line_count);
-        let mut fragments: SmallVec<[LineFragment; 1]> = SmallVec::new();
+        let mut fragments: Vec<LineFragment> = Vec::new();
         let mut line = String::new();
         let mut invisibles = Vec::new();
         let mut width = Pixels::ZERO;
@@ -7778,7 +7777,7 @@ impl LineWithInvisibles {
         scroll_pixel_position: gpui::Point<ScrollPixelOffset>,
         row: DisplayRow,
         content_origin: gpui::Point<Pixels>,
-        line_elements: &mut SmallVec<[AnyElement; 1]>,
+        line_elements: &mut Vec<AnyElement>,
         window: &mut Window,
         cx: &mut App,
     ) {
@@ -7800,7 +7799,7 @@ impl LineWithInvisibles {
         scroll_pixel_position: gpui::Point<ScrollPixelOffset>,
         content_origin: gpui::Point<Pixels>,
         line_y: Pixels,
-        line_elements: &mut SmallVec<[AnyElement; 1]>,
+        line_elements: &mut Vec<AnyElement>,
         window: &mut Window,
         cx: &mut App,
     ) {
@@ -9630,12 +9629,12 @@ pub struct EditorLayout {
     scrollbars_layout: Option<EditorScrollbars>,
     minimap: Option<MinimapLayout>,
     mode: EditorMode,
-    wrap_guides: SmallVec<[(Pixels, bool); 2]>,
+    wrap_guides: Vec<(Pixels, bool)>,
     indent_guides: Option<Vec<IndentGuideLayout>>,
     visible_display_row_range: Range<DisplayRow>,
     active_rows: BTreeMap<DisplayRow, LineHighlightSpec>,
     highlighted_rows: BTreeMap<DisplayRow, LineHighlight>,
-    line_elements: SmallVec<[AnyElement; 1]>,
+    line_elements: Vec<AnyElement>,
     line_numbers: Arc<HashMap<MultiBufferRow, LineNumberLayout>>,
     display_hunks: Vec<(DisplayDiffHunk, Option<Hitbox>)>,
     blamed_display_rows: Option<Vec<AnyElement>>,
@@ -9677,7 +9676,7 @@ struct StickyHeaderLine {
     offset: Pixels,
     line: LineWithInvisibles,
     line_number: Option<ShapedLine>,
-    elements: SmallVec<[AnyElement; 1]>,
+    elements: Vec<AnyElement>,
     available_text_width: Pixels,
     target_anchor: Anchor,
     hitbox: Hitbox,
@@ -9755,7 +9754,7 @@ impl StickyHeaderLine {
         window: &mut Window,
         cx: &mut App,
     ) -> Self {
-        let mut elements = SmallVec::<[AnyElement; 1]>::new();
+        let mut elements = Vec::<AnyElement>::new();
         line.prepaint_with_custom_offset(
             line_height,
             scroll_pixel_position,
@@ -9841,7 +9840,7 @@ struct LineNumberSegment {
 
 #[derive(Debug)]
 struct LineNumberLayout {
-    segments: SmallVec<[LineNumberSegment; 1]>,
+    segments: Vec<LineNumberSegment>,
 }
 
 struct ColoredRange<T> {

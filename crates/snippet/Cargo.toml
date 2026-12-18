@@ -12,7 +12,6 @@ path = "src/snippet.rs"
 
 [dependencies]
 anyhow.workspace = true
-smallvec.workspace = true
 
 [lints]
 workspace = true

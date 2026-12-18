@@ -1,7 +1,6 @@
 use crate::prelude::*;
 use gpui::{FontWeight, StyleRefinement, UnderlineStyle};
 use settings::Settings;
-use smallvec::SmallVec;
 use theme::ThemeSettings;
 
 /// Sets the size of a label
@@ -83,7 +82,7 @@ pub struct LabelLike {
     pub(crate) color: Color,
     strikethrough: bool,
     italic: bool,
-    children: SmallVec<[AnyElement; 2]>,
+    children: Vec<AnyElement>,
     alpha: Option<f32>,
     underline: bool,
     single_line: bool,
@@ -109,7 +108,7 @@ impl LabelLike {
             color: Color::Default,
             strikethrough: false,
             italic: false,
-            children: SmallVec::new(),
+            children: Vec::new(),
             alpha: None,
             underline: false,
             single_line: false,

@@ -3,7 +3,6 @@ use gpui::{
     AnyElement, AnyView, ClickEvent, CursorStyle, DefiniteLength, FocusHandle, Hsla, MouseButton, MouseClickEvent,
     MouseDownEvent, MouseUpEvent, Rems, StyleRefinement, relative, transparent_black,
 };
-use smallvec::SmallVec;
 
 use crate::{DynamicSpacing, ElevationIndex, prelude::*};
 
@@ -493,7 +492,7 @@ pub struct ButtonLike {
     cursor_style: CursorStyle,
     on_click: Option<Box<dyn Fn(&ClickEvent, &mut Window, &mut App) + 'static>>,
     on_right_click: Option<Box<dyn Fn(&ClickEvent, &mut Window, &mut App) + 'static>>,
-    children: SmallVec<[AnyElement; 2]>,
+    children: Vec<AnyElement>,
     focus_handle: Option<FocusHandle>,
 }
 
@@ -512,7 +511,7 @@ impl ButtonLike {
             rounding: Some(ButtonLikeRounding::ALL),
             tooltip: None,
             hoverable_tooltip: None,
-            children: SmallVec::new(),
+            children: Vec::new(),
             cursor_style: CursorStyle::Arrow,
             on_click: None,
             on_right_click: None,

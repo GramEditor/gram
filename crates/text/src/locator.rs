@@ -1,5 +1,10 @@
-use smallvec::SmallVec;
-use std::iter;
+use std::{
+    cmp::Ordering,
+    hash::{Hash, Hasher},
+    sync::Arc,
+};
+
+use sum_tree::{ContextLessSummary, Item, KeyedItem};
 
 /// An identifier for a position in a ordered collection.
 ///
@@ -8,18 +13,37 @@ use std::iter;
 ///
 /// The initial location for a collection should be `Locator::between(Locator::min(), Locator::max())`,
 /// leaving room for items to be inserted before and after it.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct Locator(SmallVec<[u64; 4]>);
+#[derive(Clone, Debug)]
+pub enum Locator {
+    Empty,
+    Point(u64),
+    Pair(u64, u64),
+    Range(Arc<[u64]>),
+}
 
 impl Locator {
+    const fn from_value(lo: u64) -> Self {
+        Self::Point(lo)
+    }
+
+    fn from_vec(vec: Vec<u64>) -> Self {
+        if vec.is_empty() {
+            Self::Empty
+        } else if vec.len() == 1 {
+            Self::Point(vec[0])
+        } else if vec.len() == 2 {
+            Self::Pair(vec[0], vec[1])
+        } else {
+            Self::Range(Arc::from(vec))
+        }
+    }
+
     pub const fn min() -> Self {
-        // SAFETY: 1 is <= 4
-        Self(unsafe { SmallVec::from_const_with_len_unchecked([u64::MIN; 4], 1) })
+        Self::from_value(u64::MIN)
     }
 
     pub const fn max() -> Self {
-        // SAFETY: 1 is <= 4
-        Self(unsafe { SmallVec::from_const_with_len_unchecked([u64::MAX; 4], 1) })
+        Self::from_value(u64::MAX)
     }
 
     pub const fn min_ref() -> &'static Self {
@@ -31,30 +55,69 @@ impl Locator {
     }
 
     pub fn assign(&mut self, other: &Self) {
-        self.0.resize(other.0.len(), 0);
-        self.0.copy_from_slice(&other.0);
+        *self = other.clone();
     }
 
     pub fn between(lhs: &Self, rhs: &Self) -> Self {
-        let lhs = lhs.0.iter().copied().chain(iter::repeat(u64::MIN));
-        let rhs = rhs.0.iter().copied().chain(iter::repeat(u64::MAX));
-        let mut location = SmallVec::new();
-        for (lhs, rhs) in lhs.zip(rhs) {
-            let mid = lhs + ((rhs.saturating_sub(lhs)) >> 48);
+        debug_assert!(lhs < rhs, "lhs must be < rhs");
+
+        let mut lhs_iter = lhs.iter().copied();
+        let mut rhs_iter = rhs.iter().copied();
+
+        let lhs = lhs_iter.next().unwrap_or(0);
+        let rhs = rhs_iter.next().unwrap_or(u64::MAX);
+
+        let mut mid = lhs + ((rhs.saturating_sub(lhs)) >> 48);
+        if mid == 0 && rhs > 1 {
+            mid = 1;
+        }
+
+        if mid > lhs {
+            return Self::from_value(mid);
+        }
+
+        let mut location = Vec::with_capacity(4);
+        location.push(mid);
+
+        loop {
+            let lhs = lhs_iter.next().unwrap_or(0);
+            let rhs = rhs_iter.next().unwrap_or(u64::MAX);
+
+            let mut mid = lhs + ((rhs.saturating_sub(lhs)) >> 48);
+            if mid == 0 && rhs > 1 {
+                mid = 1;
+            }
             location.push(mid);
+
             if mid > lhs {
                 break;
             }
         }
-        Self(location)
+
+        Self::from_vec(location)
+    }
+
+    fn iter(&self) -> impl Iterator<Item = &u64> {
+        let (a, b, c) = match self {
+            Locator::Empty => (None, None, [].as_slice()),
+            Locator::Point(p) => (Some(p), None, [].as_slice()),
+            Locator::Pair(lo, hi) => (Some(lo), Some(hi), [].as_slice()),
+            Locator::Range(items) => (None, None, items.as_ref()),
+        };
+        a.into_iter().chain(b).chain(c.iter())
     }
 
     pub fn len(&self) -> usize {
-        self.0.len()
+        match self {
+            Locator::Empty => 0,
+            Locator::Point(_) => 1,
+            Locator::Pair(_, _) => 2,
+            Locator::Range(items) => items.len(),
+        }
     }
 
     pub fn is_empty(&self) -> bool {
-        self.len() == 0
+        matches!(self, Locator::Empty)
     }
 }
 
@@ -64,7 +127,43 @@ impl Default for Locator {
     }
 }
 
-impl sum_tree::Item for Locator {
+impl Ord for Locator {
+    #[inline]
+    fn cmp(&self, other: &Self) -> Ordering {
+        match (self, other) {
+            (Locator::Point(a), Locator::Point(b)) => a.cmp(b),
+            (Locator::Pair(a1, a2), Locator::Pair(b1, b2)) => (a1, a2).cmp(&(b1, b2)),
+            (Locator::Range(a), Locator::Range(b)) if Arc::ptr_eq(a, b) => Ordering::Equal,
+            _ => self.iter().cmp(other.iter()),
+        }
+    }
+}
+
+impl PartialOrd for Locator {
+    #[inline]
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl PartialEq for Locator {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for Locator {}
+
+impl Hash for Locator {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.len().hash(state);
+        for item in self.iter() {
+            item.hash(state);
+        }
+    }
+}
+
+impl Item for Locator {
     type Summary = Locator;
 
     fn summary(&self, _cx: ()) -> Self::Summary {
@@ -72,7 +171,7 @@ impl sum_tree::Item for Locator {
     }
 }
 
-impl sum_tree::KeyedItem for Locator {
+impl KeyedItem for Locator {
     type Key = Locator;
 
     fn key(&self) -> Self::Key {
@@ -80,7 +179,7 @@ impl sum_tree::KeyedItem for Locator {
     }
 }
 
-impl sum_tree::ContextLessSummary for Locator {
+impl ContextLessSummary for Locator {
     fn zero() -> Self {
         Default::default()
     }
@@ -101,12 +200,12 @@ mod tests {
         let mut lhs = Default::default();
         let mut rhs = Default::default();
         while lhs == rhs {
-            lhs = Locator(
+            lhs = Locator::from_vec(
                 (0..rng.random_range(1..=5))
                     .map(|_| rng.random_range(0..=100))
                     .collect(),
             );
-            rhs = Locator(
+            rhs = Locator::from_vec(
                 (0..rng.random_range(1..=5))
                     .map(|_| rng.random_range(0..=100))
                     .collect(),
@@ -120,8 +219,11 @@ mod tests {
         let middle = Locator::between(&lhs, &rhs);
         assert!(middle > lhs);
         assert!(middle < rhs);
-        for ix in 0..middle.0.len() - 1 {
-            assert!(middle.0[ix] == *lhs.0.get(ix).unwrap_or(&0) || middle.0[ix] == *rhs.0.get(ix).unwrap_or(&0));
+        for ix in 0..middle.len() - 1 {
+            assert!(
+                middle.iter().nth(ix).unwrap() == lhs.iter().nth(ix).unwrap_or(&0)
+                    || middle.iter().nth(ix).unwrap() == rhs.iter().nth(ix).unwrap_or(&0)
+            );
         }
     }
 }

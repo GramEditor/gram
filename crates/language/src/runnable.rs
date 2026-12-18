@@ -1,7 +1,6 @@
 use std::{cmp::Reverse, iter, ops::Range, sync::Arc};
 
 use collections::HashMap;
-use smallvec::SmallVec;
 use task::RunnableTag;
 use text::BufferId;
 use tree_sitter::QueryCapture;
@@ -49,7 +48,7 @@ impl RunnableMatchCapture {
 
 pub struct ResolvedRunnable {
     pub run_range: Range<usize>,
-    pub extra_captures: SmallVec<[(String, String); 2]>,
+    pub extra_captures: Vec<(String, String)>,
 }
 
 pub trait RunnableResolver: Send + Sync {
@@ -75,7 +74,7 @@ pub(crate) fn runnable_ranges(
         .map(|grammar| grammar.runnable_config.as_ref())
         .collect::<Vec<_>>();
 
-    iter::from_fn(move || -> Option<SmallVec<[RunnableRange; 1]>> {
+    iter::from_fn(move || -> Option<Vec<RunnableRange>> {
         let mat = syntax_matches.peek()?;
 
         let ranges = match runnable_configs[mat.grammar_index] {
@@ -102,7 +101,7 @@ pub(crate) fn runnable_ranges(
                         .collect()
                 }
             }
-            None => SmallVec::new(),
+            None => Vec::new(),
         };
 
         syntax_matches.advance();
@@ -111,7 +110,7 @@ pub(crate) fn runnable_ranges(
     .flatten()
 }
 
-type RunnableMatchCaptures = SmallVec<[RunnableMatchCapture; 4]>;
+type RunnableMatchCaptures = Vec<RunnableMatchCapture>;
 
 struct RunnableMatchGroup {
     range: Range<usize>,
@@ -119,11 +118,11 @@ struct RunnableMatchGroup {
 }
 
 struct GroupedRunnableMatches {
-    groups: SmallVec<[RunnableMatchGroup; 1]>,
+    groups: Vec<RunnableMatchGroup>,
     shared_captures: RunnableMatchCaptures,
 }
 
-fn runnable_tags_from_pattern(query: &tree_sitter::Query, pattern_index: usize) -> SmallVec<[RunnableTag; 1]> {
+fn runnable_tags_from_pattern(query: &tree_sitter::Query, pattern_index: usize) -> Vec<RunnableTag> {
     query
         .property_settings(pattern_index)
         .iter()
@@ -154,14 +153,14 @@ fn group_runnable_matches(
     runnable_config: &RunnableConfig,
     offset_range: Range<usize>,
 ) -> GroupedRunnableMatches {
-    let mut sorted: SmallVec<[&QueryCapture<'_>; 16]> = captures.iter().collect();
+    let mut sorted: Vec<&QueryCapture<'_>> = captures.iter().collect();
     sorted.sort_by_key(|capture| {
         let range = capture.node.byte_range();
         (range.start, Reverse(range.end))
     });
 
-    let mut groups = SmallVec::new();
-    let mut shared_captures = SmallVec::new();
+    let mut groups = Vec::new();
+    let mut shared_captures = Vec::new();
     let mut current_group: Option<RunnableMatchGroup> = None;
     let mut current_in_offset = false;
 
@@ -181,7 +180,7 @@ fn group_runnable_matches(
                 current_in_offset = range_overlaps_or_contains(&range, &offset_range);
                 current_group = Some(RunnableMatchGroup {
                     range,
-                    captures: SmallVec::new(),
+                    captures: Vec::new(),
                 });
                 continue;
             }
@@ -229,13 +228,13 @@ fn runnable_ranges_from_grouped_matches(
     pattern_index: usize,
     language: Arc<Language>,
     offset_range: Range<usize>,
-) -> SmallVec<[RunnableRange; 1]> {
+) -> Vec<RunnableRange> {
     let GroupedRunnableMatches {
         groups,
         shared_captures,
     } = group_runnable_matches(captures, runnable_config, offset_range);
 
-    let shared_extras: SmallVec<[(String, String); 4]> = shared_captures
+    let shared_extras: Vec<(String, String)> = shared_captures
         .iter()
         .filter_map(|capture| {
             capture.name().map(|name| {
@@ -251,9 +250,9 @@ fn runnable_ranges_from_grouped_matches(
         .context_provider()
         .and_then(|provider| provider.runnable_resolver())
     else {
-        return SmallVec::new();
+        return Vec::new();
     };
-    let mut runnable_ranges = SmallVec::with_capacity(groups.len());
+    let mut runnable_ranges = Vec::with_capacity(groups.len());
 
     let tags = runnable_tags_from_pattern(&runnable_config.query, pattern_index);
     let buffer_id = buffer.remote_id();
@@ -307,7 +306,7 @@ fn runnable_range_from_captures(
             acc
         });
 
-    let extra_captures: SmallVec<[_; 1]> = SmallVec::from_iter(captures.iter().filter_map(|capture| {
+    let extra_captures: Vec<_> = Vec::from_iter(captures.iter().filter_map(|capture| {
         runnable_config
             .extra_captures
             .get(capture.index as usize)
@@ -424,7 +423,7 @@ mod tests {
             let run = local_captures.iter().find(|capture| capture.is_run())?;
             Some(ResolvedRunnable {
                 run_range: run.range(),
-                extra_captures: SmallVec::new(),
+                extra_captures: Vec::new(),
             })
         }
     }
@@ -473,7 +472,7 @@ mod tests {
             }
             Some(ResolvedRunnable {
                 run_range: run.range(),
-                extra_captures: SmallVec::new(),
+                extra_captures: Vec::new(),
             })
         }
     }
@@ -489,11 +488,9 @@ mod tests {
             _buffer: &LanguageBufferSnapshot,
         ) -> Option<ResolvedRunnable> {
             let run = local_captures.iter().find(|capture| capture.is_run())?;
-            let mut extras: SmallVec<[(String, String); 2]> = SmallVec::new();
-            extras.push(("_outer".to_string(), "LOCAL".to_string()));
             Some(ResolvedRunnable {
                 run_range: run.range(),
-                extra_captures: extras,
+                extra_captures: vec![("_outer".to_string(), "LOCAL".to_string())],
             })
         }
     }

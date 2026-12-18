@@ -453,7 +453,7 @@ impl RunnableResolver for GoRunnableResolver {
             .nth(pair_index)?;
         Some(ResolvedRunnable {
             run_range: run_capture.range(),
-            extra_captures: smallvec::smallvec![(
+            extra_captures: vec![(
                 TABLE_TEST_CASE_NAME.to_string(),
                 buffer.text_for_range(run_capture.range()).collect(),
             )],

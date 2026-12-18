@@ -30,7 +30,6 @@ use core::fmt;
 use derive_more::{Add, Deref, FromStr, Sub};
 use itertools::Itertools;
 use parking_lot::{Mutex, RwLock, RwLockUpgradableReadGuard};
-use smallvec::{SmallVec, smallvec};
 use std::{
     borrow::Cow,
     cmp,
@@ -62,7 +61,7 @@ pub struct TextSystem {
     raster_bounds: RwLock<FxHashMap<RenderGlyphParams, Bounds<DevicePixels>>>,
     wrapper_pool: Mutex<FxHashMap<FontIdWithSize, Vec<LineWrapper>>>,
     font_runs_pool: Mutex<Vec<Vec<FontRun>>>,
-    fallback_font_stack: SmallVec<[Font; 2]>,
+    fallback_font_stack: Vec<Font>,
 }
 
 #[derive(Clone, Copy)]
@@ -81,7 +80,7 @@ impl TextSystem {
             font_ids_by_font: RwLock::default(),
             wrapper_pool: Mutex::default(),
             font_runs_pool: Mutex::default(),
-            fallback_font_stack: smallvec![
+            fallback_font_stack: vec![
                 // TODO: Remove this when Linux have implemented setting fallbacks.
                 font(".GramMono"),
                 font(".GramSans"),
@@ -198,7 +197,7 @@ impl TextSystem {
     /// background executor. Missing entries are still populated on demand by
     /// the normal shaping path.
     pub fn prewarm_fonts(&self, fonts: &[Font]) {
-        let mut font_ids = SmallVec::<[FontId; 8]>::new();
+        let mut font_ids = Vec::<FontId>::new();
         for font in fonts {
             let font_id = self.resolve_font(font);
             if !font_ids.contains(&font_id) {
@@ -399,7 +398,7 @@ impl WindowTextSystem {
     ) -> ShapedLine {
         debug_assert!(text.find('\n').is_none(), "text argument should not contain newlines");
 
-        let mut decoration_runs = SmallVec::<[DecorationRun; 32]>::new();
+        let mut decoration_runs = Vec::<DecorationRun>::new();
         for run in runs {
             if let Some(last_run) = decoration_runs.last_mut()
                 && last_run.color == run.color
@@ -438,18 +437,18 @@ impl WindowTextSystem {
         runs: &[TextRun],
         wrap_width: Option<Pixels>,
         line_clamp: Option<usize>,
-    ) -> SmallVec<[WrappedLine; 1]> {
+    ) -> Vec<WrappedLine> {
         let mut runs = runs.iter().filter(|run| run.len > 0).cloned().peekable();
         let mut font_runs = self.font_runs_pool.lock().pop().unwrap_or_default();
 
-        let mut lines = SmallVec::new();
+        let mut lines = Vec::new();
         let mut max_wrap_lines = line_clamp;
         let mut wrapped_lines = 0;
 
         let mut process_line = |line_text: SharedString, line_start, line_end| {
             font_runs.clear();
 
-            let mut decoration_runs = SmallVec::<[DecorationRun; 32]>::new();
+            let mut decoration_runs = Vec::<DecorationRun>::new();
             let mut run_start = line_start;
             while run_start < line_end {
                 let Some(run) = runs.peek_mut() else {

@@ -4,22 +4,21 @@ use gpui::{
     AnyElement, App, AvailableSpace, Bounds, Context, Element, ElementId, Entity, GlobalElementId, InspectorElementId,
     IntoElement, LayoutId, Pixels, Point, Render, Style, UniformListDecoration, Window, point, px, size,
 };
-use smallvec::SmallVec;
 
 pub trait StickyCandidate {
     fn depth(&self) -> usize;
 }
 
 pub struct StickyItems<T> {
-    compute_fn: Rc<dyn Fn(Range<usize>, &mut Window, &mut App) -> SmallVec<[T; 8]>>,
-    render_fn: Rc<dyn Fn(T, &mut Window, &mut App) -> SmallVec<[AnyElement; 8]>>,
+    compute_fn: Rc<dyn Fn(Range<usize>, &mut Window, &mut App) -> Vec<T>>,
+    render_fn: Rc<dyn Fn(T, &mut Window, &mut App) -> Vec<AnyElement>>,
     decorations: Vec<Box<dyn StickyItemsDecoration>>,
 }
 
 pub fn sticky_items<V, T>(
     entity: Entity<V>,
-    compute_fn: impl Fn(&mut V, Range<usize>, &mut Window, &mut Context<V>) -> SmallVec<[T; 8]> + 'static,
-    render_fn: impl Fn(&mut V, T, &mut Window, &mut Context<V>) -> SmallVec<[AnyElement; 8]> + 'static,
+    compute_fn: impl Fn(&mut V, Range<usize>, &mut Window, &mut Context<V>) -> Vec<T> + 'static,
+    render_fn: impl Fn(&mut V, T, &mut Window, &mut Context<V>) -> Vec<AnyElement> + 'static,
 ) -> StickyItems<T>
 where
     V: Render,
@@ -29,15 +28,13 @@ where
     let entity_render = entity;
 
     let compute_fn = Rc::new(
-        move |range: Range<usize>, window: &mut Window, cx: &mut App| -> SmallVec<[T; 8]> {
+        move |range: Range<usize>, window: &mut Window, cx: &mut App| -> Vec<T> {
             entity_compute.update(cx, |view, cx| compute_fn(view, range, window, cx))
         },
     );
-    let render_fn = Rc::new(
-        move |entry: T, window: &mut Window, cx: &mut App| -> SmallVec<[AnyElement; 8]> {
-            entity_render.update(cx, |view, cx| render_fn(view, entry, window, cx))
-        },
-    );
+    let render_fn = Rc::new(move |entry: T, window: &mut Window, cx: &mut App| -> Vec<AnyElement> {
+        entity_render.update(cx, |view, cx| render_fn(view, entry, window, cx))
+    });
 
     StickyItems {
         compute_fn,
@@ -60,8 +57,8 @@ where
 struct StickyItemsElement {
     drifting_element: Option<AnyElement>,
     drifting_decoration: Option<AnyElement>,
-    rest_elements: SmallVec<[AnyElement; 8]>,
-    rest_decorations: SmallVec<[AnyElement; 1]>,
+    rest_elements: Vec<AnyElement>,
+    rest_decorations: Vec<AnyElement>,
 }
 
 impl IntoElement for StickyItemsElement {
@@ -150,8 +147,8 @@ where
             return StickyItemsElement {
                 drifting_element: None,
                 drifting_decoration: None,
-                rest_elements: SmallVec::new(),
-                rest_decorations: SmallVec::new(),
+                rest_elements: Vec::new(),
+                rest_decorations: Vec::new(),
             }
             .into_any_element();
         };
@@ -160,12 +157,12 @@ where
         let mut elements = (self.render_fn)(sticky_anchor.entry, window, cx);
         let items_count = elements.len();
 
-        let indents: SmallVec<[usize; 8]> = (0..items_count)
+        let indents: Vec<usize> = (0..items_count)
             .map(|ix| anchor_depth.saturating_sub(items_count.saturating_sub(ix)))
             .collect();
 
         let mut last_decoration_element = None;
-        let mut rest_decoration_elements = SmallVec::new();
+        let mut rest_decoration_elements = Vec::new();
 
         let expanded_width = bounds.size.width + scroll_offset.x.abs();
 
@@ -185,7 +182,7 @@ where
 
         let (drifting_indent, rest_indents) = if sticky_anchor.drifting && !indents.is_empty() {
             let last = indents[indents.len() - 1];
-            let rest: SmallVec<[usize; 8]> = indents[..indents.len() - 1].iter().copied().collect();
+            let rest: Vec<usize> = indents[..indents.len() - 1].to_vec();
             (Some(last), rest)
         } else {
             (None, indents)
@@ -195,7 +192,7 @@ where
 
         for decoration in &self.decorations {
             if let Some(drifting_indent) = drifting_indent {
-                let drifting_indent_vec: SmallVec<[usize; 8]> = [drifting_indent].into_iter().collect();
+                let drifting_indent_vec: Vec<usize> = [drifting_indent].into_iter().collect();
 
                 let sticky_origin = base_origin + point(px(0.), item_height * rest_indents.len() + drifting_y_offset);
                 let decoration_bounds = Bounds::new(sticky_origin, bounds.size);
@@ -274,7 +271,7 @@ struct StickyAnchor<T> {
 }
 
 fn find_sticky_anchor<T: StickyCandidate + Clone>(
-    entries: &SmallVec<[T; 8]>,
+    entries: &[T],
     visible_range_start: usize,
 ) -> Option<StickyAnchor<T>> {
     let mut iter = entries.iter().enumerate().peekable();
@@ -316,7 +313,7 @@ pub trait StickyItemsDecoration {
     /// the bounds of the list, and the height of each item.
     fn compute(
         &self,
-        indents: &SmallVec<[usize; 8]>,
+        indents: &[usize],
         bounds: Bounds<Pixels>,
         scroll_offset: Point<Pixels>,
         item_height: Pixels,

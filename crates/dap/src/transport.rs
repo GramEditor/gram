@@ -13,7 +13,6 @@ use gpui::{AppContext as _, AsyncApp, BackgroundExecutor, Task};
 use parking_lot::Mutex;
 use proto::ErrorExt;
 use settings::Settings as _;
-use smallvec::SmallVec;
 use std::{
     collections::HashMap,
     net::{Ipv4Addr, SocketAddrV4},
@@ -54,7 +53,7 @@ pub enum RequestHandling<T> {
     Exit,
 }
 
-type LogHandlers = Arc<Mutex<SmallVec<[(LogKind, IoHandler); 2]>>>;
+type LogHandlers = Arc<Mutex<Vec<(LogKind, IoHandler)>>>;
 
 pub trait Transport: Send + Sync {
     fn has_adapter_logs(&self) -> bool;

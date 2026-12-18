@@ -14,7 +14,6 @@ use anyhow::{Context as _, Result, anyhow};
 use futures::channel::oneshot::{self, Receiver};
 use parking_lot::RwLock;
 use paths::sanitized_path::SanitizedPath;
-use smallvec::SmallVec;
 use windows::{
     UI::ViewManagement::UISettings,
     Win32::{
@@ -30,7 +29,7 @@ use crate::*;
 
 pub(crate) struct WindowsPlatform {
     inner: Rc<WindowsPlatformInner>,
-    raw_window_handles: Arc<RwLock<SmallVec<[SafeHwnd; 4]>>>,
+    raw_window_handles: Arc<RwLock<Vec<SafeHwnd>>>,
     // The below members will never change throughout the entire lifecycle of the app.
     icon: HICON,
     background_executor: BackgroundExecutor,
@@ -47,7 +46,7 @@ pub(crate) struct WindowsPlatform {
 
 struct WindowsPlatformInner {
     state: WindowsPlatformState,
-    raw_window_handles: std::sync::Weak<RwLock<SmallVec<[SafeHwnd; 4]>>>,
+    raw_window_handles: std::sync::Weak<RwLock<Vec<SafeHwnd>>>,
     // The below members will never change throughout the entire lifecycle of the app.
     validation_number: usize,
     main_receiver: flume::Receiver<RunnableVariant>,
@@ -103,7 +102,7 @@ impl WindowsPlatform {
         } else {
             rand::random::<u32>() as usize
         };
-        let raw_window_handles = Arc::new(RwLock::new(SmallVec::new()));
+        let raw_window_handles = Arc::new(RwLock::new(Vec::new()));
         let text_system =
             Arc::new(DirectWriteTextSystem::new(&directx_devices).context("Error creating DirectWriteTextSystem")?);
         register_platform_window_class();
@@ -173,7 +172,7 @@ impl WindowsPlatform {
         unsafe {
             OleInitialize(None).context("unable to initialize Windows OLE")?;
         }
-        let raw_window_handles = Arc::new(RwLock::new(SmallVec::new()));
+        let raw_window_handles = Arc::new(RwLock::new(Vec::new()));
         let validation_number = if usize::BITS == 64 {
             rand::random::<u64>() as usize
         } else {
@@ -266,11 +265,7 @@ impl WindowsPlatform {
             .detach();
     }
 
-    fn update_jump_list(
-        &self,
-        menus: Vec<MenuItem>,
-        entries: Vec<SmallVec<[PathBuf; 2]>>,
-    ) -> Task<Vec<SmallVec<[PathBuf; 2]>>> {
+    fn update_jump_list(&self, menus: Vec<MenuItem>, entries: Vec<Vec<PathBuf>>) -> Task<Vec<Vec<PathBuf>>> {
         let mut actions = Vec::new();
         menus.into_iter().for_each(|menu| {
             if let Some(dock_menu) = DockMenuItem::new(menu).log_err() {
@@ -642,11 +637,7 @@ impl Platform for WindowsPlatform {
         }
     }
 
-    fn update_jump_list(
-        &self,
-        menus: Vec<MenuItem>,
-        entries: Vec<SmallVec<[PathBuf; 2]>>,
-    ) -> Task<Vec<SmallVec<[PathBuf; 2]>>> {
+    fn update_jump_list(&self, menus: Vec<MenuItem>, entries: Vec<Vec<PathBuf>>) -> Task<Vec<Vec<PathBuf>>> {
         self.update_jump_list(menus, entries)
     }
 
@@ -852,7 +843,7 @@ pub(crate) struct WindowCreationInfo {
 
 struct PlatformWindowCreateContext {
     inner: Option<Result<Rc<WindowsPlatformInner>>>,
-    raw_window_handles: std::sync::Weak<RwLock<SmallVec<[SafeHwnd; 4]>>>,
+    raw_window_handles: std::sync::Weak<RwLock<Vec<SafeHwnd>>>,
     validation_number: usize,
     main_sender: Option<flume::Sender<RunnableVariant>>,
     main_receiver: Option<flume::Receiver<RunnableVariant>>,
@@ -1053,7 +1044,7 @@ fn handle_gpu_device_lost(
     directx_devices: &mut DirectXDevices,
     platform_window: HWND,
     validation_number: usize,
-    all_windows: &std::sync::Weak<RwLock<SmallVec<[SafeHwnd; 4]>>>,
+    all_windows: &std::sync::Weak<RwLock<Vec<SafeHwnd>>>,
     text_system: &std::sync::Weak<DirectWriteTextSystem>,
 ) -> Result<()> {
     // Here we wait a bit to ensure the system has time to recover from the device lost state.

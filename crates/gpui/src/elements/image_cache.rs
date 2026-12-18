@@ -6,7 +6,6 @@ use crate::{
 
 use futures::{FutureExt, future::Shared};
 use refineable::Refineable;
-use smallvec::SmallVec;
 use std::{collections::HashMap, fmt, sync::Arc};
 
 /// An image cache element, all its child img elements will use the cache specified by this element.
@@ -15,7 +14,7 @@ pub fn image_cache(image_cache_provider: impl ImageCacheProvider) -> ImageCacheE
     ImageCacheElement {
         image_cache_provider: Box::new(image_cache_provider),
         style: StyleRefinement::default(),
-        children: SmallVec::default(),
+        children: Vec::default(),
     }
 }
 
@@ -71,7 +70,7 @@ mod any_image_cache {
 pub struct ImageCacheElement {
     image_cache_provider: Box<dyn ImageCacheProvider>,
     style: StyleRefinement,
-    children: SmallVec<[AnyElement; 2]>,
+    children: Vec<AnyElement>,
 }
 
 impl ParentElement for ImageCacheElement {
@@ -95,7 +94,7 @@ impl IntoElement for ImageCacheElement {
 }
 
 impl Element for ImageCacheElement {
-    type RequestLayoutState = SmallVec<[LayoutId; 4]>;
+    type RequestLayoutState = Vec<LayoutId>;
     type PrepaintState = ();
 
     fn id(&self) -> Option<ElementId> {
@@ -119,7 +118,7 @@ impl Element for ImageCacheElement {
                 .children
                 .iter_mut()
                 .map(|child| child.request_layout(window, cx))
-                .collect::<SmallVec<_>>();
+                .collect::<Vec<_>>();
             let mut style = Style::default();
             style.refine(&self.style);
             let layout_id = window.request_layout(style, child_layout_ids.iter().copied(), cx);

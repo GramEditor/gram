@@ -41,7 +41,6 @@ use rand::RngExt as _;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use settings::WorktreeId;
-use smallvec::SmallVec;
 use std::{
     any::Any,
     borrow::Cow,
@@ -119,7 +118,7 @@ pub struct Buffer {
     reparse: Option<Task<()>>,
     parse_status: (watch::Sender<ParseStatus>, watch::Receiver<ParseStatus>),
     non_text_state_update_count: usize,
-    diagnostics: SmallVec<[(LanguageServerId, DiagnosticSet); 2]>,
+    diagnostics: Vec<(LanguageServerId, DiagnosticSet)>,
     remote_selections: TreeMap<ReplicaId, SelectionSet>,
     diagnostics_timestamp: clock::Lamport,
     completion_triggers: BTreeSet<String>,
@@ -186,7 +185,7 @@ pub struct LanguageBufferSnapshot {
     pub text: text::BufferSnapshot,
     pub syntax: SyntaxSnapshot,
     file: Option<Arc<dyn File>>,
-    diagnostics: SmallVec<[(LanguageServerId, DiagnosticSet); 2]>,
+    diagnostics: Vec<(LanguageServerId, DiagnosticSet)>,
     remote_selections: TreeMap<ReplicaId, SelectionSet>,
     language: Option<Arc<Language>>,
     non_text_state_update_count: usize,
@@ -638,7 +637,7 @@ pub enum CharScopeContext {
 
 /// A runnable is a set of data about a region that could be resolved into a task
 pub struct Runnable {
-    pub tags: SmallVec<[RunnableTag; 1]>,
+    pub tags: Vec<RunnableTag>,
     pub language: Arc<Language>,
     pub buffer: BufferId,
 }
@@ -4717,7 +4716,7 @@ impl LanguageBufferSnapshot {
 
     /// Raw access to the diagnostic sets. Typically `diagnostic_groups` or `diagnostic_group`
     /// should be used instead.
-    pub fn diagnostic_sets(&self) -> &SmallVec<[(LanguageServerId, DiagnosticSet); 2]> {
+    pub fn diagnostic_sets(&self) -> &Vec<(LanguageServerId, DiagnosticSet)> {
         &self.diagnostics
     }
 

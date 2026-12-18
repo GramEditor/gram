@@ -1,7 +1,6 @@
 use crate::prelude::*;
 use crate::v_flex;
 use gpui::{AnyElement, App, Element, IntoElement, ParentElement, Pixels, RenderOnce, Styled, Window, div};
-use smallvec::SmallVec;
 
 /// Y height added beyond the size of the contents.
 pub const POPOVER_Y_PADDING: Pixels = px(8.);
@@ -35,7 +34,7 @@ pub const POPOVER_Y_PADDING: Pixels = px(8.);
 /// When one is selected, the theme select control displays the selected theme.
 #[derive(IntoElement)]
 pub struct Popover {
-    children: SmallVec<[AnyElement; 2]>,
+    children: Vec<AnyElement>,
     aside: Option<AnyElement>,
 }
 
@@ -71,7 +70,7 @@ impl Default for Popover {
 impl Popover {
     pub fn new() -> Self {
         Self {
-            children: SmallVec::new(),
+            children: Vec::new(),
             aside: None,
         }
     }

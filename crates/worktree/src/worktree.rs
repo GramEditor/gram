@@ -44,7 +44,6 @@ use rpc::{
 };
 pub use settings::WorktreeId;
 use settings::{Settings, SettingsLocation, SettingsStore};
-use smallvec::{SmallVec, smallvec};
 use std::{
     any::Any,
     borrow::Borrow as _,
@@ -139,17 +138,17 @@ pub struct LocalWorktree {
 
 pub struct PathPrefixScanRequest {
     path: Arc<RelPath>,
-    done: SmallVec<[barrier::Sender; 1]>,
+    done: Vec<barrier::Sender>,
 }
 
 struct ScanRequest {
     relative_paths: Vec<Arc<RelPath>>,
-    done: SmallVec<[barrier::Sender; 1]>,
+    done: Vec<barrier::Sender>,
 }
 
 struct RescanRequest {
     relative_path: Arc<RelPath>,
-    done: SmallVec<[barrier::Sender; 1]>,
+    done: Vec<barrier::Sender>,
 }
 
 pub struct RemoteWorktree {
@@ -354,7 +353,7 @@ enum ScanState {
     Updated {
         snapshot: LocalSnapshot,
         changes: UpdatedEntriesSet,
-        barrier: SmallVec<[barrier::Sender; 1]>,
+        barrier: Vec<barrier::Sender>,
         scanning: bool,
     },
     RootUpdated {
@@ -1716,7 +1715,7 @@ impl LocalWorktree {
         self.scan_requests_tx
             .try_send(ScanRequest {
                 relative_paths: paths,
-                done: smallvec![tx],
+                done: vec![tx],
             })
             .ok();
         rx
@@ -1727,7 +1726,7 @@ impl LocalWorktree {
         self.path_prefixes_to_scan_tx
             .try_send(PathPrefixScanRequest {
                 path: path_prefix,
-                done: smallvec![tx],
+                done: vec![tx],
             })
             .ok();
         rx
@@ -1768,7 +1767,7 @@ impl LocalWorktree {
         self.rescan_requests_tx
             .try_send(RescanRequest {
                 relative_path: path,
-                done: smallvec![tx],
+                done: vec![tx],
             })
             .ok();
         rx
@@ -3701,7 +3700,7 @@ impl BackgroundScanner {
             state.snapshot.completed_scan_id = state.snapshot.scan_id;
         }
 
-        self.send_status_update(false, SmallVec::new(), &[]).await;
+        self.send_status_update(false, Vec::new(), &[]).await;
 
         // Process any any FS events that occurred while performing the initial scan.
         // For these events, update events cannot be as precise, because we didn't
@@ -3901,9 +3900,9 @@ impl BackgroundScanner {
         {
             let snapshot = &self.state.lock().await.snapshot;
 
-            let mut ranges_to_drop = SmallVec::<[Range<usize>; 4]>::new();
+            let mut ranges_to_drop = Vec::<Range<usize>>::new();
 
-            fn skip_ix(ranges: &mut SmallVec<[Range<usize>; 4]>, ix: usize) {
+            fn skip_ix(ranges: &mut Vec<Range<usize>>, ix: usize) {
                 if let Some(last_range) = ranges.last_mut()
                     && last_range.end == ix
                 {
@@ -4107,7 +4106,7 @@ impl BackgroundScanner {
             }
         }
         self.process_pending_watches().await;
-        self.send_status_update(false, SmallVec::new(), &relative_paths).await;
+        self.send_status_update(false, Vec::new(), &relative_paths).await;
     }
 
     async fn process_pending_watches(&self) {
@@ -4146,7 +4145,7 @@ impl BackgroundScanner {
         self.update_ignore_statuses_for_paths(scan_job_tx, prev_snapshot, vec![(abs_path, ignore_stack)])
             .await;
         self.scan_dirs(false, scan_job_rx).await;
-        self.send_status_update(false, SmallVec::new(), &[]).await;
+        self.send_status_update(false, Vec::new(), &[]).await;
     }
 
     async fn forcibly_load_paths(&self, paths: &[Arc<RelPath>]) -> bool {
@@ -4214,7 +4213,7 @@ impl BackgroundScanner {
                                     ) {
                                         Ok(_) => {
                                             last_progress_update_count += 1;
-                                            self.send_status_update(true, SmallVec::new(), &[]).await;
+                                            self.send_status_update(true, Vec::new(), &[]).await;
                                         }
                                         Err(count) => {
                                             last_progress_update_count = count;
@@ -4242,7 +4241,7 @@ impl BackgroundScanner {
     async fn send_status_update(
         &self,
         scanning: bool,
-        barrier: SmallVec<[barrier::Sender; 1]>,
+        barrier: Vec<barrier::Sender>,
         event_roots: &[EventRoot],
     ) -> bool {
         let mut state = self.state.lock().await;

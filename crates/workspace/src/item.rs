@@ -17,7 +17,6 @@ use rpc::proto;
 pub use settings::{
     ActivateOnClose, ClosePosition, RegisterSetting, Settings, SettingsLocation, ShowCloseButton, ShowDiagnostics,
 };
-use smallvec::SmallVec;
 use std::{
     any::{Any, TypeId},
     ops::Range,
@@ -406,9 +405,9 @@ pub trait ItemHandle: 'static + Send {
     fn tab_tooltip_content(&self, cx: &App) -> Option<TabTooltipContent>;
     fn dragged_tab_content(&self, params: TabContentParams, window: &Window, cx: &App) -> AnyElement;
     fn project_path(&self, cx: &App) -> Option<ProjectPath>;
-    fn project_entry_ids(&self, cx: &App) -> SmallVec<[ProjectEntryId; 3]>;
-    fn project_paths(&self, cx: &App) -> SmallVec<[ProjectPath; 3]>;
-    fn project_item_model_ids(&self, cx: &App) -> SmallVec<[EntityId; 3]>;
+    fn project_entry_ids(&self, cx: &App) -> Vec<ProjectEntryId>;
+    fn project_paths(&self, cx: &App) -> Vec<ProjectPath>;
+    fn project_item_model_ids(&self, cx: &App) -> Vec<EntityId>;
     fn for_each_project_item(&self, _: &App, _: &mut dyn FnMut(EntityId, &dyn project::ProjectItem));
     fn buffer_kind(&self, cx: &App) -> ItemBufferKind;
     fn boxed_clone(&self) -> Box<dyn ItemHandle>;
@@ -566,8 +565,8 @@ impl<T: Item> ItemHandle for Entity<T> {
         }
     }
 
-    fn project_entry_ids(&self, cx: &App) -> SmallVec<[ProjectEntryId; 3]> {
-        let mut result = SmallVec::new();
+    fn project_entry_ids(&self, cx: &App) -> Vec<ProjectEntryId> {
+        let mut result = Vec::new();
         self.read(cx).for_each_project_item(cx, &mut |_, item| {
             if let Some(id) = item.entry_id(cx) {
                 result.push(id);
@@ -576,8 +575,8 @@ impl<T: Item> ItemHandle for Entity<T> {
         result
     }
 
-    fn project_paths(&self, cx: &App) -> SmallVec<[ProjectPath; 3]> {
-        let mut result = SmallVec::new();
+    fn project_paths(&self, cx: &App) -> Vec<ProjectPath> {
+        let mut result = Vec::new();
         self.read(cx).for_each_project_item(cx, &mut |_, item| {
             if let Some(id) = item.project_path(cx) {
                 result.push(id);
@@ -586,8 +585,8 @@ impl<T: Item> ItemHandle for Entity<T> {
         result
     }
 
-    fn project_item_model_ids(&self, cx: &App) -> SmallVec<[EntityId; 3]> {
-        let mut result = SmallVec::new();
+    fn project_item_model_ids(&self, cx: &App) -> Vec<EntityId> {
+        let mut result = Vec::new();
         self.read(cx).for_each_project_item(cx, &mut |id, _| {
             result.push(id);
         });

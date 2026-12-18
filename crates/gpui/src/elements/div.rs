@@ -25,8 +25,6 @@ use crate::{
 };
 use collections::HashMap;
 use refineable::Refineable;
-use smallvec::SmallVec;
-use stacksafe::{StackSafe, stacksafe};
 use std::{
     any::{Any, TypeId},
     cell::RefCell,
@@ -1168,7 +1166,7 @@ pub(crate) type ActionListener = Box<dyn Fn(&dyn Any, DispatchPhase, &mut Window
 pub fn div() -> Div {
     Div {
         interactivity: Interactivity::new(),
-        children: SmallVec::default(),
+        children: Vec::default(),
         prepaint_listener: None,
         image_cache: None,
     }
@@ -1177,7 +1175,7 @@ pub fn div() -> Div {
 /// A [`Div`] element, the all-in-one element for building complex UIs in GPUI
 pub struct Div {
     interactivity: Interactivity,
-    children: SmallVec<[StackSafe<AnyElement>; 2]>,
+    children: Vec<AnyElement>,
     prepaint_listener: Option<Box<dyn Fn(Vec<Bounds<Pixels>>, &mut Window, &mut App) + 'static>>,
     image_cache: Option<Box<dyn ImageCacheProvider>>,
 }
@@ -1207,7 +1205,7 @@ impl Div {
 /// a child element of the `Div`. These IDs are used to query the layout engine for the computed
 /// bounds of the children after the layout phase is complete.
 pub struct DivFrameState {
-    child_layout_ids: SmallVec<[LayoutId; 2]>,
+    child_layout_ids: Vec<LayoutId>,
 }
 
 /// Interactivity state displayed an manipulated in the inspector.
@@ -1238,7 +1236,7 @@ impl InteractiveElement for Div {
 
 impl ParentElement for Div {
     fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
-        self.children.extend(elements.into_iter().map(StackSafe::new))
+        self.children.extend(elements)
     }
 }
 
@@ -1254,7 +1252,6 @@ impl Element for Div {
         self.interactivity.source_location()
     }
 
-    #[stacksafe]
     fn request_layout(
         &mut self,
         global_id: Option<&GlobalElementId>,
@@ -1262,7 +1259,7 @@ impl Element for Div {
         window: &mut Window,
         cx: &mut App,
     ) -> (LayoutId, Self::RequestLayoutState) {
-        let mut child_layout_ids = SmallVec::new();
+        let mut child_layout_ids = Vec::new();
         let image_cache = self.image_cache.as_mut().map(|provider| provider.provide(window, cx));
 
         let layout_id = window.with_image_cache(image_cache, |window| {
@@ -1273,7 +1270,7 @@ impl Element for Div {
                             .children
                             .iter_mut()
                             .map(|child| child.request_layout(window, cx))
-                            .collect::<SmallVec<_>>();
+                            .collect::<Vec<_>>();
                         window.request_layout(style, child_layout_ids.iter().copied(), cx)
                     })
                 })
@@ -1282,7 +1279,6 @@ impl Element for Div {
         (layout_id, DivFrameState { child_layout_ids })
     }
 
-    #[stacksafe]
     fn prepaint(
         &mut self,
         global_id: Option<&GlobalElementId>,
@@ -1365,7 +1361,6 @@ impl Element for Div {
         )
     }
 
-    #[stacksafe]
     fn paint(
         &mut self,
         global_id: Option<&GlobalElementId>,
@@ -2798,7 +2793,7 @@ fn handle_tooltip_check_visible_and_update(
 }
 
 #[derive(Default)]
-pub(crate) struct GroupHitboxes(HashMap<SharedString, SmallVec<[HitboxId; 1]>>);
+pub(crate) struct GroupHitboxes(HashMap<SharedString, Vec<HitboxId>>);
 
 impl Global for GroupHitboxes {}
 

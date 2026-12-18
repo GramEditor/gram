@@ -1,5 +1,4 @@
 use gpui::AnyElement;
-use smallvec::SmallVec;
 
 use crate::{ListHeader, prelude::*};
 
@@ -9,14 +8,14 @@ use super::Checkbox;
 #[derive(IntoElement, RegisterComponent)]
 pub struct SettingsGroup {
     header: SharedString,
-    children: SmallVec<[AnyElement; 2]>,
+    children: Vec<AnyElement>,
 }
 
 impl SettingsGroup {
     pub fn new(header: impl Into<SharedString>) -> Self {
         Self {
             header: header.into(),
-            children: SmallVec::new(),
+            children: Vec::new(),
         }
     }
 }

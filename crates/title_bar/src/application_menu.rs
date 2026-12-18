@@ -9,7 +9,6 @@ use schemars::JsonSchema;
 #[cfg(not(target_os = "macos"))]
 use serde::Deserialize;
 
-use smallvec::SmallVec;
 use ui::{ContextMenu, PopoverMenu, PopoverMenuHandle, Tooltip, prelude::*};
 
 use crate::title_bar_settings::TitleBarSettings;
@@ -43,7 +42,7 @@ struct MenuEntry {
 }
 
 pub struct ApplicationMenu {
-    entries: SmallVec<[MenuEntry; 8]>,
+    entries: Vec<MenuEntry>,
     pending_menu_open: Option<String>,
 }
 

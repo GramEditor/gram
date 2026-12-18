@@ -45,7 +45,6 @@ use settings::{
     DockSide, ProjectPanelEntrySpacing, Settings, SettingsStore, ShowDiagnostics, ShowIndentGuides,
     update_settings_file,
 };
-use smallvec::SmallVec;
 use std::{
     any::TypeId,
     cell::OnceCell,
@@ -5124,11 +5123,11 @@ impl ProjectPanel {
         child: StickyProjectPanelCandidate,
         window: &mut Window,
         cx: &mut Context<Self>,
-    ) -> SmallVec<[AnyElement; 8]> {
+    ) -> Vec<AnyElement> {
         let project = self.project.read(cx);
 
         let Some((worktree_id, entry_ref)) = self.entry_at_index(child.index) else {
-            return SmallVec::new();
+            return Vec::new();
         };
 
         let Some(visible) = self
@@ -5137,11 +5136,11 @@ impl ProjectPanel {
             .iter()
             .find(|worktree| worktree.worktree_id == worktree_id)
         else {
-            return SmallVec::new();
+            return Vec::new();
         };
 
         let Some(worktree) = project.worktree_for_id(worktree_id, cx) else {
-            return SmallVec::new();
+            return Vec::new();
         };
         let worktree = worktree.read(cx).snapshot();
 
@@ -5168,7 +5167,7 @@ impl ProjectPanel {
         }
 
         if sticky_parents.is_empty() {
-            return SmallVec::new();
+            return Vec::new();
         }
 
         sticky_parents.reverse();
@@ -5426,7 +5425,7 @@ impl Render for ProjectPanel {
                                 list.with_decoration(
                                     ui::indent_guides(px(indent_size), IndentGuideColors::panel(cx))
                                         .with_compute_indents_fn(cx.entity(), |this, range, window, cx| {
-                                            let mut items = SmallVec::with_capacity(range.end - range.start);
+                                            let mut items = Vec::with_capacity(range.end - range.start);
                                             this.iter_visible_entries(range, window, cx, |entry, _, entries, _, _| {
                                                 let (depth, _) = Self::calculate_depth_and_difference(entry, entries);
                                                 items.push(depth);
@@ -5498,7 +5497,7 @@ impl Render for ProjectPanel {
                                 let sticky_items = ui::sticky_items(
                                     cx.entity(),
                                     |this, range, window, cx| {
-                                        let mut items = SmallVec::with_capacity(range.end - range.start);
+                                        let mut items = Vec::with_capacity(range.end - range.start);
                                         this.iter_visible_entries(range, window, cx, |entry, index, entries, _, _| {
                                             let (depth, _) = Self::calculate_depth_and_difference(entry, entries);
                                             let candidate = StickyProjectPanelCandidate { index, depth };

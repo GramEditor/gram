@@ -1,6 +1,5 @@
 use component::{Component, ComponentScope, example_group_with_title, single_example};
 use gpui::AnyElement;
-use smallvec::SmallVec;
 
 use crate::{Label, ListHeader, ListItem, prelude::*};
 
@@ -16,7 +15,7 @@ pub struct List {
     empty_message: EmptyMessage,
     header: Option<ListHeader>,
     toggle: Option<bool>,
-    children: SmallVec<[AnyElement; 2]>,
+    children: Vec<AnyElement>,
 }
 
 impl Default for List {
@@ -31,7 +30,7 @@ impl List {
             empty_message: EmptyMessage::Text("No items".into()),
             header: None,
             toggle: None,
-            children: SmallVec::new(),
+            children: Vec::new(),
         }
     }
 

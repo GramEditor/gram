@@ -19,7 +19,6 @@ use project::{lsp_store::rust_analyzer_ext::CARGO_DIAGNOSTICS_SOURCE_NAME, proje
 use regex::Regex;
 use serde_json::json;
 use settings::Settings as _;
-use smallvec::SmallVec;
 use std::{
     borrow::Cow,
     cmp::Reverse,
@@ -405,7 +404,7 @@ impl LspAdapter for RustLspAdapter {
                         .tabstops
                         .into_iter()
                         .flat_map(|stop| stop.ranges)
-                        .collect::<SmallVec<[_; 8]>>();
+                        .collect::<Vec<_>>();
                     all_stop_ranges.sort_unstable_by_key(|a| (a.start, Reverse(a.end)));
 
                     for range in &all_stop_ranges {

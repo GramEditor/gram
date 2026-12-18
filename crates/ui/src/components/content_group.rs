@@ -1,7 +1,6 @@
 use crate::component_prelude::*;
 use crate::prelude::*;
 use gpui::{AnyElement, IntoElement, ParentElement, StyleRefinement, Styled};
-use smallvec::SmallVec;
 
 /// Creates a new [ContentGroup].
 pub fn content_group() -> ContentGroup {
@@ -28,7 +27,7 @@ pub struct ContentGroup {
     base: Div,
     border: bool,
     fill: bool,
-    children: SmallVec<[AnyElement; 2]>,
+    children: Vec<AnyElement>,
 }
 
 impl ContentGroup {
@@ -38,7 +37,7 @@ impl ContentGroup {
             base: div(),
             border: true,
             fill: true,
-            children: SmallVec::new(),
+            children: Vec::new(),
         }
     }
 
