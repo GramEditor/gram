@@ -3559,7 +3559,6 @@ dependencies = [
  "serde_json",
  "shell",
  "slotmap",
-
  "strum 0.28.0",
  "sum_tree",
  "swash",
