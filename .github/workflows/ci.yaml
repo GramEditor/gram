@@ -147,6 +147,7 @@ jobs:
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             artifact_name: windows-x64
+            arch: x86_64
     env:
       RUSTC_WRAPPER: ""
     steps:
@@ -158,17 +159,27 @@ jobs:
 
       - name: Bundle
         shell: pwsh
-        run: script/bundle-windows.ps1 -Architecture x86_64
+        run: script/bundle-windows.ps1
 
       - name: List
         shell: bash
-        run: ls -la target/*
+        run: find target -name '*.msi' -o -name '*.exe'
 
-      - name: Upload
+      # target/x86_64-pc-windows-msvc/release/wix/Gram-x86_64-System.msi
+      # target/x86_64-pc-windows-msvc/release/wix/Gram-x86_64-User.msi
+
+      - name: Upload System
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Gram-${{ matrix.artifact_name }}-${{ matrix.target }}.exe
-          path: target/Gram-x86_64.exe
+          name: Gram-${{ matrix.artifact_name }}-System.msi
+          path: target/${{ matrix.target }}/release/wix/Gram-${{ matrix.arch }}-System.msi
+          if-no-files-found: error
+
+      - name: Upload User
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Gram-${{ matrix.artifact_name }}-User.msi
+          path: target/${{ matrix.target }}/release/wix/Gram-${{ matrix.arch }}-User.msi
           if-no-files-found: error
 
       - name: Upload remote server
