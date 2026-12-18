@@ -1,50 +1,44 @@
-pub mod fs_watcher;
-
-use parking_lot::Mutex;
-use std::sync::atomic::{AtomicU8, AtomicUsize, Ordering};
-use std::time::Instant;
-use tokio_util::compat::FuturesAsyncReadCompatExt;
-use util::maybe;
-
+use crate::fs_watcher::{FsWatcher, PendingWatcher, WatcherMode};
 use anyhow::{Context as _, Result, anyhow};
-use command::new_async_command;
-use futures::stream::iter;
-use gpui::App;
-use gpui::BackgroundExecutor;
-use gpui::Global;
-use gpui::ReadGlobal as _;
-use gpui::SharedString;
-use std::borrow::Cow;
-#[cfg(unix)]
-use std::ffi::CString;
-
-#[cfg(unix)]
-use std::os::fd::{AsFd, AsRawFd};
-#[cfg(unix)]
-use std::os::unix::ffi::OsStrExt;
-
-#[cfg(unix)]
-use std::os::unix::fs::{FileTypeExt, MetadataExt};
-
-#[cfg(any(target_os = "macos", target_os = "freebsd"))]
-use std::mem::MaybeUninit;
-
 use async_tar::Archive;
-use futures::{AsyncRead, Stream, StreamExt, future::BoxFuture};
+use command::new_async_command;
+use futures::{AsyncRead, Stream, StreamExt, future::BoxFuture, stream::iter};
 use futures_lite::io::AsyncWriteExt;
 use git::repository::{GitRepository, RealGitRepository};
-use is_executable::IsExecutable;
+use gpui::{App, BackgroundExecutor, Global, ReadGlobal as _, SharedString};
+use parking_lot::Mutex;
 use rope::Rope;
 use serde::{Deserialize, Serialize};
 use std::{
+    borrow::Cow,
     io::{self, Write},
     path::{Component, Path, PathBuf},
     pin::Pin,
-    sync::Arc,
-    time::{Duration, SystemTime, UNIX_EPOCH},
+    sync::{
+        Arc,
+        atomic::{AtomicU8, AtomicUsize, Ordering},
+    },
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 use tempfile::TempDir;
 use text::LineEnding;
+use tokio_util::compat::FuturesAsyncReadCompatExt;
+use util::{is_executable::IsExecutable, maybe};
+
+#[cfg(unix)]
+use std::{
+    ffi::CString,
+    os::{
+        fd::{AsFd, AsRawFd},
+        unix::{
+            ffi::OsStrExt,
+            fs::{FileTypeExt, MetadataExt},
+        },
+    },
+};
+
+#[cfg(any(target_os = "macos", target_os = "freebsd"))]
+use std::mem::MaybeUninit;
 
 #[cfg(any(test, feature = "test-support"))]
 mod fake_git_repo;
@@ -68,7 +62,7 @@ use tokio::io::AsyncReadExt as _;
 #[cfg(any(test, feature = "test-support"))]
 pub use fake_git_repo::{LOAD_HEAD_TEXT_TASK, LOAD_INDEX_TEXT_TASK};
 
-use crate::fs_watcher::{FsWatcher, PendingWatcher, WatcherMode};
+pub mod fs_watcher;
 
 pub trait Watcher: Send + Sync {
     fn add(&self, path: &Path) -> Result<()>;

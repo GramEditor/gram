@@ -2996,7 +2996,6 @@ dependencies = [
  "git",
  "gpui",
  "ignore",
- "is_executable",
  "libc",
  "log",
  "notify",
@@ -4621,15 +4620,6 @@ checksum = "173609498df190136aa7dea1a91db051746d339e18476eed5ca40521f02d7aa5"
 dependencies = [
  "is-docker",
  "once_cell",
-]
-
-[[package]]
-name = "is_executable"
-version = "1.0.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "82cb6a9f675da968c63b6208c641b9dca58fc0133ae53375736b1767b0cab8bd"
-dependencies = [
- "windows-sys 0.61.2",
 ]
 
 [[package]]

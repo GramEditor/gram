@@ -1,6 +1,7 @@
 pub mod arc_cow;
 pub mod archive;
 pub mod fs;
+pub mod is_executable;
 pub mod markdown;
 pub mod redact;
 pub mod schemars;
