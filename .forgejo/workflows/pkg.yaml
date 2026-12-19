@@ -31,7 +31,7 @@ env:
   GRAM_RPM_COMPRESSION: gzip
 
 jobs:
-  release: # zizmor: ignore[excessive-permissions]
+  linux: # zizmor: ignore[excessive-permissions]
     if: github.event_name == 'push'
     runs-on: rust-22.04-amd64
     steps:

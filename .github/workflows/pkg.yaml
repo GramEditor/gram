@@ -24,8 +24,8 @@ env:
   RUST_BACKTRACE: "1"
 
 jobs:
-  release-linux:
-    name: Release Linux (${{ matrix.arch }})
+  linux:
+    name: Linux (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     strategy:
       matrix:
@@ -78,7 +78,8 @@ jobs:
           path: artifacts/*
           if-no-files-found: error
 
-  release-windows:
+  windows:
+    name: Windows
     runs-on: windows-latest
     env:
       RUSTC_WRAPPER: ""
