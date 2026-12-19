@@ -56,7 +56,7 @@ mod windows {
         pub type PCWSTR = *const u16;
         pub type BOOL = i32;
         unsafe extern "system" {
-            fn GetBinaryTypeW(lpapplicationname: PCWSTR, lpbinarytype: *mut u32) -> BOOL;
+            pub fn GetBinaryTypeW(lpapplicationname: PCWSTR, lpbinarytype: *mut u32) -> BOOL;
         }
     }
 
