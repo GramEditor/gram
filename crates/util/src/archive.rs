@@ -130,9 +130,7 @@ mod tests {
 
             if path.is_dir() {
                 let walked = Box::pin(visit_dir(&path, original_path, writer, keep_file_permissions));
-                if let Err(e) = walked.await {
-                    return Err(e);
-                }
+                walked.await?;
                 continue;
             }
 
