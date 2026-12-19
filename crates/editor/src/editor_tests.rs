@@ -23193,9 +23193,9 @@ async fn test_rename_without_prepare(cx: &mut TestAppContext) {
             },
             new_text: "FooRenamed".to_string(),
         };
-        Ok(Some(lsp::WorkspaceEdit::new(std::collections::HashMap::<_, _>::from_iter(
-            Some((url, vec![edit])),
-        ))))
+        Ok(Some(lsp::WorkspaceEdit::new(
+            std::collections::HashMap::<_, _>::from_iter(Some((url, vec![edit]))),
+        )))
     });
     let rename_task = cx
         .update_editor(|e, window, cx| e.confirm_rename(&ConfirmRename, window, cx))

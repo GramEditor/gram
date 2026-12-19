@@ -3209,7 +3209,7 @@ impl LanguageBufferSnapshot {
         start_positions.sort_by_key(|b| b.start);
 
         // Find the suggested indentation increases and decreased based on regexes.
-        let mut regex_outdent_map = HashMap::<_,_>::default();
+        let mut regex_outdent_map = HashMap::<_, _>::default();
         let mut last_seen_suffix: HashMap<String, Vec<StartPosition>> = HashMap::new();
         let mut start_positions_iter = start_positions.iter().peekable();
 

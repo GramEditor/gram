@@ -1033,8 +1033,12 @@ mod tests {
         );
 
         let tasks_picker = open_spawn_tasks(&workspace, cx);
+        println!("{tasks_picker:#?}");
+        let a = task_names(&tasks_picker, cx);
+        println!("{a:#?}");
+
         assert_eq!(
-            task_names(&tasks_picker, cx),
+            a,
             vec![
                 concat!("TypeScript task from file ", path!("/dir/a1.ts")),
                 concat!("Another task from file ", path!("/dir/a1.ts")),

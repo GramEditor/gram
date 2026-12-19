@@ -511,7 +511,7 @@ impl SplittableEditor {
         self.alignment.generation += 1;
         let generation = self.alignment.generation;
         let task = cx.background_spawn(async move {
-            let mut changes_by_buffer = HashMap::<_,_>::default();
+            let mut changes_by_buffer = HashMap::<_, _>::default();
             jobs.into_iter()
                 .map(
                     |AlignmentJob {

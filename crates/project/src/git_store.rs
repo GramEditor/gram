@@ -567,7 +567,7 @@ impl GitStore {
                 downstream: downstream_client,
                 ..
             } => {
-                let mut snapshots = HashMap::<_,_>::default();
+                let mut snapshots = HashMap::<_, _>::default();
                 let (updates_tx, mut updates_rx) = mpsc::unbounded();
                 for repo in self.repositories.values() {
                     updates_tx
@@ -4221,8 +4221,7 @@ impl Repository {
                     this.send_keyed_job(Some(job_key), Some(status.into()), move |git_repo, mut cx| async move {
                         let hunk_staging_operation_counts = weak_this
                             .update(&mut cx, |this, cx| {
-                                let mut hunk_staging_operation_counts =
-                                    HashMap::<_,_>::default();
+                                let mut hunk_staging_operation_counts = HashMap::<_, _>::default();
                                 for path in &entries {
                                     let Some(project_path) = this.repo_path_to_project_path(path, cx) else {
                                         continue;

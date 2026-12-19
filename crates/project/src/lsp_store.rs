@@ -6444,6 +6444,7 @@ impl LspStore {
                 (None, Some(fetched_hints)) => hint_fetch_tasks.push((row_chunk, fetched_hints)),
                 (Some(cached_hints), None) => {
                     for (server_id, cached_hints) in cached_hints {
+                        #[allow(clippy::unwrap_or_default)]
                         if for_server.is_none_or(|for_server| for_server == server_id) {
                             cached_inlay_hints
                                 .get_or_insert_with(HashMap::new)
@@ -6458,6 +6459,7 @@ impl LspStore {
                 (Some(cached_hints), Some(fetched_hints)) => {
                     hint_fetch_tasks.push((row_chunk, fetched_hints));
                     for (server_id, cached_hints) in cached_hints {
+                        #[allow(clippy::unwrap_or_default)]
                         if for_server.is_none_or(|for_server| for_server == server_id) {
                             cached_inlay_hints
                                 .get_or_insert_with(HashMap::new)

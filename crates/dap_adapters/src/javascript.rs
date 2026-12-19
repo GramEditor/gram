@@ -1,3 +1,4 @@
+use crate::*;
 use anyhow::Context as _;
 use dap::{StartDebuggingRequestArguments, adapters::DebugTaskDefinition, settings::DapSettings};
 use gpui::AsyncApp;
@@ -6,7 +7,6 @@ use shell::ShellKind;
 use std::{collections::HashMap, path::PathBuf, sync::OnceLock};
 use task::DebugRequest;
 use util::{ResultExt, maybe};
-use crate::*;
 
 #[derive(Debug, Default)]
 pub(crate) struct JsDebugAdapter {

@@ -11619,7 +11619,7 @@ impl Editor {
         }
 
         // the groups we will extend.
-        let mut edge_group_by_selection_id = HashMap::<_,_>::default();
+        let mut edge_group_by_selection_id = HashMap::<_, _>::default();
 
         for group in state.groups.iter_mut() {
             debug_assert!(!group.selection_ids.is_empty());
@@ -13014,54 +13014,51 @@ impl Editor {
             };
             let lsp_tasks = lsp_tasks.await;
 
-            let Ok(mut lsp_tasks_by_rows) =
-                cx.update(|_, cx| {
-                    lsp_tasks
-                        .into_iter()
-                        .flat_map(|(kind, tasks)| {
-                            tasks
-                                .into_iter()
-                                .filter_map(move |(location, task)| Some((kind.clone(), location?, task)))
-                        })
-                        .fold(
-                            HashMap::<_,_>::default(),
-                            |mut acc, (kind, location, task)| {
-                                let buffer = location.target.buffer;
-                                let buffer_snapshot = buffer.read(cx).snapshot();
-                                let offset = display_snapshot.buffer_snapshot().excerpts().find_map(
-                                    |(excerpt_id, snapshot, _)| {
-                                        if snapshot.remote_id() == buffer_snapshot.remote_id() {
-                                            display_snapshot
-                                                .buffer_snapshot()
-                                                .anchor_in_excerpt(excerpt_id, location.target.range.start)
-                                        } else {
-                                            None
-                                        }
-                                    },
-                                );
-                                if let Some(offset) = offset {
-                                    let task_buffer_range = location.target.range.to_point(&buffer_snapshot);
-                                    let context_buffer_range = task_buffer_range.to_offset(&buffer_snapshot);
-                                    let context_range = BufferOffset(context_buffer_range.start)
-                                        ..BufferOffset(context_buffer_range.end);
+            let Ok(mut lsp_tasks_by_rows) = cx.update(|_, cx| {
+                lsp_tasks
+                    .into_iter()
+                    .flat_map(|(kind, tasks)| {
+                        tasks
+                            .into_iter()
+                            .filter_map(move |(location, task)| Some((kind.clone(), location?, task)))
+                    })
+                    .fold(HashMap::<_, _>::default(), |mut acc, (kind, location, task)| {
+                        let buffer = location.target.buffer;
+                        let buffer_snapshot = buffer.read(cx).snapshot();
+                        let offset =
+                            display_snapshot
+                                .buffer_snapshot()
+                                .excerpts()
+                                .find_map(|(excerpt_id, snapshot, _)| {
+                                    if snapshot.remote_id() == buffer_snapshot.remote_id() {
+                                        display_snapshot
+                                            .buffer_snapshot()
+                                            .anchor_in_excerpt(excerpt_id, location.target.range.start)
+                                    } else {
+                                        None
+                                    }
+                                });
+                        if let Some(offset) = offset {
+                            let task_buffer_range = location.target.range.to_point(&buffer_snapshot);
+                            let context_buffer_range = task_buffer_range.to_offset(&buffer_snapshot);
+                            let context_range =
+                                BufferOffset(context_buffer_range.start)..BufferOffset(context_buffer_range.end);
 
-                                    acc.entry((buffer_snapshot.remote_id(), task_buffer_range.start.row))
-                                        .or_insert_with(|| RunnableTasks {
-                                            templates: Vec::new(),
-                                            offset,
-                                            column: task_buffer_range.start.column,
-                                            extra_variables: HashMap::new(),
-                                            context_range,
-                                        })
-                                        .templates
-                                        .push((kind, task.original_task().clone()));
-                                }
+                            acc.entry((buffer_snapshot.remote_id(), task_buffer_range.start.row))
+                                .or_insert_with(|| RunnableTasks {
+                                    templates: Vec::new(),
+                                    offset,
+                                    column: task_buffer_range.start.column,
+                                    extra_variables: HashMap::new(),
+                                    context_range,
+                                })
+                                .templates
+                                .push((kind, task.original_task().clone()));
+                        }
 
-                                acc
-                            },
-                        )
-                })
-            else {
+                        acc
+                    })
+            }) else {
                 return;
             };
 
@@ -15068,9 +15065,7 @@ impl Editor {
         let buffers = workspace
             .active_item(cx)
             .and_then(|item| item.act_as::<Editor>(cx))
-            .map_or(HashSet::new(), |editor| {
-                editor.read(cx).buffer.read(cx).all_buffers()
-            });
+            .map_or(HashSet::new(), |editor| editor.read(cx).buffer.read(cx).all_buffers());
         project.update(cx, |project, cx| {
             project.cancel_language_server_work_for_buffers(buffers, cx);
         });
@@ -16448,7 +16443,7 @@ impl Editor {
                 .into_iter()
                 .map(|selection| selection.range()),
         );
-        let mut ranges_by_buffer = HashMap::<_,_>::default();
+        let mut ranges_by_buffer = HashMap::<_, _>::default();
         self.transact(window, cx, |editor, _window, cx| {
             for hunk in hunks {
                 if let Some(buffer) = editor.buffer.read(cx).buffer(hunk.buffer_id) {
@@ -17566,7 +17561,7 @@ impl Editor {
     /// Allows to ignore certain kinds of highlights.
     pub fn highlighted_display_rows(&self, window: &mut Window, cx: &mut App) -> BTreeMap<DisplayRow, LineHighlight> {
         let snapshot = self.snapshot(window, cx);
-        let mut used_highlight_orders = HashMap::<_,_>::default();
+        let mut used_highlight_orders = HashMap::<_, _>::default();
         self.highlighted_rows
             .values()
             .flat_map(|highlighted_rows| highlighted_rows.iter())
@@ -18410,8 +18405,7 @@ impl Editor {
             return;
         }
 
-        let mut new_selections_by_buffer =
-            HashMap::<_,_>::default();
+        let mut new_selections_by_buffer = HashMap::<_, _>::default();
         match &jump_data {
             Some(JumpData::MultiBufferPoint {
                 excerpt_id,

@@ -227,7 +227,7 @@ inventory = "0.3.25"
 ipc-channel = "0.19.0"
 itertools = "0.14.0"  # TODO: 0.15.0 require changes.
 # If performance of datetime or timezone operations becomes problematic, we can enable
-# the `perf-inline` feature at the cost increased compile times.
+# the `perf-inline` feature at the cost of increased compile times.
 jiff = { version = "1.0.2", default-features = false, features = ["std", "tz-fat", "tz-system", "tzdb-bundle-platform", "tzdb-zoneinfo", "serde"] }
 jiff-icu = "1.0.0"
 jupyter-protocol = "2.0.4"
