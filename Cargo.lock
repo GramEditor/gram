@@ -9242,17 +9242,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "simplelog"
-version = "0.12.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "16257adbfaef1ee58b1363bdc0664c9b8e1e30aed86049635fb5f147d065a9c0"
-dependencies = [
- "log",
- "termcolor",
- "time",
-]
-
-[[package]]
 name = "siphasher"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -9998,6 +9987,7 @@ version = "3.7.0"
 dependencies = [
  "anyhow",
  "clap",
+ "env_logger 0.11.13",
  "gpui",
  "indexmap",
  "log",
@@ -10005,7 +9995,6 @@ dependencies = [
  "serde",
  "serde_json",
  "serde_json_lenient",
- "simplelog",
  "strum 0.28.0",
  "theme",
  "vscode_theme",

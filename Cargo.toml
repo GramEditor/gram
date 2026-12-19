@@ -298,7 +298,6 @@ serde_repr = "0.1.21"
 sha2 = "0.10.9"
 shellexpand = "3.1.2"
 shlex = "2.0.1"
-simplelog = "0.12.2"
 slotmap = "1.1.1"
 
 sqlformat = "0.2.6"
