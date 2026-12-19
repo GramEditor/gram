@@ -55,7 +55,9 @@ mod windows {
 
         pub type PCWSTR = *const u16;
         pub type BOOL = i32;
-        pub unsafe extern "system" fn GetBinaryTypeW(lpapplicationname: PCWSTR, lpbinarytype: *mut u32) -> BOOL;
+        unsafe extern "system" {
+            fn GetBinaryTypeW(lpapplicationname: PCWSTR, lpbinarytype: *mut u32) -> BOOL;
+        }
     }
 
     use super::IsExecutable;
