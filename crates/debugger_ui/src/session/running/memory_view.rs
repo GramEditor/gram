@@ -70,6 +70,27 @@ enum SelectedMemoryRange {
     DragComplete(Drag),
 }
 
+/// Parse a 64 bit unsigned integer from a string. Ignores whitespace, accounts for prefixes
+/// (`0x` for hex, `0o` for octal and `0b` for binary).
+///
+/// For the purposes of this module's components, underlying standard library errors are ignored,
+/// so [`Option`] is returned instead of [`Result`].
+fn parse_int(input: &str) -> Option<u64> {
+    let input = input.trim();
+    if input.len() <= 2 {
+        return input.parse().ok();
+    }
+
+    let (radix, data) = match &input[..2] {
+        "0b" => (2, input.trim_prefix("0b")),
+        "0o" => (8, input.trim_prefix("0o")),
+        "0x" => (16, input.trim_prefix("0x")),
+        _ => (10, input),
+    };
+
+    u64::from_str_radix(data, radix).ok()
+}
+
 impl SelectedMemoryRange {
     fn contains(&self, address: u64) -> bool {
         match self {
@@ -242,8 +263,7 @@ impl MemoryView {
         stack_frame_id: Option<u64>,
         cx: &mut Context<Self>,
     ) {
-        use parse_int::parse;
-        let Ok(as_address) = parse::<u64>(memory_reference) else {
+        let Some(as_address) = parse_int(memory_reference) else {
             return;
         };
         let access_size = evaluate_name
@@ -487,10 +507,9 @@ impl MemoryView {
     }
 
     fn jump_to_query_bar_address(&mut self, cx: &mut Context<Self>) {
-        use parse_int::parse;
         let text = self.query_editor.read(cx).text(cx);
 
-        let Ok(as_address) = parse::<u64>(&text) else {
+        let Some(as_address) = parse_int(&text) else {
             return self.jump_to_expression(text, cx);
         };
         self.jump_to_address(as_address, cx);

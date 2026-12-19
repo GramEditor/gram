@@ -262,7 +262,6 @@ ordered-float = "5.5.1"
 palette = { version = "0.7.7", default-features = false, features = ["std"] }
 parking = "2.2.1"
 parking_lot = "0.12.5"
-parse_int = "0.9.0"
 pciid-parser = "0.8.1"
 pet = { git = "https://github.com/microsoft/python-environment-tools", rev = "a99cf642bb8564a8e2d3587ea69a45c9355e7f55" }
 pet-conda = { git = "https://github.com/microsoft/python-environment-tools", rev = "a99cf642bb8564a8e2d3587ea69a45c9355e7f55" }
