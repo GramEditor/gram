@@ -70,25 +70,26 @@ enum SelectedMemoryRange {
     DragComplete(Drag),
 }
 
-/// Parse a 64 bit unsigned integer from a string. Ignores whitespace, accounts for prefixes
-/// (`0x` for hex, `0o` for octal and `0b` for binary).
+/// Parse a 64 bit unsigned integer from a string. Ignores whitespace (due to it mainly being used
+/// for processing user input), but does account for prefixes (`0x` for hex, `0o` for octal and `0b`
+/// for binary).
 ///
 /// For the purposes of this module's components, underlying standard library errors are ignored,
 /// so [`Option`] is returned instead of [`Result`].
 fn parse_int(input: &str) -> Option<u64> {
-    let input = input.trim();
-    if input.len() <= 2 {
-        return input.parse().ok();
-    }
-
-    let (radix, data) = match &input[..2] {
-        "0b" => (2, input.trim_prefix("0b")),
-        "0o" => (8, input.trim_prefix("0o")),
-        "0x" => (16, input.trim_prefix("0x")),
-        _ => (10, input),
+    let (radix, value) = {
+        if let Some(value) = input.strip_prefix("0b") {
+            (2, value)
+        } else if let Some(value) = input.strip_prefix("0o") {
+            (8, value)
+        } else if let Some(value) = input.strip_prefix("0x") {
+            (16, value)
+        } else {
+            (10, input)
+        }
     };
 
-    u64::from_str_radix(data, radix).ok()
+    u64::from_str_radix(value, radix).ok()
 }
 
 impl SelectedMemoryRange {
@@ -876,5 +877,18 @@ impl Render for MemoryView {
                         cx,
                     ),
             )
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use super::parse_int;
+
+    #[test]
+    fn test_parse_int_prefixes() {
+        assert_eq!(parse_int("0b111111000110110001001000111").unwrap(), 132342343);
+        assert_eq!(parse_int("0o403641753535").unwrap(), 34871957341);
+        assert_eq!(parse_int("0x6a630db08b").unwrap(), 456928374923);
+        assert_eq!(parse_int("18446744073709551615").unwrap(), 18446744073709551615);
     }
 }
