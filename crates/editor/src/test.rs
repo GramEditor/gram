@@ -7,7 +7,6 @@ use gpui::{
     Window, font, size,
 };
 use multi_buffer::{MultiBufferOffset, ToPoint};
-use pretty_assertions::assert_eq;
 use project::{Project, project_settings::DiagnosticSeverity};
 use std::{collections::HashMap, rc::Rc, sync::LazyLock};
 use ui::{App, BorrowAppContext, IntoElement as _, px};

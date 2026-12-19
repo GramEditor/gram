@@ -149,7 +149,6 @@ mod tests {
     use language::{Capability, markdown_lang};
     use languages::rust_lang;
     use multi_buffer::{ExcerptRange, MultiBuffer};
-    use pretty_assertions::assert_eq;
     use project::Project;
     use rope::Point;
     use serde_json::json;

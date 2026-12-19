@@ -1,10 +1,10 @@
 use super::*;
 use crate::Buffer;
+use assert_eq;
 use clock::ReplicaId;
 use gpui::{App, AppContext as _, BorrowAppContext, Entity, HighlightStyle, TestAppContext};
 use indoc::indoc;
 use paths::rel_path::unix_rel_path;
-use pretty_assertions::assert_eq;
 use proto::deserialize_operation;
 use rand::prelude::*;
 use regex::RegexBuilder;

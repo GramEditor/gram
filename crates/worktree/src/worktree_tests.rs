@@ -5,7 +5,6 @@ use git::{DOT_GIT, GITIGNORE, REPO_EXCLUDE};
 use gpui::{AppContext as _, BackgroundExecutor, BorrowAppContext, Context, Task, TestAppContext};
 use parking_lot::Mutex;
 use postage::stream::Stream;
-use pretty_assertions::assert_eq;
 use rand::prelude::*;
 
 use paths::{
@@ -2111,7 +2110,7 @@ async fn test_repository_above_root(executor: BackgroundExecutor, cx: &mut TestA
             .map(|entry| entry.work_directory_abs_path.clone())
             .collect::<Vec<_>>()
     });
-    pretty_assertions::assert_eq!(repos, [Path::new(path!("/root")).into()]);
+    assert_eq!(repos, [Path::new(path!("/root")).into()]);
 
     fs.touch_path(path!("/root/subproject")).await;
     worktree
@@ -2128,7 +2127,7 @@ async fn test_repository_above_root(executor: BackgroundExecutor, cx: &mut TestA
             .map(|entry| entry.work_directory_abs_path.clone())
             .collect::<Vec<_>>()
     });
-    pretty_assertions::assert_eq!(repos, [Path::new(path!("/root")).into()]);
+    assert_eq!(repos, [Path::new(path!("/root")).into()]);
 }
 
 #[gpui::test]

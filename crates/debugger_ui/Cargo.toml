@@ -37,7 +37,6 @@ parking_lot.workspace = true
 parse_int.workspace = true
 paths.workspace = true
 picker.workspace = true
-pretty_assertions.workspace = true
 project.workspace = true
 rpc.workspace = true
 schemars.workspace = true

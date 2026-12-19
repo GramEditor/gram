@@ -120,10 +120,8 @@ impl GitHostingProvider for Gitlab {
 
 #[cfg(test)]
 mod tests {
-    use git::repository::repo_path;
-    use pretty_assertions::assert_eq;
-
     use super::*;
+    use git::repository::repo_path;
 
     #[test]
     fn test_invalid_self_hosted_remote_url() {

@@ -3,7 +3,6 @@ use editor::Editor;
 use gpui::{Entity, TestAppContext, VisualTestContext};
 use menu::{Confirm, SelectNext, SelectPrevious};
 use paths::rel_path::unix_rel_path;
-use pretty_assertions::{assert_eq, assert_matches};
 use project::{FS_WATCH_LATENCY, RemoveOptions};
 use serde_json::json;
 use settings::SettingsStore;
@@ -1193,7 +1192,7 @@ async fn test_history_items_uniqueness_for_multiple_worktree(cx: &mut TestAppCon
             matches
         );
 
-        assert_matches!(matches[0], Match::History { .. });
+        assert!(matches!(matches[0], Match::History { .. }));
 
         let search_matches = collect_search_matches(finder);
         assert_eq!(search_matches.history.len(), 1, "Should have exactly 1 history match");
@@ -1595,7 +1594,10 @@ async fn test_history_match_positions(cx: &mut gpui::TestAppContext) {
     cx.simulate_input("fir");
     picker.update_in(cx, |finder, window, cx| {
         let matches = &finder.delegate.matches.matches;
-        assert_matches!(matches.as_slice(), [Match::History { .. }, Match::CreateNew { .. }]);
+        assert!(matches!(
+            matches.as_slice(),
+            [Match::History { .. }, Match::CreateNew { .. }]
+        ));
         assert_eq!(
             matches[0].panel_match().unwrap().0.path.as_ref(),
             unix_rel_path("test/first.rs")
@@ -2691,7 +2693,7 @@ async fn test_history_items_uniqueness_for_multiple_worktree_open_all_files(cx: 
             matches
         );
 
-        assert_matches!(matches[0], Match::History { .. });
+        assert!(matches!(matches[0], Match::History { .. }));
 
         let search_matches = collect_search_matches(finder);
         assert_eq!(search_matches.history.len(), 2, "Should have exactly 2 history match");

@@ -115,7 +115,7 @@ mod tests {
         "#;
         let parsed: VsCodeDebugTaskFile = serde_json_lenient::from_str(raw).expect("deserializing launch.json");
         let gram = DebugTaskFile::try_from(parsed).expect("converting to Gram debug templates");
-        pretty_assertions::assert_eq!(
+        assert_eq!(
             gram,
             DebugTaskFile(vec![DebugScenario {
                 label: "Debug my JS app".into(),
@@ -161,7 +161,7 @@ mod tests {
         let gram = DebugTaskFile::try_from(parsed).expect("converting to Gram debug templates");
 
         let expected_placeholder = format!("${{{}}}", VariableName::PickProcessId);
-        pretty_assertions::assert_eq!(
+        assert_eq!(
             gram,
             DebugTaskFile(vec![DebugScenario {
                 label: "Attach to Process".into(),

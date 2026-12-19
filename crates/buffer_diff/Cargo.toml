@@ -17,7 +17,6 @@ gpui.workspace = true
 imara-diff.workspace = true
 language.workspace = true
 log.workspace = true
-pretty_assertions.workspace = true
 rope.workspace = true
 settings = { workspace = true, optional = true }
 sum_tree.workspace = true

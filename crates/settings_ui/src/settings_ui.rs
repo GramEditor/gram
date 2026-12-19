@@ -3728,7 +3728,7 @@ pub mod test {
 
         let expected_settings_window = parse(after, window, cx);
 
-        pretty_assertions::assert_eq!(
+        assert_eq!(
             settings_window
                 .visible_navbar_entries()
                 .map(|(_, entry)| entry)
@@ -3738,7 +3738,7 @@ pub mod test {
                 .map(|(_, entry)| entry)
                 .collect::<Vec<_>>(),
         );
-        pretty_assertions::assert_eq!(
+        assert_eq!(
             settings_window.navbar_entries[settings_window.navbar_entry()],
             expected_settings_window.navbar_entries[expected_settings_window.navbar_entry()],
         );

@@ -753,10 +753,10 @@ impl<'a> MarkdownParser<'a> {
 mod tests {
     use super::*;
     use ParsedMarkdownListItemType::*;
+    use assert_eq;
     use core::panic;
     use gpui::BackgroundExecutor;
     use language::{HighlightId, LanguageRegistry};
-    use pretty_assertions::assert_eq;
 
     async fn parse(input: &str) -> ParsedMarkdown {
         parse_markdown(input, None, None).await

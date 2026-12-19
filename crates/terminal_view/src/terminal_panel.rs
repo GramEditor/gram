@@ -1537,8 +1537,8 @@ mod tests {
     use std::num::NonZero;
 
     use super::*;
+    use assert_eq;
     use gpui::{TestAppContext, UpdateGlobal as _};
-    use pretty_assertions::assert_eq;
     use project::FakeFs;
     use settings::SettingsStore;
 

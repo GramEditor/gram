@@ -2128,7 +2128,7 @@ pub mod tests {
             )
         });
 
-        pretty_assertions::assert_eq!(
+        assert_eq!(
             cx.update(|cx| syntax_chunks(DisplayRow(0)..DisplayRow(7), &map, &theme, cx)),
             [
                 ("const".into(), Some(Hsla::green())),

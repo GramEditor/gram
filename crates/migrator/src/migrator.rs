@@ -155,10 +155,10 @@ mod tests {
     fn assert_migrated_correctly(migrated: Option<String>, expected: Option<&str>) {
         match (&migrated, &expected) {
             (Some(migrated), Some(expected)) => {
-                pretty_assertions::assert_str_eq!(expected, migrated);
+                assert_eq!(expected, migrated);
             }
             _ => {
-                pretty_assertions::assert_eq!(migrated.as_deref(), expected);
+                assert_eq!(migrated.as_deref(), expected);
             }
         }
     }

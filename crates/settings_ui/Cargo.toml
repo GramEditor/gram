@@ -41,7 +41,6 @@ workspace.workspace = true
 [dev-dependencies]
 gpui = { workspace = true, features = ["test-support"] }
 paths.workspace = true
-pretty_assertions.workspace = true
 settings.workspace = true
 
 [features]

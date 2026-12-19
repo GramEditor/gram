@@ -43,7 +43,6 @@ util.workspace = true
 clock = { workspace = true, features = ["test-support"] }
 gpui = { workspace = true, features = ["test-support"] }
 paths = { workspace = true, features = ["test-support"] }
-pretty_assertions.workspace = true
 rand.workspace = true
 rpc = { workspace = true, features = ["test-support"] }
 settings = { workspace = true, features = ["test-support"] }

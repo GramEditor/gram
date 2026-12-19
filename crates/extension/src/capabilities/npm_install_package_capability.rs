@@ -15,8 +15,6 @@ impl NpmInstallPackageCapability {
 
 #[cfg(test)]
 mod tests {
-    use pretty_assertions::assert_eq;
-
     use super::*;
 
     #[test]
@@ -24,16 +22,16 @@ mod tests {
         let capability = NpmInstallPackageCapability {
             package: "*".to_string(),
         };
-        assert_eq!(capability.allows("package"), true);
+        assert!(capability.allows("package"));
 
         let capability = NpmInstallPackageCapability {
             package: "react".to_string(),
         };
-        assert_eq!(capability.allows("react"), true);
+        assert!(capability.allows("react"));
 
         let capability = NpmInstallPackageCapability {
             package: "react".to_string(),
         };
-        assert_eq!(capability.allows("malicious-package"), false);
+        assert!(!capability.allows("malicious-package"));
     }
 }

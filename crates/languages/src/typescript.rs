@@ -1163,7 +1163,7 @@ mod tests {
             })
             .await
             .unwrap();
-        pretty_assertions::assert_eq!(
+        assert_eq!(
             package_json_data,
             PackageJsonData {
                 jest_package_path: None,
@@ -1189,7 +1189,7 @@ mod tests {
             .into_iter()
             .map(|template| (template.label, template.cwd))
             .collect::<Vec<_>>();
-        pretty_assertions::assert_eq!(
+        assert_eq!(
             task_templates,
             [
                 (

@@ -2032,7 +2032,7 @@ mod tests {
         assert_eq!(image.format, ImageFormat::Png);
 
         let rendered_image = image.to_image_data(cx.app.borrow().svg_renderer()).unwrap();
-        assert_matches!(rendered_image.as_bytes(0), Some(&[0xff, 0xff, 0xff, 0xff]));
+        assert!(matches!(rendered_image.as_bytes(0), Some(&[0xff, 0xff, 0xff, 0xff])));
     }
 
     #[gpui::test]
@@ -2049,7 +2049,7 @@ mod tests {
         assert_eq!(image.format, ImageFormat::Jxl);
 
         let rendered_image = image.to_image_data(cx.app.borrow().svg_renderer()).unwrap();
-        assert_matches!(rendered_image.as_bytes(0), Some(&[0xff, 0xff, 0xff, 0xff]));
+        assert!(matches!(rendered_image.as_bytes(0), Some(&[0xff, 0xff, 0xff, 0xff])));
     }
 
     #[gpui::test]
@@ -2078,7 +2078,7 @@ mod tests {
         assert_eq!(image.format, ImageFormat::Avif);
 
         let rendered_image = image.to_image_data(cx.app.borrow().svg_renderer()).unwrap();
-        assert_matches!(rendered_image.as_bytes(0), Some(&[0xff, 0xff, 0xff, 0xff]));
+        assert!(matches!(rendered_image.as_bytes(0), Some(&[0xff, 0xff, 0xff, 0xff])));
     }
 
     #[gpui::test]

@@ -142,11 +142,9 @@ impl GitHostingProvider for Github {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
     use git::repository::repo_path;
     use indoc::indoc;
-    use pretty_assertions::assert_eq;
-
-    use super::*;
 
     #[test]
     fn test_remote_url_with_root_slash() {

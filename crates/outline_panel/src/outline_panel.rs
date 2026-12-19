@@ -4782,10 +4782,10 @@ impl GenerationState {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
     use db::indoc;
     use gpui::{TestAppContext, VisualTestContext, WindowHandle};
     use language::rust_lang;
-    use pretty_assertions::assert_eq;
     use project::FakeFs;
     use search::{
         buffer_search,
@@ -4794,8 +4794,6 @@ mod tests {
     use serde_json::json;
     use util::path;
     use workspace::{OpenOptions, OpenVisible, ToolbarItemView};
-
-    use super::*;
 
     const SELECTED_MARKER: &str = "  <==== selected";
 

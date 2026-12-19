@@ -92,7 +92,6 @@ shell.workspace = true
 
 [dev-dependencies]
 codebook-tree-sitter-typst.workspace = true
-pretty_assertions.workspace = true
 theme = { workspace = true, features = ["test-support"] }
 tree-sitter.workspace = true
 tree-sitter-bash.workspace = true
