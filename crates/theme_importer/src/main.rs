@@ -1,3 +1,9 @@
+use std::{
+    fs::File,
+    io::{Read, Write},
+    path::PathBuf,
+};
+
 use crate::vscode::{VsCodeTheme, VsCodeThemeConverter};
 use anyhow::{Context as _, Result};
 use clap::Parser;
