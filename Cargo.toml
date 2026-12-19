@@ -389,10 +389,10 @@ zeroize = "1.9.2"
 [workspace.dependencies.reqwest]
 package = "zed-reqwest"
 git = "https://github.com/zed-industries/reqwest"
-rev = "c15662463bda39148ba154100dd44d3fba5873a4"
+rev = "33bc764aa15ff7b200bf7c93bd96e24878d53e14"
 version = "0.12.15-zed"
 default-features = false
-features = ["charset", "http2", "macos-system-configuration", "multipart", "rustls-tls-native-roots", "socks", "stream"]
+features = ["http2", "macos-system-configuration", "rustls-tls-native-roots", "socks", "stream"]
 
 [workspace.dependencies.windows]
 version = "0.61.3"
