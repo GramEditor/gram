@@ -182,7 +182,6 @@ bytes = "1.12.2"
 calloop = "0.14.3"
 calloop-wayland-source = "0.4.2"
 chardetng = "1.0.0"
-chrono = { version = "0.4.45", features = ["clock", "oldtime", "serde", "std", "wasmbind"] }
 clap = { version = "4.6.10", features = ["color", "derive", "error-context", "help", "std", "suggestions", "usage", "wrap_help"] }
 clap_complete = "4.6.12"
 codebook-tree-sitter-typst = "0.12.2"

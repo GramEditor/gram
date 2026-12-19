@@ -11,12 +11,12 @@ name = "ui"
 path = "src/ui.rs"
 
 [dependencies]
-chrono.workspace = true
 component.workspace = true
 documented.workspace = true
 gpui.workspace = true
 icons.workspace = true
 itertools.workspace = true
+jiff.workspace = true
 menu.workspace = true
 schemars.workspace = true
 serde.workspace = true

@@ -1,4 +1,4 @@
-use chrono::{DateTime, Local};
+use jiff::ZonedDateTime;
 use serde_json_lenient::Value;
 use std::{
     collections::{BTreeSet, HashMap},
@@ -8,7 +8,7 @@ use std::{
 
 #[derive(Clone, Debug)]
 pub struct PackageJson {
-    pub mtime: DateTime<Local>,
+    pub mtime: ZonedDateTime,
     pub data: PackageJsonData,
 }
 

@@ -3,6 +3,7 @@ use anyhow::Context as _;
 use futures_lite::stream::StreamExt;
 use gpui::{App, SerializedThreadTaskTimings};
 use itertools::Itertools;
+use jiff::ZonedDateTime;
 use log::info;
 use std::{fs::DirEntry, thread::ThreadId, time::Duration};
 use util::ResultExt;
@@ -46,11 +47,11 @@ fn monitor_hangs(cx: &App) {
                             let is_full = e.into_send_error().is_full();
                             if is_full && !hanging {
                                 hanging = true;
-                                hang_time = Some(chrono::Local::now());
+                                hang_time = Some(ZonedDateTime::now());
                             }
 
                             if is_full {
-                                save_hang_trace(main_thread_id, &background_executor, hang_time.unwrap());
+                                save_hang_trace(main_thread_id, &background_executor, hang_time.clone().unwrap());
                             }
                         }
                     }
@@ -90,11 +91,7 @@ fn cleanup_old_hang_traces(to_keep: usize) {
     }
 }
 
-fn save_hang_trace(
-    main_thread_id: ThreadId,
-    background_executor: &gpui::BackgroundExecutor,
-    hang_time: chrono::DateTime<chrono::Local>,
-) {
+fn save_hang_trace(main_thread_id: ThreadId, background_executor: &gpui::BackgroundExecutor, hang_time: ZonedDateTime) {
     let thread_timings = background_executor.dispatcher.get_all_timings();
     let thread_timings = thread_timings
         .into_iter()
@@ -107,8 +104,7 @@ fn save_hang_trace(
         })
         .collect::<Vec<_>>();
 
-    let trace_path =
-        paths::locations::hang_traces_dir().join(format!("hang-{}.miniprof", hang_time.format("%Y-%m-%d_%H-%M-%S")));
+    let trace_path = paths::locations::hang_traces_dir().join(format!("hang-{hang_time}.miniprof"));
 
     let Some(timings) = serde_json::to_string(&thread_timings)
         .context("hang timings serialization")

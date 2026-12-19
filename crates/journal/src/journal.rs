@@ -1,7 +1,7 @@
-use chrono::{Datelike, Local, NaiveTime, Timelike};
 use editor::scroll::Autoscroll;
 use editor::{Editor, SelectionEffects};
 use gpui::{App, AppContext as _, Context, Window, actions};
+use jiff::ZonedDateTime;
 pub use settings::HourFormat;
 use settings::{RegisterSetting, Settings};
 use std::{
@@ -62,13 +62,13 @@ pub fn new_journal_entry(workspace: &Workspace, window: &mut Window, cx: &mut Ap
         }
     };
     let journal_dir_clone = journal_dir.clone();
+    let now = ZonedDateTime::now();
 
-    let now = Local::now();
     let month_dir = journal_dir
         .join(format!("{:02}", now.year()))
         .join(format!("{:02}", now.month()));
     let entry_path = month_dir.join(format!("{:02}.md", now.day()));
-    let now = now.time();
+
     let entry_heading = heading_entry(now, &settings.hour_format);
 
     let create_entry = cx.background_spawn(async move {
@@ -177,47 +177,40 @@ fn journal_dir(path: &str) -> Option<PathBuf> {
     Some(absolute_path.join("journal"))
 }
 
-fn heading_entry(now: NaiveTime, hour_format: &HourFormat) -> String {
-    match hour_format {
-        HourFormat::Hour24 => {
-            let hour = now.hour();
-            format!("# {}:{:02}", hour, now.minute())
-        }
-        HourFormat::Hour12 => {
-            let (pm, hour) = now.hour12();
-            let am_or_pm = if pm { "PM" } else { "AM" };
-            format!("# {}:{:02} {}", hour, now.minute(), am_or_pm)
-        }
-    }
+fn heading_entry(now: ZonedDateTime, hour_format: &HourFormat) -> String {
+    let format = match hour_format {
+        HourFormat::Hour12 => "# %I:%M %p",
+        HourFormat::Hour24 => "# %H:%M",
+    };
+
+    now.strftime(format).to_string()
 }
 
 #[cfg(test)]
 mod tests {
     mod heading_entry_tests {
         use super::super::*;
+        use jiff::{Timestamp, tz::TimeZone};
 
         #[test]
         fn test_heading_entry_defaults_to_hour_12() {
-            let naive_time = NaiveTime::from_hms_milli_opt(15, 0, 0, 0).unwrap();
-            let actual_heading_entry = heading_entry(naive_time, &HourFormat::Hour12);
-            let expected_heading_entry = "# 3:00 PM";
-
-            assert_eq!(actual_heading_entry, expected_heading_entry);
-        }
-
-        #[test]
-        fn test_heading_entry_is_hour_12() {
-            let naive_time = NaiveTime::from_hms_milli_opt(15, 0, 0, 0).unwrap();
-            let actual_heading_entry = heading_entry(naive_time, &HourFormat::Hour12);
-            let expected_heading_entry = "# 3:00 PM";
+            let time_in_seconds = 15 * 60 * 60;
+            let time = Timestamp::from_second(time_in_seconds)
+                .map(|timestamp| timestamp.to_zoned_datetime(TimeZone::UTC))
+                .unwrap();
+            let actual_heading_entry = heading_entry(time, &HourFormat::Hour12);
+            let expected_heading_entry = "# 03:00 PM";
 
             assert_eq!(actual_heading_entry, expected_heading_entry);
         }
 
         #[test]
         fn test_heading_entry_is_hour_24() {
-            let naive_time = NaiveTime::from_hms_milli_opt(15, 0, 0, 0).unwrap();
-            let actual_heading_entry = heading_entry(naive_time, &HourFormat::Hour24);
+            let time_in_seconds = 15 * 60 * 60;
+            let time = Timestamp::from_second(time_in_seconds)
+                .map(|timestamp| timestamp.to_zoned_datetime(TimeZone::UTC))
+                .unwrap();
+            let actual_heading_entry = heading_entry(time, &HourFormat::Hour24);
             let expected_heading_entry = "# 15:00";
 
             assert_eq!(actual_heading_entry, expected_heading_entry);

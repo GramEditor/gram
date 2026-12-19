@@ -16,7 +16,6 @@ async-fs.workspace = true
 async-lock.workspace = true
 async-tar.workspace = true
 async-trait.workspace = true
-chrono.workspace = true
 codebook-tree-sitter-typst = { workspace = true, optional = true }
 futures.workspace = true
 futures-lite.workspace = true
@@ -24,6 +23,7 @@ globset.workspace = true
 gpui.workspace = true
 http_client.workspace = true
 itertools.workspace = true
+jiff.workspace = true
 json_schema_store.workspace = true
 language.workspace = true
 log.workspace = true
@@ -119,40 +119,40 @@ unindent.workspace = true
 
 [features]
 load-grammars = [
-  "codebook-tree-sitter-typst",
-  "tree-sitter",
-  "tree-sitter-bash",
-  "tree-sitter-c",
-  "tree-sitter-cpp",
-  "tree-sitter-css",
-  "tree-sitter-diff",
-  "tree-sitter-erlang",
-  "tree-sitter-git-rebase",
-  "tree-sitter-gitcommit",
-  "tree-sitter-gleam",
-  "tree-sitter-go",
-  "tree-sitter-go-mod",
-  "tree-sitter-gowork",
-  "tree-sitter-hcl",
-  "tree-sitter-html",
-  "tree-sitter-ini",
-  "tree-sitter-jsdoc",
-  "tree-sitter-json",
-  "tree-sitter-lua",
-  "tree-sitter-md",
-  "tree-sitter-nix",
-  "tree-sitter-odin",
-  "tree-sitter-python",
-  "tree-sitter-regex",
-  "tree-sitter-roto",
-  "tree-sitter-rust",
-  "tree-sitter-scheme",
-  "tree-sitter-sql",
-  "tree-sitter-toml",
-  "tree-sitter-typescript",
-  "tree-sitter-xml",
-  "tree-sitter-yaml",
-  "tree-sitter-zig",
+	"codebook-tree-sitter-typst",
+	"tree-sitter",
+	"tree-sitter-bash",
+	"tree-sitter-c",
+	"tree-sitter-cpp",
+	"tree-sitter-css",
+	"tree-sitter-diff",
+	"tree-sitter-erlang",
+	"tree-sitter-git-rebase",
+	"tree-sitter-gitcommit",
+	"tree-sitter-gleam",
+	"tree-sitter-go",
+	"tree-sitter-go-mod",
+	"tree-sitter-gowork",
+	"tree-sitter-hcl",
+	"tree-sitter-html",
+	"tree-sitter-ini",
+	"tree-sitter-jsdoc",
+	"tree-sitter-json",
+	"tree-sitter-lua",
+	"tree-sitter-md",
+	"tree-sitter-nix",
+	"tree-sitter-odin",
+	"tree-sitter-python",
+	"tree-sitter-regex",
+	"tree-sitter-roto",
+	"tree-sitter-rust",
+	"tree-sitter-scheme",
+	"tree-sitter-sql",
+	"tree-sitter-toml",
+	"tree-sitter-typescript",
+	"tree-sitter-xml",
+	"tree-sitter-yaml",
+	"tree-sitter-zig",
 ]
 test-support = ["load-grammars"]
 
