@@ -1,4 +1,4 @@
-<!-- Please put pull request description above. -->
+<!-- Please put pull request description above -->
 
 ## Checklist
 
@@ -6,24 +6,15 @@ The [CONTRIBUTING.md](https://codeberg.org/GramEditor/gram/src/branch/main/CONTR
 
 ### Compliance
 
-<!--
-We require commits to be signed, see <https://git-scm.com/book/en/v2/Git-Tools-Signing-Your-Work>.
-You can use either GPG key or SSH key to sign your commits. Please add your key
-to your Codeberg account so that it can verify the commits.
-
-- SSH: <https://docs.codeberg.org/security/ssh-key>.
-- GPG: <https://docs.codeberg.org/security/gpg-key>
--->
-
 - [ ] I have read and agree to the [Gram Code of Conduct](https://codeberg.org/GramEditor/gram/src/branch/main/CODE_OF_CONDUCT.md).
-- [ ] I have signed my commits using a GPG or SSH key (see above).
+- [ ] I have signed my commits using a [GPG or SSH key](https://codeberg.org/GramEditor/gram/src/branch/main/CONTRIBUTING.md).
 
 ### Rust changes
 
 <!--
 You can skip and remove this section if your changes do not involve Rust code.
 
-See also 'script/dev.sh' for same.
+See also 'script/dev.sh'
 -->
 
 - [ ] `cargo check --workspace --all-targets --locked` passes.
@@ -33,15 +24,11 @@ See also 'script/dev.sh' for same.
 #### Rust tests
 
 <!--
-You can skip and remove this section if your changes do not involve Rust
-code and tests. All the tests should either pass or be skipped.
-
-'cargo test' is built-in or use 'cargo nextest' which is faster,
-see <https://nexte.st/docs/installation/from-source>.
+You can skip and remove this section if your changes do not involve Rust code
+and tests. All the tests should either pass or be skipped.
 -->
 
-- [ ] `cargo test --workspace --locked` passes (optional).
-- [ ] `cargo nextest run --workspace --locked` passes (optional).
+- [ ] `./script/dev.sh test` (optional).
 
 ### Documentation
 

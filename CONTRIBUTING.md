@@ -49,7 +49,7 @@ crates and their use.
   for LSP features such as Inlay Hints or code completions.
 - [`project`](./crates/project) manages files and navigation within the
   filetree. It is also the editor side of communication with LSP.
-- [`workspace`](,/crates/workspace) handles local state serialization and groups
+- [`workspace`](./crates/workspace) handles local state serialization and groups
   projects together.
 - [`vim`](./crates/vim) is a thin implementation of Vim workflow over `editor`.
 - [`lsp`](./crates/lsp) handles communication with external LSP server.
@@ -80,3 +80,45 @@ This is not a complete listing:
   that have been loaded.
 - [`worktree_store`](./crates/project/src/worktree_store.rs) contains
   information about all of the currently open worktrees.
+
+## Sign
+
+Before open a pull request please read this:
+
+We require commits to be signed, see
+<https://git-scm.com/book/en/v2/Git-Tools-Signing-Your-Work>. You can use either
+GPG/SSH key to sign your commits. Please add your key to your Codeberg account
+so that it can verify the commits.
+
+- GPG: <https://docs.codeberg.org/security/gpg-key>.
+- SSH: <https://docs.codeberg.org/security/ssh-key>.
+
+### Post-quantum
+
+> [!NOTE]
+>
+> Recommended hybrid ML-DSA-44 + Ed25519 SSH keys (`ssh-mldsa44-ed25519`).
+>
+> Plain Ed25519, ECDSA and RSA are not quantum-safe, and GPG keys but remain
+> accepted.
+
+Requires OpenSSH 10.6p2 or newer:
+
+```bash
+ssh -V
+ssh -Q key | grep mldsa
+ssh-keygen -t mldsa44-ed25519 -C "your@email.com"
+cat ~/.ssh/id_mldsa44_ed25519.pub
+```
+
+> [!NOTE]
+>
+> Keys generated with OpenSSH 10.5/10.6p1 use the experimental format, which
+> Forgejo and GitLab reject. Check the first word of your `.pub` file, if it
+> ends in `@openssh.com`, regenerate the key with 10.6 or newer.
+
+On clients older than 10.6p1, a plain Ed25519 key is fine:
+
+```bash
+ssh-keygen -t ed25519 -C "your@email.com"
+```
