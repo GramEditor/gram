@@ -28,6 +28,11 @@ pedantic = "warn"
 style = "warn"
 undocumented_unsafe_blocks = "forbid"
 
+[lints.cargo]
+# Added in Rust 1.100.0, but creates false positives. Use cargo-shear
+unused_dependencies = "allow"
+
+
 # Some personal lint preferences :3
 [lints.rust]
 missing_docs = "warn"

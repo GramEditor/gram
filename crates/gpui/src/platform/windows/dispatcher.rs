@@ -108,7 +108,7 @@ impl WindowsDispatcher {
     pub(crate) fn add_task_timing(timing: TaskTiming) {
         THREAD_TIMINGS.with(|timings| {
             let mut timings = timings.lock();
-            let timings = &mut timings.timings;
+            let timings = &mut timings.unwrap().timings;
 
             if let Some(last_timing) = timings.iter_mut().next_back()
                 && last_timing.location == timing.location
@@ -134,7 +134,7 @@ impl PlatformDispatcher for WindowsDispatcher {
     fn get_current_thread_timings(&self) -> Vec<crate::TaskTiming> {
         THREAD_TIMINGS.with(|timings| {
             let timings = timings.lock();
-            let timings = &timings.timings;
+            let timings = &timings.unwrap().timings;
 
             let mut vec = Vec::with_capacity(timings.len());
 

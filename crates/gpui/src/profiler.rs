@@ -30,7 +30,8 @@ impl ThreadTaskTimings {
             .iter()
             .filter_map(|t| t.timings.upgrade().map(|timings| (t.thread_id, timings)))
             .map(|(thread_id, timings)| {
-                let timings = timings.lock().unwrap();
+                let lock = timings.lock();
+                let timings = lock.unwrap();
                 let thread_name = timings.thread_name.clone();
                 let timings = &timings.timings;
 
