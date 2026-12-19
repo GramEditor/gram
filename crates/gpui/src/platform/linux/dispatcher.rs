@@ -151,7 +151,7 @@ impl LinuxDispatcher {
 
     pub(crate) fn add_task_timing(timing: TaskTiming) {
         THREAD_TIMINGS.with(|timings| {
-            let mut timings = timings.lock();
+            let mut timings = timings.lock().unwrap();
             let timings = &mut timings.timings;
 
             if let Some(last_timing) = timings.iter_mut().next_back()
@@ -171,13 +171,13 @@ impl LinuxDispatcher {
 
 impl PlatformDispatcher for LinuxDispatcher {
     fn get_all_timings(&self) -> Vec<crate::ThreadTaskTimings> {
-        let global_timings = GLOBAL_THREAD_TIMINGS.lock();
+        let global_timings = GLOBAL_THREAD_TIMINGS.lock().unwrap();
         ThreadTaskTimings::convert(&global_timings)
     }
 
     fn get_current_thread_timings(&self) -> Vec<crate::TaskTiming> {
         THREAD_TIMINGS.with(|timings| {
-            let timings = timings.lock();
+            let timings = timings.lock().unwrap();
             let timings = &timings.timings;
 
             let mut vec = Vec::with_capacity(timings.len());

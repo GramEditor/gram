@@ -304,7 +304,7 @@ shellexpand = "3.1.2"
 shlex = "2.0.1"
 simplelog = "0.12.2"
 slotmap = "1.1.1"
-spin = "0.12.3"
+
 sqlformat = "0.2.6"
 streaming-iterator = "0.1.9"
 strsim = "0.11.1"
