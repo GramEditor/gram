@@ -16,13 +16,13 @@ pub(crate) struct MacDispatcher;
 
 impl PlatformDispatcher for MacDispatcher {
     fn get_all_timings(&self) -> Vec<ThreadTaskTimings> {
-        let global_timings = GLOBAL_THREAD_TIMINGS.lock();
+        let global_timings = GLOBAL_THREAD_TIMINGS.lock().unwrap();
         ThreadTaskTimings::convert(&global_timings)
     }
 
     fn get_current_thread_timings(&self) -> Vec<TaskTiming> {
         THREAD_TIMINGS.with(|timings| {
-            let timings = &timings.lock().timings;
+            let timings = &timings.lock().unwrap().timings;
 
             let mut vec = Vec::with_capacity(timings.len());
 
@@ -103,7 +103,7 @@ extern "C" fn trampoline(runnable: *mut c_void) {
 
     THREAD_TIMINGS.with(|timings| {
         let mut timings = timings.lock();
-        let timings = &mut timings.timings;
+        let timings = &mut timings.unwrap().timings;
         if let Some(last_timing) = timings.iter_mut().next_back()
             && last_timing.location == timing.location
         {
@@ -121,7 +121,7 @@ extern "C" fn trampoline(runnable: *mut c_void) {
 
     THREAD_TIMINGS.with(|timings| {
         let mut timings = timings.lock();
-        let timings = &mut timings.timings;
+        let timings = &mut timings.unwrap().timings;
         let Some(last_timing) = timings.iter_mut().next_back() else {
             return;
         };
@@ -142,7 +142,7 @@ extern "C" fn trampoline_compat(runnable: *mut c_void) {
     };
     THREAD_TIMINGS.with(|timings| {
         let mut timings = timings.lock();
-        let timings = &mut timings.timings;
+        let timings = &mut timings.unwrap().timings;
         if let Some(last_timing) = timings.iter_mut().next_back()
             && last_timing.location == timing.location
         {
@@ -157,7 +157,7 @@ extern "C" fn trampoline_compat(runnable: *mut c_void) {
 
     THREAD_TIMINGS.with(|timings| {
         let mut timings = timings.lock();
-        let timings = &mut timings.timings;
+        let timings = &mut timings.unwrap().timings;
         let Some(last_timing) = timings.iter_mut().next_back() else {
             return;
         };
