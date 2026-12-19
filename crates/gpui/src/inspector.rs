@@ -72,7 +72,7 @@ mod conditional {
         fn new(id: InspectorElementId) -> Self {
             InspectedElement {
                 id,
-                states: HashMap::default(),
+                states: HashMap::new(),
             }
         }
     }

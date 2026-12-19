@@ -41,13 +41,14 @@ use gpui::{
     App, AppContext, AsyncApp, BackgroundExecutor, Context, Entity, EventEmitter, SharedString, Task, WeakEntity,
 };
 use http_client::HttpClient;
+use indexmap::IndexMap;
 use node_runtime::NodeRuntime;
 use remote::RemoteClient;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{
     any::{Any, TypeId},
-    collections::{BTreeMap, HashMap, HashSet, IndexMap, VecDeque, hash_map::Entry},
+    collections::{BTreeMap, HashMap, HashSet, VecDeque, hash_map::Entry},
     hash::{Hash, Hasher},
     net::Ipv4Addr,
     ops::RangeInclusive,
@@ -831,13 +832,13 @@ impl Session {
                 selected_snapshot_index: None,
                 active_snapshot: Default::default(),
                 id: session_id,
-                child_session_ids: HashSet::default(),
+                child_session_ids: HashSet::new(),
                 parent_session,
                 capabilities: Capabilities::default(),
-                watchers: HashMap::default(),
+                watchers: HashMap::new(),
                 output_token: OutputToken(0),
                 output: VecDeque::with_capacity(MAX_TRACKED_OUTPUT_EVENTS),
-                requests: HashMap::default(),
+                requests: HashMap::new(),
                 background_tasks: Vec::default(),
                 restart_task: None,
                 is_session_terminated: false,
@@ -1869,7 +1870,7 @@ impl Session {
         cx: &mut App,
     ) -> Task<HashMap<Arc<Path>, anyhow::Error>> {
         if self.ignore_breakpoints == ignore {
-            return Task::ready(HashMap::default());
+            return Task::ready(HashMap::new());
         }
 
         self.ignore_breakpoints = ignore;

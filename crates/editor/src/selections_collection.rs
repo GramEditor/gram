@@ -981,7 +981,7 @@ impl<'snap, 'a> MutableSelectionsCollection<'snap, 'a> {
     /// the id of the new excerpt where the head of the selection has been moved.
     pub fn refresh(&mut self) -> HashMap<usize, ExcerptId> {
         let mut pending = self.collection.pending.take();
-        let mut selections_with_lost_position = HashMap::default();
+        let mut selections_with_lost_position = HashMap::new();
 
         let anchors_with_status = {
             let disjoint_anchors = self

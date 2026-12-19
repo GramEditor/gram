@@ -340,7 +340,7 @@ async fn test_fetch_variables_for_multiple_scopes(executor: BackgroundExecutor, 
         }
     });
 
-    let mut variables = HashMap::default();
+    let mut variables = HashMap::new();
     variables.insert(
         2,
         vec![

@@ -3598,7 +3598,7 @@ impl GetDocumentDiagnostics {
         server_id: LanguageServerId,
         registration_id: Option<SharedString>,
     ) -> Vec<WorkspaceLspPullDiagnostics> {
-        let mut pulled_diagnostics = HashMap::default();
+        let mut pulled_diagnostics = HashMap::new();
         match report {
             lsp::WorkspaceDiagnosticReportResult::Report(workspace_diagnostic_report) => {
                 for report in workspace_diagnostic_report.items {
@@ -3661,7 +3661,7 @@ fn process_full_workspace_diagnostics_report(
     report: lsp::WorkspaceFullDocumentDiagnosticReport,
     registration_id: Option<SharedString>,
 ) {
-    let mut new_diagnostics = HashMap::default();
+    let mut new_diagnostics = HashMap::new();
     process_full_diagnostics_report(
         &mut new_diagnostics,
         server_id,
@@ -3686,7 +3686,7 @@ fn process_unchanged_workspace_diagnostics_report(
     report: lsp::WorkspaceUnchangedDocumentDiagnosticReport,
     registration_id: Option<SharedString>,
 ) {
-    let mut new_diagnostics = HashMap::default();
+    let mut new_diagnostics = HashMap::new();
     process_unchanged_diagnostics_report(
         &mut new_diagnostics,
         server_id,
@@ -3757,7 +3757,7 @@ impl LspCommand for GetDocumentDiagnostics {
                 .with_context(|| format!("missing url on buffer {}", buffer.remote_id()))
         })??;
 
-        let mut pulled_diagnostics = HashMap::default();
+        let mut pulled_diagnostics = HashMap::new();
         match message {
             lsp::DocumentDiagnosticReportResult::Report(report) => match report {
                 lsp::DocumentDiagnosticReport::Full(report) => {

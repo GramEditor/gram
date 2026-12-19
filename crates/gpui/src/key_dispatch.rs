@@ -142,8 +142,8 @@ impl DispatchTree {
             context_stack: Vec::new(),
             view_stack: Vec::new(),
             nodes: Vec::new(),
-            focusable_node_ids: HashMap::default(),
-            view_node_ids: HashMap::default(),
+            focusable_node_ids: HashMap::new(),
+            view_node_ids: HashMap::new(),
             keymap,
             action_registry,
         }

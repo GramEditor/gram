@@ -1,9 +1,6 @@
 use crate::prelude::*;
 use gpui::{Hsla, ImageSource, IntoElement, Styled, img};
-use std::{
-    collections::DefaultHasher,
-    hash::{Hash, Hasher},
-};
+use std::hash::{DefaultHasher, Hash, Hasher};
 
 pub struct AvatarStyle {
     pub accent_foreground: Option<Hsla>,

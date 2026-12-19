@@ -2875,7 +2875,7 @@ impl GitBinary {
             git_directory: git_directory.into(),
             executor,
             index_file_path: None,
-            envs: HashMap::default(),
+            envs: HashMap::new(),
         }
     }
 
@@ -3216,7 +3216,7 @@ fn parse_upstream_track(upstream_track: &str) -> Result<UpstreamTracking> {
 }
 
 fn checkpoint_author_envs() -> HashMap<String, String> {
-    HashMap::from_iter([
+    HashMap::<_, _>::from_iter([
         ("GIT_AUTHOR_NAME".to_string(), "Gram".to_string()),
         ("GIT_AUTHOR_EMAIL".to_string(), "k@ziran.se".to_string()),
         ("GIT_COMMITTER_NAME".to_string(), "Gram".to_string()),
@@ -3409,7 +3409,7 @@ mod tests {
         let repo =
             RealGitRepository::new(&repo_dir.path().join(".git"), None, Some("git".into()), cx.executor()).unwrap();
 
-        repo.stage_paths(vec![repo_path("file")], Arc::new(HashMap::default()))
+        repo.stage_paths(vec![repo_path("file")], Arc::new(HashMap::new()))
             .await
             .unwrap();
         repo.commit(
@@ -3432,7 +3432,7 @@ mod tests {
         assert_eq!(repo.branches().await.unwrap().len(), 1);
 
         async_fs::write(&file_path, "modified after checkpoint").await.unwrap();
-        repo.stage_paths(vec![repo_path("file")], Arc::new(HashMap::default()))
+        repo.stage_paths(vec![repo_path("file")], Arc::new(HashMap::new()))
             .await
             .unwrap();
         repo.commit(
@@ -3560,7 +3560,7 @@ mod tests {
             RealGitRepository::new(&repo_dir.path().join(".git"), None, Some("git".into()), cx.executor()).unwrap();
 
         // initial commit
-        repo.stage_paths(vec![repo_path("main.rs")], Arc::new(HashMap::default()))
+        repo.stage_paths(vec![repo_path("main.rs")], Arc::new(HashMap::new()))
             .await
             .unwrap();
         repo.commit(

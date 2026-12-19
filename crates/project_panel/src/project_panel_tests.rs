@@ -7774,7 +7774,7 @@ fn visible_entries_as_strings(
     cx: &mut VisualTestContext,
 ) -> Vec<String> {
     let mut result = Vec::new();
-    let mut project_entries = HashSet::default();
+    let mut project_entries = HashSet::new();
     let mut has_editor = false;
 
     panel.update_in(cx, |panel, window, cx| {

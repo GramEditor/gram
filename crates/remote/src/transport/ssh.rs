@@ -899,7 +899,7 @@ impl SshSocket {
     async fn new(options: SshConnectionOptions, socket_path: PathBuf) -> Result<Self> {
         Ok(Self {
             connection_options: options,
-            envs: HashMap::default(),
+            envs: HashMap::new(),
             socket_path,
         })
     }
@@ -910,7 +910,7 @@ impl SshSocket {
         password: askpass::EncryptedPassword,
         executor: gpui::BackgroundExecutor,
     ) -> Result<Self> {
-        let mut envs = HashMap::default();
+        let mut envs = HashMap::new();
         let get_password = move |_| Task::ready(std::ops::ControlFlow::Continue(Ok(password.clone())));
 
         let _proxy = askpass::PasswordProxy::new(get_password, executor).await?;
@@ -1412,9 +1412,9 @@ mod tests {
 
     #[test]
     fn test_build_command() -> Result<()> {
-        let mut input_env = HashMap::default();
+        let mut input_env = HashMap::new();
         input_env.insert("INPUT_VA".to_string(), "val".to_string());
-        let mut env = HashMap::default();
+        let mut env = HashMap::new();
         env.insert("SSH_VAR".to_string(), "ssh-val".to_string());
 
         let command = build_command(
@@ -1443,9 +1443,9 @@ mod tests {
         );
         assert_eq!(command.env, env);
 
-        let mut input_env = HashMap::default();
+        let mut input_env = HashMap::new();
         input_env.insert("INPUT_VA".to_string(), "val".to_string());
-        let mut env = HashMap::default();
+        let mut env = HashMap::new();
         env.insert("SSH_VAR".to_string(), "ssh-val".to_string());
 
         let command = build_command(

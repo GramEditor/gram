@@ -523,7 +523,7 @@ impl ProjectDiagnosticsEditor {
                 return Ok(());
             }
 
-            let mut grouped: HashMap<usize, Vec<_>> = HashMap::default();
+            let mut grouped: HashMap<usize, Vec<_>> = HashMap::new();
             for entry in diagnostics {
                 grouped
                     .entry(entry.diagnostic.group_id)

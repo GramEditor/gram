@@ -82,8 +82,8 @@ impl ThemeRegistry {
     pub fn new(assets: Box<dyn AssetSource>) -> Self {
         let registry = Self {
             state: RwLock::new(ThemeRegistryState {
-                themes: HashMap::default(),
-                icon_themes: HashMap::default(),
+                themes: HashMap::new(),
+                icon_themes: HashMap::new(),
                 extensions_loaded: false,
             }),
             assets,

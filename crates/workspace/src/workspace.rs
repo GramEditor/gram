@@ -1274,7 +1274,7 @@ impl Workspace {
             toast_layer,
             titlebar_item: None,
             notifications: Notifications::default(),
-            suppressed_notifications: HashSet::default(),
+            suppressed_notifications: HashSet::new(),
             left_dock,
             bottom_dock,
             right_dock,
@@ -1628,7 +1628,7 @@ impl Workspace {
     }
 
     pub fn recently_activated_items(&self, cx: &App) -> HashMap<EntityId, usize> {
-        let mut history: HashMap<EntityId, usize> = HashMap::default();
+        let mut history: HashMap<EntityId, usize> = HashMap::new();
 
         for pane_handle in &self.panes {
             let pane = pane_handle.read(cx);
@@ -1668,8 +1668,8 @@ impl Workspace {
         &self,
         cx: &App,
     ) -> impl Iterator<Item = (ProjectPath, Option<PathBuf>)> + use<> {
-        let mut abs_paths_opened: HashMap<PathBuf, HashSet<ProjectPath>> = HashMap::default();
-        let mut history: HashMap<ProjectPath, (Option<PathBuf>, usize)> = HashMap::default();
+        let mut abs_paths_opened: HashMap<PathBuf, HashSet<ProjectPath>> = HashMap::new();
+        let mut history: HashMap<ProjectPath, (Option<PathBuf>, usize)> = HashMap::new();
 
         for pane in &self.panes {
             let pane = pane.read(cx);
@@ -4411,10 +4411,13 @@ impl Workspace {
         let mut serializable_items = items_rx.ready_chunks(CHUNK_SIZE);
 
         while let Some(items_received) = serializable_items.next().await {
-            let unique_items = items_received.into_iter().fold(HashMap::default(), |mut acc, item| {
-                acc.entry(item.item_id()).or_insert(item);
-                acc
-            });
+            let unique_items = items_received.into_iter().fold(
+                HashMap::<EntityId, Box<dyn SerializableItemHandle>>::default(),
+                |mut acc, item| {
+                    acc.entry(item.item_id()).or_insert(item);
+                    acc
+                },
+            );
 
             // We use into_iter() here so that the references to the items are moved into
             // the tasks and not kept alive while we're sleeping.
@@ -4460,8 +4463,8 @@ impl Workspace {
                 center_group = Some((group, active_pane))
             }
 
-            let mut items_by_project_path = HashMap::default();
-            let mut item_ids_by_kind = HashMap::default();
+            let mut items_by_project_path = HashMap::<ProjectPath, Box<dyn ItemHandle>>::default();
+            let mut item_ids_by_kind = HashMap::<&'static str, Vec<ItemId>>::default();
             let mut all_deserialized_items = Vec::default();
             cx.update(|_, cx| {
                 for item in center_items.unwrap_or_default().into_iter().flatten() {
@@ -7901,7 +7904,8 @@ mod tests {
             let active_pane = workspace.active_pane();
             assert_eq!(right_pane_id, active_pane.entity_id());
             assert_eq!(2, active_pane.read(cx).items_len());
-            let item_ids_in_pane = HashSet::from_iter(active_pane.read(cx).items().map(|item| item.item_id()));
+            let item_ids_in_pane =
+                HashSet::<EntityId>::from_iter(active_pane.read(cx).items().map(|item| item.item_id()));
             assert!(item_ids_in_pane.contains(&center_item.item_id()));
             assert!(item_ids_in_pane.contains(&right_item.item_id()));
 
@@ -7913,7 +7917,8 @@ mod tests {
             let active_pane = workspace.active_pane();
             assert_eq!(bottom_pane_id, active_pane.entity_id());
             assert_eq!(3, active_pane.read(cx).items_len());
-            let item_ids_in_pane = HashSet::from_iter(active_pane.read(cx).items().map(|item| item.item_id()));
+            let item_ids_in_pane =
+                HashSet::<EntityId>::from_iter(active_pane.read(cx).items().map(|item| item.item_id()));
             assert!(item_ids_in_pane.contains(&center_item.item_id()));
             assert!(item_ids_in_pane.contains(&right_item.item_id()));
             assert!(item_ids_in_pane.contains(&bottom_item.item_id()));
@@ -7926,7 +7931,8 @@ mod tests {
             let active_pane = workspace.active_pane();
             assert_eq!(left_pane_id, active_pane.entity_id());
             assert_eq!(4, active_pane.read(cx).items_len());
-            let item_ids_in_pane = HashSet::from_iter(active_pane.read(cx).items().map(|item| item.item_id()));
+            let item_ids_in_pane =
+                HashSet::<EntityId>::from_iter(active_pane.read(cx).items().map(|item| item.item_id()));
             assert!(item_ids_in_pane.contains(&center_item.item_id()));
             assert!(item_ids_in_pane.contains(&right_item.item_id()));
             assert!(item_ids_in_pane.contains(&bottom_item.item_id()));
@@ -7940,7 +7946,8 @@ mod tests {
             let active_pane = workspace.active_pane();
             assert_eq!(top_pane_id, active_pane.entity_id());
             assert_eq!(5, active_pane.read(cx).items_len());
-            let item_ids_in_pane = HashSet::from_iter(active_pane.read(cx).items().map(|item| item.item_id()));
+            let item_ids_in_pane =
+                HashSet::<EntityId>::from_iter(active_pane.read(cx).items().map(|item| item.item_id()));
             assert!(item_ids_in_pane.contains(&center_item.item_id()));
             assert!(item_ids_in_pane.contains(&right_item.item_id()));
             assert!(item_ids_in_pane.contains(&bottom_item.item_id()));

@@ -494,7 +494,7 @@ impl BreakpointStore {
         if let BreakpointStoreMode::Remote(remote) = &self.mode {
             let breakpoint = breakpoint
                 .bp
-                .to_proto(&abs_path, &breakpoint.position, &HashMap::default());
+                .to_proto(&abs_path, &breakpoint.position, &HashMap::new());
             cx.background_spawn(remote.upstream_client.request(proto::ToggleBreakpoint {
                 project_id: remote.upstream_project_id,
                 path: abs_path.to_str().map(ToOwned::to_owned).unwrap(),

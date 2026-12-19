@@ -39,7 +39,7 @@ impl Editor {
             };
 
         let bracket_matches_by_accent = self.visible_excerpts(false, cx).into_iter().fold(
-            HashMap::default(),
+            HashMap::<_, _>::default(),
             |mut acc, (excerpt_id, (buffer, _, buffer_range))| {
                 let buffer_snapshot = buffer.read(cx).snapshot();
                 if language_settings::language_settings(
@@ -1018,7 +1018,7 @@ mod foo «1{
                 .all_text_highlight_ranges::<ColorizedBracketsHighlight>()
         });
 
-        let mut highlighted_brackets = HashMap::default();
+        let mut highlighted_brackets = HashMap::<_, _>::default();
         for (color, range) in actual_ranges.iter().cloned() {
             highlighted_brackets.insert(range, color);
         }
@@ -1080,7 +1080,7 @@ mod foo «1{
                 DisplayRow(scroll_position.y as u32)..DisplayRow((scroll_position.y + visible_lines) as u32);
 
             let current_highlighted_bracket_set: HashSet<Point> =
-                HashSet::from_iter(colored_brackets.iter().flat_map(|(_, range)| [range.start, range.end]));
+                HashSet::<_>::from_iter(colored_brackets.iter().flat_map(|(_, range)| [range.start, range.end]));
 
             for highlight_range in highlighted_brackets.keys().filter(|bracket_range| {
                 visible_range.contains(&bracket_range.start.to_display_point(&snapshot).row())
@@ -1294,7 +1294,7 @@ mod foo «1{
         //     let theme = cx.theme().name.clone();
         //     SettingsStore::update_global(cx, |store, cx| {
         //         store.update_user_settings(cx, |settings| {
-        //             settings.theme.theme_overrides = HashMap::from_iter([(
+        //             settings.theme.theme_overrides = HashMap::<_, _>::from_iter([(
         //                 theme.to_string(),
         //                 ThemeStyleContent {
         //                     accents: vec![
@@ -1369,7 +1369,7 @@ mod foo «1{
         let editor_text = snapshot.text();
 
         let mut next_index = 1;
-        let mut color_to_index = HashMap::default();
+        let mut color_to_index = HashMap::<_, _>::default();
         let mut annotations = Vec::new();
         for (color, range) in &actual_ranges {
             let color_index = *color_to_index

@@ -48,7 +48,7 @@ impl ParsedCommitMessage {
 
 pub async fn get_messages(git: &GitBinary, shas: &[Oid]) -> Result<HashMap<Oid, String>> {
     if shas.is_empty() {
-        return Ok(HashMap::default());
+        return Ok(HashMap::new());
     }
 
     let output = if cfg!(windows) {

@@ -2262,7 +2262,7 @@ impl ShellExec {
                     args: Vec::new(),
                     command_label: command.clone(),
                     cwd,
-                    env: HashMap::default(),
+                    env: HashMap::new(),
                     use_new_terminal: true,
                     allow_concurrent_runs: true,
                     reveal: RevealStrategy::NoFocus,

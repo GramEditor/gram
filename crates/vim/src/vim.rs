@@ -572,7 +572,7 @@ impl Vim {
             undo_last_line_tx: None,
             current_anchor: None,
             extended_pending_selection_id: None,
-            undo_modes: HashMap::default(),
+            undo_modes: HashMap::new(),
 
             status_label: None,
             selected_register: None,

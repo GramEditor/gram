@@ -158,8 +158,8 @@ impl TaskTemplate {
             return None;
         }
 
-        let mut variable_names = HashMap::default();
-        let mut substituted_variables = HashSet::default();
+        let mut variable_names = HashMap::new();
+        let mut substituted_variables = HashSet::new();
         let task_variables = cx
             .task_variables
             .0
@@ -315,8 +315,8 @@ fn to_hex_hash(object: impl Serialize) -> anyhow::Result<String> {
 }
 
 pub fn substitute_variables_in_str(template_str: &str, context: &TaskContext) -> Option<String> {
-    let mut variable_names = HashMap::default();
-    let mut substituted_variables = HashSet::default();
+    let mut variable_names = HashMap::new();
+    let mut substituted_variables = HashSet::new();
     let task_variables = context
         .task_variables
         .0
@@ -393,8 +393,8 @@ pub fn substitute_variables_in_map(
     keys_and_values: &HashMap<String, String>,
     context: &TaskContext,
 ) -> Option<HashMap<String, String>> {
-    let mut variable_names = HashMap::default();
-    let mut substituted_variables = HashSet::default();
+    let mut variable_names = HashMap::new();
+    let mut substituted_variables = HashSet::new();
     let task_variables = context
         .task_variables
         .0
@@ -447,7 +447,7 @@ mod tests {
             label: "test_label".to_string(),
             command: "test_command".to_string(),
             args: vec!["test_arg".to_string()],
-            env: HashMap::from_iter([("test_env_key".to_string(), "test_env_var".to_string())]),
+            env: HashMap::<_, _>::from_iter([("test_env_key".to_string(), "test_env_var".to_string())]),
             ..TaskTemplate::default()
         };
 
@@ -494,7 +494,7 @@ mod tests {
         let cx = TaskContext {
             cwd: None,
             task_variables: TaskVariables::default(),
-            project_env: HashMap::default(),
+            project_env: HashMap::new(),
         };
         assert_eq!(
             resolved_task(&task_without_cwd, &cx).cwd,
@@ -506,7 +506,7 @@ mod tests {
         let cx = TaskContext {
             cwd: Some(context_cwd.clone()),
             task_variables: TaskVariables::default(),
-            project_env: HashMap::default(),
+            project_env: HashMap::new(),
         };
         assert_eq!(
             resolved_task(&task_without_cwd, &cx).cwd,
@@ -522,7 +522,7 @@ mod tests {
         let cx = TaskContext {
             cwd: None,
             task_variables: TaskVariables::default(),
-            project_env: HashMap::default(),
+            project_env: HashMap::new(),
         };
         assert_eq!(
             resolved_task(&task_with_cwd, &cx).cwd,
@@ -533,7 +533,7 @@ mod tests {
         let cx = TaskContext {
             cwd: Some(context_cwd),
             task_variables: TaskVariables::default(),
-            project_env: HashMap::default(),
+            project_env: HashMap::new(),
         };
         assert_eq!(
             resolved_task(&task_with_cwd, &cx).cwd,
@@ -574,7 +574,7 @@ mod tests {
                 format!("arg2 {}", VariableName::Column.template_value()),
                 format!("arg3 {}", VariableName::Symbol.template_value()),
             ],
-            env: HashMap::from_iter([
+            env: HashMap::<_, _>::from_iter([
                 ("test_env_key".to_string(), "test_env_var".to_string()),
                 ("env_key_1".to_string(), VariableName::WorktreeRoot.template_value()),
                 (
@@ -601,7 +601,7 @@ mod tests {
                     &TaskContext {
                         cwd: None,
                         task_variables: TaskVariables::from_iter(all_variables.clone()),
-                        project_env: HashMap::default(),
+                        project_env: HashMap::new(),
                     },
                 )
                 .unwrap_or_else(|| {
@@ -691,7 +691,7 @@ mod tests {
                 &TaskContext {
                     cwd: None,
                     task_variables: TaskVariables::from_iter(not_all_variables),
-                    project_env: HashMap::default(),
+                    project_env: HashMap::new(),
                 },
             );
             assert_eq!(
@@ -734,13 +734,13 @@ mod tests {
             label: "test_label".to_string(),
             command: "test_command".to_string(),
             args: vec!["test_arg".to_string()],
-            env: HashMap::from_iter([("test_env_key".to_string(), "test_env_var".to_string())]),
+            env: HashMap::<_, _>::from_iter([("test_env_key".to_string(), "test_env_var".to_string())]),
             ..TaskTemplate::default()
         };
         let cx = TaskContext {
             cwd: None,
             task_variables: TaskVariables::from_iter(Some((VariableName::Symbol, "test_symbol".to_string()))),
-            project_env: HashMap::default(),
+            project_env: HashMap::new(),
         };
 
         for (i, symbol_dependent_task) in [
@@ -757,7 +757,7 @@ mod tests {
                 ..task_with_all_properties.clone()
             },
             TaskTemplate {
-                env: HashMap::from_iter([(
+                env: HashMap::<_, _>::from_iter([(
                     "test_env_key".to_string(),
                     format!("test_env_var_{}", VariableName::Symbol.template_value()),
                 )]),
@@ -772,7 +772,7 @@ mod tests {
                 .unwrap_or_else(|| panic!("Failed to resolve task {symbol_dependent_task:?}"));
             assert_eq!(
                 resolved.substituted_variables,
-                HashSet::from_iter(Some(VariableName::Symbol)),
+                HashSet::<_>::from_iter(Some(VariableName::Symbol)),
                 "(index {i}) Expected the task to depend on symbol task variable: {resolved:?}"
             )
         }
@@ -826,7 +826,7 @@ mod tests {
                 VariableName::Symbol.template_value(),
             ),
             args: vec![],
-            env: HashMap::from_iter([
+            env: HashMap::<_, _>::from_iter([
                 ("TASK_ENV_VAR1".to_string(), "TASK_ENV_VAR1_VALUE".to_string()),
                 (
                     "TASK_ENV_VAR2".to_string(),
@@ -841,7 +841,7 @@ mod tests {
             ..TaskTemplate::default()
         };
 
-        let project_env = HashMap::from_iter([
+        let project_env = HashMap::<_, _>::from_iter([
             ("PROJECT_ENV_VAR1".to_string(), "PROJECT_ENV_VAR1_VALUE".to_string()),
             (
                 "PROJECT_ENV_WILL_BE_OVERWRITTEN".to_string(),
@@ -882,7 +882,7 @@ mod tests {
                 (VariableName::File, "actual_file.rs".to_string()),
                 (VariableName::Row, "123".to_string()),
             ]),
-            project_env: HashMap::default(),
+            project_env: HashMap::new(),
         };
 
         let resolved = task_with_defaults
@@ -904,7 +904,7 @@ mod tests {
         let context_without_file = TaskContext {
             cwd: None,
             task_variables: TaskVariables::from_iter(vec![(VariableName::Row, "456".to_string())]),
-            project_env: HashMap::default(),
+            project_env: HashMap::new(),
         };
 
         let resolved = task_with_defaults

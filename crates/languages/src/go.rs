@@ -1018,7 +1018,7 @@ mod tests {
                 (GO_PACKAGE_TASK_VARIABLE, ".".to_string()),
                 (VariableName::Dirname, "/tmp".to_string()),
             ]),
-            project_env: HashMap::default(),
+            project_env: HashMap::new(),
         };
 
         // `go-benchmark` is excluded: its `-run='^$'` form intentionally quotes.

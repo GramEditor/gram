@@ -280,7 +280,7 @@ impl MultiBuffer {
             return buffer.update(cx, |buffer, cx| buffer.end_transaction_at(now, cx));
         }
 
-        let mut buffer_transactions = HashMap::default();
+        let mut buffer_transactions = HashMap::new();
         for BufferState { buffer, .. } in self.buffers.values() {
             if let Some(transaction_id) = buffer.update(cx, |buffer, cx| buffer.end_transaction_at(now, cx)) {
                 buffer_transactions.insert(buffer.read(cx).remote_id(), transaction_id);

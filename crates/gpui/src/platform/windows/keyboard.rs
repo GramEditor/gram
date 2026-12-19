@@ -100,9 +100,9 @@ impl WindowsKeyboardLayout {
 
 impl WindowsKeyboardMapper {
     pub(crate) fn new() -> Self {
-        let mut key_to_vkey = HashMap::default();
-        let mut vkey_to_key = HashMap::default();
-        let mut vkey_to_shifted = HashMap::default();
+        let mut key_to_vkey = HashMap::new();
+        let mut vkey_to_key = HashMap::new();
+        let mut vkey_to_shifted = HashMap::new();
         for vkey in CANDIDATE_VKEYS {
             if let Some(key) = get_key_from_vkey(*vkey) {
                 key_to_vkey.insert(key.clone(), (vkey.0, false));

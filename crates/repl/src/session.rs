@@ -207,8 +207,8 @@ impl Session {
             fs,
             editor,
             kernel: Kernel::Starting(Task::ready(()).shared()),
-            blocks: HashMap::default(),
-            result_inlays: HashMap::default(),
+            blocks: HashMap::new(),
+            result_inlays: HashMap::new(),
             next_inlay_id: 0,
             kernel_specification,
             _subscriptions: vec![subscription],
@@ -292,7 +292,7 @@ impl Session {
         if let multi_buffer::Event::Edited { .. } = event {
             let snapshot = buffer.read(cx).snapshot(cx);
 
-            let mut blocks_to_remove: HashSet<CustomBlockId> = HashSet::default();
+            let mut blocks_to_remove: HashSet<CustomBlockId> = HashSet::new();
             let mut gutter_ranges_to_remove: Vec<Range<Anchor>> = Vec::new();
             let mut keys_to_remove: Vec<String> = Vec::new();
 
@@ -363,7 +363,7 @@ impl Session {
         let code_range = block.code_range.clone();
 
         editor.update(cx, |editor, cx| {
-            let mut block_ids = HashSet::default();
+            let mut block_ids = HashSet::new();
             block_ids.insert(block.block_id);
             editor.remove_blocks(block_ids, None, cx);
 
@@ -433,7 +433,7 @@ impl Session {
 
         let message: JupyterMessage = execute_request.into();
 
-        let mut blocks_to_remove: HashSet<CustomBlockId> = HashSet::default();
+        let mut blocks_to_remove: HashSet<CustomBlockId> = HashSet::new();
         let mut inlays_to_remove: Vec<InlayId> = Vec::new();
         let mut gutter_ranges_to_remove: Vec<Range<Anchor>> = Vec::new();
 
@@ -494,7 +494,7 @@ impl Session {
 
             if let Some(editor) = weak_editor.upgrade() {
                 editor.update(cx, |editor, cx| {
-                    let mut block_ids = HashSet::default();
+                    let mut block_ids = HashSet::new();
                     block_ids.insert(block_id);
                     editor.remove_blocks(block_ids, None, cx);
                     editor.remove_gutter_highlights::<ReplExecutedRange>(vec![code_range_for_close.clone()], cx);

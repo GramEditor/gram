@@ -22071,7 +22071,7 @@ async fn test_find_enclosing_node_with_task(cx: &mut TestAppContext) {
                 templates: vec![],
                 offset: snapshot.anchor_before(MultiBufferOffset(43)),
                 column: 0,
-                extra_variables: HashMap::default(),
+                extra_variables: HashMap::new(),
                 context_range: BufferOffset(43)..BufferOffset(85),
             },
         );
@@ -22081,7 +22081,7 @@ async fn test_find_enclosing_node_with_task(cx: &mut TestAppContext) {
                 templates: vec![],
                 offset: snapshot.anchor_before(MultiBufferOffset(86)),
                 column: 0,
-                extra_variables: HashMap::default(),
+                extra_variables: HashMap::new(),
                 context_range: BufferOffset(86)..BufferOffset(191),
             },
         );
@@ -23140,7 +23140,7 @@ async fn test_rename_with_duplicate_edits(cx: &mut TestAppContext) {
         };
         Ok(Some(lsp::WorkspaceEdit::new(
             // Specify the same edit twice
-            std::collections::HashMap::from_iter(Some((url, vec![edit.clone(), edit]))),
+            std::collections::HashMap::<_, _>::from_iter(Some((url, vec![edit.clone(), edit]))),
         )))
     });
     let rename_task = cx
@@ -23193,7 +23193,7 @@ async fn test_rename_without_prepare(cx: &mut TestAppContext) {
             },
             new_text: "FooRenamed".to_string(),
         };
-        Ok(Some(lsp::WorkspaceEdit::new(std::collections::HashMap::from_iter(
+        Ok(Some(lsp::WorkspaceEdit::new(std::collections::HashMap::<_, _>::from_iter(
             Some((url, vec![edit])),
         ))))
     });
@@ -23927,7 +23927,7 @@ fn set_linked_edit_ranges(
     let buffer_id = buffer.remote_id();
     let opening_range = buffer.anchor_before(opening.0)..buffer.anchor_after(opening.1);
     let closing_range = buffer.anchor_before(closing.0)..buffer.anchor_after(closing.1);
-    let mut linked_ranges = HashMap::default();
+    let mut linked_ranges = HashMap::new();
     linked_ranges.insert(buffer_id, vec![(opening_range, vec![closing_range])]);
     editor.linked_edit_ranges = LinkedEditingRanges(linked_ranges);
 }
@@ -24066,7 +24066,7 @@ async fn test_linked_edits_on_typing_punctuation(cx: &mut TestAppContext) {
                 }],
                 ..Default::default()
             },
-            linked_edit_characters: HashSet::from_iter(['.']),
+            linked_edit_characters: HashSet::<_>::from_iter(['.']),
             ..Default::default()
         },
         Some(tree_sitter_typescript::LANGUAGE_TSX.into()),

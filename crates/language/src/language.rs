@@ -479,7 +479,7 @@ pub trait LspAdapter: 'static + Send + Sync + DynLspInstaller {
     }
 
     fn language_ids(&self) -> HashMap<LanguageName, String> {
-        HashMap::default()
+        HashMap::new()
     }
 
     /// Support custom initialize params.
@@ -1671,7 +1671,7 @@ impl Language {
                 Capture::Optional("outdent", &mut outdent_capture_ix),
             ],
         ) {
-            let mut suffixed_start_captures = HashMap::default();
+            let mut suffixed_start_captures = HashMap::new();
             for (ix, name) in query.capture_names().iter().enumerate() {
                 if let Some(suffix) = name.strip_prefix("start.") {
                     suffixed_start_captures.insert(ix as u32, suffix.to_owned().into());
@@ -1763,7 +1763,7 @@ impl Language {
     pub fn with_override_query(mut self, source: &str) -> anyhow::Result<Self> {
         let query = Query::new(&self.expect_grammar()?.ts_language, source)?;
 
-        let mut override_configs_by_id = HashMap::default();
+        let mut override_configs_by_id = HashMap::new();
         for (ix, mut name) in query.capture_names().iter().copied().enumerate() {
             let mut range_is_inclusive = false;
             if name.starts_with('_') {

@@ -29,7 +29,7 @@ impl LineWrapper {
             font_id,
             font_size,
             cached_ascii_char_widths: [None; 128],
-            cached_other_char_widths: HashMap::default(),
+            cached_other_char_widths: HashMap::new(),
         }
     }
 

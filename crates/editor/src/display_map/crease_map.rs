@@ -21,7 +21,7 @@ impl CreaseMap {
         CreaseMap {
             snapshot: CreaseSnapshot::new(snapshot),
             next_id: CreaseId::default(),
-            id_to_range: HashMap::default(),
+            id_to_range: HashMap::new(),
         }
     }
 }

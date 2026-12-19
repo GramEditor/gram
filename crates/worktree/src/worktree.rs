@@ -2588,7 +2588,7 @@ impl LocalSnapshot {
             self.entries_by_id
                 .cursor::<()>(())
                 .map(|e| (&e.path, e.id))
-                .collect::<collections::BTreeSet<_>>()
+                .collect::<std::collections::BTreeSet<_>>()
                 .into_iter()
                 .collect::<Vec<_>>(),
             "entries_by_path and entries_by_id are inconsistent"
@@ -4908,7 +4908,7 @@ impl BackgroundScanner {
 
         // Remove any git repositories whose .git entry no longer exists.
         let snapshot = &mut state.snapshot;
-        let mut ids_to_preserve = HashSet::default();
+        let mut ids_to_preserve = HashSet::<ProjectEntryId>::default();
         for (&work_directory_id, entry) in snapshot.git_repositories.iter() {
             let exists_in_snapshot = snapshot.entry_for_id(work_directory_id).is_some_and(|entry| {
                 snapshot
@@ -4979,7 +4979,7 @@ async fn discover_ancestor_git_repo(
     Option<(PathBuf, WorkDirectory)>,
 ) {
     let mut exclude = None;
-    let mut ignores = HashMap::default();
+    let mut ignores = HashMap::new();
     for (index, ancestor) in root_abs_path.as_path().ancestors().enumerate() {
         if index != 0 {
             if ancestor == paths::locations::home_dir() {

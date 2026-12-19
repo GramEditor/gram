@@ -171,7 +171,7 @@ impl LspAdapter for TailwindLspAdapter {
     }
 
     fn language_ids(&self) -> HashMap<LanguageName, String> {
-        HashMap::from_iter([
+        HashMap::<_, _>::from_iter([
             (LanguageName::new_static("Astro"), "astro".to_string()),
             (LanguageName::new_static("HTML"), "html".to_string()),
             (LanguageName::new_static("Gleam"), "html".to_string()),

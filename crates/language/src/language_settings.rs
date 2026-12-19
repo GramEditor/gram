@@ -342,7 +342,7 @@ pub struct InlayHintSettings {
 impl InlayHintSettings {
     /// Returns the kinds of inlay hints that are enabled based on the settings.
     pub fn enabled_inlay_hint_kinds(&self) -> HashSet<Option<InlayHintKind>> {
-        let mut kinds = HashSet::default();
+        let mut kinds = HashSet::new();
         if self.show_type_hints {
             kinds.insert(Some(InlayHintKind::Type));
         }
@@ -508,7 +508,7 @@ impl settings::Settings for AllLanguageSettings {
 
         let default_language_settings = load_from_content(all_languages.defaults.clone());
 
-        let mut languages = HashMap::default();
+        let mut languages = HashMap::new();
         for (language_name, settings) in &all_languages.languages.0 {
             let mut language_settings = all_languages.defaults.clone();
             settings::merge_from::MergeFrom::merge_from(&mut language_settings, settings);
@@ -518,7 +518,7 @@ impl settings::Settings for AllLanguageSettings {
             );
         }
 
-        let mut file_types: HashMap<Arc<str>, (GlobSet, Vec<String>)> = HashMap::default();
+        let mut file_types: HashMap<Arc<str>, (GlobSet, Vec<String>)> = HashMap::new();
 
         for (language, patterns) in all_languages.file_types.iter().flatten() {
             let mut builder = GlobSetBuilder::new();

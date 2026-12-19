@@ -924,7 +924,7 @@ impl ProjectSearchView {
             query_editor,
             results_editor,
             search_options: options,
-            panels_with_errors: HashMap::default(),
+            panels_with_errors: HashMap::new(),
             active_match_index: None,
             included_files_editor,
             excluded_files_editor,

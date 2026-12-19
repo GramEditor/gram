@@ -170,7 +170,7 @@ impl MultiBuffer {
                 continue;
             };
 
-            let ids_to_expand = HashSet::from_iter(ids);
+            let ids_to_expand = HashSet::<_>::from_iter(ids);
             let mut excerpt_id_ = None;
             let expanded_ranges = excerpt_ids.iter().filter_map(|excerpt_id| {
                 let excerpt = snapshot.excerpt(*excerpt_id)?;

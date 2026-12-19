@@ -293,16 +293,16 @@ impl GraphData {
     fn new(accent_colors_count: usize) -> Self {
         GraphData {
             lane_states: Vec::default(),
-            lane_colors: HashMap::default(),
-            parent_to_lanes: HashMap::default(),
+            lane_colors: HashMap::new(),
+            parent_to_lanes: HashMap::new(),
             next_color: BranchColor(0),
             accent_colors_count,
             commits: Vec::default(),
             max_commit_count: AllCommitCount::NotLoaded,
             max_lanes: 0,
             lines: Vec::default(),
-            active_commit_lines: HashMap::default(),
-            active_commit_lines_by_parent: HashMap::default(),
+            active_commit_lines: HashMap::new(),
+            active_commit_lines_by_parent: HashMap::new(),
         }
     }
 
@@ -1869,14 +1869,14 @@ mod tests {
     }
 
     fn verify_coverage(graph: &GraphData) -> Result<()> {
-        let mut expected_edges: HashSet<(Oid, Oid)> = HashSet::default();
+        let mut expected_edges: HashSet<(Oid, Oid)> = HashSet::new();
         for entry in &graph.commits {
             for parent in &entry.data.parents {
                 expected_edges.insert((entry.data.sha, *parent));
             }
         }
 
-        let mut found_edges: HashSet<(Oid, Oid)> = HashSet::default();
+        let mut found_edges: HashSet<(Oid, Oid)> = HashSet::new();
         for line in &graph.lines {
             let edge = (line.child, line.parent);
 

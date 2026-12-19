@@ -307,7 +307,7 @@ pub async fn open_paths_with_positions(
     open_options: workspace::OpenOptions,
     cx: &mut AsyncApp,
 ) -> Result<(WindowHandle<Workspace>, Vec<Option<Result<Box<dyn ItemHandle>>>>)> {
-    let mut caret_positions = HashMap::default();
+    let mut caret_positions = HashMap::new();
 
     let paths = path_positions
         .iter()
@@ -436,7 +436,7 @@ async fn open_workspaces(
     responses: &IpcSender<CliResponse>,
     wait: bool,
     app_state: Arc<AppState>,
-    env: Option<collections::HashMap<String, String>>,
+    env: Option<HashMap<String, String>>,
     activation_token: Option<String>,
     cx: &mut AsyncApp,
 ) -> Result<()> {

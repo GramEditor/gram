@@ -11,6 +11,7 @@ use db::{
     sqlez_macros::sql,
 };
 use gpui::{Axis, Bounds, Task, WindowBounds, WindowId, point, size};
+use indexmap::IndexSet;
 use language::{LanguageName, Toolchain, ToolchainScope};
 use paths::rel_path::RelPath;
 use project::{
@@ -26,7 +27,7 @@ use sqlez::{
 };
 use std::{
     borrow::Cow,
-    collections::{BTreeMap, HashMap, IndexSet},
+    collections::{BTreeMap, HashMap},
     path::{Path, PathBuf},
     str::FromStr,
     sync::Arc,
@@ -1880,7 +1881,7 @@ mod tests {
             docks: Default::default(),
             centered_layout: false,
             breakpoints: {
-                let mut map = collections::BTreeMap::default();
+                let mut map = BTreeMap::default();
                 map.insert(
                     Arc::from(path),
                     vec![
@@ -2011,7 +2012,7 @@ mod tests {
             docks: Default::default(),
             centered_layout: false,
             breakpoints: {
-                let mut map = collections::BTreeMap::default();
+                let mut map = BTreeMap::default();
                 map.insert(
                     Arc::from(singular_path),
                     vec![SourceBreakpoint {
@@ -2052,7 +2053,7 @@ mod tests {
             display: Default::default(),
             docks: Default::default(),
             centered_layout: false,
-            breakpoints: collections::BTreeMap::default(),
+            breakpoints: BTreeMap::default(),
             session_id: None,
             window_id: None,
             user_toolchains: Default::default(),

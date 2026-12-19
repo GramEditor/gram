@@ -50,11 +50,11 @@ impl ReplStore {
         let this = Self {
             fs,
             enabled: JupyterSettings::enabled(cx),
-            sessions: HashMap::default(),
+            sessions: HashMap::new(),
             kernel_specifications: Vec::new(),
             _subscriptions: subscriptions,
-            kernel_specifications_for_worktree: HashMap::default(),
-            selected_kernel_for_worktree: HashMap::default(),
+            kernel_specifications_for_worktree: HashMap::new(),
+            selected_kernel_for_worktree: HashMap::new(),
         };
         this.on_enabled_changed(cx);
         this

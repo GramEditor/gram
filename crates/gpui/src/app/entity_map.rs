@@ -71,7 +71,7 @@ impl EntityMap {
     pub fn new() -> Self {
         Self {
             entities: SecondaryMap::new(),
-            accessed_entities: RefCell::new(HashSet::default()),
+            accessed_entities: RefCell::new(HashSet::new()),
             ref_counts: Arc::new(RwLock::new(EntityRefCounts {
                 counts: SlotMap::with_key(),
                 dropped_entity_ids: Vec::new(),
@@ -79,7 +79,7 @@ impl EntityMap {
                 #[cfg(any(test, feature = "leak-detection"))]
                 leak_detector: LeakDetector {
                     next_handle_id: 0,
-                    entity_handles: HashMap::default(),
+                    entity_handles: HashMap::new(),
                 },
             })),
         }

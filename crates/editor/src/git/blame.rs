@@ -240,7 +240,7 @@ impl GitBlame {
         let mut this = Self {
             project,
             multi_buffer: multi_buffer.downgrade(),
-            buffers: HashMap::default(),
+            buffers: HashMap::new(),
             user_triggered,
             focused,
             changed_while_blurred: false,

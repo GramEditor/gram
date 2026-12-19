@@ -750,7 +750,7 @@ impl GitPanel {
                 conflicted_staged_count: 0,
                 entries: Vec::new(),
                 view_mode: GitPanelViewMode::from_settings(cx),
-                entries_indices: HashMap::default(),
+                entries_indices: HashMap::new(),
                 focus_handle: cx.focus_handle(),
                 fs,
                 new_count: 0,
@@ -2917,7 +2917,7 @@ impl GitPanel {
         let mut conflict_entries = Vec::new();
         let mut single_staged_entry = None;
         let mut staged_count = 0;
-        let mut seen_directories = HashSet::default();
+        let mut seen_directories = HashSet::new();
         let mut max_width_estimate = 0usize;
         let mut max_width_item_index = None;
 

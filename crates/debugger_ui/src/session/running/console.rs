@@ -563,7 +563,7 @@ impl ConsoleQueryBarCompletionProvider {
         cx: &mut Context<Editor>,
     ) -> Task<Result<Vec<CompletionResponse>>> {
         let (variables, string_matches) = console.update(cx, |console, cx| {
-            let mut variables = HashMap::default();
+            let mut variables = HashMap::new();
             let mut string_matches = Vec::default();
 
             for variable in console

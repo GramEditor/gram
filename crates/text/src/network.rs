@@ -20,7 +20,7 @@ impl<T: Clone, R: rand::Rng> Network<T, R> {
     pub fn new(rng: R) -> Self {
         Network {
             inboxes: BTreeMap::default(),
-            disconnected_peers: HashSet::default(),
+            disconnected_peers: HashSet::new(),
             rng,
         }
     }

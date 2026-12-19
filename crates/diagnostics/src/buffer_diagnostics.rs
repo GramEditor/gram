@@ -319,7 +319,7 @@ impl BufferDiagnosticsEditor {
             }
 
             // Mapping between the Group ID and a vector of DiagnosticEntry.
-            let mut grouped: HashMap<usize, Vec<_>> = HashMap::default();
+            let mut grouped: HashMap<usize, Vec<_>> = HashMap::new();
             for entry in diagnostics {
                 grouped
                     .entry(entry.diagnostic.group_id)

@@ -103,7 +103,7 @@ impl TerminalPanel {
             width: None,
             height: None,
             pending_terminals_to_add: 0,
-            deferred_tasks: HashMap::default(),
+            deferred_tasks: HashMap::new(),
             active: false,
         };
         terminal_panel.apply_tab_bar_buttons(&terminal_panel.active_pane, cx);
@@ -1575,7 +1575,7 @@ mod tests {
                     .expect("When spawning a task, should have the task metadata")
                     .spawned_task
                     .clone();
-                assert_eq!(task_metadata.env, HashMap::default());
+                assert_eq!(task_metadata.env, HashMap::new());
                 assert_eq!(task_metadata.cwd, None);
                 assert_eq!(task_metadata.shell, shell::Shell::System);
                 assert_eq!(
@@ -1677,7 +1677,7 @@ mod tests {
                     .expect("When spawning a task, should have the task metadata")
                     .spawned_task
                     .clone();
-                assert_eq!(task_metadata.env, HashMap::default());
+                assert_eq!(task_metadata.env, HashMap::new());
                 assert_eq!(task_metadata.cwd, Some(expected_cwd));
                 assert_eq!(task_metadata.shell, shell::Shell::System);
                 assert_eq!(task_metadata.command, Some(shell.clone()));
@@ -1745,7 +1745,7 @@ mod tests {
                     .expect("When spawning a task, should have the task metadata")
                     .spawned_task
                     .clone();
-                assert_eq!(task_metadata.env, HashMap::default());
+                assert_eq!(task_metadata.env, HashMap::new());
                 assert_eq!(task_metadata.cwd, Some(expected_cwd));
                 assert_eq!(task_metadata.shell, shell::Shell::System);
                 assert_eq!(task_metadata.command, Some(shell.clone()));

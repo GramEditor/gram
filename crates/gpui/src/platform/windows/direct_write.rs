@@ -204,8 +204,8 @@ impl DirectWriteTextSystem {
             system_font_collection,
             custom_font_collection,
             fonts: Vec::new(),
-            font_selections: HashMap::default(),
-            font_id_by_identifier: HashMap::default(),
+            font_selections: HashMap::new(),
+            font_id_by_identifier: HashMap::new(),
             system_subpixel_rendering,
         })))
     }

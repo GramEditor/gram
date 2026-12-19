@@ -57,10 +57,10 @@ impl LspInlayHintData {
             modifiers_override: false,
             enabled: settings.enabled,
             enabled_in_settings: settings.enabled,
-            hint_refresh_tasks: HashMap::default(),
-            added_hints: HashMap::default(),
-            hint_chunk_fetching: HashMap::default(),
-            invalidate_hints_for_buffers: HashSet::default(),
+            hint_refresh_tasks: HashMap::new(),
+            added_hints: HashMap::new(),
+            hint_chunk_fetching: HashMap::new(),
+            invalidate_hints_for_buffers: HashSet::new(),
             invalidate_debounce: debounce_value(settings.edit_debounce_ms),
             append_debounce: debounce_value(settings.scroll_debounce_ms),
             allowed_hint_kinds: settings.enabled_inlay_hint_kinds(),
@@ -270,7 +270,7 @@ impl Editor {
         };
 
         let mut visible_excerpts = self.visible_excerpts(true, cx);
-        let mut invalidate_hints_for_buffers = HashSet::default();
+        let mut invalidate_hints_for_buffers = HashSet::new();
         let ignore_previous_fetches = match reason {
             InlayHintRefreshReason::ModifiersChanged(_)
             | InlayHintRefreshReason::Toggle(_)
@@ -318,7 +318,7 @@ impl Editor {
             .invalidate_hints_for_buffers
             .extend(invalidate_hints_for_buffers);
 
-        let mut buffers_to_query = HashMap::default();
+        let mut buffers_to_query = HashMap::new();
         for (_, (buffer, buffer_version, visible_range)) in visible_excerpts {
             let buffer_id = buffer.read(cx).remote_id();
             if !self.registered_buffers.contains_key(&buffer_id) {
@@ -690,7 +690,7 @@ impl Editor {
         }
 
         let excerpts = self.buffer.read(cx).excerpt_ids();
-        let mut inserted_hint_text = HashMap::default();
+        let mut inserted_hint_text = HashMap::<language::Anchor, HashMap<String, LanguageServerId>>::default();
         let hints_to_insert = new_hints
             .into_iter()
             .filter_map(|(chunk_range, hints_result)| {
@@ -721,9 +721,8 @@ impl Editor {
                 if new_hints.len() > 1 {
                     for (server_id, new_hints) in new_hints {
                         for (new_id, new_hint) in new_hints {
-                            let hints_text_for_position = inserted_hint_text
-                                .entry(new_hint.position)
-                                .or_insert_with(HashMap::default);
+                            let hints_text_for_position =
+                                inserted_hint_text.entry(new_hint.position).or_insert_with(HashMap::new);
                             let insert = match hints_text_for_position.entry(new_hint.text().to_string()) {
                                 hash_map::Entry::Occupied(o) => o.get() == &server_id,
                                 hash_map::Entry::Vacant(v) => {
@@ -868,7 +867,7 @@ pub mod tests {
 
     #[gpui::test]
     async fn test_basic_cache_update_with_duplicate_hints(cx: &mut gpui::TestAppContext) {
-        let allowed_hint_kinds = HashSet::from_iter([None, Some(InlayHintKind::Type)]);
+        let allowed_hint_kinds = HashSet::<_>::from_iter([None, Some(InlayHintKind::Type)]);
         init_test(cx, |settings| {
             settings.defaults.inlay_hints = Some(InlayHintSettingsContent {
                 show_value_hints: Some(true),
@@ -1377,7 +1376,7 @@ pub mod tests {
 
     #[gpui::test]
     async fn test_hint_setting_changes(cx: &mut gpui::TestAppContext) {
-        let allowed_hint_kinds = HashSet::from_iter([None, Some(InlayHintKind::Type)]);
+        let allowed_hint_kinds = HashSet::<_>::from_iter([None, Some(InlayHintKind::Type)]);
         init_test(cx, |settings| {
             settings.defaults.inlay_hints = Some(InlayHintSettingsContent {
                 show_value_hints: Some(true),
@@ -1501,29 +1500,29 @@ pub mod tests {
             .unwrap();
 
         for (new_allowed_hint_kinds, expected_visible_hints) in [
-            (HashSet::from_iter([None]), vec!["other hint".to_string()]),
+            (HashSet::<_>::from_iter([None]), vec!["other hint".to_string()]),
             (
-                HashSet::from_iter([Some(InlayHintKind::Type)]),
+                HashSet::<_>::from_iter([Some(InlayHintKind::Type)]),
                 vec!["type hint".to_string()],
             ),
             (
-                HashSet::from_iter([Some(InlayHintKind::Parameter)]),
+                HashSet::<_>::from_iter([Some(InlayHintKind::Parameter)]),
                 vec!["parameter hint".to_string()],
             ),
             (
-                HashSet::from_iter([None, Some(InlayHintKind::Type)]),
+                HashSet::<_>::from_iter([None, Some(InlayHintKind::Type)]),
                 vec!["type hint".to_string(), "other hint".to_string()],
             ),
             (
-                HashSet::from_iter([None, Some(InlayHintKind::Parameter)]),
+                HashSet::<_>::from_iter([None, Some(InlayHintKind::Parameter)]),
                 vec!["parameter hint".to_string(), "other hint".to_string()],
             ),
             (
-                HashSet::from_iter([Some(InlayHintKind::Type), Some(InlayHintKind::Parameter)]),
+                HashSet::<_>::from_iter([Some(InlayHintKind::Type), Some(InlayHintKind::Parameter)]),
                 vec!["type hint".to_string(), "parameter hint".to_string()],
             ),
             (
-                HashSet::from_iter([None, Some(InlayHintKind::Type), Some(InlayHintKind::Parameter)]),
+                HashSet::<_>::from_iter([None, Some(InlayHintKind::Type), Some(InlayHintKind::Parameter)]),
                 vec![
                     "type hint".to_string(),
                     "parameter hint".to_string(),
@@ -1573,7 +1572,7 @@ pub mod tests {
             }).unwrap();
         }
 
-        let another_allowed_hint_kinds = HashSet::from_iter([Some(InlayHintKind::Type)]);
+        let another_allowed_hint_kinds = HashSet::<_>::from_iter([Some(InlayHintKind::Type)]);
         update_test_language_settings(cx, |settings| {
             settings.defaults.inlay_hints = Some(InlayHintSettingsContent {
                 show_value_hints: Some(true),
@@ -1642,7 +1641,7 @@ pub mod tests {
             })
             .unwrap();
 
-        let final_allowed_hint_kinds = HashSet::from_iter([Some(InlayHintKind::Parameter)]);
+        let final_allowed_hint_kinds = HashSet::<_>::from_iter([Some(InlayHintKind::Parameter)]);
         update_test_language_settings(cx, |settings| {
             settings.defaults.inlay_hints = Some(InlayHintSettingsContent {
                 show_value_hints: Some(true),

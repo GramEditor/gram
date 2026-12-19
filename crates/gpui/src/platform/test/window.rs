@@ -311,7 +311,7 @@ impl TestAtlas {
     pub fn new() -> Self {
         TestAtlas(Mutex::new(TestAtlasState {
             next_id: 0,
-            tiles: HashMap::default(),
+            tiles: HashMap::new(),
         }))
     }
 }

@@ -765,7 +765,7 @@ impl RunningState {
             }),
         ];
 
-        let mut pane_close_subscriptions = HashMap::default();
+        let mut pane_close_subscriptions = HashMap::new();
         let panes = if let Some(root) = serialized_pane_layout.and_then(|serialized_layout| {
             persistence::deserialize_pane_layout(
                 serialized_layout.panes,

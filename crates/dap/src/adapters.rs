@@ -49,7 +49,7 @@ pub trait DapDelegate: Send + Sync + 'static {
     fn output_to_console(&self, msg: String);
     async fn which(&self, command: &OsStr) -> Option<PathBuf>;
     async fn read_text_file(&self, path: &RelPath) -> Result<String>;
-    async fn shell_env(&self) -> collections::HashMap<String, String>;
+    async fn shell_env(&self) -> HashMap<String, String>;
     fn is_headless(&self) -> bool;
 }
 
@@ -450,7 +450,7 @@ impl DebugAdapter for FakeAdapter {
             command: Some("command".into()),
             arguments: vec![],
             connection,
-            envs: HashMap::default(),
+            envs: HashMap::new(),
             cwd: None,
             request_args: StartDebuggingRequestArguments {
                 request: self.request_kind(&task_definition.config).await?,

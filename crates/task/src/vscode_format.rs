@@ -89,7 +89,7 @@ impl TryFrom<VsCodeTaskFile> for TaskTemplates {
     type Error = anyhow::Error;
 
     fn try_from(value: VsCodeTaskFile) -> Result<Self, Self::Error> {
-        let replacer = EnvVariableReplacer::new(HashMap::from_iter([
+        let replacer = EnvVariableReplacer::new(HashMap::<_, _>::from_iter([
             ("workspaceFolder".to_owned(), VariableName::WorktreeRoot.to_string()),
             ("file".to_owned(), VariableName::File.to_string()),
             ("lineNumber".to_owned(), VariableName::Row.to_string()),
@@ -140,7 +140,10 @@ mod tests {
         assert_eq!(replacer.replace("${PATH}"), "${PATH}");
         assert_eq!(replacer.replace("${PATH:food}"), "${PATH:food}");
         // And now, the actual replacing
-        let replacer = EnvVariableReplacer::new(HashMap::from_iter([("PATH".to_owned(), "GRAM_PATH".to_owned())]));
+        let replacer = EnvVariableReplacer::new(HashMap::<_, _>::from_iter([(
+            "PATH".to_owned(),
+            "GRAM_PATH".to_owned(),
+        )]));
         assert_eq!(replacer.replace("Food"), "Food");
         assert_eq!(
             replacer.replace("$PATH is an environment variable"),

@@ -4,7 +4,14 @@ use gpui::FontWeight;
 use language::LanguageRegistry;
 use markdown::parser::PARSE_OPTIONS;
 use pulldown_cmark::{Alignment, Event, Parser, Tag, TagEnd};
-use std::{collections::HashMap, mem, ops::Range, path::PathBuf, sync::Arc, vec};
+use std::{
+    collections::{HashMap, hash_map},
+    mem,
+    ops::Range,
+    path::PathBuf,
+    sync::Arc,
+    vec,
+};
 
 pub async fn parse_markdown(
     markdown_input: &str,
@@ -504,8 +511,8 @@ impl<'a> MarkdownParser<'a> {
         let mut order = order;
         let mut order_stack = Vec::new();
 
-        let mut insertion_indices = HashMap::default();
-        let mut source_ranges = HashMap::default();
+        let mut insertion_indices = HashMap::new();
+        let mut source_ranges = HashMap::new();
         let mut start_item_range = list_source_range.clone();
 
         while !self.eof() {
@@ -518,7 +525,7 @@ impl<'a> MarkdownParser<'a> {
 
                     // We will use the start of the nested list as the end for the current item's range,
                     // because we don't care about the hierarchy of list items
-                    if let collections::hash_map::Entry::Vacant(e) = source_ranges.entry(depth) {
+                    if let hash_map::Entry::Vacant(e) = source_ranges.entry(depth) {
                         e.insert(start_item_range.start..source_range.start);
                     }
 

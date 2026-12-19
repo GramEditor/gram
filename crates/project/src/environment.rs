@@ -73,7 +73,7 @@ impl ProjectEnvironment {
     /// Returns the inherited CLI environment, if this project was opened from the Gram CLI.
     pub(crate) fn get_cli_environment(&self) -> Option<HashMap<String, String>> {
         if cfg!(any(test, feature = "test-support")) {
-            return Some(HashMap::default());
+            return Some(HashMap::new());
         }
         if let Some(mut env) = self.cli_environment.clone() {
             set_origin_marker(&mut env, EnvironmentOrigin::Cli);
@@ -247,7 +247,7 @@ impl ProjectEnvironment {
         cx: &mut App,
     ) -> Shared<Task<Option<HashMap<String, String>>>> {
         if cfg!(any(test, feature = "test-support")) {
-            return Task::ready(Some(HashMap::default())).shared();
+            return Task::ready(Some(HashMap::new())).shared();
         }
 
         self.remote_environments
@@ -306,7 +306,7 @@ async fn load_directory_shell_environment(
     tx: mpsc::UnboundedSender<String>,
 ) -> anyhow::Result<HashMap<String, String>> {
     if let DirenvSettings::Disabled = load_direnv {
-        return Ok(HashMap::default());
+        return Ok(HashMap::new());
     }
 
     let meta = async_fs::metadata(&abs_path).await.with_context(|| {
@@ -377,7 +377,7 @@ async fn load_direnv_environment(
     dir: &Path,
 ) -> anyhow::Result<HashMap<String, Option<String>>> {
     let Some(direnv_path) = which::which("direnv").ok() else {
-        return Ok(HashMap::default());
+        return Ok(HashMap::new());
     };
 
     let args = &["export", "json"];
@@ -401,7 +401,7 @@ async fn load_direnv_environment(
     let output = String::from_utf8_lossy(&direnv_output.stdout);
     if output.is_empty() {
         // direnv outputs nothing when it has no changes to apply to environment variables
-        return Ok(HashMap::default());
+        return Ok(HashMap::new());
     }
 
     serde_json::from_str(&output).context("parsing direnv json")

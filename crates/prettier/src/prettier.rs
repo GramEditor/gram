@@ -687,7 +687,7 @@ mod tests {
         assert_eq!(
             Prettier::locate_prettier_installation(
                 fs.as_ref(),
-                &HashSet::default(),
+                &HashSet::new(),
                 Path::new("/root/.config/gram/settings.jsonc"),
             )
             .await
@@ -698,7 +698,7 @@ mod tests {
         assert_eq!(
             Prettier::locate_prettier_installation(
                 fs.as_ref(),
-                &HashSet::default(),
+                &HashSet::new(),
                 Path::new("/root/work/project/src/index.js")
             )
             .await
@@ -709,7 +709,7 @@ mod tests {
         assert_eq!(
             Prettier::locate_prettier_installation(
                 fs.as_ref(),
-                &HashSet::default(),
+                &HashSet::new(),
                 Path::new("/root/work/project/node_modules/expect/build/print.js")
             )
             .await
@@ -763,7 +763,7 @@ mod tests {
         assert_eq!(
             Prettier::locate_prettier_installation(
                 fs.as_ref(),
-                &HashSet::default(),
+                &HashSet::new(),
                 Path::new("/root/web_blog/pages/[slug].tsx")
             )
             .await
@@ -774,7 +774,7 @@ mod tests {
         assert_eq!(
             Prettier::locate_prettier_installation(
                 fs.as_ref(),
-                &HashSet::default(),
+                &HashSet::new(),
                 Path::new("/root/web_blog/node_modules/expect/build/print.js")
             )
             .await
@@ -827,7 +827,7 @@ mod tests {
         assert_eq!(
             Prettier::locate_prettier_installation(
                 fs.as_ref(),
-                &HashSet::default(),
+                &HashSet::new(),
                 Path::new("/root/work/web_blog/pages/[slug].tsx")
             )
             .await
@@ -839,7 +839,7 @@ mod tests {
         assert_eq!(
             Prettier::locate_prettier_installation(
                 fs.as_ref(),
-                &HashSet::from_iter([PathBuf::from("/root"), PathBuf::from("/root/work")].into_iter()),
+                &HashSet::<_>::from_iter([PathBuf::from("/root"), PathBuf::from("/root/work")].into_iter()),
                 Path::new("/root/work/web_blog/pages/[slug].tsx")
             )
             .await
@@ -851,7 +851,7 @@ mod tests {
         assert_eq!(
             Prettier::locate_prettier_installation(
                 fs.as_ref(),
-                &HashSet::default(),
+                &HashSet::new(),
                 Path::new("/root/work/web_blog/node_modules/expect/build/print.js")
             )
             .await
@@ -862,7 +862,7 @@ mod tests {
         assert_eq!(
             Prettier::locate_prettier_installation(
                 fs.as_ref(),
-                &HashSet::from_iter([PathBuf::from("/root"), PathBuf::from("/root/work")].into_iter()),
+                &HashSet::<_>::from_iter([PathBuf::from("/root"), PathBuf::from("/root/work")].into_iter()),
                 Path::new("/root/work/web_blog/node_modules/expect/build/print.js")
             )
             .await
@@ -920,7 +920,7 @@ mod tests {
         assert_eq!(
             Prettier::locate_prettier_installation(
                 fs.as_ref(),
-                &HashSet::default(),
+                &HashSet::new(),
                 Path::new("/root/work/full-stack-foundations/exercises/03.loading/01.problem.loader/app/routes/users+/$username_+/notes.tsx"),
             ).await.unwrap(),
             ControlFlow::Continue(Some(PathBuf::from("/root/work/full-stack-foundations"))),
@@ -930,7 +930,7 @@ mod tests {
         assert_eq!(
             Prettier::locate_prettier_installation(
                 fs.as_ref(),
-                &HashSet::default(),
+                &HashSet::new(),
                 Path::new("/root/work/full-stack-foundations/node_modules/prettier/index.js")
             )
             .await
@@ -941,7 +941,7 @@ mod tests {
         assert_eq!(
             Prettier::locate_prettier_installation(
                 fs.as_ref(),
-                &HashSet::default(),
+                &HashSet::new(),
                 Path::new(
                     "/root/work/full-stack-foundations/exercises/03.loading/01.problem.loader/node_modules/test.js"
                 )
@@ -993,7 +993,7 @@ mod tests {
 
         match Prettier::locate_prettier_installation(
             fs.as_ref(),
-            &HashSet::default(),
+            &HashSet::new(),
             Path::new("/root/work/full-stack-foundations/exercises/03.loading/01.problem.loader/app/routes/users+/$username_+/notes.tsx")
         )
         .await {
@@ -1027,13 +1027,9 @@ mod tests {
         .await;
 
         assert_eq!(
-            Prettier::locate_prettier_ignore(
-                fs.as_ref(),
-                &HashSet::default(),
-                Path::new("/root/project/src/index.js"),
-            )
-            .await
-            .unwrap(),
+            Prettier::locate_prettier_ignore(fs.as_ref(), &HashSet::new(), Path::new("/root/project/src/index.js"),)
+                .await
+                .unwrap(),
             ControlFlow::Continue(Some(PathBuf::from("/root/project"))),
             "Should find prettierignore in project root"
         );
@@ -1077,7 +1073,7 @@ mod tests {
         assert_eq!(
             Prettier::locate_prettier_ignore(
                 fs.as_ref(),
-                &HashSet::default(),
+                &HashSet::new(),
                 Path::new("/root/monorepo/packages/web/src/index.js"),
             )
             .await
@@ -1126,7 +1122,7 @@ mod tests {
         assert_eq!(
             Prettier::locate_prettier_ignore(
                 fs.as_ref(),
-                &HashSet::default(),
+                &HashSet::new(),
                 Path::new("/root/monorepo/packages/web/src/main.js"),
             )
             .await
@@ -1138,7 +1134,7 @@ mod tests {
         assert_eq!(
             Prettier::locate_prettier_ignore(
                 fs.as_ref(),
-                &HashSet::default(),
+                &HashSet::new(),
                 Path::new("/root/monorepo/packages/web/src/ignored.js"),
             )
             .await

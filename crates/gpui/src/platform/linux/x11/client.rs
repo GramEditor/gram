@@ -495,7 +495,7 @@ impl X11Client {
             x_root_index,
             resource_database,
             atoms,
-            windows: HashMap::default(),
+            windows: HashMap::new(),
             mouse_focused_window: None,
             keyboard_focused_window: None,
             xkb: xkb_state,
@@ -509,8 +509,8 @@ impl X11Client {
             composing: false,
 
             cursor_handle,
-            cursor_styles: HashMap::default(),
-            cursor_cache: HashMap::default(),
+            cursor_styles: HashMap::new(),
+            cursor_cache: HashMap::new(),
 
             pointer_device_states,
 
@@ -2298,7 +2298,7 @@ fn legacy_get_randr_scale_factor(connection: &XCBConnection, root: u32) -> Optio
         }
     }
 
-    let mut crtc_infos: HashMap<randr::Crtc, randr::GetCrtcInfoReply> = HashMap::default();
+    let mut crtc_infos: HashMap<randr::Crtc, randr::GetCrtcInfoReply> = HashMap::new();
     let mut valid_outputs: HashSet<randr::Output> = HashSet::new();
     for (crtc, cookie) in crtc_cookies {
         if let Ok(reply) = cookie.reply()
@@ -2321,7 +2321,7 @@ fn legacy_get_randr_scale_factor(connection: &XCBConnection, root: u32) -> Optio
             output_cookies.push((output, cookie));
         }
     }
-    let mut output_infos: HashMap<randr::Output, randr::GetOutputInfoReply> = HashMap::default();
+    let mut output_infos: HashMap<randr::Output, randr::GetOutputInfoReply> = HashMap::new();
     for (output, cookie) in output_cookies {
         if let Ok(reply) = cookie.reply() {
             output_infos.insert(output, reply);

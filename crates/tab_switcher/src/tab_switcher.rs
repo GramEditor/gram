@@ -388,7 +388,7 @@ impl TabSwitcherDelegate {
         };
 
         if self.open_in_active_pane {
-            let mut seen_paths: HashSet<project::ProjectPath> = HashSet::default();
+            let mut seen_paths: HashSet<project::ProjectPath> = HashSet::new();
             matches.retain(|tab| {
                 if let Some(path) = tab.item.project_path(cx) {
                     seen_paths.insert(path)
@@ -422,7 +422,7 @@ impl TabSwitcherDelegate {
         };
 
         let pane = pane.read(cx);
-        let mut history_indices = HashMap::default();
+        let mut history_indices = HashMap::new();
         pane.activation_history()
             .iter()
             .rev()

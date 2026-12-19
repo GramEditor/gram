@@ -32,7 +32,7 @@ pub(crate) struct StackTraceView {
     stack_frame_list: Entity<StackFrameList>,
     selected_stack_frame_id: Option<StackFrameId>,
     highlights: Vec<(StackFrameId, Anchor)>,
-    excerpt_for_frames: collections::HashMap<ExcerptId, StackFrameId>,
+    excerpt_for_frames: HashMap<ExcerptId, StackFrameId>,
     refresh_task: Option<Task<Result<()>>>,
     _subscription: Option<Subscription>,
 }
@@ -124,7 +124,7 @@ impl StackTraceView {
             multibuffer,
             workspace,
             project,
-            excerpt_for_frames: HashMap::default(),
+            excerpt_for_frames: HashMap::new(),
             highlights: Vec::default(),
             stack_frame_list,
             selected_stack_frame_id: None,

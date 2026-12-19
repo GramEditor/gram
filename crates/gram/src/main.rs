@@ -1073,7 +1073,7 @@ fn init_paths() -> HashMap<io::ErrorKind, Vec<&'static Path>> {
         paths::locations::hang_traces_dir(),
     ]
     .into_iter()
-    .fold(HashMap::default(), |mut errors, path| {
+    .fold(HashMap::new(), |mut errors, path| {
         if let Err(e) = std::fs::create_dir_all(path) {
             errors.entry(e.kind()).or_insert_with(Vec::new).push(path);
         }

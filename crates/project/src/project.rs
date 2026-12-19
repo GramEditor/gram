@@ -16,6 +16,7 @@ use gpui::{
     App, AppContext, AsyncApp, BorrowAppContext, Context, Entity, EventEmitter, Hsla, SharedString, Task, WeakEntity,
     Window,
 };
+use indexmap::IndexSet;
 use language::{
     Buffer, BufferEvent, CodeLabel, DiskState, Language, LanguageName, LanguageRegistry, PointUtf16, ToOffset,
     ToPointUtf16, Toolchain, ToolchainMetadata, ToolchainScope, Transaction, Unclipped,
@@ -39,7 +40,7 @@ use settings::{InvalidSettingsError, Settings, SettingsLocation, SettingsStore};
 use snippet::Snippet;
 use std::{
     borrow::Cow,
-    collections::{BTreeMap, BTreeSet, HashMap, HashSet, IndexSet},
+    collections::{BTreeMap, BTreeSet, HashMap, HashSet},
     ffi::OsString,
     ops::Range,
     path::{Path, PathBuf},
@@ -82,7 +83,7 @@ pub mod prettier_store;
 pub use prettier_store::PrettierStore;
 
 pub mod project_settings;
-use project_settings::{ProjectSettings, SearchResultsHandle, SettingsObserver, SettingsObserverEvent};
+use project_settings::{ProjectSettings, SettingsObserver, SettingsObserverEvent};
 
 mod environment;
 pub use environment::{ProjectEnvironment, ProjectEnvironmentEvent};
@@ -1070,7 +1071,7 @@ impl Project {
 
                 toolchain_store: Some(toolchain_store),
 
-                last_refresh: HashMap::default(),
+                last_refresh: HashMap::new(),
             }
         })
     }
@@ -1238,7 +1239,7 @@ impl Project {
 
                 toolchain_store: Some(toolchain_store),
 
-                last_refresh: HashMap::default(),
+                last_refresh: HashMap::new(),
             };
 
             // remote server -> local machine handlers
@@ -1883,7 +1884,7 @@ impl Project {
 
     pub fn register_buffer_with_language_servers(&self, buffer: &Entity<Buffer>, cx: &mut App) -> OpenLspBufferHandle {
         self.lsp_store.update(cx, |lsp_store, cx| {
-            lsp_store.register_buffer_with_language_servers(buffer, HashSet::default(), false, cx)
+            lsp_store.register_buffer_with_language_servers(buffer, HashSet::new(), false, cx)
         })
     }
 
@@ -2007,7 +2008,7 @@ impl Project {
     ) -> Result<()> {
         const MAX_BATCH_SIZE: usize = 128;
 
-        let mut operations_by_buffer_id = HashMap::default();
+        let mut operations_by_buffer_id = HashMap::<BufferId, Vec<proto::Operation>>::default();
         let mut changes = rx.ready_chunks(MAX_BATCH_SIZE);
 
         while let Some(changes) = changes.next().await {
@@ -4018,7 +4019,7 @@ fn provide_inline_values(
     max_row: usize,
 ) -> Vec<InlineValueLocation> {
     let mut variables = Vec::new();
-    let mut variable_position = HashSet::default();
+    let mut variable_position = HashSet::<usize>::default();
     let mut scopes = Vec::new();
 
     let active_debug_line_offset = snapshot.point_to_offset(Point::new(max_row as u32, 0));

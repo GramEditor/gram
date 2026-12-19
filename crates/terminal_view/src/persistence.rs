@@ -50,7 +50,7 @@ fn build_serialized_pane_group(pane_group: &Member, active_pane: &Entity<Pane>, 
 }
 
 fn serialize_pane(pane: &Entity<Pane>, active: bool, cx: &mut App) -> SerializedPane {
-    let mut items_to_serialize = HashSet::default();
+    let mut items_to_serialize = HashSet::new();
     let pane = pane.read(cx);
     let children = pane
         .items()

@@ -517,7 +517,7 @@ impl SyntaxSnapshot {
 
         let mut changed_regions = ChangeRegionSet::default();
         let mut queue = BinaryHeap::new();
-        let mut combined_injection_ranges = HashMap::default();
+        let mut combined_injection_ranges = HashMap::new();
         queue.push(ParseStep {
             depth: 0,
             language: ParseStepLanguage::Loaded {

@@ -3159,7 +3159,7 @@ impl ProjectPanel {
         let entries_by_worktree: HashMap<WorktreeId, Vec<SelectedEntry>> = entries
             .into_iter()
             .filter(|entry| !project.entry_is_worktree_root(entry.entry_id, cx))
-            .fold(HashMap::default(), |mut map, entry| {
+            .fold(HashMap::new(), |mut map, entry| {
                 map.entry(entry.worktree_id).or_default().push(entry);
                 map
             });

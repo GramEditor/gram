@@ -280,7 +280,7 @@ impl TaskVariables {
 
 impl FromIterator<(VariableName, String)> for TaskVariables {
     fn from_iter<T: IntoIterator<Item = (VariableName, String)>>(iter: T) -> Self {
-        Self(HashMap::from_iter(iter))
+        Self(HashMap::<_, _>::from_iter(iter))
     }
 }
 
@@ -349,7 +349,7 @@ impl EnvVariableReplacer {
     fn new(variables: HashMap<VsCodeEnvVariable, GramEnvVariable>) -> Self {
         Self {
             variables,
-            commands: HashMap::default(),
+            commands: HashMap::new(),
         }
     }
 

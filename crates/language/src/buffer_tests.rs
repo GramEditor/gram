@@ -1,7 +1,6 @@
 use super::*;
 use crate::Buffer;
 use clock::ReplicaId;
-use futures::FutureExt as _;
 use gpui::{App, AppContext as _, BorrowAppContext, Entity, HighlightStyle, TestAppContext};
 use indoc::indoc;
 use paths::rel_path::unix_rel_path;

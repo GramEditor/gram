@@ -82,7 +82,7 @@ impl NotebookEditor {
         let notebook_language = cx.spawn_in(window, async move |_, _| notebook_language.await).shared();
 
         let mut cell_order = vec![]; // Vec<CellId>
-        let mut cell_map = HashMap::default(); // HashMap<CellId, Cell>
+        let mut cell_map = HashMap::new(); // HashMap<CellId, Cell>
 
         for (index, cell) in notebook_item.read(cx).notebook.clone().cells.iter().enumerate() {
             let cell_id = cell.id();

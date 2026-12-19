@@ -1,5 +1,4 @@
 use crate::{FontStyle, FontWeight, IsZero, font_name_with_fallbacks};
-use crate::{FontStyle, FontWeight, font_name_with_fallbacks};
 use anyhow::{Context as _, Result};
 use cosmic_text::{
     Attrs, AttrsList, Ellipsize, Family, Font as CosmicTextFont, FontFeatures as CosmicFontFeatures, FontSystem,
@@ -88,7 +87,7 @@ impl CosmicTextSystem {
             swash_scale_context: ScaleContext::new(),
             glyph_cache: LruCache::new(NonZero::new(GLYPH_CACHE_SIZE).unwrap()),
             loaded_fonts: Vec::new(),
-            font_id_cache: HashMap::default(),
+            font_id_cache: HashMap::new(),
             system_font_fallback: system_font_fallback.to_string(),
         }))
     }

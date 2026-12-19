@@ -37,7 +37,6 @@ use paths::{
     path_matcher::PathMatcher,
     rel_path::unix_rel_path,
 };
-use postage::stream::Stream as _;
 use pretty_assertions::{assert_eq, assert_matches};
 use rand::{RngExt as _, rngs::StdRng};
 use serde_json::json;
@@ -393,13 +392,13 @@ async fn test_managing_project_specific_settings(cx: &mut gpui::TestAppContext) 
                 },
                 "cargo check".to_string(),
                 vec!["check".to_string()],
-                HashMap::default(),
+                HashMap::new(),
             ),
             (
                 topmost_local_task_source_kind.clone(),
                 "cargo check all".to_string(),
                 vec!["check".to_string(), "--all".to_string()],
-                HashMap::default(),
+                HashMap::new(),
             ),
         ]
     );
@@ -454,7 +453,7 @@ async fn test_managing_project_specific_settings(cx: &mut gpui::TestAppContext) 
                 topmost_local_task_source_kind.clone(),
                 "cargo check all".to_string(),
                 vec!["check".to_string(), "--all".to_string()],
-                HashMap::default(),
+                HashMap::new(),
             ),
             (
                 TaskSourceKind::Worktree {
@@ -464,7 +463,7 @@ async fn test_managing_project_specific_settings(cx: &mut gpui::TestAppContext) 
                 },
                 "cargo check".to_string(),
                 vec!["check".to_string()],
-                HashMap::default(),
+                HashMap::new(),
             ),
             (
                 TaskSourceKind::AbsPath {
@@ -473,7 +472,7 @@ async fn test_managing_project_specific_settings(cx: &mut gpui::TestAppContext) 
                 },
                 "cargo check unstable".to_string(),
                 vec!["check".to_string(), "--all".to_string(), "--all-targets".to_string(),],
-                HashMap::from_iter(Some(("RUSTFLAGS".to_string(), "-Zunstable-options".to_string()))),
+                HashMap::<_, _>::from_iter(Some(("RUSTFLAGS".to_string(), "-Zunstable-options".to_string()))),
             ),
         ]
     );
@@ -516,7 +515,7 @@ async fn test_fallback_to_single_worktree_tasks(cx: &mut gpui::TestAppContext) {
                     active_item_context: Some((Some(worktree_id), None, TaskContext::default())),
                     active_worktree_context: None,
                     other_worktree_contexts: Vec::new(),
-                    lsp_task_sources: HashMap::default(),
+                    lsp_task_sources: HashMap::new(),
                     latest_selection: None,
                 }),
                 cx,
@@ -542,7 +541,7 @@ async fn test_fallback_to_single_worktree_tasks(cx: &mut gpui::TestAppContext) {
                         worktree_context
                     })),
                     other_worktree_contexts: Vec::new(),
-                    lsp_task_sources: HashMap::default(),
+                    lsp_task_sources: HashMap::new(),
                     latest_selection: None,
                 }),
                 cx,
@@ -1052,7 +1051,7 @@ async fn test_managing_language_servers(cx: &mut gpui::TestAppContext) {
     project.update(cx, |project, cx| {
         project.restart_language_servers_for_buffers(
             vec![rust_buffer.clone(), json_buffer.clone()],
-            HashSet::default(),
+            HashSet::new(),
             cx,
         );
     });
@@ -1924,7 +1923,7 @@ async fn test_restarting_server_with_diagnostics_running(cx: &mut gpui::TestAppC
 
     // Restart the server before the diagnostics finish updating.
     project.update(cx, |project, cx| {
-        project.restart_language_servers_for_buffers(vec![buffer], HashSet::default(), cx);
+        project.restart_language_servers_for_buffers(vec![buffer], HashSet::new(), cx);
     });
     let mut events = cx.events(&project);
 
@@ -2037,7 +2036,7 @@ async fn test_restarting_server_with_diagnostics_published(cx: &mut gpui::TestAp
     });
 
     project.update(cx, |project, cx| {
-        project.restart_language_servers_for_buffers(vec![buffer.clone()], HashSet::default(), cx);
+        project.restart_language_servers_for_buffers(vec![buffer.clone()], HashSet::new(), cx);
     });
 
     // The diagnostics are cleared.
@@ -2092,7 +2091,7 @@ async fn test_restarted_server_reporting_invalid_buffer_version(cx: &mut gpui::T
     });
     cx.executor().run_until_parked();
     project.update(cx, |project, cx| {
-        project.restart_language_servers_for_buffers(vec![buffer.clone()], HashSet::default(), cx);
+        project.restart_language_servers_for_buffers(vec![buffer.clone()], HashSet::new(), cx);
     });
 
     let mut fake_server = fake_servers.next().await.unwrap();
@@ -5122,7 +5121,7 @@ async fn test_search(cx: &mut gpui::TestAppContext) {
         )
         .await
         .unwrap(),
-        HashMap::from_iter([
+        HashMap::<_, _>::from_iter([
             (path!("dir/two.rs").to_string(), vec![6..9]),
             (path!("dir/three.rs").to_string(), vec![37..40])
         ])
@@ -5155,7 +5154,7 @@ async fn test_search(cx: &mut gpui::TestAppContext) {
         )
         .await
         .unwrap(),
-        HashMap::from_iter([
+        HashMap::<_, _>::from_iter([
             (path!("dir/two.rs").to_string(), vec![6..9]),
             (path!("dir/three.rs").to_string(), vec![37..40]),
             (path!("dir/four.rs").to_string(), vec![25..28, 36..39])
@@ -5222,7 +5221,7 @@ async fn test_search_with_inclusions(cx: &mut gpui::TestAppContext) {
         )
         .await
         .unwrap(),
-        HashMap::from_iter([
+        HashMap::<_, _>::from_iter([
             (path!("dir/one.rs").to_string(), vec![8..12]),
             (path!("dir/two.rs").to_string(), vec![8..12]),
         ]),
@@ -5247,7 +5246,7 @@ async fn test_search_with_inclusions(cx: &mut gpui::TestAppContext) {
         )
         .await
         .unwrap(),
-        HashMap::from_iter([
+        HashMap::<_, _>::from_iter([
             (path!("dir/one.ts").to_string(), vec![14..18]),
             (path!("dir/two.ts").to_string(), vec![14..18]),
         ]),
@@ -5276,7 +5275,7 @@ async fn test_search_with_inclusions(cx: &mut gpui::TestAppContext) {
         )
         .await
         .unwrap(),
-        HashMap::from_iter([
+        HashMap::<_, _>::from_iter([
             (path!("dir/two.ts").to_string(), vec![14..18]),
             (path!("dir/one.rs").to_string(), vec![8..12]),
             (path!("dir/one.ts").to_string(), vec![14..18]),
@@ -5323,7 +5322,7 @@ async fn test_search_with_exclusions(cx: &mut gpui::TestAppContext) {
         )
         .await
         .unwrap(),
-        HashMap::from_iter([
+        HashMap::<_, _>::from_iter([
             (path!("dir/one.rs").to_string(), vec![8..12]),
             (path!("dir/one.ts").to_string(), vec![14..18]),
             (path!("dir/two.rs").to_string(), vec![8..12]),
@@ -5350,7 +5349,7 @@ async fn test_search_with_exclusions(cx: &mut gpui::TestAppContext) {
         )
         .await
         .unwrap(),
-        HashMap::from_iter([
+        HashMap::<_, _>::from_iter([
             (path!("dir/one.ts").to_string(), vec![14..18]),
             (path!("dir/two.ts").to_string(), vec![14..18]),
         ]),
@@ -5375,7 +5374,7 @@ async fn test_search_with_exclusions(cx: &mut gpui::TestAppContext) {
         )
         .await
         .unwrap(),
-        HashMap::from_iter([
+        HashMap::<_, _>::from_iter([
             (path!("dir/one.rs").to_string(), vec![8..12]),
             (path!("dir/two.rs").to_string(), vec![8..12]),
         ]),
@@ -5449,7 +5448,7 @@ async fn test_search_with_buffer_exclusions(cx: &mut gpui::TestAppContext) {
         )
         .await
         .unwrap(),
-        HashMap::from_iter([
+        HashMap::<_, _>::from_iter([
             (path!("dir/one.rs").to_string(), vec![8..12]),
             (path!("dir/one.ts").to_string(), vec![14..18]),
             (path!("dir/two.rs").to_string(), vec![8..12]),
@@ -5476,7 +5475,7 @@ async fn test_search_with_buffer_exclusions(cx: &mut gpui::TestAppContext) {
         )
         .await
         .unwrap(),
-        HashMap::from_iter([
+        HashMap::<_, _>::from_iter([
             (path!("dir/one.ts").to_string(), vec![14..18]),
             (path!("dir/two.ts").to_string(), vec![14..18]),
         ]),
@@ -5501,7 +5500,7 @@ async fn test_search_with_buffer_exclusions(cx: &mut gpui::TestAppContext) {
         )
         .await
         .unwrap(),
-        HashMap::from_iter([
+        HashMap::<_, _>::from_iter([
             (path!("dir/one.rs").to_string(), vec![8..12]),
             (path!("dir/two.rs").to_string(), vec![8..12]),
         ]),
@@ -5637,7 +5636,7 @@ async fn test_search_with_exclusions_and_inclusions(cx: &mut gpui::TestAppContex
         )
         .await
         .unwrap(),
-        HashMap::from_iter([
+        HashMap::<_, _>::from_iter([
             (path!("dir/one.ts").to_string(), vec![14..18]),
             (path!("dir/two.ts").to_string(), vec![14..18]),
         ]),
@@ -5693,7 +5692,7 @@ async fn test_search_multiple_worktrees_with_inclusions(cx: &mut gpui::TestAppCo
         )
         .await
         .unwrap(),
-        HashMap::from_iter([(path!("worktree-a/haystack.rs").to_string(), vec![3..9])]),
+        HashMap::<_, _>::from_iter([(path!("worktree-a/haystack.rs").to_string(), vec![3..9])]),
         "should only return results from included worktree"
     );
     assert_eq!(
@@ -5714,7 +5713,7 @@ async fn test_search_multiple_worktrees_with_inclusions(cx: &mut gpui::TestAppCo
         )
         .await
         .unwrap(),
-        HashMap::from_iter([(path!("worktree-b/haystack.rs").to_string(), vec![3..9])]),
+        HashMap::<_, _>::from_iter([(path!("worktree-b/haystack.rs").to_string(), vec![3..9])]),
         "should only return results from included worktree"
     );
 
@@ -5736,7 +5735,7 @@ async fn test_search_multiple_worktrees_with_inclusions(cx: &mut gpui::TestAppCo
         )
         .await
         .unwrap(),
-        HashMap::from_iter([
+        HashMap::<_, _>::from_iter([
             (path!("worktree-a/haystack.ts").to_string(), vec![3..9]),
             (path!("worktree-b/haystack.ts").to_string(), vec![3..9])
         ]),
@@ -5792,7 +5791,7 @@ async fn test_search_in_gitignored_dirs(cx: &mut gpui::TestAppContext) {
         )
         .await
         .unwrap(),
-        HashMap::from_iter([(path!("dir/package.json").to_string(), vec![8..11])]),
+        HashMap::<_, _>::from_iter([(path!("dir/package.json").to_string(), vec![8..11])]),
         "Only one non-ignored file should have the query"
     );
 
@@ -5816,7 +5815,7 @@ async fn test_search_in_gitignored_dirs(cx: &mut gpui::TestAppContext) {
         )
         .await
         .unwrap(),
-        HashMap::from_iter([
+        HashMap::<_, _>::from_iter([
             (path!("dir/package.json").to_string(), vec![8..11]),
             (path!("dir/target/index.txt").to_string(), vec![6..9]),
             (path!("dir/node_modules/prettier/package.json").to_string(), vec![9..12]),
@@ -5848,7 +5847,7 @@ async fn test_search_in_gitignored_dirs(cx: &mut gpui::TestAppContext) {
         )
         .await
         .unwrap(),
-        HashMap::from_iter([(path!("dir/node_modules/prettier/package.json").to_string(), vec![9..12])]),
+        HashMap::<_, _>::from_iter([(path!("dir/node_modules/prettier/package.json").to_string(), vec![9..12])]),
         "With search including ignored prettier directory and excluding TS files, only one file should be found"
     );
 }
@@ -5883,7 +5882,7 @@ async fn test_search_with_unicode(cx: &mut gpui::TestAppContext) {
         search(&project, unicode_case_sensitive_query.unwrap(), cx)
             .await
             .unwrap(),
-        HashMap::from_iter([
+        HashMap::<_, _>::from_iter([
             (path!("dir/one.rs").to_string(), vec![17..29]),
             (path!("dir/three.rs").to_string(), vec![3..15]),
         ])
@@ -5904,7 +5903,7 @@ async fn test_search_with_unicode(cx: &mut gpui::TestAppContext) {
         search(&project, unicode_case_insensitive_query.unwrap(), cx)
             .await
             .unwrap(),
-        HashMap::from_iter([
+        HashMap::<_, _>::from_iter([
             (path!("dir/one.rs").to_string(), vec![3..15, 17..29]),
             (path!("dir/two.rs").to_string(), vec![3..15]),
             (path!("dir/three.rs").to_string(), vec![3..15]),
@@ -5929,7 +5928,7 @@ async fn test_search_with_unicode(cx: &mut gpui::TestAppContext) {
         )
         .await
         .unwrap(),
-        HashMap::from_iter([(path!("dir/two.rs").to_string(), vec![3..16]),])
+        HashMap::<_, _>::from_iter([(path!("dir/two.rs").to_string(), vec![3..16]),])
     );
 }
 
@@ -6052,7 +6051,7 @@ async fn test_multiple_language_server_hovers(cx: &mut gpui::TestAppContext) {
         .unwrap();
     cx.executor().run_until_parked();
 
-    let mut servers_with_hover_requests = HashMap::default();
+    let mut servers_with_hover_requests = HashMap::<LanguageServerName, UnboundedReceiver<()>>::default();
     for i in 0..language_server_names.len() {
         let new_server = language_servers[i].next().await.unwrap_or_else(|| {
             panic!(
@@ -6344,7 +6343,7 @@ async fn test_multiple_language_server_actions(cx: &mut gpui::TestAppContext) {
         .unwrap();
     cx.executor().run_until_parked();
 
-    let mut servers_with_actions_requests = HashMap::default();
+    let mut servers_with_actions_requests = HashMap::<LanguageServerName, UnboundedReceiver<()>>::default();
     for i in 0..language_server_names.len() {
         let new_server = language_server_rxs[i].next().await.unwrap_or_else(|| {
             panic!(
@@ -8477,7 +8476,7 @@ async fn test_conflicted_cherry_pick(cx: &mut gpui::TestAppContext) {
     std::fs::read_to_string(root_path.join("project/.git/CHERRY_PICK_HEAD")).expect("No CHERRY_PICK_HEAD");
     // pretty_assertions::assert_eq!(
     //     git_status(&repo),
-    //     collections::HashMap::from_iter([("a.txt".to_owned(), git2::Status::CONFLICTED)])
+    //     collections::HashMap::<_, _>::from_iter([("a.txt".to_owned(), git2::Status::CONFLICTED)])
     // );
     tree.flush_fs_events(cx).await;
     project.update(cx, |project, cx| project.git_scans_complete(cx)).await;
@@ -8491,7 +8490,7 @@ async fn test_conflicted_cherry_pick(cx: &mut gpui::TestAppContext) {
     // Attempt to manually simulate what `git cherry-pick --continue` would do.
     git_commit("whatevs", &repo);
     std::fs::remove_file(root.path().join("project/.git/CHERRY_PICK_HEAD")).expect("Failed to remove CHERRY_PICK_HEAD");
-    pretty_assertions::assert_eq!(git_status(&repo), collections::HashMap::default());
+    pretty_assertions::assert_eq!(git_status(&repo), collections::HashMap::new());
     tree.flush_fs_events(cx).await;
     let conflicts = repository.update(cx, |repository, _| {
         repository.merge_conflicts.iter().cloned().collect::<Vec<_>>()
@@ -9572,7 +9571,7 @@ async fn search(
     cx: &mut gpui::TestAppContext,
 ) -> Result<HashMap<String, Vec<Range<usize>>>> {
     let search_rx = project.update(cx, |project, cx| project.search(query, cx));
-    let mut results = HashMap::default();
+    let mut results = HashMap::<Entity<Buffer>, Vec<Range<Anchor>>>::default();
     while let Ok(search_result) = search_rx.rx.recv().await {
         match search_result {
             SearchResult::Buffer { buffer, ranges } => {

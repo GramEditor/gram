@@ -521,7 +521,7 @@ impl FromStr for TreeDiff {
 
     fn from_str(s: &str) -> Result<Self> {
         let mut fields = s.split('\0');
-        let mut parsed = HashMap::default();
+        let mut parsed = HashMap::new();
         while let Some((status, path)) = fields.next().zip(fields.next()) {
             let path = RepoPath::from_rel_path(RelPath::unix(path)?);
 

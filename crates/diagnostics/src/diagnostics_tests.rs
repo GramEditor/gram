@@ -667,7 +667,7 @@ async fn test_random_diagnostics_blocks(cx: &mut TestAppContext, mut rng: StdRng
     let mut next_id = 0;
     let mut next_filename = 0;
     let mut language_server_ids = vec![LanguageServerId(0)];
-    let mut updated_language_servers = HashSet::default();
+    let mut updated_language_servers = HashSet::new();
     let mut current_diagnostics: HashMap<(PathBuf, LanguageServerId), Vec<lsp::Diagnostic>> = Default::default();
 
     for _ in 0..operations {

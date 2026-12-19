@@ -25,8 +25,8 @@ pub fn parse_markdown(
     HashSet<Arc<str>>,
 ) {
     let mut events = Vec::new();
-    let mut language_names = HashSet::default();
-    let mut language_paths = HashSet::default();
+    let mut language_names = HashSet::new();
+    let mut language_paths = HashSet::new();
     let mut within_link = false;
     let mut within_metadata = false;
     let mut parser = Parser::new_ext(text, PARSE_OPTIONS).into_offset_iter().peekable();
@@ -573,8 +573,8 @@ mod tests {
                     (30..37, Text),
                     (30..37, End(MarkdownTagEnd::Paragraph))
                 ],
-                HashSet::default(),
-                HashSet::default()
+                HashSet::new(),
+                HashSet::new()
             )
         )
     }
@@ -607,8 +607,8 @@ mod tests {
                     (46..51, Text),
                     (0..51, End(MarkdownTagEnd::Paragraph))
                 ],
-                HashSet::default(),
-                HashSet::default()
+                HashSet::new(),
+                HashSet::new()
             )
         );
     }
@@ -664,8 +664,8 @@ mod tests {
                     (43..53, SubstitutedText("–––––".into())),
                     (0..53, End(MarkdownTagEnd::Paragraph))
                 ],
-                HashSet::default(),
-                HashSet::default()
+                HashSet::new(),
+                HashSet::new()
             )
         )
     }
@@ -690,11 +690,11 @@ mod tests {
                     (0..37, End(MarkdownTagEnd::CodeBlock)),
                 ],
                 {
-                    let mut h = HashSet::default();
+                    let mut h = HashSet::new();
                     h.insert("rust".into());
                     h
                 },
-                HashSet::default()
+                HashSet::new()
             )
         );
         assert_eq!(
@@ -714,8 +714,8 @@ mod tests {
                     (4..16, Text),
                     (4..16, End(MarkdownTagEnd::CodeBlock))
                 ],
-                HashSet::default(),
-                HashSet::default()
+                HashSet::new(),
+                HashSet::new()
             )
         );
     }

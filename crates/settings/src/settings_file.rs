@@ -181,7 +181,7 @@ mod tests {
             &cx.background_executor,
             fs.clone(),
             config_dir.clone(),
-            HashSet::from_iter([settings_path.clone()]),
+            HashSet::<_>::from_iter([settings_path.clone()]),
         );
 
         assert_eq!(rx.next().await.as_deref(), Some("A"));

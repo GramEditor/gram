@@ -240,11 +240,10 @@ impl PackageJsonData {
             });
         }
 
-        let script_name_counts: HashMap<_, usize> =
-            self.scripts.iter().fold(HashMap::default(), |mut acc, (_, script)| {
-                *acc.entry(script).or_default() += 1;
-                acc
-            });
+        let script_name_counts: HashMap<_, usize> = self.scripts.iter().fold(HashMap::new(), |mut acc, (_, script)| {
+            *acc.entry(script).or_default() += 1;
+            acc
+        });
         for (path, script) in &self.scripts {
             let label = if script_name_counts.get(script).copied().unwrap_or_default() > 1
                 && let Some(parent) = path.parent().and_then(|parent| parent.file_name())
@@ -748,7 +747,7 @@ impl LspAdapter for TypeScriptLspAdapter {
     }
 
     fn language_ids(&self) -> HashMap<LanguageName, String> {
-        HashMap::from_iter([
+        HashMap::<_, _>::from_iter([
             (LanguageName::new_static("TypeScript"), "typescript".into()),
             (LanguageName::new_static("JavaScript"), "javascript".into()),
             (LanguageName::new_static("TSX"), "typescriptreact".into()),

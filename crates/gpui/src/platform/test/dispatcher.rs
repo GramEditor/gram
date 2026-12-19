@@ -45,7 +45,7 @@ impl TestDispatcher {
     pub fn new(random: StdRng) -> Self {
         let state = TestDispatcherState {
             random,
-            foreground: HashMap::default(),
+            foreground: HashMap::new(),
             background: Vec::new(),
             deprioritized_background: Vec::new(),
             delayed: Vec::new(),

@@ -520,7 +520,7 @@ async fn handle_envs(
         }
     };
 
-    let mut env_vars = HashMap::default();
+    let mut env_vars = HashMap::<_, _>::default();
     for path in env_files {
         let Some(path) = path.and_then(|s| PathBuf::from_str(s).ok()).and_then(rebase_path) else {
             continue;

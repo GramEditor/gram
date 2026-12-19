@@ -64,9 +64,9 @@ use lsp::{
     DiagnosticSeverity, DiagnosticTag, DidChangeWatchedFilesRegistrationOptions, Edit, FileOperationFilter,
     FileOperationPatternKind, FileOperationRegistrationOptions, FileRename, FileSystemWatcher, LSP_REQUEST_TIMEOUT,
     LanguageServer, LanguageServerBinary, LanguageServerBinaryOptions, LanguageServerId, LanguageServerName,
-    LanguageServerSelector, LspRequestFuture, MessageActionItem, MessageType, OneOf, RenameFilesParams, SymbolKind,
-    TextDocumentSyncSaveOptions, TextEdit, Uri, WillRenameFiles, WorkDoneProgressCancelParams, WorkspaceFolder,
-    notification::DidRenameFiles,
+    LanguageServerSelector, LspRequestFuture, MessageActionItem, MessageType, NumberOrString, OneOf, RenameFilesParams,
+    SymbolKind, TextDocumentSyncSaveOptions, TextEdit, Uri, WillRenameFiles, WorkDoneProgressCancelParams,
+    WorkspaceFolder, notification::DidRenameFiles,
 };
 use node_runtime::read_package_installed_version;
 use parking_lot::Mutex;
@@ -162,17 +162,17 @@ impl std::fmt::Display for ProgressToken {
 }
 
 impl ProgressToken {
-    fn from_lsp(value: lsp::NumberOrString) -> Self {
+    fn from_lsp(value: NumberOrString) -> Self {
         match value {
-            lsp::NumberOrString::Number(number) => Self::Number(number),
-            lsp::NumberOrString::String(string) => Self::String(SharedString::new(string)),
+            NumberOrString::Number(number) => Self::Number(number),
+            NumberOrString::String(string) => Self::String(SharedString::new(string)),
         }
     }
 
-    fn to_lsp(&self) -> lsp::NumberOrString {
+    fn to_lsp(&self) -> NumberOrString {
         match self {
-            Self::Number(number) => lsp::NumberOrString::Number(*number),
-            Self::String(string) => lsp::NumberOrString::String(string.to_string()),
+            Self::Number(number) => NumberOrString::Number(*number),
+            Self::String(string) => NumberOrString::String(string.to_string()),
         }
     }
 
@@ -398,7 +398,7 @@ impl LocalLspStore {
                 }
 
                 let code_action_kinds = adapter.code_action_kinds();
-                lsp::LanguageServer::new(
+                LanguageServer::new(
                     stderr_capture,
                     server_id,
                     server_name,
@@ -2501,7 +2501,7 @@ impl LocalLspStore {
                         (*worktree_id, LanguageServerTreeNode::from(Arc::downgrade(server_node)))
                     })
             })
-            .fold(HashMap::default(), |mut acc, (worktree_id, server_node)| {
+            .fold(HashMap::<_, _>::default(), |mut acc, (worktree_id, server_node)| {
                 acc.entry(worktree_id).or_insert_with(Vec::new).push(server_node);
                 acc
             })
@@ -3072,7 +3072,7 @@ impl LocalLspStore {
         });
 
         let mut servers_to_remove = BTreeSet::default();
-        let mut servers_to_preserve = HashSet::default();
+        let mut servers_to_preserve = HashSet::<LanguageServerId>::default();
         for (seed, state) in &self.language_server_ids {
             if seed.worktree_id == id_to_remove {
                 servers_to_remove.insert(state.id);
@@ -3116,8 +3116,8 @@ impl LocalLspStore {
             })
             .collect::<Vec<_>>();
 
-        let mut worktree_globs = HashMap::default();
-        let mut abs_globs = HashMap::default();
+        let mut worktree_globs = HashMap::<WorktreeId, GlobSetBuilder>::default();
+        let mut abs_globs = HashMap::<Arc<Path>, GlobSetBuilder>::default();
         log::trace!(
             "Processing new watcher paths for language server with id {}",
             language_server_id
@@ -3471,8 +3471,8 @@ impl BufferLspData {
             document_colors: None,
             code_lens: None,
             inlay_hints: BufferInlayHints::new(buffer, cx),
-            lsp_requests: HashMap::default(),
-            chunk_lsp_requests: HashMap::default(),
+            lsp_requests: HashMap::new(),
+            chunk_lsp_requests: HashMap::new(),
         }
     }
 
@@ -3727,10 +3727,10 @@ impl LspStore {
                     .on_app_quit(|this, cx| this.as_local_mut().unwrap().shutdown_language_servers_on_quit(cx)),
                 lsp_tree: LanguageServerTree::new(manifest_tree, languages.clone(), toolchain_store.clone()),
                 toolchain_store,
-                registered_buffers: HashMap::default(),
-                buffers_opened_in_servers: HashMap::default(),
-                buffer_pull_diagnostics_result_ids: HashMap::default(),
-                workspace_pull_diagnostics_result_ids: HashMap::default(),
+                registered_buffers: HashMap::new(),
+                buffers_opened_in_servers: HashMap::new(),
+                buffer_pull_diagnostics_result_ids: HashMap::new(),
+                workspace_pull_diagnostics_result_ids: HashMap::new(),
                 watched_manifest_filenames: ManifestProvidersStore::global(cx).manifest_file_names(),
             }),
             last_formatting_failure: None,
@@ -3740,9 +3740,9 @@ impl LspStore {
             languages: languages.clone(),
             language_server_statuses: Default::default(),
             nonce: rand::make_rng::<rand::rngs::SmallRng>().random(),
-            diagnostic_summaries: HashMap::default(),
-            lsp_server_capabilities: HashMap::default(),
-            lsp_data: HashMap::default(),
+            diagnostic_summaries: HashMap::new(),
+            lsp_server_capabilities: HashMap::new(),
+            lsp_data: HashMap::new(),
             next_hint_id: Arc::default(),
             active_entry: None,
             _maintain_workspace_config,
@@ -3796,10 +3796,10 @@ impl LspStore {
             languages: languages.clone(),
             language_server_statuses: Default::default(),
             nonce: rand::make_rng::<rand::rngs::SmallRng>().random(),
-            diagnostic_summaries: HashMap::default(),
-            lsp_server_capabilities: HashMap::default(),
+            diagnostic_summaries: HashMap::new(),
+            lsp_server_capabilities: HashMap::new(),
             next_hint_id: Arc::default(),
-            lsp_data: HashMap::default(),
+            lsp_data: HashMap::new(),
             active_entry: None,
 
             _maintain_workspace_config,
@@ -3828,7 +3828,7 @@ impl LspStore {
                 if let Some(local) = self.as_local_mut() {
                     local.initialize_buffer(buffer, cx);
                     if local.registered_buffers.contains_key(&buffer_id) {
-                        local.register_buffer_with_language_servers(buffer, HashSet::default(), cx);
+                        local.register_buffer_with_language_servers(buffer, HashSet::new(), cx);
                     }
                 }
             }
@@ -4109,7 +4109,7 @@ impl LspStore {
                             if let Some(local) = this.as_local_mut() {
                                 local.initialize_buffer(&buffer, cx);
                                 if local.registered_buffers.contains_key(&buffer.read(cx).remote_id()) {
-                                    local.register_buffer_with_language_servers(&buffer, HashSet::default(), cx);
+                                    local.register_buffer_with_language_servers(&buffer, HashSet::new(), cx);
                                 }
                             }
                         }
@@ -4183,7 +4183,7 @@ impl LspStore {
             if let Some(local) = self.as_local_mut()
                 && local.registered_buffers.contains_key(&buffer_id)
             {
-                local.register_buffer_with_language_servers(buffer_entity, HashSet::default(), cx);
+                local.register_buffer_with_language_servers(buffer_entity, HashSet::new(), cx);
             }
             Some(worktree.read(cx).id())
         } else {
@@ -6384,6 +6384,8 @@ impl LspStore {
         known_chunks: Option<(clock::Global, HashSet<Range<BufferRow>>)>,
         cx: &mut Context<Self>,
     ) -> HashMap<Range<BufferRow>, Task<Result<CacheInlayHints>>> {
+        // TODO: This function can almost certainly be refactored to be more readable (and more performant...).
+
         let next_hint_id = self.next_hint_id.clone();
         let lsp_data = self.latest_lsp_data(&buffer, cx);
         let query_version = lsp_data.buffer_version.clone();
@@ -6410,14 +6412,15 @@ impl LspStore {
             .collect::<Vec<_>>();
 
         let mut hint_fetch_tasks = Vec::new();
-        let mut cached_inlay_hints = None;
+        let mut cached_inlay_hints =
+            Option::<HashMap<Range<BufferRow>, HashMap<LanguageServerId, Vec<(InlayId, InlayHint)>>>>::None;
         let mut ranges_to_query = None;
         let applicable_chunks = existing_inlay_hints
             .applicable_chunks(ranges.as_slice())
             .filter(|chunk| !known_chunks.contains(&chunk.row_range()))
             .collect::<Vec<_>>();
         if applicable_chunks.is_empty() {
-            return HashMap::default();
+            return HashMap::new();
         }
 
         for row_chunk in applicable_chunks {
@@ -6443,9 +6446,9 @@ impl LspStore {
                     for (server_id, cached_hints) in cached_hints {
                         if for_server.is_none_or(|for_server| for_server == server_id) {
                             cached_inlay_hints
-                                .get_or_insert_with(HashMap::default)
+                                .get_or_insert_with(HashMap::new)
                                 .entry(row_chunk.row_range())
-                                .or_insert_with(HashMap::default)
+                                .or_insert_with(HashMap::new)
                                 .entry(server_id)
                                 .or_insert_with(Vec::new)
                                 .extend(cached_hints);
@@ -6457,9 +6460,9 @@ impl LspStore {
                     for (server_id, cached_hints) in cached_hints {
                         if for_server.is_none_or(|for_server| for_server == server_id) {
                             cached_inlay_hints
-                                .get_or_insert_with(HashMap::default)
+                                .get_or_insert_with(HashMap::new)
                                 .entry(row_chunk.row_range())
-                                .or_insert_with(HashMap::default)
+                                .or_insert_with(HashMap::new)
                                 .entry(server_id)
                                 .or_insert_with(Vec::new)
                                 .extend(cached_hints);
@@ -6497,7 +6500,7 @@ impl LspStore {
                                         if update_cache {
                                             lsp_data.inlay_hints.invalidate_for_chunk(chunk);
                                         }
-                                        HashMap::default()
+                                        HashMap::new()
                                     } else {
                                         new_hints_by_server
                                             .into_iter()
@@ -6567,7 +6570,7 @@ impl LspStore {
         let request = InlayHints { range: range.clone() };
         if let Some((upstream_client, project_id)) = self.upstream_client() {
             if !self.is_capable_for_proto_request(buffer, &request, cx) {
-                return Task::ready(Ok(HashMap::default()));
+                return Task::ready(Ok(HashMap::new()));
             }
             let request_task = upstream_client.request_lsp(
                 project_id,
@@ -6579,10 +6582,10 @@ impl LspStore {
             let buffer = buffer.clone();
             cx.spawn(async move |weak_lsp_store, cx| {
                 let Some(lsp_store) = weak_lsp_store.upgrade() else {
-                    return Ok(HashMap::default());
+                    return Ok(HashMap::new());
                 };
                 let Some(responses) = request_task.await? else {
-                    return Ok(HashMap::default());
+                    return Ok(HashMap::new());
                 };
 
                 let inlay_hints = join_all(responses.payload.into_iter().map(|response| {
@@ -6699,7 +6702,7 @@ impl LspStore {
                     return;
                 }
 
-                let mut unchanged_buffers = HashMap::default();
+                let mut unchanged_buffers = HashMap::<Option<SharedString>, HashSet<Uri>>::default();
                 let server_diagnostics_updates = diagnostics
                     .into_iter()
                     .filter_map(|diagnostics_set| match diagnostics_set {
@@ -6715,13 +6718,19 @@ impl LspStore {
                         lsp_store.diagnostic_registration_exists(*server_id, registration_id)
                     })
                     .fold(
-                        HashMap::default(),
+                        HashMap::<
+                            LanguageServerId,
+                            HashMap<
+                                Option<SharedString>,
+                                Vec<DocumentDiagnosticsUpdate<lsp::PublishDiagnosticsParams>>,
+                            >,
+                        >::default(),
                         |mut acc, (server_id, uri, diagnostics, new_registration_id)| {
                             let (result_id, diagnostics) = match diagnostics {
                                 PulledDiagnostics::Unchanged { result_id } => {
                                     unchanged_buffers
                                         .entry(new_registration_id.clone())
-                                        .or_insert_with(HashSet::default)
+                                        .or_insert_with(HashSet::new)
                                         .insert(uri.clone());
                                     (Some(result_id), Vec::new())
                                 }
@@ -6736,7 +6745,7 @@ impl LspStore {
                                     .to_vec(),
                             );
                             acc.entry(server_id)
-                                .or_insert_with(HashMap::default)
+                                .or_insert_with(HashMap::new)
                                 .entry(new_registration_id.clone())
                                 .or_insert_with(Vec::new)
                                 .push(DocumentDiagnosticsUpdate {
@@ -6940,8 +6949,8 @@ impl LspStore {
                 )
                 .await
                 .into_iter()
-                .fold(HashMap::default(), |mut acc, (server_id, colors)| {
-                    acc.entry(server_id).or_insert_with(HashSet::default).extend(colors);
+                .fold(HashMap::new(), |mut acc, (server_id, colors)| {
+                    acc.entry(server_id).or_insert_with(HashSet::new).extend(colors);
                     acc
                 });
                 Ok(Some(colors))
@@ -6953,10 +6962,13 @@ impl LspStore {
                     document_colors_task
                         .await
                         .into_iter()
-                        .fold(HashMap::default(), |mut acc, (server_id, colors)| {
-                            acc.entry(server_id).or_insert_with(HashSet::default).extend(colors);
-                            acc
-                        })
+                        .fold(
+                            HashMap::<LanguageServerId, HashSet<DocumentColor>>::default(),
+                            |mut acc, (server_id, colors)| {
+                                acc.entry(server_id).or_insert_with(HashSet::new).extend(colors);
+                                acc
+                            },
+                        )
                         .into_iter()
                         .collect(),
                 ))
@@ -7448,7 +7460,7 @@ impl LspStore {
 
     async fn refresh_workspace_configurations(lsp_store: &WeakEntity<Self>, cx: &mut AsyncApp) {
         maybe!(async move {
-            let mut refreshed_servers = HashSet::default();
+            let mut refreshed_servers = HashSet::<LanguageServerName>::default();
             let servers = lsp_store
                 .update(cx, |lsp_store, cx| {
                     let local = lsp_store.as_local()?;
@@ -7714,7 +7726,7 @@ impl LspStore {
         cx: &mut Context<Self>,
     ) -> anyhow::Result<()> {
         let mut diagnostics_summary = None::<proto::UpdateDiagnosticSummary>;
-        let mut updated_diagnostics_paths = HashMap::default();
+        let mut updated_diagnostics_paths = HashMap::<LanguageServerId, Vec<ProjectPath>>::default();
         for mut update in diagnostic_updates {
             let abs_path = &update.diagnostics.document_abs_path;
             let server_id = update.server_id;
@@ -8484,7 +8496,7 @@ impl LspStore {
     ) -> Result<()> {
         this.update(&mut cx, |lsp_store, cx| {
             let worktree_id = WorktreeId::from_proto(envelope.payload.worktree_id);
-            let mut updated_diagnostics_paths = HashMap::default();
+            let mut updated_diagnostics_paths = HashMap::<LanguageServerId, Vec<ProjectPath>>::default();
             let mut diagnostics_summary = None::<proto::UpdateDiagnosticSummary>;
             let message_summary = envelope.payload.summary;
             let project_path = ProjectPath {
@@ -8987,8 +8999,8 @@ impl LspStore {
             }
             lsp::ProgressParamsValue::WorkspaceDiagnostic(report) => {
                 let registration_id = match progress_params.token {
-                    lsp::NumberOrString::Number(_) => None,
-                    lsp::NumberOrString::String(token) => token
+                    NumberOrString::Number(_) => None,
+                    NumberOrString::String(token) => token
                         .split_once(WORKSPACE_DIAGNOSTICS_TOKEN_START)
                         .map(|(_, id)| id.to_owned()),
                 };
@@ -9776,7 +9788,7 @@ impl LspStore {
     ) -> Result<proto::FormatBuffersResponse> {
         let sender_id = envelope.original_sender_id().unwrap_or_default();
         let format = this.update(&mut cx, |this, cx| {
-            let mut buffers = HashSet::default();
+            let mut buffers = HashSet::new();
             for buffer_id in &envelope.payload.buffer_ids {
                 let buffer_id = BufferId::new(*buffer_id)?;
                 buffers.insert(this.buffer_store.read(cx).get_existing(buffer_id)?);
@@ -9820,7 +9832,7 @@ impl LspStore {
     ) -> Result<proto::ApplyCodeActionKindResponse> {
         let sender_id = envelope.original_sender_id().unwrap_or_default();
         let format = this.update(&mut cx, |this, cx| {
-            let mut buffers = HashSet::default();
+            let mut buffers = HashSet::new();
             for buffer_id in &envelope.payload.buffer_ids {
                 let buffer_id = BufferId::new(*buffer_id)?;
                 buffers.insert(this.buffer_store.read(cx).get_existing(buffer_id)?);
@@ -10035,7 +10047,7 @@ impl LspStore {
             cx.background_spawn(request).detach_and_log_err(cx);
         } else {
             let stop_task = if only_restart_servers.is_empty() {
-                self.stop_local_language_servers_for_buffers(&buffers, HashSet::default(), cx)
+                self.stop_local_language_servers_for_buffers(&buffers, HashSet::new(), cx)
             } else {
                 self.stop_local_language_servers_for_buffers(&[], only_restart_servers.clone(), cx)
             };
@@ -10115,7 +10127,7 @@ impl LspStore {
             })
             .collect::<BTreeSet<_>>();
 
-        let mut covered_worktrees = HashSet::default();
+        let mut covered_worktrees = HashSet::<WorktreeId>::default();
         for buffer in buffers {
             buffer.update(cx, |buffer, cx| {
                 language_servers_to_stop.extend(local.language_server_ids_for_buffer(buffer, cx));
@@ -10229,9 +10241,13 @@ impl LspStore {
         registration_id: Option<SharedString>,
     ) -> DocumentDiagnostics {
         let mut diagnostics = Vec::default();
-        let mut primary_diagnostic_group_ids = HashMap::default();
-        let mut sources_by_group_id = HashMap::default();
-        let mut supporting_diagnostics = HashMap::default();
+        let mut primary_diagnostic_group_ids =
+            HashMap::<(Option<&String>, Option<NumberOrString>, Range<Unclipped<PointUtf16>>), usize>::default();
+        let mut sources_by_group_id = HashMap::<usize, Option<&String>>::default();
+        let mut supporting_diagnostics = HashMap::<
+            (Option<&String>, Option<NumberOrString>, Range<Unclipped<PointUtf16>>),
+            (Option<DiagnosticSeverity>, bool),
+        >::default();
 
         let adapter = self.language_server_adapter_for_id(server_id);
 
@@ -10480,7 +10496,7 @@ impl LspStore {
 
         let mut buffer_paths_registered = Vec::new();
         self.buffer_store.clone().update(cx, |buffer_store, cx| {
-            let mut lsp_adapters = HashMap::default();
+            let mut lsp_adapters = HashMap::<LanguageName, Vec<Arc<CachedLspAdapter>>>::default();
             for buffer_handle in buffer_store.buffers() {
                 let buffer = buffer_handle.read(cx);
                 let file = match File::from_dyn(buffer.file()) {
@@ -11015,7 +11031,7 @@ impl LspStore {
         registration_id: &Option<SharedString>,
     ) -> HashMap<PathBuf, SharedString> {
         let Some(local) = self.as_local() else {
-            return HashMap::default();
+            return HashMap::new();
         };
         local
             .workspace_pull_diagnostics_result_ids
@@ -11108,7 +11124,7 @@ impl LspStore {
             } => self.diagnostic_registration_exists(*server_id, registration_id),
             LspPullDiagnostics::Default => false,
         });
-        let mut unchanged_buffers = HashMap::default();
+        let mut unchanged_buffers = HashMap::<Option<SharedString>, HashSet<Uri>>::default();
         let workspace_diagnostics_updates = workspace_diagnostics
             .into_iter()
             .filter_map(|workspace_diagnostics| match workspace_diagnostics.diagnostics {
@@ -11127,13 +11143,16 @@ impl LspStore {
                 LspPullDiagnostics::Default => None,
             })
             .fold(
-                HashMap::default(),
+                HashMap::<
+                    LanguageServerId,
+                    HashMap<Option<SharedString>, Vec<DocumentDiagnosticsUpdate<lsp::PublishDiagnosticsParams>>>,
+                >::default(),
                 |mut acc, (server_id, uri, diagnostics, version, new_registration_id)| {
                     let (result_id, diagnostics) = match diagnostics {
                         PulledDiagnostics::Unchanged { result_id } => {
                             unchanged_buffers
                                 .entry(new_registration_id.clone())
-                                .or_insert_with(HashSet::default)
+                                .or_insert_with(HashSet::new)
                                 .insert(uri.clone());
                             (Some(result_id), Vec::new())
                         }
@@ -11174,7 +11193,7 @@ impl LspStore {
                     // Since we actively pull diagnostics for documents with open buffers, we ignore contents of workspace pulls for these documents.
                     if self.buffer_store.read(cx).get_by_path(&project_path).is_none() {
                         acc.entry(server_id)
-                            .or_insert_with(HashMap::default)
+                            .or_insert_with(HashMap::new)
                             .entry(new_registration_id.clone())
                             .or_insert_with(Vec::new)
                             .push(DocumentDiagnosticsUpdate {
@@ -11708,7 +11727,7 @@ impl LspStore {
         cleared_registration_id: SharedString,
         cx: &mut Context<Self>,
     ) -> anyhow::Result<()> {
-        let mut affected_abs_paths: HashSet<PathBuf> = HashSet::default();
+        let mut affected_abs_paths: HashSet<PathBuf> = HashSet::new();
 
         self.buffer_store.update(cx, |buffer_store, cx| {
             for buffer_handle in buffer_store.buffers() {

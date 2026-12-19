@@ -545,9 +545,9 @@ impl SplittableEditor {
             multibuffer: secondary_multibuffer,
             pane: secondary_pane.clone(),
             has_latest_selection: false,
-            primary_to_secondary: HashMap::default(),
-            secondary_to_primary: HashMap::default(),
-            synced_paths: HashMap::default(),
+            primary_to_secondary: HashMap::new(),
+            secondary_to_primary: HashMap::new(),
+            synced_paths: HashMap::new(),
             _subscriptions: subscriptions,
         };
         self.primary_editor.update(cx, |editor, cx| {
@@ -665,7 +665,7 @@ impl SplittableEditor {
         direction: ExpandExcerptDirection,
         cx: &mut Context<Self>,
     ) {
-        let mut corresponding_paths = HashMap::default();
+        let mut corresponding_paths = HashMap::new();
         self.primary_multibuffer.update(cx, |multibuffer, cx| {
             let snapshot = multibuffer.snapshot(cx);
             if self.secondary.is_some() {

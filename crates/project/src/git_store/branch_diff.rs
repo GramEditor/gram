@@ -245,7 +245,7 @@ impl BranchDiff {
         };
 
         self.project.update(cx, |_project, cx| {
-            let mut seen = HashSet::default();
+            let mut seen = HashSet::new();
 
             for item in repo.read(cx).cached_status() {
                 seen.insert(item.repo_path.clone());

@@ -251,7 +251,7 @@ impl SplittableEditor {
     ) {
         for side in 0..2 {
             let current = &mut self.alignment.blocks[side];
-            let mut removed = HashSet::default();
+            let mut removed = HashSet::new();
             current.retain(|key, (id, _)| {
                 if desired[side].contains_key(key) {
                     true
@@ -260,7 +260,7 @@ impl SplittableEditor {
                     false
                 }
             });
-            let mut resized = HashMap::default();
+            let mut resized = HashMap::new();
             let mut added = Vec::new();
             for (&key, &height) in &desired[side] {
                 if let Some((id, old_height)) = current.get_mut(&key) {
@@ -374,7 +374,7 @@ impl SplittableEditor {
             .collect::<HashMap<_, _>>();
         let mut checkpoints = Vec::<Checkpoint>::new();
         let mut jobs = Vec::new();
-        let mut live_ids = HashSet::default();
+        let mut live_ids = HashSet::new();
         let mut previous_end: Option<[GapKey; 2]> = None;
         for (new_id, new_buffer, new_range) in snapshots[0].buffer_snapshot().excerpts() {
             let Some(old_id) = secondary.primary_to_secondary.get(&new_id) else {
@@ -511,7 +511,7 @@ impl SplittableEditor {
         self.alignment.generation += 1;
         let generation = self.alignment.generation;
         let task = cx.background_spawn(async move {
-            let mut changes_by_buffer = HashMap::default();
+            let mut changes_by_buffer = HashMap::<_,_>::default();
             jobs.into_iter()
                 .map(
                     |AlignmentJob {

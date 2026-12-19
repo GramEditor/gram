@@ -29,7 +29,7 @@ impl SnippetRegistry {
 
     pub fn new() -> Self {
         Self {
-            snippets: RwLock::new(HashMap::default()),
+            snippets: RwLock::new(HashMap::new()),
         }
     }
 

@@ -119,7 +119,7 @@ impl Editor {
             indent_guide.indent_level() == active_indent_range.indent.len(indent_guide.tab_size)
         });
 
-        let mut matches = HashSet::default();
+        let mut matches = HashSet::new();
         for (i, indent) in candidates {
             // Find matches that are either an exact match, partially on screen, or inside the enclosing indent
             if active_indent_range.row_range.start <= indent.end_row

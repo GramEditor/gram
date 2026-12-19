@@ -537,7 +537,7 @@ impl DapStore {
                     session.set_ignore_breakpoints(envelope.payload.ignore, cx)
                 })
             } else {
-                Task::ready(HashMap::default())
+                Task::ready(HashMap::new())
             }
         })?
         .await;

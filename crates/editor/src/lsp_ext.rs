@@ -110,7 +110,7 @@ pub fn lsp_tasks(
 
     cx.spawn(async move |cx| {
         cx.spawn(async move |cx| {
-            let mut lsp_tasks = HashMap::default();
+            let mut lsp_tasks = HashMap::new();
             for (server_id, buffers) in lsp_task_sources {
                 let mut new_lsp_tasks = Vec::new();
                 for buffer in buffers {

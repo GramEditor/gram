@@ -517,7 +517,7 @@ impl KeymapEditor {
             search_query_debounce: None,
             humanized_action_names: HumanizedActionNameCache::new(cx),
             show_hover_menus: true,
-            actions_with_schemas: HashSet::default(),
+            actions_with_schemas: HashSet::new(),
             action_args_temp_dir: None,
             action_args_temp_dir_worktree: None,
             current_widths: cx.new(|cx| TableColumnWidths::new(COLS, cx)),
@@ -668,10 +668,10 @@ impl KeymapEditor {
         let key_bindings_ptr = cx.key_bindings();
         let lock = key_bindings_ptr.borrow();
         let key_bindings = lock.bindings();
-        let mut unmapped_action_names = HashSet::from_iter(cx.all_action_names().iter().copied());
+        let mut unmapped_action_names = HashSet::<_>::from_iter(cx.all_action_names().iter().copied());
         let action_documentation = cx.action_documentation();
         let mut generator = KeymapFile::action_schema_generator();
-        let actions_with_schemas = HashSet::from_iter(
+        let actions_with_schemas = HashSet::<_>::from_iter(
             cx.action_schemas(&mut generator)
                 .into_iter()
                 .filter_map(|(name, schema)| schema.is_some().then_some(name)),
@@ -1117,7 +1117,7 @@ impl KeymapEditor {
         let action_information = ActionInformation::new(
             gpui::NoAction.name(),
             None,
-            &HashSet::default(),
+            &HashSet::new(),
             cx.action_documentation(),
             &self.humanized_action_names,
         );
@@ -1266,7 +1266,7 @@ struct HumanizedActionNameCache {
 
 impl HumanizedActionNameCache {
     fn new(cx: &App) -> Self {
-        let cache = HashMap::from_iter(
+        let cache = HashMap::<_, _>::from_iter(
             cx.all_action_names()
                 .iter()
                 .map(|&action_name| (action_name, command_palette::humanize_action_name(action_name).into())),
@@ -2154,7 +2154,7 @@ impl KeybindingEditorModal {
 
             (Some(editor), action_name_to_static)
         } else {
-            (None, HashMap::default())
+            (None, HashMap::new())
         };
 
         let action_has_schema = editing_keybind.action().has_schema;
@@ -2414,7 +2414,7 @@ impl KeybindingEditorModal {
         let action_information = ActionInformation::new(
             action_name,
             None,
-            &HashSet::default(),
+            &HashSet::new(),
             cx.action_documentation(),
             &self.keymap_editor.read(cx).humanized_action_names,
         );
@@ -3184,7 +3184,7 @@ fn collect_contexts_from_assets() -> Vec<SharedString> {
             .map(util::asset_str::<SettingsAssets>),
     );
 
-    let mut contexts = HashSet::default();
+    let mut contexts = HashSet::new();
 
     for keymap_asset in keymap_assets {
         let Ok(keymap) = KeymapFile::parse(&keymap_asset) else {

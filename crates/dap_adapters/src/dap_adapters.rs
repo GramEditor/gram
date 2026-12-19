@@ -1,13 +1,3 @@
-mod codelldb;
-mod gdb;
-mod go;
-mod javascript;
-mod python;
-
-#[cfg(test)]
-use std::path::PathBuf;
-use std::sync::Arc;
-
 use anyhow::Result;
 use async_trait::async_trait;
 use codelldb::CodeLldbDebugAdapter;
@@ -22,7 +12,17 @@ use gpui::{App, BorrowAppContext};
 use javascript::JsDebugAdapter;
 use python::PythonDebugAdapter;
 use serde_json::json;
+use std::sync::Arc;
 use task::{DebugScenario, GramDebugConfig};
+
+#[cfg(test)]
+use std::path::PathBuf;
+
+mod codelldb;
+mod gdb;
+mod go;
+mod javascript;
+mod python;
 
 pub fn init(cx: &mut App) {
     cx.update_default_global(|registry: &mut DapRegistry, _cx| {
@@ -42,6 +42,7 @@ pub fn init(cx: &mut App) {
 #[cfg(test)]
 mod test_mocks {
     use super::*;
+    use std::collections::HashMap;
 
     pub(crate) struct MockDelegate {
         worktree_root: PathBuf,
@@ -91,8 +92,8 @@ mod test_mocks {
             Ok(String::new())
         }
 
-        async fn shell_env(&self) -> collections::HashMap<String, String> {
-            collections::HashMap::default()
+        async fn shell_env(&self) -> HashMap<String, String> {
+            HashMap::new()
         }
 
         fn is_headless(&self) -> bool {

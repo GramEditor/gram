@@ -294,7 +294,7 @@ fn test_grammars(
     extension_path: &Path,
     wasm_store: &mut WasmStore,
 ) -> Result<HashMap<String, Language>> {
-    let mut grammars = HashMap::default();
+    let mut grammars = HashMap::new();
     let grammars_dir = extension_path.join("grammars");
 
     for grammar_name in manifest.grammars.keys() {

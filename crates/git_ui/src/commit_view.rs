@@ -288,8 +288,8 @@ impl CommitView {
         let repository_clone = repository.clone();
 
         cx.spawn(async move |this, cx| {
-            let mut binary_buffer_ids: HashSet<language::BufferId> = HashSet::default();
-            let mut file_statuses: HashMap<language::BufferId, FileStatus> = HashMap::default();
+            let mut binary_buffer_ids: HashSet<language::BufferId> = HashSet::new();
+            let mut file_statuses: HashMap<language::BufferId, FileStatus> = HashMap::new();
 
             for file in commit_diff.files {
                 let is_created = file.old_text.is_none();

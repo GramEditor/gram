@@ -436,7 +436,7 @@ impl RemoteConnection for WslRemoteConnection {
         Ok(CommandTemplate {
             program: "wsl.exe".to_string(),
             args: wsl_args,
-            env: HashMap::default(),
+            env: HashMap::new(),
         })
     }
 

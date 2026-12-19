@@ -84,9 +84,9 @@ impl BufferInlayHints {
         Self {
             hints_by_chunks: vec![None; chunks.len()],
             fetches_by_chunks: vec![None; chunks.len()],
-            latest_invalidation_requests: HashMap::default(),
-            hints_by_id: HashMap::default(),
-            hint_resolves: HashMap::default(),
+            latest_invalidation_requests: HashMap::new(),
+            hints_by_id: HashMap::new(),
+            hint_resolves: HashMap::new(),
             chunks,
         }
     }

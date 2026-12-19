@@ -320,7 +320,7 @@ impl WaylandWindowState {
             background_effects: None,
             viewport,
             globals,
-            outputs: HashMap::default(),
+            outputs: HashMap::new(),
             display: None,
             renderer,
             bounds: options.bounds,

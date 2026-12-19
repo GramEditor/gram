@@ -3209,8 +3209,8 @@ impl LanguageBufferSnapshot {
         start_positions.sort_by_key(|b| b.start);
 
         // Find the suggested indentation increases and decreased based on regexes.
-        let mut regex_outdent_map = HashMap::default();
-        let mut last_seen_suffix: HashMap<String, Vec<StartPosition>> = HashMap::default();
+        let mut regex_outdent_map = HashMap::<_,_>::default();
+        let mut last_seen_suffix: HashMap<String, Vec<StartPosition>> = HashMap::new();
         let mut start_positions_iter = start_positions.iter().peekable();
 
         let mut indent_change_rows = Vec::<(u32, Ordering)>::new();
@@ -4138,7 +4138,7 @@ impl LanguageBufferSnapshot {
         range: Range<usize>,
         known_chunks: Option<&HashSet<Range<BufferRow>>>,
     ) -> HashMap<Range<BufferRow>, Vec<BracketMatch<usize>>> {
-        let mut all_bracket_matches = HashMap::default();
+        let mut all_bracket_matches = HashMap::new();
 
         for chunk in self.tree_sitter_data.chunks.applicable_chunks(&[range.to_point(self)]) {
             if known_chunks.is_some_and(|chunks| chunks.contains(&chunk.row_range())) {
@@ -4256,7 +4256,7 @@ impl LanguageBufferSnapshot {
                 let mut unique_opens_vec: Vec<_> = unique_opens.iter().copied().collect();
                 unique_opens_vec.sort();
 
-                let mut valid_pairs: HashSet<((usize, usize), (usize, usize))> = HashSet::default();
+                let mut valid_pairs: HashSet<((usize, usize), (usize, usize))> = HashSet::new();
                 let mut open_stack: Vec<(usize, usize)> = Vec::new();
                 let mut open_idx = 0;
 

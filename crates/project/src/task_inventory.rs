@@ -115,8 +115,8 @@ impl<T: InventoryContents> InventoryFor<T> {
 impl<T> Default for InventoryFor<T> {
     fn default() -> Self {
         Self {
-            global: HashMap::default(),
-            worktree: HashMap::default(),
+            global: HashMap::new(),
+            worktree: HashMap::new(),
         }
     }
 }
@@ -427,7 +427,7 @@ impl Inventory {
                         false
                     }
                     hash_map::Entry::Vacant(v) => {
-                        v.insert(HashSet::from_iter(Some(resolved_task.id.clone())));
+                        v.insert(HashSet::<_>::from_iter(Some(resolved_task.id.clone())));
                         true
                     }
                 }
@@ -528,7 +528,7 @@ impl Inventory {
                             o.get_mut().insert(resolved_task.id.clone())
                         }
                         hash_map::Entry::Vacant(v) => {
-                            v.insert(HashSet::from_iter(Some(resolved_task.id.clone())));
+                            v.insert(HashSet::<_>::from_iter(Some(resolved_task.id.clone())));
                             true
                         }
                     }

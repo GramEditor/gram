@@ -216,8 +216,8 @@ impl LogStore {
         let (io_tx, mut io_rx) = mpsc::unbounded();
 
         let log_store = Self {
-            projects: HashMap::default(),
-            language_servers: HashMap::default(),
+            projects: HashMap::new(),
+            language_servers: HashMap::new(),
             on_headless_host,
             io_tx,
         };

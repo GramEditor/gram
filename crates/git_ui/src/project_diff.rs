@@ -2111,7 +2111,7 @@ mod tests {
 
         assert_eq!(
             statuses,
-            HashMap::from_iter([
+            HashMap::<_, _>::from_iter([
                 (
                     unix_rel_path("a.txt").to_arc(),
                     Some(FileStatus::Tracked(TrackedStatus {

@@ -413,7 +413,7 @@ impl LanguageServer {
         let (output_done_tx, output_done_rx) = barrier::channel();
         let notification_handlers = Arc::new(Mutex::new(HashMap::<_, NotificationHandler>::default()));
         let response_handlers = Arc::new(Mutex::new(Some(HashMap::<_, ResponseHandler>::default())));
-        let io_handlers = Arc::new(Mutex::new(HashMap::default()));
+        let io_handlers = Arc::new(Mutex::new(HashMap::new()));
 
         let stdout_input_task = cx.spawn({
             let unhandled_notification_wrapper = {

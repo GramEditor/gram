@@ -148,7 +148,7 @@ impl DebugPanel {
             trigger,
             ContextMenu::build(window, cx, move |mut this, _, cx| {
                 let context_menu = cx.weak_entity();
-                let mut session_depths = HashMap::default();
+                let mut session_depths = HashMap::new();
                 for session_entry in session_entries {
                     let session_id = session_entry.leaf.read(cx).session_id(cx);
                     let parent_depth = session_entry

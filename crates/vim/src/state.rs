@@ -304,11 +304,11 @@ impl MarksState {
 
             let mut this = Self {
                 workspace: workspace.weak_handle(),
-                multibuffer_marks: HashMap::default(),
-                buffer_marks: HashMap::default(),
-                watched_buffers: HashMap::default(),
-                serialized_marks: HashMap::default(),
-                global_marks: HashMap::default(),
+                multibuffer_marks: HashMap::new(),
+                buffer_marks: HashMap::new(),
+                watched_buffers: HashMap::new(),
+                serialized_marks: HashMap::new(),
+                global_marks: HashMap::new(),
                 _subscription: subscription,
             };
 
@@ -402,7 +402,7 @@ impl MarksState {
             return;
         };
 
-        let mut loaded_marks = HashMap::default();
+        let mut loaded_marks = HashMap::new();
         let buffer = buffer_handle.read(cx);
         for (name, points) in serialized_marks.iter() {
             loaded_marks.insert(
@@ -430,13 +430,13 @@ impl MarksState {
                     })
                     .collect()
             } else {
-                HashMap::default()
+                HashMap::new()
             };
         let old_points = self.serialized_marks.get(&path);
         if old_points == Some(&new_points) {
             return;
         }
-        let mut to_write = HashMap::default();
+        let mut to_write = HashMap::new();
 
         for (key, value) in &new_points {
             if self.is_global_mark(key) && self.global_marks.get(key) != Some(&MarkLocation::Path(path.clone())) {

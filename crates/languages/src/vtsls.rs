@@ -291,7 +291,7 @@ impl LspAdapter for VtslsLspAdapter {
     }
 
     fn language_ids(&self) -> HashMap<LanguageName, String> {
-        HashMap::from_iter([
+        HashMap::<_, _>::from_iter([
             (LanguageName::new_static("TypeScript"), "typescript".into()),
             (LanguageName::new_static("JavaScript"), "javascript".into()),
             (LanguageName::new_static("TSX"), "typescriptreact".into()),

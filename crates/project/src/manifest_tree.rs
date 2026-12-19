@@ -25,12 +25,12 @@ mod manifest_store;
 pub use manifest_store::ManifestProvidersStore;
 
 mod path_trie;
-use path_trie::{LabelPresence, TriePath};
+use path_trie::{LabelPresence, RootPathTrie, TriePath};
 
 pub(crate) use server_tree::{LanguageServerTree, LanguageServerTreeNode, LaunchDisposition};
 
 struct WorktreeRoots {
-    roots: path_trie::RootPathTrie<ManifestName>,
+    roots: RootPathTrie<ManifestName>,
     worktree_store: Entity<WorktreeStore>,
     _worktree_subscription: Subscription,
 }

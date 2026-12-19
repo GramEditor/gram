@@ -67,7 +67,7 @@ impl HeadlessExtensionStore {
         extensions: Vec<ExtensionVersion>,
         cx: &Context<Self>,
     ) -> Task<Result<Vec<ExtensionVersion>>> {
-        let on_client = HashSet::from_iter(extensions.iter().map(|e| e.id.as_str()));
+        let on_client = HashSet::<_>::from_iter(extensions.iter().map(|e| e.id.as_str()));
         let to_remove: Vec<Arc<str>> = self
             .loaded_extensions
             .keys()

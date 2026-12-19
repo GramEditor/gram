@@ -297,7 +297,7 @@ impl Output {
                 if let Some(handle) = categories.get_mut(&mdata.importance) {
                     handle.insert(entry.0, (timings, mdata.iterations.unwrap(), mdata.weight));
                 } else {
-                    let mut new = HashMap::default();
+                    let mut new = HashMap::new();
                     new.insert(entry.0, (timings, mdata.iterations.unwrap(), mdata.weight));
                     categories.insert(mdata.importance, new);
                 }

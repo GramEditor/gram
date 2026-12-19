@@ -26,7 +26,7 @@ use project::{
     Project, ProjectPath, SearchResults,
     search::{SearchQuery, SearchResult},
 };
-use settings::Settings;
+use settings::{Settings, WorktreeId};
 use std::{
     cell::RefCell,
     collections::{HashMap, HashSet},
@@ -40,7 +40,7 @@ use text::{Anchor, BufferId, Point};
 use theme::ActiveTheme;
 use ui::{Divider, IconButton, IconName, ListItem, ListItemSpacing, Tooltip, prelude::*};
 use util::ResultExt;
-use workspace::{ModalView, Workspace, WorktreeId};
+use workspace::{ModalView, Workspace};
 
 pub use app_actions::docs_search::Toggle;
 
@@ -201,7 +201,7 @@ impl DocsSearch {
                             if let Some(m) = delegate.matches.get(delegate.selected_index) {
                                 let buffer = m.buffer.clone();
                                 let project = delegate.project.clone();
-                                let mut buffers = HashSet::default();
+                                let mut buffers = HashSet::new();
                                 buffers.insert(buffer);
                                 project
                                     .update(cx, |p, cx| p.save_buffers(buffers, cx))
@@ -521,7 +521,7 @@ impl DocsSearchDelegate {
             search_options: SearchOptions::from_settings(&EditorSettings::get_global(cx).search),
             search_in_progress: false,
             pending_initial_query: RefCell::new(initial_query),
-            panels_with_errors: HashMap::default(),
+            panels_with_errors: HashMap::new(),
         }
     }
 

@@ -198,7 +198,7 @@ impl QuickSearch {
                             if let Some(m) = delegate.matches.get(delegate.selected_index) {
                                 let buffer = m.buffer.clone();
                                 let project = delegate.project.clone();
-                                let mut buffers = HashSet::default();
+                                let mut buffers = HashSet::new();
                                 buffers.insert(buffer);
                                 project
                                     .update(cx, |p, cx| p.save_buffers(buffers, cx))
@@ -247,7 +247,7 @@ impl QuickSearch {
 
         project
             .update(cx, |project, cx| {
-                let mut buffers = HashSet::default();
+                let mut buffers = HashSet::new();
                 buffers.insert(buffer);
                 project.save_buffers(buffers, cx)
             })
@@ -277,7 +277,7 @@ impl QuickSearch {
                 .push(m.anchor_range.clone());
         }
 
-        let mut edited_buffers: HashSet<Entity<Buffer>> = HashSet::default();
+        let mut edited_buffers: HashSet<Entity<Buffer>> = HashSet::new();
 
         for (_, (buffer, mut anchor_ranges)) in buffer_edits {
             buffer.update(cx, |buf, cx| {
@@ -786,7 +786,7 @@ impl QuickSearchDelegate {
             search_options: SearchOptions::from_settings(&EditorSettings::get_global(cx).search),
             search_in_progress: false,
             pending_initial_query: RefCell::new(initial_query),
-            panels_with_errors: HashMap::default(),
+            panels_with_errors: HashMap::new(),
             split_popover_menu_handle: PopoverMenuHandle::default(),
         }
     }

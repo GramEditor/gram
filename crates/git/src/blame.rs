@@ -213,7 +213,7 @@ impl BlameEntry {
 // More about `--incremental` output: https://mirrors.edge.kernel.org/pub/software/scm/git/docs/git-blame.html
 fn parse_git_blame(output: &str) -> Result<Vec<BlameEntry>> {
     let mut entries: Vec<BlameEntry> = Vec::new();
-    let mut index: HashMap<Oid, usize> = HashMap::default();
+    let mut index: HashMap<Oid, usize> = HashMap::new();
 
     let mut current_entry: Option<BlameEntry> = None;
 

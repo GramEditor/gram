@@ -1288,7 +1288,7 @@ async fn venv_to_toolchain(venv: PythonEnvironment, fs: &dyn Fs) -> Option<Toolc
         _ = write!(name, " {nk}");
     }
 
-    let mut activation_scripts = HashMap::default();
+    let mut activation_scripts = HashMap::new();
     if let Some(
         PythonEnvironmentKind::Venv
         | PythonEnvironmentKind::VirtualEnv

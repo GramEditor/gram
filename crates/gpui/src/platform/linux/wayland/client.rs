@@ -433,7 +433,7 @@ impl WaylandClient {
 
         let mut seat: Option<wl_seat::WlSeat> = None;
         #[allow(clippy::mutable_key_type)]
-        let mut in_progress_outputs = HashMap::default();
+        let mut in_progress_outputs = HashMap::new();
         globals.contents().with_list(|list| {
             for global in list {
                 match &global.interface[..] {
@@ -570,9 +570,9 @@ impl WaylandClient {
             pre_edit_text: None,
             ime_pre_edit: None,
             composing: false,
-            outputs: HashMap::default(),
+            outputs: HashMap::new(),
             in_progress_outputs,
-            windows: HashMap::default(),
+            windows: HashMap::new(),
             common,
             keyboard_layout: LinuxKeyboardLayout::new(UNKNOWN_KEYBOARD_LAYOUT_NAME),
             keymap_state: None,

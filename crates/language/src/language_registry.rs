@@ -268,7 +268,7 @@ impl LanguageRegistry {
                 loading_languages: Default::default(),
                 lsp_adapters: Default::default(),
                 all_lsp_adapters: Default::default(),
-                available_lsp_adapters: HashMap::default(),
+                available_lsp_adapters: HashMap::new(),
                 subscription: watch::channel(),
                 theme: Default::default(),
                 version: 0,

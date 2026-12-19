@@ -29,7 +29,7 @@ pub(crate) struct SerialTracker {
 impl SerialTracker {
     pub fn new() -> Self {
         Self {
-            serials: HashMap::default(),
+            serials: HashMap::new(),
         }
     }
 

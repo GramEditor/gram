@@ -476,7 +476,7 @@ pub(crate) fn handle_from(
             let multi_buffer_snapshot = this.read_with(cx, |this, cx| this.buffer.read(cx).snapshot(cx)).ok()?;
 
             let mut base_selections = Vec::new();
-            let mut buffer_selection_map = HashMap::default();
+            let mut buffer_selection_map = HashMap::new();
 
             {
                 let selections = this

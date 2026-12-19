@@ -812,23 +812,23 @@ impl OutlinePanel {
                 focus_handle,
                 filter_editor,
                 fs_entries: Vec::new(),
-                fs_entries_depth: HashMap::default(),
-                fs_children_count: HashMap::default(),
-                collapsed_entries: HashSet::default(),
-                unfolded_dirs: HashMap::default(),
+                fs_entries_depth: HashMap::new(),
+                fs_children_count: HashMap::new(),
+                collapsed_entries: HashSet::new(),
+                unfolded_dirs: HashMap::new(),
                 selected_entry: SelectedEntry::None,
                 context_menu: None,
                 width: None,
                 active_item: None,
                 pending_serialization: Task::ready(None),
-                new_entries_for_fs_update: HashSet::default(),
-                preserve_selection_on_buffer_fold_toggles: HashSet::default(),
+                new_entries_for_fs_update: HashSet::new(),
+                preserve_selection_on_buffer_fold_toggles: HashSet::new(),
                 pending_default_expansion_depth: None,
                 fs_entries_update_task: Task::ready(()),
                 cached_entries_update_task: Task::ready(()),
                 reveal_selection_task: Task::ready(Ok(())),
-                outline_fetch_tasks: HashMap::default(),
-                excerpts: HashMap::default(),
+                outline_fetch_tasks: HashMap::new(),
+                excerpts: HashMap::new(),
                 cached_entries: Vec::new(),
                 _subscriptions: vec![
                     settings_subscription,
@@ -837,7 +837,7 @@ impl OutlinePanel {
                     workspace_subscription,
                     filter_update_subscription,
                 ],
-                outline_children_cache: HashMap::default(),
+                outline_children_cache: HashMap::new(),
             };
             if let Some((item, editor)) = workspace_active_editor(workspace, cx) {
                 outline_panel.replace_active_editor(item, editor, window, cx);
@@ -1385,7 +1385,7 @@ impl OutlinePanel {
         let Some(selected_entry) = self.selected_entry().cloned() else {
             return;
         };
-        let mut buffers_to_unfold = HashSet::default();
+        let mut buffers_to_unfold = HashSet::new();
         let entry_to_expand = match &selected_entry {
             PanelEntry::FoldedDirs(FoldedDirsEntry {
                 entries: dir_entries,
@@ -1455,7 +1455,7 @@ impl OutlinePanel {
             return;
         };
 
-        let mut buffers_to_fold = HashSet::default();
+        let mut buffers_to_fold = HashSet::new();
         let collapsed = match &selected_entry {
             PanelEntry::Fs(FsEntry::Directory(FsEntryDirectory { worktree_id, entry, .. })) => {
                 if self
@@ -1533,8 +1533,8 @@ impl OutlinePanel {
             return;
         };
 
-        let mut to_uncollapse: HashSet<CollapsedEntry> = HashSet::default();
-        let mut buffers_to_unfold: HashSet<BufferId> = HashSet::default();
+        let mut to_uncollapse: HashSet<CollapsedEntry> = HashSet::new();
+        let mut buffers_to_unfold: HashSet<BufferId> = HashSet::new();
 
         for fs_entry in &self.fs_entries {
             match fs_entry {
@@ -1600,7 +1600,7 @@ impl OutlinePanel {
         let Some(active_editor) = self.active_editor() else {
             return;
         };
-        let mut buffers_to_fold = HashSet::default();
+        let mut buffers_to_fold = HashSet::new();
         self.collapsed_entries.extend(self.cached_entries.iter().filter_map(
             |cached_entry| match &cached_entry.entry {
                 PanelEntry::Fs(FsEntry::Directory(FsEntryDirectory { worktree_id, entry, .. })) => {
@@ -1646,7 +1646,7 @@ impl OutlinePanel {
             return;
         };
         let mut fold = false;
-        let mut buffers_to_toggle = HashSet::default();
+        let mut buffers_to_toggle = HashSet::new();
         match entry {
             PanelEntry::Fs(FsEntry::Directory(FsEntryDirectory {
                 worktree_id,
@@ -2454,9 +2454,9 @@ impl OutlinePanel {
                 cx.background_executor().timer(debounce).await;
             }
 
-            let mut new_collapsed_entries = HashSet::default();
-            let mut new_unfolded_dirs = HashMap::default();
-            let mut root_entries = HashSet::default();
+            let mut new_collapsed_entries = HashSet::new();
+            let mut new_unfolded_dirs = HashMap::new();
+            let mut root_entries = HashSet::new();
             let mut new_excerpts = HashMap::<BufferId, HashMap<ExcerptId, Excerpt>>::default();
             let Ok(buffer_excerpts) = outline_panel.update(cx, |outline_panel, cx| {
                 let git_store = outline_panel.project.read(cx).git_store().clone();
@@ -2465,7 +2465,7 @@ impl OutlinePanel {
                 let multi_buffer_snapshot = active_multi_buffer.read(cx).snapshot(cx);
 
                 multi_buffer_snapshot.excerpts().fold(
-                    HashMap::default(),
+                    HashMap::new(),
                     |mut buffer_excerpts, (excerpt_id, buffer_snapshot, excerpt_range)| {
                         let buffer_id = buffer_snapshot.remote_id();
                         let file = File::from_dyn(buffer_snapshot.file());
@@ -2512,11 +2512,11 @@ impl OutlinePanel {
 
             let Some((new_collapsed_entries, new_unfolded_dirs, new_fs_entries, new_depth_map, new_children_count)) =
                 cx.background_spawn(async move {
-                    let mut processed_external_buffers = HashSet::default();
+                    let mut processed_external_buffers = HashSet::new();
                     let mut new_worktree_entries = BTreeMap::<WorktreeId, HashMap<ProjectEntryId, GitEntry>>::default();
                     let mut worktree_excerpts =
                         HashMap::<WorktreeId, HashMap<ProjectEntryId, (BufferId, Vec<ExcerptId>)>>::default();
-                    let mut external_excerpts = HashMap::default();
+                    let mut external_excerpts = HashMap::new();
 
                     for (buffer_id, (is_new, is_folded, excerpts, entry_id, worktree, status)) in buffer_excerpts {
                         if is_folded {
@@ -2554,7 +2554,7 @@ impl OutlinePanel {
                                         worktree.traverse_from_path(true, true, true, entry.path.as_ref()),
                                     );
 
-                                    let mut entries_to_add = HashMap::default();
+                                    let mut entries_to_add = HashMap::new();
                                     worktree_excerpts
                                         .entry(worktree_id)
                                         .or_default()
@@ -2589,7 +2589,7 @@ impl OutlinePanel {
                                     }
                                     new_worktree_entries
                                         .entry(worktree_id)
-                                        .or_insert_with(HashMap::default)
+                                        .or_insert_with(HashMap::new)
                                         .extend(entries_to_add);
                                 }
                                 None => {
@@ -2656,7 +2656,7 @@ impl OutlinePanel {
                         .collect::<Vec<_>>();
 
                     let mut visited_dirs = Vec::new();
-                    let mut new_depth_map = HashMap::default();
+                    let mut new_depth_map = HashMap::new();
                     let new_visible_entries = external_excerpts
                         .into_iter()
                         .sorted_by_key(|(id, _)| *id)
@@ -2937,7 +2937,7 @@ impl OutlinePanel {
             .collect::<Vec<_>>();
 
         let mut matching_outline_indices = Vec::new();
-        let mut children = HashMap::default();
+        let mut children = HashMap::new();
         let mut parents_stack = Vec::<(&Range<DisplayPoint>, &&Outline, usize)>::new();
 
         for (i, (outline_range, outline)) in excerpt_outlines.iter().enumerate() {
@@ -3168,7 +3168,7 @@ impl OutlinePanel {
     > {
         self.fs_entries
             .iter()
-            .fold(HashMap::default(), |mut excerpts_to_fetch, fs_entry| {
+            .fold(HashMap::new(), |mut excerpts_to_fetch, fs_entry| {
                 match fs_entry {
                     FsEntry::File(FsEntryFile {
                         buffer_id,
@@ -3191,7 +3191,7 @@ impl OutlinePanel {
                                     }
                                     hash_map::Entry::Vacant(v) => {
                                         if let Some(buffer_snapshot) = self.buffer_snapshot_for_id(*buffer_id, cx) {
-                                            v.insert((buffer_snapshot, HashMap::default()))
+                                            v.insert((buffer_snapshot, HashMap::new()))
                                                 .1
                                                 .insert(file_excerpt, excerpt.range.clone());
                                         }
@@ -3795,7 +3795,7 @@ impl OutlinePanel {
                 )
             };
 
-            let mut previous_matches = HashMap::default();
+            let mut previous_matches = HashMap::new();
             update_cached_entries = match &mut self.mode {
                 ItemsDisplayMode::Search(current_search_state) => {
                     let update = current_search_state.query != new_search_query
@@ -3873,7 +3873,7 @@ impl OutlinePanel {
 
                 let all_outlines: Vec<_> = excerpt.iter_outlines().collect();
 
-                let mut outline_has_children = HashMap::default();
+                let mut outline_has_children = HashMap::new();
                 let mut visible_outlines = Vec::new();
                 let mut collapsed_state: Option<(usize, Range<Anchor>)> = None;
 
@@ -4338,7 +4338,7 @@ impl OutlinePanel {
     fn buffers_inside_directory(&self, dir_worktree: WorktreeId, dir_entry: &GitEntry) -> HashSet<BufferId> {
         if !dir_entry.is_dir() {
             debug_panic!("buffers_inside_directory called on a non-directory entry {dir_entry:?}");
-            return HashSet::default();
+            return HashSet::new();
         }
 
         self.fs_entries

@@ -346,7 +346,7 @@ impl LocalRepositoryState {
             .await
             .unwrap_or_else(|| {
                 log::error!("failed to get working directory environment for repository {work_directory_abs_path:?}");
-                HashMap::default()
+                HashMap::new()
             });
         let search_paths = environment.get("PATH").map(|val| val.to_owned());
         let backend = cx
@@ -480,13 +480,13 @@ impl GitStore {
             state,
             buffer_store,
             worktree_store,
-            repositories: HashMap::default(),
-            worktree_ids: HashMap::default(),
+            repositories: HashMap::new(),
+            worktree_ids: HashMap::new(),
             active_repo_id: None,
             _subscriptions,
-            loading_diffs: HashMap::default(),
-            shared_diffs: HashMap::default(),
-            diffs: HashMap::default(),
+            loading_diffs: HashMap::new(),
+            shared_diffs: HashMap::new(),
+            diffs: HashMap::new(),
         }
     }
 
@@ -567,7 +567,7 @@ impl GitStore {
                 downstream: downstream_client,
                 ..
             } => {
-                let mut snapshots = HashMap::default();
+                let mut snapshots = HashMap::<_,_>::default();
                 let (updates_tx, mut updates_rx) = mpsc::unbounded();
                 for repo in self.repositories.values() {
                     updates_tx
@@ -4221,7 +4221,8 @@ impl Repository {
                     this.send_keyed_job(Some(job_key), Some(status.into()), move |git_repo, mut cx| async move {
                         let hunk_staging_operation_counts = weak_this
                             .update(&mut cx, |this, cx| {
-                                let mut hunk_staging_operation_counts = HashMap::default();
+                                let mut hunk_staging_operation_counts =
+                                    HashMap::<_,_>::default();
                                 for path in &entries {
                                     let Some(project_path) = this.repo_path_to_project_path(path, cx) else {
                                         continue;

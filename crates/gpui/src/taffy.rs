@@ -77,9 +77,9 @@ impl TaffyLayoutEngine {
             taffy,
             contexts: SecondaryMap::new(),
             cache: LayoutCache::default(),
-            absolute_layout_bounds: HashMap::default(),
-            absolute_outer_origins: HashMap::default(),
-            computed_layouts: HashSet::default(),
+            absolute_layout_bounds: HashMap::new(),
+            absolute_outer_origins: HashMap::new(),
+            computed_layouts: HashSet::new(),
             layout_bounds_scratch_space: Vec::new(),
         }
     }

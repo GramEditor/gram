@@ -33,7 +33,7 @@ static CLIPBOARD_JPG_FORMAT: LazyLock<u32> = LazyLock::new(|| register_clipboard
 
 // Helper maps and sets
 static FORMATS_MAP: LazyLock<HashMap<u32, ClipboardFormatType>> = LazyLock::new(|| {
-    let mut formats_map = HashMap::default();
+    let mut formats_map = HashMap::new();
     formats_map.insert(CF_UNICODETEXT.0 as u32, ClipboardFormatType::Text);
     formats_map.insert(*CLIPBOARD_PNG_FORMAT, ClipboardFormatType::Image);
     formats_map.insert(*CLIPBOARD_GIF_FORMAT, ClipboardFormatType::Image);
@@ -44,7 +44,7 @@ static FORMATS_MAP: LazyLock<HashMap<u32, ClipboardFormatType>> = LazyLock::new(
     formats_map
 });
 static IMAGE_FORMATS_MAP: LazyLock<HashMap<u32, ImageFormat>> = LazyLock::new(|| {
-    let mut formats_map = HashMap::default();
+    let mut formats_map = HashMap::new();
     formats_map.insert(*CLIPBOARD_PNG_FORMAT, ImageFormat::Png);
     formats_map.insert(*CLIPBOARD_GIF_FORMAT, ImageFormat::Gif);
     formats_map.insert(*CLIPBOARD_JPG_FORMAT, ImageFormat::Jpeg);

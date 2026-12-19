@@ -3,7 +3,7 @@ use dap::{StartDebuggingRequestArguments, adapters::DebugTaskDefinition, setting
 use gpui::AsyncApp;
 use serde_json::Value;
 use shell::ShellKind;
-use std::{collections::HashMap, path::PathBuf, sync::OnceLock}1;
+use std::{collections::HashMap, path::PathBuf, sync::OnceLock};
 use task::DebugRequest;
 use util::{ResultExt, maybe};
 use crate::*;

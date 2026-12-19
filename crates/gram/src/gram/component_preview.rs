@@ -188,7 +188,7 @@ impl ComponentPreview {
 
     fn scope_ordered_entries(&self) -> Vec<PreviewEntry> {
         let mut scope_groups: HashMap<ComponentScope, Vec<(ComponentMetadata, Option<Vec<usize>>)>> =
-            HashMap::default();
+            HashMap::new();
         let lowercase_filter = self.filter_text.to_lowercase();
 
         for component in &self.components {

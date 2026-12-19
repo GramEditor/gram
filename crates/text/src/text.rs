@@ -761,7 +761,7 @@ impl Buffer {
             },
             history,
             deferred_ops: OperationQueue::new(),
-            deferred_replicas: HashSet::default(),
+            deferred_replicas: HashSet::new(),
             lamport_clock,
             subscriptions: Default::default(),
             edit_id_resolvers: Default::default(),
@@ -782,7 +782,7 @@ impl Buffer {
             snapshot: self.snapshot.clone(),
             history: History::new(self.base_text().clone()),
             deferred_ops: OperationQueue::new(),
-            deferred_replicas: HashSet::default(),
+            deferred_replicas: HashSet::new(),
             lamport_clock: clock::Lamport::new(ReplicaId::LOCAL_BRANCH),
             subscriptions: Default::default(),
             edit_id_resolvers: Default::default(),
@@ -1463,7 +1463,7 @@ impl Buffer {
     }
 
     fn undo_or_redo(&mut self, transaction: Transaction) -> Operation {
-        let mut counts = HashMap::default();
+        let mut counts = HashMap::new();
         for edit_id in transaction.edit_ids {
             counts.insert(edit_id, self.undo_map.undo_count(edit_id).saturating_add(1));
         }
@@ -3333,7 +3333,7 @@ pub mod debug {
             if state.is_none() {
                 *state = Some(GlobalDebugRanges {
                     ranges: Vec::new(),
-                    key_to_occurrence_index: HashMap::default(),
+                    key_to_occurrence_index: HashMap::new(),
                     next_occurrence_index: 0,
                 });
             }

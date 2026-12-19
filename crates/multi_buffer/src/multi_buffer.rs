@@ -16,12 +16,13 @@ use language::{
     runnable::RunnableRange,
 };
 use rope::DimensionPair;
-use std::collections::{BTreeMap, Bound, HashMap, HashSet};
 use std::{
     any::type_name,
     borrow::Cow,
     cell::{Cell, Ref, RefCell},
-    cmp, fmt,
+    cmp,
+    collections::{BTreeMap, Bound, HashMap, HashSet},
+    fmt,
     future::Future,
     io,
     iter::{self, FromIterator},
@@ -76,7 +77,7 @@ pub struct MultiBuffer {
     /// If true, the multi-buffer only contains a single [`Buffer`] and a single [`Excerpt`]
     singleton: bool,
     /// The history of the multi-buffer.
-    history: History,
+    history: transaction::History,
     /// The explicit title of the multi-buffer.
     /// If `None`, it will be derived from the underlying path or content.
     title: Option<String>,
@@ -1144,7 +1145,7 @@ impl MultiBuffer {
         Self {
             snapshot: RefCell::new(snapshot),
             buffers: Default::default(),
-            diffs: HashMap::default(),
+            diffs: HashMap::new(),
             subscriptions: Topic::default(),
             singleton: false,
             capability,
@@ -1177,7 +1178,7 @@ impl MultiBuffer {
                 },
             );
         }
-        let mut diff_bases = HashMap::default();
+        let mut diff_bases = HashMap::new();
         for (buffer_id, diff) in self.diffs.iter() {
             diff_bases.insert(*buffer_id, DiffState::new(diff.diff.clone(), new_cx));
         }
@@ -2929,7 +2930,7 @@ impl MultiBuffer {
         let mut inverted_diff_touch_info: HashMap<
             Locator,
             (BufferDiffSnapshot, text::BufferSnapshot, text::BufferSnapshot),
-        > = HashMap::default();
+        > = HashMap::new();
         for (buffer_id, old_diff_snapshot, new_main_buffer) in &main_buffer_changed_diffs {
             if let Some(old_main_buffer) = &old_diff_snapshot.main_buffer
                 && let Some(buffer_state) = buffers.get(buffer_id)
@@ -3061,7 +3062,7 @@ impl MultiBuffer {
             .diff_transforms
             .cursor::<Dimensions<ExcerptOffset, MultiBufferOffset>>(());
         let mut new_diff_transforms = SumTree::default();
-        let mut old_expanded_hunks = HashSet::default();
+        let mut old_expanded_hunks = HashSet::new();
         let mut output_edits = Vec::new();
         let mut output_delta = 0_isize;
         let mut at_transform_boundary = true;
@@ -3558,7 +3559,7 @@ impl MultiBuffer {
                 continue;
             } else if rng.random_bool(0.1) && !self.excerpt_ids().is_empty() {
                 let ids = self.excerpt_ids();
-                let mut excerpts = HashSet::default();
+                let mut excerpts = HashSet::new();
                 for _ in 0..rng.random_range(0..ids.len()) {
                     excerpts.extend(ids.choose(rng).copied());
                 }

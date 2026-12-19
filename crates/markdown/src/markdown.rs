@@ -122,8 +122,8 @@ impl Markdown {
             options: Options {
                 parse_links_only: false,
             },
-            copied_code_blocks: HashSet::default(),
-            code_block_scroll_handles: HashMap::default(),
+            copied_code_blocks: HashSet::new(),
+            code_block_scroll_handles: HashMap::new(),
             context_menu_selected_text: None,
         };
         this.parse(cx);
@@ -145,8 +145,8 @@ impl Markdown {
             language_registry: None,
             fallback_code_block_language: None,
             options: Options { parse_links_only: true },
-            copied_code_blocks: HashSet::default(),
-            code_block_scroll_handles: HashMap::default(),
+            copied_code_blocks: HashSet::new(),
+            code_block_scroll_handles: HashMap::new(),
             context_menu_selected_text: None,
         };
         this.parse(cx);
@@ -290,7 +290,7 @@ impl Markdown {
             }
 
             let (events, language_names, paths) = parse_markdown(&source);
-            let mut images_by_source_offset = HashMap::default();
+            let mut images_by_source_offset = HashMap::new();
             let mut languages_by_name = TreeMap::default();
             let mut languages_by_path = TreeMap::default();
             if let Some(registry) = language_registry.as_ref() {
@@ -781,7 +781,7 @@ impl Element for MarkdownElement {
         } else {
             0
         };
-        let mut code_block_ids = HashSet::default();
+        let mut code_block_ids = HashSet::new();
 
         let mut current_img_block_range: Option<Range<usize>> = None;
         for (index, (range, event)) in parsed_markdown.events.iter().enumerate() {

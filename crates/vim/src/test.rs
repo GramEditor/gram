@@ -832,7 +832,7 @@ async fn test_command_alias(cx: &mut gpui::TestAppContext) {
     let mut cx = VimTestContext::new(cx, true).await;
     cx.update_global(|store: &mut SettingsStore, cx| {
         store.update_user_settings(cx, |s| {
-            let mut aliases = HashMap::default();
+            let mut aliases = HashMap::new();
             aliases.insert("Q".to_string(), "upper".to_string());
             s.workspace.command_aliases = aliases
         });

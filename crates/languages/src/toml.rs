@@ -38,7 +38,7 @@ impl TombiLspAdapter {
         LanguageServerBinary {
             path,
             arguments: vec!["lsp".into(), "-v".into()],
-            env: Some(HashMap::from_iter([("NO_COLOR".into(), "true".into())])),
+            env: Some(HashMap::<_, _>::from_iter([("NO_COLOR".into(), "true".into())])),
         }
     }
 }
