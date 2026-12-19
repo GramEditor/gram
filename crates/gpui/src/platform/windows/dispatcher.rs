@@ -127,7 +127,7 @@ impl WindowsDispatcher {
 
 impl PlatformDispatcher for WindowsDispatcher {
     fn get_all_timings(&self) -> Vec<ThreadTaskTimings> {
-        let global_thread_timings = GLOBAL_THREAD_TIMINGS.lock();
+        let global_thread_timings = GLOBAL_THREAD_TIMINGS.lock().unwrap();
         ThreadTaskTimings::convert(&global_thread_timings)
     }
 
