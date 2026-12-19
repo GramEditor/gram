@@ -11,7 +11,6 @@ use rope::Rope;
 use serde::{Deserialize, Serialize};
 use std::{
     borrow::Cow,
-    collections::VecDeque,
     io::{self, Write},
     path::{Component, Path, PathBuf},
     pin::Pin,
@@ -52,6 +51,8 @@ use git::{
     repository::{InitialGraphCommitData, RepoPath, repo_path},
     status::{FileStatus, StatusCode, TrackedStatus, UnmergedStatus},
 };
+#[cfg(any(test, feature = "test-support"))]
+use std::collections::VecDeque;
 #[cfg(any(test, feature = "test-support"))]
 use std::collections::{BTreeMap, btree_map};
 #[cfg(any(test, feature = "test-support"))]
