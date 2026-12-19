@@ -3,8 +3,8 @@
 To generate a minidump when Gram panics or crashes, set the environment variable
 `GRAM_GENERATE_MINIDUMPS=1`:
 
-```sh
-$ GRAM_GENERATE_MINIDUMPS=1 gram
+```bash
+GRAM_GENERATE_MINIDUMPS=1 gram
 ```
 
 If set, Gram sends a message to a sidecar process which inspects the memory of
@@ -18,8 +18,8 @@ they don't contain spans or symbol information. You can still work with them
 locally by downloading sources and an unstripped binary (or separate symbols
 file) for your Gram release and running:
 
-```sh
-zstd -d ~/.local/share/gram/<uuid>.dmp -o minidump.dmp
+```bash
+zstd -d ~/.local/share/gram/ -o minidump.dmp <uuid >.dmp
 minidump-stackwalk minidump.dmp
 ```
 

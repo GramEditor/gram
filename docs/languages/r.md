@@ -167,7 +167,7 @@ You can down the latest version from the [Ark GitHub Releases](https://github.co
 
 For example to install the latest non-debug build:
 
-```sh
+```bash
 # macOS
 cd /tmp
 curl -L -o ark-latest-darwin.zip \
@@ -177,7 +177,7 @@ unzip ark-latest-darwin.zip ark
 sudo mv /tmp/ark /usr/local/bin/
 ```
 
-```sh
+```bash
 # Linux X86_64
 cd /tmp
 curl -L -o ark-latest-linux.zip \

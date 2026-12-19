@@ -39,14 +39,14 @@ the following:
 - Install
   [Xcode command line tools](https://developer.apple.com/xcode/resources/)
 
-  ```sh
+  ```bash
   xcode-select --install
   ```
 
 - Ensure that the Xcode command line tools are using your newly installed copy
   of Xcode:
 
-  ```sh
+  ```bash
   sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
   ```
 

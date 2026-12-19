@@ -15,7 +15,7 @@ Recommended method to
 (HLS) is via [ghcup](https://www.haskell.org/ghcup/install/)
 (`curl --proto '=https' --tlsv1.2 -sSf https://get-ghcup.haskell.org | sh `):
 
-```sh
+```bash
 ghcup install hls
 which haskell-language-server-wrapper
 ```

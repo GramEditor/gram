@@ -16,7 +16,7 @@ your Linux distribution's package manager.
 1. Make sure you have uninstalled any version of gopls you have installed via
    your package manager:
 
-```sh
+```bash
 # MacOS homebrew
 brew remove gopls
 # Ubuntu
@@ -28,13 +28,13 @@ sudo pacman -R gopls
 
 2. Install/Update `gopls` to the latest version using the go module tool:
 
-```sh
+```bash
 go install golang.org/x/tools/gopls@latest
 ```
 
 3. Ensure that `gopls` is in your path:
 
-```sh
+```bash
 which gopls
 gopls version
 ```

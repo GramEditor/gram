@@ -20,7 +20,7 @@ support.
 The Gram PHP Extension can install `phpactor` automatically but requires `php`
 to be installed and available in your path:
 
-```sh
+```bash
 # brew install php            # macOS
 # sudo apt-get install php    # Debian/Ubuntu
 # yum install php             # CentOS/RHEL

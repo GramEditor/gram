@@ -37,7 +37,7 @@ integrity yourself.
 Package: <https://pkgs.chimera-linux.org/package/current/user/x86_64/gram>.
 
 ```bash
-apk add gram
+doas apk add gram
 ```
 
 ### Debian/Ubuntu

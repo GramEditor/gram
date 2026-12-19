@@ -15,9 +15,8 @@ Clone the [Gram repository](https://codeberg.org/GramEditor/gram).
   script/freebsd.sh
   ```
 
-  If preferred, you can inspect
-  [`script/freebsd`](https://github.com/zed-industries/zed/blob/main/script/freebsd)
-  and perform the steps manually.
+  If preferred, you can inspect `script/freebsd.sh` and perform the steps
+  manually.
 
 ## Building from source
 

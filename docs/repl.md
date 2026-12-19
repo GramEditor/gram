@@ -78,14 +78,14 @@ virtual environment.
 
 To setup your current Python to have an available kernel, run:
 
-```sh
+```bash
 pip install ipykernel
 python -m ipykernel install --user
 ```
 
 #### Conda Environment
 
-```sh
+```bash
 source activate myenv
 conda install ipykernel
 python -m ipykernel install --user --name myenv --display-name "Python (myenv)"
@@ -93,7 +93,7 @@ python -m ipykernel install --user --name myenv --display-name "Python (myenv)"
 
 #### Virtualenv with pip
 
-```sh
+```bash
 source activate myenv
 pip install ipykernel
 python -m ipykernel install --user --name myenv --display-name "Python (myenv)"
@@ -105,7 +105,7 @@ Install [Ark](https://github.com/posit-dev/ark/releases) by downloading the
 release for your operating system. For example, for macOS just unpack `ark`
 binary and put it into `/usr/local/bin`. Then run:
 
-```sh
+```bash
 ark --install
 ```
 
@@ -123,7 +123,7 @@ TBD: Improve R REPL (Ark Kernel) instructions
 - [Install Deno](https://docs.deno.com/runtime/manual/getting_started/installation/)
   and then install the Deno jupyter kernel:
 
-```sh
+```bash
 deno jupyter --install
 ```
 
@@ -179,7 +179,7 @@ kernels you can run, use the `repl: refresh kernelspecs` command.
 If you have `jupyter` installed, you can run `jupyter kernelspec list` to see
 the available kernels.
 
-```sh
+```bash
 $ jupyter kernelspec list
 Available kernels:
   ark                   /Users/z/Library/Jupyter/kernels/ark

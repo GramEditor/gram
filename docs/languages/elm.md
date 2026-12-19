@@ -16,11 +16,11 @@ Gram support for Elm requires installation of `elm`, `elm-format`, and
 1. [Install Elm](https://guide.elm-lang.org/install/elm.html) (or run
    `brew install elm` on macOS).
 2. Install `elm-review` to support code linting:
-   ```sh
+   ```bash
    npm install elm-review --save-dev
    ```
 3. Install `elm-format` to support automatic formatting
-   ```sh
+   ```bash
    npm install -g elm-format
    ```
 

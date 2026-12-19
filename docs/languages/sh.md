@@ -27,18 +27,18 @@ Gram supports auto-formatting Shell Scripts using external tools like
 
 1. Install `shfmt`:
 
-```sh
-brew install shfmt            # macos (homebrew)
-sudo apt-get install shfmt    # debian/ubuntu
-dnf install shfmt             # fedora
-yum install shfmt             # redhat
-pacman -Sy shfmt              # archlinux
-choco install shfmt           # windows (chocolatey)
+```bash
+brew install shfmt         # macos (homebrew)
+sudo apt-get install shfmt # debian/ubuntu
+dnf install shfmt          # fedora
+yum install shfmt          # redhat
+pacman -Sy shfmt           # archlinux
+choco install shfmt        # windows (chocolatey)
 ```
 
 2. Ensure `shfmt` is available in your path and check the version:
 
-```sh
+```bash
 which shfmt
 shfmt --version
 ```

@@ -165,7 +165,7 @@ following Gram lsp settings:
 If you are using `rustup`, you can find a list of available target triples
 (`aarch64-apple-darwin`, `x86_64-unknown-linux-gnu`, etc) by running:
 
-```sh
+```bash
 rustup target list --installed
 ```
 

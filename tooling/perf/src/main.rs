@@ -11,18 +11,18 @@
 //! it to take a little while.
 //!
 //! To test an individual crate, run:
-//! ```sh
+//! ```bash
 //! cargo perf-test -p $CRATE
 //! ```
 //!
 //! To test everything (which will be **VERY SLOW**), run:
-//! ```sh
+//! ```bash
 //! cargo perf-test --workspace
 //! ```
 //!
 //! Some command-line parameters are also recognised by this profiler. To filter
 //! out all tests below a certain importance (e.g. `important`), run:
-//! ```sh
+//! ```bash
 //! cargo perf-test $WHATEVER -- --important
 //! ```
 //!
@@ -48,8 +48,6 @@
 
 mod implementation;
 
-use implementation::{FailKind, Importance, Output, TestMdata, Timings, consts};
-
 use std::{
     fs::OpenOptions,
     io::{Read, Write},
@@ -59,6 +57,8 @@ use std::{
     sync::atomic::{AtomicBool, Ordering},
     time::{Duration, Instant},
 };
+
+use implementation::{FailKind, Importance, Output, TestMdata, Timings, consts};
 
 /// How many iterations to attempt the first time a test is run.
 const DEFAULT_ITER_COUNT: NonZero<usize> = NonZero::new(3).unwrap();

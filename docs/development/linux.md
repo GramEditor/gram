@@ -10,7 +10,7 @@ Clone the [Gram repository](https://codeberg.org/GramEditor/gram).
 
 - Install the necessary system libraries:
 
-  ```sh
+  ```bash
   script/linux.sh
   ```
 
@@ -56,20 +56,20 @@ Once the dependencies are installed, you can build using
 
 For a debug build of the editor:
 
-```sh
+```bash
 cargo run
 ```
 
 To run the tests:
 
-```sh
+```bash
 cargo test --workspace
 ```
 
 In release mode, the primary user interface is the `cli` crate. You can run it
 in development with:
 
-```sh
+```bash
 cargo run -p cli
 ```
 
@@ -77,7 +77,7 @@ cargo run -p cli
 
 You can install a local build on your machine with:
 
-```sh
+```bash
 ./script/install.sh --build
 ```
 
@@ -144,11 +144,9 @@ Gram has two main binaries:
   symbolic icons under `share/icons/hicolor/symbolic/apps`. Keep `Icon` as an
   icon name so the desktop can look it up through the selected icon theme.
 - You will need to ensure that the necessary libraries are installed. You can
-  get the current list by
-  [inspecting the built binary](https://github.com/zed-industries/zed/blob/935cf542aebf55122ce6ed1c91d0fe8711970c82/script/bundle-linux#L65-L67)
-  on your system.
+  get the current list by inspecting the built binary on your system.
 - For an example of a complete build script, see
-  [script/bundle-linux](https://github.com/zed-industries/zed/blob/935cf542aebf55122ce6ed1c91d0fe8711970c82/script/bundle-linux).
+  [script/bundle-linux.sh](https://codeberg.org/GramEditor/gram/src/branch/main/script/bundle-linux.sh).
 - Set the environment variable `GRAM_NO_BUNDLED_UNINSTALL` to something like
   "Use flatpak to uninstall" so that the CLI uninstall command doesn't try to
   run the uninstallation script.
@@ -211,14 +209,14 @@ To build & install the Flatpak package locally follow the steps below:
 [`heaptrack`](https://github.com/KDE/heaptrack) is quite useful for diagnosing
 memory leaks. To install it:
 
-```sh
+```bash
 $ sudo apt install heaptrack heaptrack-gui
 $ cargo install cargo-heaptrack
 ```
 
 Then, to build and run Gram with the profiler attached:
 
-```sh
+```bash
 $ cargo heaptrack -b gram
 ```
 

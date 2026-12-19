@@ -233,13 +233,13 @@ subfolders under the
 
 On macOS:
 
-```sh
+```bash
 ls ~/Library/Application\ Support/Gram/extensions/installed/
 ```
 
 On Linux:
 
-```sh
+```bash
 ls ~/.local/share/gram/extensions/installed
 ```
 

@@ -4,7 +4,7 @@ Prints various Gram schemas to stdout.
 
 ## Usage
 
-```sh
+```bash
 cargo run -p schema_generator -- --help
 
 cargo run -p schema_generator -- theme
