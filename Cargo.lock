@@ -1664,7 +1664,6 @@ name = "crashes"
 version = "3.7.0"
 dependencies = [
  "anyhow",
- "async-compression",
  "async-io",
  "async-process",
  "bitcode",

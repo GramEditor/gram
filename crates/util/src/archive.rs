@@ -1,10 +1,12 @@
 use std::path::Path;
 
 use anyhow::{Context as _, Result};
-use async_zip::base::read;
+use async_zip::{
+    ZipEntryBuilder,
+    base::{read, write::ZipFileWriter},
+};
 #[cfg(not(windows))]
-use futures::AsyncSeek;
-use futures::{AsyncRead, io::BufReader};
+use futures::{AsyncRead, AsyncSeek, AsyncWriteExt, io::BufReader};
 
 #[cfg(windows)]
 #[allow(deprecated)]
@@ -106,69 +108,66 @@ pub async fn extract_seekable_zip<R: AsyncRead + AsyncSeek + Unpin>(destination:
     Ok(())
 }
 
+pub async fn compress_zip(src_dir: &Path, dst: &Path, keep_file_permissions: bool) -> Result<()> {
+    let mut out = async_fs::File::create(dst).await?;
+    let mut writer = ZipFileWriter::new(&mut out);
+
+    visit_dir(src_dir, src_dir, &mut writer, keep_file_permissions).await?;
+    writer.close().await?;
+    out.flush().await?;
+    out.sync_all().await?;
+
+    Ok(())
+}
+
+async fn visit_dir(
+    src_dir: &Path,
+    original_path: &Path,
+    writer: &mut ZipFileWriter<&mut async_fs::File>,
+    keep_file_permissions: bool,
+) -> Result<()> {
+    for entry in std::fs::read_dir(src_dir)? {
+        let entry = entry?;
+        let path = entry.path();
+
+        if path.is_dir() {
+            let walked = Box::pin(visit_dir(&path, original_path, writer, keep_file_permissions));
+            walked.await?;
+            continue;
+        }
+
+        let relative_path = path.strip_prefix(original_path)?;
+        let data = async_fs::read(&path).await?;
+
+        let filename = relative_path.display().to_string();
+
+        #[cfg(unix)]
+        {
+            let mut builder = ZipEntryBuilder::new(filename.into(), async_zip::Compression::Deflate);
+            use std::os::unix::fs::PermissionsExt;
+            let metadata = std::fs::metadata(path)?;
+            let perms = keep_file_permissions.then(|| metadata.permissions().mode() as u16);
+            builder = builder.unix_permissions(perms.unwrap_or_default());
+            writer.write_entry_whole(builder, &data).await?;
+        }
+        #[cfg(not(unix))]
+        {
+            let builder = ZipEntryBuilder::new(filename.into(), async_zip::Compression::Deflate);
+            writer.write_entry_whole(builder, &data).await?;
+        }
+    }
+
+    Ok(())
+}
+
 #[cfg(test)]
 #[allow(deprecated)]
 mod tests {
-    use async_zip::ZipEntryBuilder;
-    use async_zip::base::write::ZipFileWriter;
+    use futures::AsyncSeek;
     use futures::io::Cursor;
-    use futures::{AsyncSeek, AsyncWriteExt};
-    use std::fs;
     use tempfile::TempDir;
 
     use super::*;
-
-    async fn visit_dir(
-        src_dir: &Path,
-        original_path: &Path,
-        writer: &mut ZipFileWriter<&mut async_fs::File>,
-        keep_file_permissions: bool,
-    ) -> Result<()> {
-        for entry in fs::read_dir(src_dir)? {
-            let entry = entry?;
-            let path = entry.path();
-
-            if path.is_dir() {
-                let walked = Box::pin(visit_dir(&path, original_path, writer, keep_file_permissions));
-                walked.await?;
-                continue;
-            }
-
-            let relative_path = path.strip_prefix(original_path)?;
-            let data = async_fs::read(&path).await?;
-
-            let filename = relative_path.display().to_string();
-
-            #[cfg(unix)]
-            {
-                let mut builder = ZipEntryBuilder::new(filename.into(), async_zip::Compression::Deflate);
-                use std::os::unix::fs::PermissionsExt;
-                let metadata = std::fs::metadata(path)?;
-                let perms = keep_file_permissions.then(|| metadata.permissions().mode() as u16);
-                builder = builder.unix_permissions(perms.unwrap_or_default());
-                writer.write_entry_whole(builder, &data).await?;
-            }
-            #[cfg(not(unix))]
-            {
-                let builder = ZipEntryBuilder::new(filename.into(), async_zip::Compression::Deflate);
-                writer.write_entry_whole(builder, &data).await?;
-            }
-        }
-
-        Ok(())
-    }
-
-    async fn compress_zip(src_dir: &Path, dst: &Path, keep_file_permissions: bool) -> Result<()> {
-        let mut out = async_fs::File::create(dst).await?;
-        let mut writer = ZipFileWriter::new(&mut out);
-
-        visit_dir(src_dir, src_dir, &mut writer, keep_file_permissions).await?;
-        writer.close().await?;
-        out.flush().await?;
-        out.sync_all().await?;
-
-        Ok(())
-    }
 
     #[track_caller]
     fn assert_file_content(path: &Path, content: &str) {
@@ -182,11 +181,11 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let dst = dir.path();
 
-        fs::write(dst.join("test"), "Hello world.").unwrap();
-        fs::create_dir_all(dst.join("foo/bar")).unwrap();
-        fs::write(dst.join("foo/bar.txt"), "Foo bar.").unwrap();
-        fs::write(dst.join("foo/dar.md"), "Bar dar.").unwrap();
-        fs::write(dst.join("foo/bar/dar你好.txt"), "你好世界").unwrap();
+        std::fs::write(dst.join("test"), "Hello world.").unwrap();
+        std::fs::create_dir_all(dst.join("foo/bar")).unwrap();
+        std::fs::write(dst.join("foo/bar.txt"), "Foo bar.").unwrap();
+        std::fs::write(dst.join("foo/dar.md"), "Bar dar.").unwrap();
+        std::fs::write(dst.join("foo/bar/dar你好.txt"), "你好世界").unwrap();
 
         dir
     }
@@ -226,10 +225,10 @@ mod tests {
             let executable_path = test_dir.path().join("my_script");
 
             // Create an executable file
-            fs::write(&executable_path, "#!/bin/bash\necho 'Hello'").unwrap();
+            std::fs::write(&executable_path, "#!/bin/bash\necho 'Hello'").unwrap();
             let mut perms = std::fs::metadata(&executable_path).unwrap().permissions();
             perms.set_mode(0o755); // rwxr-xr-x
-            fs::set_permissions(&executable_path, perms).unwrap();
+            std::fs::set_permissions(&executable_path, perms).unwrap();
 
             // Create zip
             let zip_file = test_dir.path().join("test.zip");
@@ -257,9 +256,9 @@ mod tests {
             let test_dir = tempfile::tempdir().unwrap();
             let file_path = test_dir.path().join("my_script");
 
-            fs::write(&file_path, "#!/bin/bash\necho 'Hello'").unwrap();
+            std::fs::write(&file_path, "#!/bin/bash\necho 'Hello'").unwrap();
             // The permissions will be shaped by the umask in the test environment
-            let original_perms = fs::metadata(&file_path).unwrap().permissions();
+            let original_perms = std::fs::metadata(&file_path).unwrap().permissions();
 
             // Create zip
             let zip_file = test_dir.path().join("test.zip");
@@ -275,7 +274,7 @@ mod tests {
             // the file.
             let extracted_path = extract_dir.path().join("my_script");
             assert!(extracted_path.exists());
-            let extracted_perms = fs::metadata(&extracted_path).unwrap().permissions();
+            let extracted_perms = std::fs::metadata(&extracted_path).unwrap().permissions();
             assert_eq!(
                 extracted_perms.mode(),
                 original_perms.mode(),
