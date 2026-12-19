@@ -20,12 +20,7 @@ use project::{
         RepositoryEvent::{BranchChanged, MergeHeadsChanged, StatusesChanged},
     },
 };
-<<<<<<< HEAD
-use std::{sync::Arc, time::Duration};
-=======
-use smallvec::SmallVec;
 use std::{collections::HashMap, sync::Arc, time::Duration};
->>>>>>> 75243d2 (remove `rustc-hash` dependency)
 use sum_tree::SumTree;
 use text::BufferId;
 use workspace::Workspace;

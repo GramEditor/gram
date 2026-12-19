@@ -1,37 +1,3 @@
-use std::{
-    any::{TypeId, type_name},
-    cell::{BorrowMutError, Cell, Ref, RefCell, RefMut},
-    marker::PhantomData,
-    mem::{self, DropGuard},
-    ops::{Deref, DerefMut},
-    path::{Path, PathBuf},
-    rc::{Rc, Weak},
-    sync::{Arc, atomic::Ordering::SeqCst},
-    time::{Duration, Instant},
-};
-
-use anyhow::{Context as _, Result};
-use derive_more::{Deref, DerefMut};
-use futures::{
-    Future, FutureExt,
-    channel::oneshot,
-    future::{LocalBoxFuture, Shared},
-};
-use itertools::Itertools;
-use parking_lot::RwLock;
-use slotmap::SlotMap;
-
-pub use async_context::*;
-use collections::{FxHashMap, FxHashSet, HashMap, VecDeque};
-pub use context::*;
-pub use entity_map::*;
-use http_client::{HttpClient, Url};
-#[cfg(any(test, feature = "test-support"))]
-pub use test_context::*;
-use util::{ResultExt, debug_panic};
-
-#[cfg(any(feature = "inspector", debug_assertions))]
-use crate::InspectorElementRegistry;
 use crate::{
     Action, ActionBuildError, ActionRegistry, Any, AnyView, AnyWindowHandle, AppContext, Asset, AssetSource,
     BackgroundExecutor, Bounds, ClipboardItem, CursorStyle, DispatchPhase, DisplayId, EventEmitter, FocusHandle,
@@ -54,7 +20,6 @@ use http_client::{HttpClient, Url};
 use itertools::Itertools;
 use parking_lot::RwLock;
 use slotmap::SlotMap;
-use smallvec::SmallVec;
 use std::{
     any::{TypeId, type_name},
     cell::{BorrowMutError, Cell, Ref, RefCell, RefMut},
@@ -72,12 +37,14 @@ use util::{ResultExt, debug_panic};
 #[cfg(any(feature = "inspector", debug_assertions))]
 use crate::InspectorElementRegistry;
 
-pub use async_context::*;
-pub use context::*;
-pub use entity_map::*;
 mod async_context;
+pub use async_context::*;
+
 mod context;
+pub use context::*;
+
 mod entity_map;
+pub use entity_map::*;
 
 #[cfg(any(test, feature = "test-support"))]
 mod test_context;

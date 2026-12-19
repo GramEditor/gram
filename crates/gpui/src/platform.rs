@@ -19,7 +19,6 @@ use jxl_image_rs_integration::JxlDecoder;
 use raw_window_handle::{HasDisplayHandle, HasWindowHandle};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use smallvec::SmallVec;
 use std::{
     borrow::Cow,
     fmt::{self, Debug},
@@ -35,10 +34,12 @@ use strum::EnumIter;
 use uuid::Uuid;
 
 mod app_menu;
-mod keyboard;
-mod keystroke;
 pub use app_menu::*;
+
+mod keyboard;
 pub use keyboard::*;
+
+mod keystroke;
 pub use keystroke::*;
 
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
