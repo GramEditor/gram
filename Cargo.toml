@@ -319,7 +319,7 @@ tokio = { version = "1.54.1", features = ["full"] }
 tokio-util = { version = "0.7.20", features = ["compat", "rt"] }
 toml = "1.2.3"
 trash = "5.4.0"
-tree-sitter = { version = "0.27.2", features = ["std", "wasm"] }
+tree-sitter = { version = "0.27.3", features = ["std", "wasm"] }
 tree-sitter-bash = "0.25.1"
 tree-sitter-c = "0.24.2"
 tree-sitter-cpp = { git = "https://github.com/tree-sitter/tree-sitter-cpp", rev = "8b5b49eb196bec7040441bee33b2c9a4838d6967" }
