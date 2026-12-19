@@ -262,7 +262,6 @@ ordered-float = "5.5.1"
 palette = { version = "0.7.7", default-features = false, features = ["std"] }
 parking = "2.2.1"
 parking_lot = "0.12.5"
-parse_int = "0.9.0"
 pciid-parser = "0.8.1"
 pet = { git = "https://github.com/microsoft/python-environment-tools", rev = "a99cf642bb8564a8e2d3587ea69a45c9355e7f55" }
 pet-conda = { git = "https://github.com/microsoft/python-environment-tools", rev = "a99cf642bb8564a8e2d3587ea69a45c9355e7f55" }
@@ -271,7 +270,6 @@ pet-fs = { git = "https://github.com/microsoft/python-environment-tools", rev = 
 pet-poetry = { git = "https://github.com/microsoft/python-environment-tools", rev = "a99cf642bb8564a8e2d3587ea69a45c9355e7f55" }
 pet-reporter = { git = "https://github.com/microsoft/python-environment-tools", rev = "a99cf642bb8564a8e2d3587ea69a45c9355e7f55" }
 pet-virtualenv = { git = "https://github.com/microsoft/python-environment-tools", rev = "a99cf642bb8564a8e2d3587ea69a45c9355e7f55" }
-pin-project = "1.2.0"
 plist = "1.10.5"
 postage = { version = "0.5.0", features = ["blocking", "futures-traits", "logging"] }
 postcard = { version = "1.2.0", default-features = false, features = ["use-std"] }
@@ -298,7 +296,6 @@ serde_repr = "0.1.21"
 sha2 = "0.10.9"
 shellexpand = "3.1.2"
 shlex = "2.0.1"
-simplelog = "0.12.2"
 slotmap = "1.1.1"
 
 sqlformat = "0.2.6"
@@ -366,7 +363,6 @@ usvg = { version = "0.47.0", default-features = false, features = ["fontdb", "te
 uuid = { version = "1.29.3", features = ["serde", "std", "v4", "v5", "v7"] }
 vscode_theme = "0.2.0"
 waker-fn = "1.2.0"
-walkdir = "3.1.0"
 # TODO: 0.264.0 require changes.
 wasm-encoder = "0.254.2"
 wasmparser = "0.254.2"

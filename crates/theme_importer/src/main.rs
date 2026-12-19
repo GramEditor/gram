@@ -1,15 +1,15 @@
+use std::{
+    fs::File,
+    io::{Read, Write},
+    path::PathBuf,
+};
+
 use crate::vscode::{VsCodeTheme, VsCodeThemeConverter};
 use anyhow::{Context as _, Result};
 use clap::Parser;
 use indexmap::IndexMap;
 use log::LevelFilter;
 use serde::Deserialize;
-use simplelog::{ColorChoice, TermLogger, TerminalMode};
-use std::{
-    fs::File,
-    io::{Read, Write},
-    path::PathBuf,
-};
 use theme::{Appearance, AppearanceContent};
 
 mod color;
@@ -67,18 +67,10 @@ struct Args {
 fn main() -> Result<()> {
     let args = Args::parse();
 
-    let log_config = {
-        let mut config = simplelog::ConfigBuilder::new();
-
-        if !args.warn_on_missing {
-            config.add_filter_ignore_str("theme_printer");
-        }
-
-        config.build()
-    };
-
-    TermLogger::init(LevelFilter::Trace, log_config, TerminalMode::Stderr, ColorChoice::Auto)
-        .expect("could not initialize logger");
+    env_logger::builder()
+        .filter_level(LevelFilter::Trace)
+        .try_init()
+        .expect("couldn't initialize logger");
 
     let theme_file_path = args.theme_path;
 

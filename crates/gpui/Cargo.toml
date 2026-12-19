@@ -116,7 +116,6 @@ log.workspace = true
 lyon.workspace = true
 parking.workspace = true
 parking_lot.workspace = true
-pin-project.workspace = true
 postage.workspace = true
 profiling.workspace = true
 rand = { workspace = true, optional = true }

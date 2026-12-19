@@ -1713,7 +1713,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tinytemplate",
- "walkdir 2.5.1",
+ "walkdir",
 ]
 
 [[package]]
@@ -2011,7 +2011,6 @@ dependencies = [
  "menu",
  "notifications",
  "parking_lot",
- "parse_int",
  "paths",
  "picker",
  "project",
@@ -3490,7 +3489,6 @@ dependencies = [
  "parking",
  "parking_lot",
  "paths",
- "pin-project",
  "postage",
  "profiling",
  "rand 0.10.5",
@@ -4265,7 +4263,7 @@ dependencies = [
  "memchr",
  "regex-automata",
  "same-file",
- "walkdir 2.5.1",
+ "walkdir",
  "winapi-util",
 ]
 
@@ -4628,7 +4626,7 @@ dependencies = [
  "log",
  "simd_cesu8",
  "thiserror 2.0.21",
- "walkdir 2.5.1",
+ "walkdir",
  "windows-link 0.2.1",
 ]
 
@@ -5983,7 +5981,7 @@ dependencies = [
  "notify-types",
  "objc2-core-foundation",
  "objc2-core-services",
- "walkdir 2.5.1",
+ "walkdir",
  "windows-sys 0.61.2",
  "xxhash-rust",
 ]
@@ -6584,15 +6582,6 @@ dependencies = [
  "redox_syscall 0.5.18",
  "smallvec",
  "windows-link 0.2.1",
-]
-
-[[package]]
-name = "parse_int"
-version = "0.9.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1c464266693329dd5a8715098c7f86e6c5fd5d985018b8318f53d9c6c2b21a31"
-dependencies = [
- "num-traits",
 ]
 
 [[package]]
@@ -8357,7 +8346,7 @@ checksum = "e98f580cf7a2863aeb6827800283f52cbe6fb3f3bb7c1843783f903c16dcb8ad"
 dependencies = [
  "rust-embed-impl",
  "rust-embed-utils",
- "walkdir 2.5.1",
+ "walkdir",
 ]
 
 [[package]]
@@ -8371,7 +8360,7 @@ dependencies = [
  "quote",
  "rust-embed-utils",
  "syn 2.0.119",
- "walkdir 2.5.1",
+ "walkdir",
 ]
 
 [[package]]
@@ -8382,7 +8371,7 @@ checksum = "915e33dccbe7deb2b8a342dc4c517503fe85e0230ddbae40a4fb0220493dad9b"
 dependencies = [
  "globset",
  "sha2 0.11.3",
- "walkdir 2.5.1",
+ "walkdir",
 ]
 
 [[package]]
@@ -9135,17 +9124,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "simplelog"
-version = "0.12.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "16257adbfaef1ee58b1363bdc0664c9b8e1e30aed86049635fb5f147d065a9c0"
-dependencies = [
- "log",
- "termcolor",
- "time",
-]
-
-[[package]]
 name = "siphasher"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -9891,6 +9869,7 @@ version = "3.7.0"
 dependencies = [
  "anyhow",
  "clap",
+ "env_logger 0.11.13",
  "gpui",
  "indexmap",
  "log",
@@ -9898,7 +9877,6 @@ dependencies = [
  "serde",
  "serde_json",
  "serde_json_lenient",
- "simplelog",
  "strum 0.28.0",
  "theme",
  "vscode_theme",
@@ -11064,7 +11042,6 @@ dependencies = [
  "tempfile",
  "unicase",
  "util_macros",
- "walkdir 3.1.0",
 ]
 
 [[package]]
@@ -11234,18 +11211,6 @@ checksum = "b42e295b7452c4604982280d8586001fcad9b8b201cac67bca9771e7a7475403"
 dependencies = [
  "same-file",
  "winapi-util",
-]
-
-[[package]]
-name = "walkdir"
-version = "3.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6897e18abc193f58aec41069822e567ed64bd0a906f9fcf8165cc6e64c0f4ed7"
-dependencies = [
- "cc",
- "libc",
- "same-file",
- "windows-sys 0.101.0",
 ]
 
 [[package]]
@@ -11704,7 +11669,7 @@ dependencies = [
  "pori",
  "regex",
  "thiserror 2.0.21",
- "walkdir 2.5.1",
+ "walkdir",
 ]
 
 [[package]]
