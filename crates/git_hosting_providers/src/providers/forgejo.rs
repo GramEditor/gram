@@ -114,10 +114,8 @@ impl GitHostingProvider for Forgejo {
 
 #[cfg(test)]
 mod tests {
-    use git::repository::repo_path;
-    use pretty_assertions::assert_eq;
-
     use super::*;
+    use git::repository::repo_path;
 
     #[test]
     fn test_parse_remote_url_given_ssh_url() {

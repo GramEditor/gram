@@ -38,7 +38,6 @@ use paths::{
     rel_path::unix_rel_path,
 };
 use postage::stream::Stream as _;
-use pretty_assertions::{assert_eq, assert_matches};
 use rand::{RngExt as _, rngs::StdRng};
 use serde_json::json;
 use shell::ShellKind;
@@ -220,9 +219,9 @@ async fn test_editorconfig_support(cx: &mut gpui::TestAppContext) {
 
         // .editorconfig overrides .gram/settings
         assert_eq!(Some(settings_a.tab_size), NonZeroU32::new(3));
-        assert_eq!(settings_a.hard_tabs, true);
-        assert_eq!(settings_a.ensure_final_newline_on_save, true);
-        assert_eq!(settings_a.remove_trailing_whitespace_on_save, true);
+        assert!(settings_a.hard_tabs);
+        assert!(settings_a.ensure_final_newline_on_save);
+        assert!(settings_a.remove_trailing_whitespace_on_save);
         assert_eq!(settings_a.preferred_line_length, 120);
 
         // .editorconfig in b/ overrides .editorconfig in root
@@ -4398,7 +4397,7 @@ async fn test_buffer_is_dirty(cx: &mut gpui::TestAppContext) {
     // Buffer becomes dirty when edited.
     buffer2.update(cx, |buffer, cx| {
         buffer.edit([(2..3, "")], None, cx);
-        assert_eq!(buffer.is_dirty(), true);
+        assert!(buffer.is_dirty());
     });
     assert_eq!(
         mem::take(&mut *events.lock()),
@@ -4409,8 +4408,8 @@ async fn test_buffer_is_dirty(cx: &mut gpui::TestAppContext) {
     // the file was deleted.
     buffer2.update(cx, |buffer, cx| {
         buffer.edit([(0..2, "")], None, cx);
-        assert_eq!(buffer.is_empty(), true);
-        assert_eq!(buffer.is_dirty(), false);
+        assert!(buffer.is_empty());
+        assert!(!buffer.is_dirty());
     });
     assert_eq!(
         *events.lock(),
@@ -5878,7 +5877,7 @@ async fn test_search_with_unicode(cx: &mut gpui::TestAppContext) {
         false,
         None,
     );
-    assert_matches!(unicode_case_sensitive_query, Ok(SearchQuery::Text { .. }));
+    assert!(matches!(unicode_case_sensitive_query, Ok(SearchQuery::Text { .. })));
     assert_eq!(
         search(&project, unicode_case_sensitive_query.unwrap(), cx)
             .await
@@ -5899,7 +5898,7 @@ async fn test_search_with_unicode(cx: &mut gpui::TestAppContext) {
         false,
         None,
     );
-    assert_matches!(unicode_case_insensitive_query, Ok(SearchQuery::Regex { .. }));
+    assert!(matches!(unicode_case_insensitive_query, Ok(SearchQuery::Regex { .. })));
     assert_eq!(
         search(&project, unicode_case_insensitive_query.unwrap(), cx)
             .await
@@ -7580,7 +7579,7 @@ async fn test_repository_and_path_for_project_path(
                 (path, result)
             })
             .collect::<Vec<_>>();
-        pretty_assertions::assert_eq!(expected, actual);
+        assert_eq!(expected, actual);
     });
 
     fs.remove_dir(path!("/root/dir1/.git").as_ref(), RemoveOptions::default())
@@ -8475,7 +8474,7 @@ async fn test_conflicted_cherry_pick(cx: &mut gpui::TestAppContext) {
     git_commit("improve letter", &repo);
     git_cherry_pick(&commit, &repo);
     std::fs::read_to_string(root_path.join("project/.git/CHERRY_PICK_HEAD")).expect("No CHERRY_PICK_HEAD");
-    // pretty_assertions::assert_eq!(
+    // assert_eq!(
     //     git_status(&repo),
     //     collections::HashMap::from_iter([("a.txt".to_owned(), git2::Status::CONFLICTED)])
     // );
@@ -8485,18 +8484,18 @@ async fn test_conflicted_cherry_pick(cx: &mut gpui::TestAppContext) {
     let conflicts = repository.update(cx, |repository, _| {
         repository.merge_conflicts.iter().cloned().collect::<Vec<_>>()
     });
-    pretty_assertions::assert_eq!(conflicts, [RepoPath::from("a.txt")]);
+    assert_eq!(conflicts, [RepoPath::from("a.txt")]);
 
     git_add("a.txt", &repo);
     // Attempt to manually simulate what `git cherry-pick --continue` would do.
     git_commit("whatevs", &repo);
     std::fs::remove_file(root.path().join("project/.git/CHERRY_PICK_HEAD")).expect("Failed to remove CHERRY_PICK_HEAD");
-    pretty_assertions::assert_eq!(git_status(&repo), collections::HashMap::default());
+    assert_eq!(git_status(&repo), collections::HashMap::default());
     tree.flush_fs_events(cx).await;
     let conflicts = repository.update(cx, |repository, _| {
         repository.merge_conflicts.iter().cloned().collect::<Vec<_>>()
     });
-    pretty_assertions::assert_eq!(conflicts, []);
+    assert_eq!(conflicts, []);
 }
 
 #[gpui::test]
@@ -9118,7 +9117,7 @@ async fn test_repos_in_invisible_worktrees(executor: BackgroundExecutor, cx: &mu
             .map(|repo| repo.read(cx).work_directory_abs_path.clone())
             .collect::<Vec<_>>()
     });
-    pretty_assertions::assert_eq!(repos, [Path::new(path!("/root/dir1/dep1")).into()]);
+    assert_eq!(repos, [Path::new(path!("/root/dir1/dep1")).into()]);
 
     let (_invisible_worktree, _) = project
         .update(cx, |project, cx| {
@@ -9137,7 +9136,7 @@ async fn test_repos_in_invisible_worktrees(executor: BackgroundExecutor, cx: &mu
             .map(|repo| repo.read(cx).work_directory_abs_path.clone())
             .collect::<Vec<_>>()
     });
-    pretty_assertions::assert_eq!(repos, [Path::new(path!("/root/dir1/dep1")).into()]);
+    assert_eq!(repos, [Path::new(path!("/root/dir1/dep1")).into()]);
 }
 
 #[gpui::test(iterations = 10)]
@@ -9331,7 +9330,7 @@ async fn test_git_worktrees_and_submodules(cx: &mut gpui::TestAppContext) {
             .collect::<Vec<_>>()
     });
     repositories.sort();
-    pretty_assertions::assert_eq!(
+    assert_eq!(
         repositories,
         [
             Path::new(path!("/project")).into(),
@@ -9360,7 +9359,7 @@ async fn test_git_worktrees_and_submodules(cx: &mut gpui::TestAppContext) {
             .read(cx)
             .repository_and_path_for_buffer_id(buffer.read(cx).remote_id(), cx)
             .unwrap();
-        pretty_assertions::assert_eq!(
+        assert_eq!(
             repo.read(cx).work_directory_abs_path,
             Path::new(path!("/project/some-worktree")).into(),
         );
@@ -9369,7 +9368,7 @@ async fn test_git_worktrees_and_submodules(cx: &mut gpui::TestAppContext) {
     });
     barrier.await.unwrap();
     worktree_repo.update(cx, |repo, _| {
-        pretty_assertions::assert_eq!(
+        assert_eq!(
             repo.status_for_path(&repo_path("src/b.txt")).unwrap().status,
             StatusCode::Modified.worktree(),
         );
@@ -9395,7 +9394,7 @@ async fn test_git_worktrees_and_submodules(cx: &mut gpui::TestAppContext) {
             .read(cx)
             .repository_and_path_for_buffer_id(buffer.read(cx).remote_id(), cx)
             .unwrap();
-        pretty_assertions::assert_eq!(
+        assert_eq!(
             repo.read(cx).work_directory_abs_path,
             Path::new(path!("/project/subdir/some-submodule")).into(),
         );
@@ -9404,7 +9403,7 @@ async fn test_git_worktrees_and_submodules(cx: &mut gpui::TestAppContext) {
     });
     barrier.await.unwrap();
     submodule_repo.update(cx, |repo, _| {
-        pretty_assertions::assert_eq!(
+        assert_eq!(
             repo.status_for_path(&repo_path("c.txt")).unwrap().status,
             StatusCode::Modified.worktree(),
         );
@@ -9453,7 +9452,7 @@ async fn test_repository_deduplication(cx: &mut gpui::TestAppContext) {
             .map(|repo| repo.read(cx).work_directory_abs_path.clone())
             .collect::<Vec<_>>()
     });
-    pretty_assertions::assert_eq!(repos, [Path::new(path!("/root/project")).into()]);
+    assert_eq!(repos, [Path::new(path!("/root/project")).into()]);
 }
 
 #[gpui::test]
@@ -10076,7 +10075,7 @@ async fn test_git_worktree_remove(cx: &mut gpui::TestAppContext) {
         .collect::<Vec<_>>();
     repo_paths.sort();
 
-    pretty_assertions::assert_eq!(
+    assert_eq!(
         repo_paths,
         [Path::new(path!("/root/a")).into(), Path::new(path!("/root/b")).into(),]
     );

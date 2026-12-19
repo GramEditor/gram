@@ -2255,11 +2255,11 @@ pub mod tests {
     };
 
     use super::*;
+    use assert_eq;
     use editor::{DisplayPoint, display_map::DisplayRow};
     use gpui::{Action, TestAppContext, VisualTestContext, WindowHandle};
     use language::{FakeLspAdapter, rust_lang};
     use paths::{PathStyle, rel_path::unix_rel_path};
-    use pretty_assertions::assert_eq;
     use project::FakeFs;
     use serde_json::json;
     use settings::{InlayHintSettingsContent, SettingsStore};

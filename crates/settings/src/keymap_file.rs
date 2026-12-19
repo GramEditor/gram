@@ -1086,7 +1086,7 @@ mod tests {
     fn check_keymap_update(input: impl ToString, operation: KeybindUpdateOperation, expected: impl ToString) {
         let result = KeymapFile::update_keybinding(operation, input.to_string(), 4, &gpui::DummyKeyboardMapper)
             .expect("Update succeeded");
-        pretty_assertions::assert_eq!(expected.to_string(), result);
+        assert_eq!(expected.to_string(), result);
     }
 
     #[track_caller]

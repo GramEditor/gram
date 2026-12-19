@@ -20,7 +20,6 @@ regex.workspace = true
 serde.workspace = true
 
 [dev-dependencies]
-pretty_assertions.workspace = true
 util_macros.workspace = true
 
 [target."cfg(windows)".dependencies]

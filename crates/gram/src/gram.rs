@@ -2028,7 +2028,6 @@ mod tests {
     use language::LanguageRegistry;
     use languages::{markdown_lang, rust_lang};
     use paths::rel_path::{RelPath, unix_rel_path};
-    use pretty_assertions::{assert_eq, assert_ne};
     use project::{Project, ProjectPath};
     use serde_json::json;
     use settings::{SettingsStore, watch_config_file};

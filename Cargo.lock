@@ -852,7 +852,6 @@ dependencies = [
  "imara-diff",
  "language",
  "log",
- "pretty_assertions",
  "rand 0.10.5",
  "rope",
  "settings",
@@ -2044,7 +2043,6 @@ dependencies = [
  "parse_int",
  "paths",
  "picker",
- "pretty_assertions",
  "project",
  "rpc",
  "schemars",
@@ -2159,7 +2157,6 @@ dependencies = [
  "lsp",
  "markdown",
  "paths",
- "pretty_assertions",
  "project",
  "rand 0.10.5",
  "serde_json",
@@ -2172,12 +2169,6 @@ dependencies = [
  "workspace",
  "zlog",
 ]
-
-[[package]]
-name = "diff"
-version = "0.1.13"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "56254986775e3233ffa9c4d7d3faaf6d36a2c09d30b20687e9f88bc8bafc16c8"
 
 [[package]]
 name = "digest"
@@ -2382,7 +2373,6 @@ dependencies = [
  "ordered-float",
  "parking_lot",
  "paths",
- "pretty_assertions",
  "project",
  "rand 0.10.5",
  "regex",
@@ -2606,7 +2596,6 @@ dependencies = [
  "lsp",
  "parking_lot",
  "paths",
- "pretty_assertions",
  "semver",
  "serde",
  "serde_json",
@@ -2785,7 +2774,6 @@ dependencies = [
  "menu",
  "paths",
  "picker",
- "pretty_assertions",
  "project",
  "schemars",
  "search",
@@ -3278,7 +3266,6 @@ dependencies = [
  "net",
  "parking_lot",
  "paths",
- "pretty_assertions",
  "rand 0.10.5",
  "regex",
  "rope",
@@ -3327,7 +3314,6 @@ dependencies = [
  "git",
  "gpui",
  "indoc",
- "pretty_assertions",
  "regex",
  "settings",
  "url",
@@ -3368,7 +3354,6 @@ dependencies = [
  "panel",
  "paths",
  "picker",
- "pretty_assertions",
  "project",
  "rand 0.10.5",
  "recent_projects",
@@ -3684,7 +3669,6 @@ dependencies = [
  "parking_lot",
  "paths",
  "picker",
- "pretty_assertions",
  "project",
  "project_panel",
  "project_symbols",
@@ -5087,7 +5071,6 @@ dependencies = [
  "parking_lot",
  "paths",
  "postage",
- "pretty_assertions",
  "rand 0.10.5",
  "regex",
  "rpc",
@@ -5226,7 +5209,6 @@ dependencies = [
  "pet-poetry",
  "pet-reporter",
  "pet-virtualenv",
- "pretty_assertions",
  "project",
  "regex",
  "rust-embed",
@@ -5662,7 +5644,6 @@ dependencies = [
  "linkify",
  "log",
  "markdown",
- "pretty_assertions",
  "pulldown-cmark",
  "settings",
  "theme",
@@ -5733,7 +5714,6 @@ version = "3.7.0"
 dependencies = [
  "anyhow",
  "log",
- "pretty_assertions",
  "serde_json",
  "serde_json_lenient",
  "settings_json",
@@ -5936,7 +5916,6 @@ dependencies = [
  "log",
  "parking_lot",
  "paths",
- "pretty_assertions",
  "rand 0.10.5",
  "rope",
  "serde",
@@ -6660,7 +6639,6 @@ dependencies = [
  "menu",
  "outline",
  "paths",
- "pretty_assertions",
  "project",
  "search",
  "serde",
@@ -6790,7 +6768,6 @@ dependencies = [
  "globset",
  "ignore",
  "itertools 0.14.0",
- "pretty_assertions",
  "regex",
  "serde",
  "tendril",
@@ -7559,16 +7536,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "pretty_assertions"
-version = "1.4.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3ae130e2f271fbc2ac3a40fb1d07180839cdbbe443c7a27e1e3c13c5cac0116d"
-dependencies = [
- "diff",
- "yansi",
-]
-
-[[package]]
 name = "prettyplease"
 version = "0.2.37"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7687,7 +7654,6 @@ dependencies = [
  "paths",
  "postage",
  "prettier",
- "pretty_assertions",
  "rand 0.10.5",
  "regex",
  "release_channel",
@@ -7758,7 +7724,6 @@ dependencies = [
  "menu",
  "notifications",
  "paths",
- "pretty_assertions",
  "project",
  "rayon",
  "rpc",
@@ -8928,7 +8893,6 @@ dependencies = [
  "multi_buffer",
  "paths",
  "picker",
- "pretty_assertions",
  "project",
  "rpc",
  "schemars",
@@ -9130,7 +9094,6 @@ dependencies = [
  "log",
  "migrator",
  "paths",
- "pretty_assertions",
  "release_channel",
  "rust-embed",
  "schemars",
@@ -9151,7 +9114,6 @@ name = "settings_json"
 version = "3.7.0"
 dependencies = [
  "anyhow",
- "pretty_assertions",
  "serde",
  "serde_json",
  "serde_json_lenient",
@@ -9205,7 +9167,6 @@ dependencies = [
  "menu",
  "paths",
  "picker",
- "pretty_assertions",
  "project",
  "release_channel",
  "schemars",
@@ -9929,7 +9890,6 @@ dependencies = [
  "hex",
  "log",
  "parking_lot",
- "pretty_assertions",
  "proto",
  "schemars",
  "serde",
@@ -10061,7 +10021,6 @@ dependencies = [
  "log",
  "menu",
  "paths",
- "pretty_assertions",
  "project",
  "regex",
  "schemars",
@@ -13023,7 +12982,6 @@ dependencies = [
  "node_runtime",
  "parking_lot",
  "paths",
- "pretty_assertions",
  "project",
  "proto",
  "remote",
@@ -13067,7 +13025,6 @@ dependencies = [
  "parking_lot",
  "paths",
  "postage",
- "pretty_assertions",
  "rand 0.10.5",
  "rpc",
  "serde_json",
@@ -13185,12 +13142,6 @@ dependencies = [
  "encoding_rs",
  "hashlink",
 ]
-
-[[package]]
-name = "yansi"
-version = "1.0.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cfe53a6657fd280eaa890a3bc59152892ffa3e30101319d168b781ed6529b049"
 
 [[package]]
 name = "yazi"

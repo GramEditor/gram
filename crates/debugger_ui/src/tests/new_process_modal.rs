@@ -212,7 +212,7 @@ async fn test_save_debug_scenario_to_file(executor: BackgroundExecutor, cx: &mut
           }
         ]"#};
 
-    pretty_assertions::assert_eq!(expected_content, debug_json_content);
+    assert_eq!(expected_content, debug_json_content);
 
     editor.update(cx, |editor, cx| {
         assert_eq!(
@@ -258,7 +258,7 @@ async fn test_save_debug_scenario_to_file(executor: BackgroundExecutor, cx: &mut
         .filter(|line| !line.starts_with("//"))
         .collect::<Vec<_>>()
         .join("\n");
-    pretty_assertions::assert_eq!(expected_content, debug_json_content);
+    assert_eq!(expected_content, debug_json_content);
 }
 
 #[gpui::test]

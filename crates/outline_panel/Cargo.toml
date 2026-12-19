@@ -41,7 +41,6 @@ workspace.workspace = true
 worktree.workspace = true
 
 [dev-dependencies]
-pretty_assertions.workspace = true
 search = { workspace = true, features = ["test-support"] }
 
 [lints]

@@ -839,6 +839,7 @@ pub mod tests {
         Editor, ExcerptRange, SelectionEffects, editor_tests::update_test_language_settings,
         inlays::inlay_hints::InlayHintRefreshReason, scroll::Autoscroll, scroll::ScrollAmount,
     };
+    use assert_eq;
     use collections::HashSet;
     use futures::{StreamExt, future};
     use gpui::{AppContext as _, Context, SemanticVersion, TestAppContext, WindowHandle};
@@ -851,7 +852,6 @@ pub mod tests {
     use multi_buffer::{MultiBuffer, MultiBufferOffset};
     use parking_lot::Mutex;
     use paths::natural_sort;
-    use pretty_assertions::assert_eq;
     use project::{FakeFs, Project};
     use serde_json::json;
     use settings::{AllLanguageSettingsContent, InlayHintSettingsContent, SettingsStore};

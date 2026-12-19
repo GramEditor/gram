@@ -8,13 +8,13 @@ use crate::{
     DisplayPoint, Editor, EditorMode, FoldPlaceholder, MultiBuffer, SelectionEffects,
     display_map::{Block, BlockPlacement, CustomBlockId, DisplayMap, DisplayRow, DisplaySnapshot, ToDisplayPoint},
 };
+use assert_eq;
 use collections::HashMap;
 use gpui::{
     AppContext as _, Context, Entity, EntityId, Font, FontFeatures, FontStyle, FontWeight, Pixels, VisualTestContext,
     Window, font, size,
 };
 use multi_buffer::{MultiBufferOffset, ToPoint};
-use pretty_assertions::assert_eq;
 use project::{Project, project_settings::DiagnosticSeverity};
 use ui::{App, BorrowAppContext, IntoElement as _, px};
 use util::test::{generate_marked_text, marked_text_offsets, marked_text_ranges};

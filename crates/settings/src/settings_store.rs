@@ -1407,7 +1407,7 @@ mod tests {
         for (range, replacement) in edits.into_iter() {
             new_json.replace_range(range, &replacement);
         }
-        pretty_assertions::assert_eq!(new_json, expected_new_json);
+        assert_eq!(new_json, expected_new_json);
     }
 
     #[gpui::test]
@@ -1694,7 +1694,7 @@ mod tests {
             old,
             &VsCodeSettings::from_str(&vscode, VsCodeSettingsSource::VsCode).unwrap(),
         );
-        pretty_assertions::assert_eq!(new, expected);
+        assert_eq!(new, expected);
     }
 
     #[gpui::test]
@@ -1709,7 +1709,7 @@ mod tests {
                 .get_or_insert_default()
                 .enabled = Some(true);
         });
-        pretty_assertions::assert_str_eq!(
+        assert_eq!(
             actual,
             r#"{
               "git": {
@@ -1964,7 +1964,7 @@ mod tests {
         ];
 
         files.sort();
-        pretty_assertions::assert_eq!(
+        assert_eq!(
             files,
             vec![
                 &wt0_child2,

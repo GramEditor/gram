@@ -3,7 +3,6 @@ use collections::HashSet;
 use editor::MultiBufferOffset;
 use gpui::{Empty, Entity, MINIMAL_BMP, TestAppContext, VisualTestContext, WindowHandle};
 use paths::{PathStyle, rel_path::unix_rel_path};
-use pretty_assertions::assert_eq;
 use project::FakeFs;
 use serde_json::json;
 use settings::{ProjectPanelAutoOpenSettings, SettingsStore};

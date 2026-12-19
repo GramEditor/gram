@@ -31,9 +31,7 @@ pub(super) enum PageContents {
 impl PageContents {
     #[cfg(test)]
     fn mapped(contents: Vec<u8>) -> Self {
-        PageContents::Mapped(Arc::new(MappedPageContents(
-            vec![PageChunk::Mapped(contents.into())],
-        )))
+        PageContents::Mapped(Arc::new(MappedPageContents(vec![PageChunk::Mapped(contents.into())])))
     }
 }
 

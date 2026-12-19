@@ -665,7 +665,7 @@ mod tests {
         expected: Vec<Option<BlameEntry>>,
         cx: &mut Context<GitBlame>,
     ) {
-        pretty_assertions::assert_eq!(
+        assert_eq!(
             blame
                 .blame_for_rows(
                     &rows
@@ -807,7 +807,7 @@ mod tests {
 
         git_blame.update(cx, |blame, cx| {
             // All lines
-            pretty_assertions::assert_eq!(
+            assert_eq!(
                 blame
                     .blame_for_rows(
                         &(0..8)
@@ -832,7 +832,7 @@ mod tests {
                 ]
             );
             // Subset of lines
-            pretty_assertions::assert_eq!(
+            assert_eq!(
                 blame
                     .blame_for_rows(
                         &(1..4)
@@ -852,7 +852,7 @@ mod tests {
                 ]
             );
             // Subset of lines, with some not displayed
-            pretty_assertions::assert_eq!(
+            assert_eq!(
                 blame
                     .blame_for_rows(
                         &[

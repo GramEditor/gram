@@ -346,7 +346,7 @@ async fn test_diff_boundary_anchors(cx: &mut TestAppContext) {
     let actual_text = snapshot.text();
     let actual_row_infos = snapshot.row_infos(MultiBufferRow(0)).collect::<Vec<_>>();
     let actual_diff = format_diff(&actual_text, &actual_row_infos, &Default::default(), None);
-    pretty_assertions::assert_eq!(
+    assert_eq!(
         actual_diff,
         indoc! {
             "  one
@@ -2057,7 +2057,7 @@ async fn test_diff_hunks_with_multiple_excerpts(cx: &mut TestAppContext) {
             Some((buffer.remote_id(), buffer.text_for_range(range).collect::<String>()))
         })
         .collect::<Vec<_>>();
-    pretty_assertions::assert_eq!(
+    assert_eq!(
         buffer_lines,
         [
             Some((id_1, "ZERO".into())),
@@ -2967,9 +2967,9 @@ fn check_multibuffer(
         "line count: {}",
         actual_text.split('\n').count()
     );
-    pretty_assertions::assert_eq!(actual_diff, expected_diff);
-    pretty_assertions::assert_eq!(actual_text, expected_text);
-    pretty_assertions::assert_eq!(actual_row_infos, expected_row_infos);
+    assert_eq!(actual_diff, expected_diff);
+    assert_eq!(actual_text, expected_text);
+    assert_eq!(actual_row_infos, expected_row_infos);
 
     for _ in 0..5 {
         let start_row = rng.random_range(0..=expected_row_infos.len());
@@ -3113,14 +3113,14 @@ fn check_multibuffer_edits(
             edit.new.start.0..edit.new.start.0 + (edit.old.end.0 - edit.old.start.0),
             &new_text,
         );
-        pretty_assertions::assert_eq!(
+        assert_eq!(
             &text[0..edit.new.end.0],
             snapshot
                 .text_for_range(MultiBufferOffset(0)..edit.new.end)
                 .collect::<String>()
         );
     }
-    pretty_assertions::assert_eq!(text, snapshot.text());
+    assert_eq!(text, snapshot.text());
 }
 
 #[gpui::test]
@@ -3827,7 +3827,7 @@ fn assert_new_snapshot(
     let actual_text = new_snapshot.text();
     let line_infos = new_snapshot.row_infos(MultiBufferRow(0)).collect::<Vec<_>>();
     let actual_diff = format_diff(&actual_text, &line_infos, &Default::default(), None);
-    pretty_assertions::assert_eq!(actual_diff, expected_diff);
+    assert_eq!(actual_diff, expected_diff);
     check_edits(snapshot, &new_snapshot, &subscription.consume().into_inner());
     *snapshot = new_snapshot;
 }
@@ -3858,7 +3858,7 @@ fn check_edits(
         );
     }
 
-    pretty_assertions::assert_eq!(text, new_text, "invalid edits: {:?}", edits);
+    assert_eq!(text, new_text, "invalid edits: {:?}", edits);
 }
 
 #[track_caller]
@@ -4018,7 +4018,7 @@ fn assert_line_indents(snapshot: &MultiBufferSnapshot) {
     let text = text::Buffer::new(ReplicaId::LOCAL, buffer_id, snapshot.text());
     let mut line_indents = text.line_indents_in_row_range(0..max_row + 1).collect::<Vec<_>>();
     for start_row in 0..snapshot.max_point().row {
-        pretty_assertions::assert_eq!(
+        assert_eq!(
             snapshot
                 .line_indents(MultiBufferRow(start_row), |_| true)
                 .map(|(row, indent, _)| (row.0, indent))
@@ -4029,7 +4029,7 @@ fn assert_line_indents(snapshot: &MultiBufferSnapshot) {
     }
 
     line_indents.reverse();
-    pretty_assertions::assert_eq!(
+    assert_eq!(
         snapshot
             .reversed_line_indents(MultiBufferRow(max_row), |_| true)
             .map(|(row, indent, _)| (row.0, indent))

@@ -323,7 +323,7 @@ mod tests {
         let entries = traversal
             .map(|entry| (entry.path.clone(), entry.git_summary))
             .collect::<Vec<_>>();
-        pretty_assertions::assert_eq!(
+        assert_eq!(
             entries,
             [
                 (unix_rel_path("x/x1.txt").into(), GitSummary::UNCHANGED),
@@ -763,6 +763,6 @@ mod tests {
                 (path, git_entry.git_summary)
             })
             .collect::<Vec<_>>();
-        pretty_assertions::assert_eq!(found_statuses, expected_statuses);
+        assert_eq!(found_statuses, expected_statuses);
     }
 }

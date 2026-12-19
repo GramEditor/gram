@@ -2566,7 +2566,6 @@ pub fn markdown_lang() -> Arc<Language> {
 mod tests {
     use super::*;
     use gpui::TestAppContext;
-    use pretty_assertions::assert_matches;
 
     #[gpui::test(iterations = 10)]
     async fn test_language_loading(cx: &mut TestAppContext) {
@@ -2737,8 +2736,8 @@ mod tests {
                 "#,
             )
             .unwrap();
-            assert_matches!(config.block_comment, Some(BlockCommentConfig { .. }));
-            assert_matches!(config.documentation_comment, Some(BlockCommentConfig { .. }));
+            assert!(matches!(config.block_comment, Some(BlockCommentConfig { .. })));
+            assert!(matches!(config.documentation_comment, Some(BlockCommentConfig { .. })));
 
             let block_config = config.block_comment.unwrap();
             assert_eq!(block_config.start.as_ref(), "a");
@@ -2762,7 +2761,7 @@ mod tests {
                 "#,
             )
             .unwrap();
-            assert_matches!(config.documentation_comment, Some(BlockCommentConfig { .. }));
+            assert!(matches!(config.documentation_comment, Some(BlockCommentConfig { .. })));
 
             let config = config.documentation_comment.unwrap();
             assert_eq!(config.start.as_ref(), "a");
@@ -2780,7 +2779,7 @@ mod tests {
                 "#,
             )
             .unwrap();
-            assert_matches!(config.block_comment, Some(BlockCommentConfig { .. }));
+            assert!(matches!(config.block_comment, Some(BlockCommentConfig { .. })));
 
             let config = config.block_comment.unwrap();
             assert_eq!(config.start.as_ref(), "a");

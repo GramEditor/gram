@@ -33,7 +33,6 @@ use lsp::CompletionParams;
 use multi_buffer::{ExcerptRange, IndentGuide, MultiBuffer, MultiBufferOffset, MultiBufferOffsetUtf16, PathKey};
 use parking_lot::Mutex;
 use paths::rel_path::unix_rel_path;
-use pretty_assertions::{assert_eq, assert_ne};
 use project::{
     FakeFs,
     debugger::breakpoint_store::{BreakpointState, SourceBreakpoint},
@@ -14815,9 +14814,7 @@ async fn test_completion_reuse(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(counter.load(atomic::Ordering::Acquire), 1);
     cx.assert_editor_state("obj.aˇb");
-    cx.update_editor(|editor, _, _| {
-        assert_eq!(editor.context_menu_visible(), false);
-    });
+    cx.update_editor(|editor, _, _| assert!(!editor.context_menu_visible()));
 
     // Type "b" - new request
     cx.simulate_keystroke("b");
@@ -14853,9 +14850,7 @@ async fn test_completion_reuse(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(counter.load(atomic::Ordering::Acquire), 3);
     cx.assert_editor_state("obj.ˇb");
-    cx.update_editor(|editor, _, _| {
-        assert_eq!(editor.context_menu_visible(), false);
-    });
+    cx.update_editor(|editor, _, _| assert!(!editor.context_menu_visible()));
 }
 
 #[gpui::test]

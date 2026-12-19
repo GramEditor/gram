@@ -1018,7 +1018,6 @@ mod tests {
     use crate::task_store::TaskStore;
     use gpui::TestAppContext;
     use paths::{locations::tasks_file, rel_path::unix_rel_path};
-    use pretty_assertions::assert_eq;
     use serde_json::json;
     use settings::SettingsLocation;
     use std::path::Path;

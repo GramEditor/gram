@@ -269,7 +269,7 @@ mod tests {
                 "#
             .unindent();
 
-            pretty_assertions::assert_eq!(buffer.text(), expected);
+            assert_eq!(buffer.text(), expected);
 
             buffer
         });

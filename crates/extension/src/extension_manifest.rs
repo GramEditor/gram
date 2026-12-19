@@ -263,11 +263,8 @@ fn manifest_from_old_manifest(manifest_json: OldExtensionManifest, extension_id:
 
 #[cfg(test)]
 mod tests {
-    use pretty_assertions::assert_eq;
-
-    use crate::ProcessExecCapability;
-
     use super::*;
+    use crate::ProcessExecCapability;
 
     fn extension_manifest() -> ExtensionManifest {
         ExtensionManifest {

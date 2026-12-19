@@ -37,8 +37,6 @@ impl ProcessExecCapability {
 
 #[cfg(test)]
 mod tests {
-    use pretty_assertions::assert_eq;
-
     use super::*;
 
     #[test]
@@ -48,9 +46,9 @@ mod tests {
             args: vec!["-la".to_string()],
         };
 
-        assert_eq!(capability.allows("ls", &["-la"]), true);
-        assert_eq!(capability.allows("ls", &["-l"]), false);
-        assert_eq!(capability.allows("pwd", &[] as &[&str]), false);
+        assert!(capability.allows("ls", &["-la"]));
+        assert!(!capability.allows("ls", &["-l"]));
+        assert!(!capability.allows("pwd", &[] as &[&str]));
     }
 
     #[test]
@@ -60,12 +58,12 @@ mod tests {
             args: vec!["*".to_string()],
         };
 
-        assert_eq!(capability.allows("git", &["status"]), true);
-        assert_eq!(capability.allows("git", &["commit"]), true);
+        assert!(capability.allows("git", &["status"]));
+        assert!(capability.allows("git", &["commit"]));
         // Too many args.
-        assert_eq!(capability.allows("git", &["status", "-s"]), false);
+        assert!(!capability.allows("git", &["status", "-s"]));
         // Wrong command.
-        assert_eq!(capability.allows("npm", &["install"]), false);
+        assert!(!capability.allows("npm", &["install"]));
     }
 
     #[test]
@@ -75,11 +73,11 @@ mod tests {
             args: vec!["test".to_string(), "**".to_string()],
         };
 
-        assert_eq!(capability.allows("cargo", &["test"]), true);
-        assert_eq!(capability.allows("cargo", &["test", "--all"]), true);
-        assert_eq!(capability.allows("cargo", &["test", "--all", "--no-fail-fast"]), true);
+        assert!(capability.allows("cargo", &["test"]));
+        assert!(capability.allows("cargo", &["test", "--all"]));
+        assert!(capability.allows("cargo", &["test", "--all", "--no-fail-fast"]));
         // Wrong first arg.
-        assert_eq!(capability.allows("cargo", &["build"]), false);
+        assert!(!capability.allows("cargo", &["build"]));
     }
 
     #[test]
@@ -89,14 +87,11 @@ mod tests {
             args: vec!["run".to_string(), "*".to_string(), "**".to_string()],
         };
 
-        assert_eq!(capability.allows("docker", &["run", "nginx"]), true);
-        assert_eq!(capability.allows("docker", &["run"]), false);
-        assert_eq!(capability.allows("docker", &["run", "ubuntu", "bash"]), true);
-        assert_eq!(
-            capability.allows("docker", &["run", "alpine", "sh", "-c", "echo hello"]),
-            true
-        );
+        assert!(capability.allows("docker", &["run", "nginx"]));
+        assert!(!capability.allows("docker", &["run"]));
+        assert!(capability.allows("docker", &["run", "ubuntu", "bash"]));
+        assert!(capability.allows("docker", &["run", "alpine", "sh", "-c", "echo hello"]));
         // Wrong first arg.
-        assert_eq!(capability.allows("docker", &["ps"]), false);
+        assert!(!capability.allows("docker", &["ps"]));
     }
 }

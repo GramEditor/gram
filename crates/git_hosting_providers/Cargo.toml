@@ -24,7 +24,6 @@ util.workspace = true
 [dev-dependencies]
 git = { workspace = true, features = ["test-support"] }
 indoc.workspace = true
-pretty_assertions.workspace = true
 
 [lints]
 workspace = true

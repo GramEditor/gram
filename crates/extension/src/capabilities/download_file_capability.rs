@@ -44,8 +44,6 @@ impl DownloadFileCapability {
 
 #[cfg(test)]
 mod tests {
-    use pretty_assertions::assert_eq;
-
     use super::*;
 
     #[test]
@@ -54,48 +52,27 @@ mod tests {
             host: "*".to_string(),
             path: vec!["**".to_string()],
         };
-        assert_eq!(
-            capability.allows(&"https://example.com/some/path".parse().unwrap()),
-            true
-        );
+        assert!(capability.allows(&"https://example.com/some/path".parse().unwrap()));
 
         let capability = DownloadFileCapability {
             host: "github.com".to_string(),
             path: vec!["**".to_string()],
         };
-        assert_eq!(
-            capability.allows(&"https://github.com/some-owner/some-repo".parse().unwrap()),
-            true
-        );
-        assert_eq!(
-            capability.allows(&"https://fake-github.com/some-owner/some-repo".parse().unwrap()),
-            false
-        );
+        assert!(capability.allows(&"https://github.com/some-owner/some-repo".parse().unwrap()));
+        assert!(!capability.allows(&"https://fake-github.com/some-owner/some-repo".parse().unwrap()));
 
         let capability = DownloadFileCapability {
             host: "github.com".to_string(),
             path: vec!["specific-owner".to_string(), "*".to_string()],
         };
-        assert_eq!(
-            capability.allows(&"https://github.com/some-owner/some-repo".parse().unwrap()),
-            false
-        );
-        assert_eq!(
-            capability.allows(&"https://github.com/specific-owner/some-repo".parse().unwrap()),
-            true
-        );
+        assert!(!capability.allows(&"https://github.com/some-owner/some-repo".parse().unwrap()));
+        assert!(capability.allows(&"https://github.com/specific-owner/some-repo".parse().unwrap()));
 
         let capability = DownloadFileCapability {
             host: "github.com".to_string(),
             path: vec!["specific-owner".to_string(), "*".to_string()],
         };
-        assert_eq!(
-            capability.allows(&"https://github.com/some-owner/some-repo/extra".parse().unwrap()),
-            false
-        );
-        assert_eq!(
-            capability.allows(&"https://github.com/specific-owner/some-repo/extra".parse().unwrap()),
-            false
-        );
+        assert!(!capability.allows(&"https://github.com/some-owner/some-repo/extra".parse().unwrap()));
+        assert!(!capability.allows(&"https://github.com/specific-owner/some-repo/extra".parse().unwrap()));
     }
 }

@@ -88,11 +88,9 @@ impl GitHostingProvider for Chromium {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
     use git::repository::repo_path;
     use indoc::indoc;
-    use pretty_assertions::assert_eq;
-
-    use super::*;
 
     #[test]
     fn test_parse_remote_url_given_https_url() {

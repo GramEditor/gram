@@ -14,7 +14,6 @@ use indoc::indoc;
 use language::{DiagnosticSourceKind, Rope};
 use lsp::LanguageServerId;
 use paths::rel_path::unix_rel_path;
-use pretty_assertions::assert_eq;
 use project::{
     FakeFs,
     project_settings::{GoToDiagnosticSeverity, GoToDiagnosticSeverityFilter},
@@ -123,7 +122,7 @@ async fn test_diagnostics(cx: &mut TestAppContext) {
         .next_notification(DIAGNOSTICS_UPDATE_DEBOUNCE + Duration::from_millis(10), cx)
         .await;
 
-    pretty_assertions::assert_eq!(
+    assert_eq!(
         editor_content_with_blocks(&editor, cx),
         indoc::indoc! {
             "§ main.rs
@@ -191,7 +190,7 @@ async fn test_diagnostics(cx: &mut TestAppContext) {
         .next_notification(DIAGNOSTICS_UPDATE_DEBOUNCE + Duration::from_millis(10), cx)
         .await;
 
-    pretty_assertions::assert_eq!(
+    assert_eq!(
         editor_content_with_blocks(&editor, cx),
         indoc::indoc! {
             "§ consts.rs
@@ -272,7 +271,7 @@ async fn test_diagnostics(cx: &mut TestAppContext) {
         .next_notification(DIAGNOSTICS_UPDATE_DEBOUNCE + Duration::from_millis(10), cx)
         .await;
 
-    pretty_assertions::assert_eq!(
+    assert_eq!(
         editor_content_with_blocks(&editor, cx),
         indoc::indoc! {
             "§ consts.rs
@@ -386,7 +385,7 @@ async fn test_diagnostics_with_folds(cx: &mut TestAppContext) {
         editor.fold_ranges(vec![Point::new(0, 0)..Point::new(3, 0)], false, window, cx);
     });
 
-    pretty_assertions::assert_eq!(
+    assert_eq!(
         editor_content_with_blocks(&editor, cx),
         indoc::indoc! {
             "§ main.js
@@ -401,7 +400,7 @@ async fn test_diagnostics_with_folds(cx: &mut TestAppContext) {
         editor.unfold_ranges(&[Point::new(0, 0)..Point::new(3, 0)], false, false, cx);
     });
 
-    pretty_assertions::assert_eq!(
+    assert_eq!(
         editor_content_with_blocks(&editor, cx),
         indoc::indoc! {
             "§ main.js
@@ -482,7 +481,7 @@ async fn test_diagnostics_multiple_servers(cx: &mut TestAppContext) {
         .advance_clock(DIAGNOSTICS_UPDATE_DEBOUNCE + Duration::from_millis(10));
     cx.executor().run_until_parked();
 
-    pretty_assertions::assert_eq!(
+    assert_eq!(
         editor_content_with_blocks(&editor, cx),
         indoc::indoc! {
             "§ main.js
@@ -522,7 +521,7 @@ async fn test_diagnostics_multiple_servers(cx: &mut TestAppContext) {
         .advance_clock(DIAGNOSTICS_UPDATE_DEBOUNCE + Duration::from_millis(10));
     cx.executor().run_until_parked();
 
-    pretty_assertions::assert_eq!(
+    assert_eq!(
         editor_content_with_blocks(&editor, cx),
         indoc::indoc! {
             "§ main.js
@@ -579,7 +578,7 @@ async fn test_diagnostics_multiple_servers(cx: &mut TestAppContext) {
         .advance_clock(DIAGNOSTICS_UPDATE_DEBOUNCE + Duration::from_millis(10));
     cx.executor().run_until_parked();
 
-    pretty_assertions::assert_eq!(
+    assert_eq!(
         editor_content_with_blocks(&editor, cx),
         indoc::indoc! {
             "§ main.js
@@ -621,7 +620,7 @@ async fn test_diagnostics_multiple_servers(cx: &mut TestAppContext) {
         .advance_clock(DIAGNOSTICS_UPDATE_DEBOUNCE + Duration::from_millis(10));
     cx.executor().run_until_parked();
 
-    pretty_assertions::assert_eq!(
+    assert_eq!(
         editor_content_with_blocks(&editor, cx),
         indoc::indoc! {
             "§ main.js
@@ -787,7 +786,7 @@ async fn test_random_diagnostics_blocks(cx: &mut TestAppContext, mut rng: StdRng
     }
 
     if next_ref_line.is_some() || skipped_block {
-        pretty_assertions::assert_eq!(mutated_excerpts, reference_excerpts);
+        assert_eq!(mutated_excerpts, reference_excerpts);
     }
 }
 
@@ -1230,7 +1229,7 @@ async fn test_diagnostics_with_code(cx: &mut TestAppContext) {
         .await;
 
     // Verify that the diagnostic codes are displayed correctly
-    pretty_assertions::assert_eq!(
+    assert_eq!(
         editor_content_with_blocks(&editor, cx),
         indoc::indoc! {
             "§ main.js
@@ -1473,7 +1472,7 @@ async fn test_buffer_diagnostics(cx: &mut TestAppContext) {
     cx.executor()
         .advance_clock(DIAGNOSTICS_UPDATE_DEBOUNCE + Duration::from_millis(10));
 
-    pretty_assertions::assert_eq!(
+    assert_eq!(
         editor_content_with_blocks(&editor, cx),
         indoc::indoc! {
             "§ main.rs
@@ -1600,7 +1599,7 @@ async fn test_buffer_diagnostics_without_warnings(cx: &mut TestAppContext) {
     cx.executor()
         .advance_clock(DIAGNOSTICS_UPDATE_DEBOUNCE + Duration::from_millis(10));
 
-    pretty_assertions::assert_eq!(
+    assert_eq!(
         editor_content_with_blocks(&editor, cx),
         indoc::indoc! {
             "§ main.rs
@@ -1721,7 +1720,7 @@ async fn test_buffer_diagnostics_multiple_servers(cx: &mut TestAppContext) {
     cx.executor()
         .advance_clock(DIAGNOSTICS_UPDATE_DEBOUNCE + Duration::from_millis(10));
 
-    pretty_assertions::assert_eq!(
+    assert_eq!(
         editor_content_with_blocks(&editor, cx),
         indoc::indoc! {
             "§ main.rs

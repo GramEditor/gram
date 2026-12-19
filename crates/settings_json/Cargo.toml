@@ -26,7 +26,6 @@ tree-sitter-json.workspace = true
 util.workspace = true
 
 [dev-dependencies]
-pretty_assertions.workspace = true
 unindent.workspace = true
 
 [features]

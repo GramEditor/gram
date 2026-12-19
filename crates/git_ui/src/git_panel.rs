@@ -5400,7 +5400,7 @@ mod tests {
         handle.await;
 
         let entries = panel.read_with(cx, |panel, _| panel.entries.clone());
-        pretty_assertions::assert_eq!(
+        assert_eq!(
             entries,
             [
                 GitListEntry::Header(GitHeaderEntry {
@@ -5427,7 +5427,7 @@ mod tests {
         cx.executor().advance_clock(2 * UPDATE_DEBOUNCE);
         handle.await;
         let entries = panel.read_with(cx, |panel, _| panel.entries.clone());
-        pretty_assertions::assert_eq!(
+        assert_eq!(
             entries,
             [
                 GitListEntry::Header(GitHeaderEntry {
@@ -5525,7 +5525,7 @@ mod tests {
 
         let entries = panel.read_with(cx, |panel, _| panel.entries.clone());
         #[rustfmt::skip]
-        pretty_assertions::assert_matches!(
+        assert!(matches!(
             entries.as_slice(),
             &[
                 Header(GitHeaderEntry { header: Section::Conflict }),
@@ -5539,7 +5539,7 @@ mod tests {
                 Status(GitStatusEntry { staging: StageStatus::Unstaged, .. }),
                 Status(GitStatusEntry { staging: StageStatus::Unstaged, .. }),
             ],
-        );
+        ));
 
         let second_status_entry = entries[3].clone();
         panel.update_in(cx, |panel, window, cx| {
@@ -5574,7 +5574,7 @@ mod tests {
 
         let entries = panel.read_with(cx, |panel, _| panel.entries.clone());
         #[rustfmt::skip]
-        pretty_assertions::assert_matches!(
+        assert!(matches!(
             entries.as_slice(),
             &[
                 Header(GitHeaderEntry { header: Section::Conflict }),
@@ -5588,7 +5588,7 @@ mod tests {
                 Status(GitStatusEntry { staging: StageStatus::Unstaged, .. }),
                 Status(GitStatusEntry { staging: StageStatus::Unstaged, .. }),
             ],
-        );
+        ));
 
         let third_status_entry = entries[4].clone();
         panel.update_in(cx, |panel, window, cx| {
@@ -5623,7 +5623,7 @@ mod tests {
 
         let entries = panel.read_with(cx, |panel, _| panel.entries.clone());
         #[rustfmt::skip]
-        pretty_assertions::assert_matches!(
+        assert!(matches!(
             entries.as_slice(),
             &[
                 Header(GitHeaderEntry { header: Section::Conflict }),
@@ -5637,7 +5637,7 @@ mod tests {
                 Status(GitStatusEntry { staging: StageStatus::Staged, .. }),
                 Status(GitStatusEntry { staging: StageStatus::Staged, .. }),
             ],
-        );
+        ));
     }
 
     #[gpui::test]
@@ -5716,7 +5716,7 @@ mod tests {
 
         let entries = panel.read_with(cx, |panel, _| panel.entries.clone());
         #[rustfmt::skip]
-        pretty_assertions::assert_matches!(
+        assert!(matches!(
             entries.as_slice(),
             &[
                 Header(GitHeaderEntry { header: Section::Conflict }),
@@ -5730,7 +5730,7 @@ mod tests {
                 Status(GitStatusEntry { staging: StageStatus::Unstaged, .. }),
                 Status(GitStatusEntry { staging: StageStatus::Unstaged, .. }),
             ],
-        );
+        ));
 
         assert_entry_paths(
             &entries,
@@ -5789,7 +5789,7 @@ mod tests {
 
         let entries = panel.read_with(cx, |panel, _| panel.entries.clone());
         #[rustfmt::skip]
-        pretty_assertions::assert_matches!(
+        assert!(matches!(
             entries.as_slice(),
             &[
                 Status(GitStatusEntry { status: FileStatus::Untracked, staging: StageStatus::Unstaged, .. }),
@@ -5800,7 +5800,7 @@ mod tests {
                 Status(GitStatusEntry { status: FileStatus::Untracked, staging: StageStatus::Unstaged, .. }),
                 Status(GitStatusEntry { status: FileStatus::Tracked(..), staging: StageStatus::Unstaged, .. }),
             ],
-        );
+        ));
 
         assert_entry_paths(
             &entries,
@@ -5848,7 +5848,7 @@ mod tests {
 
         let entries = panel.read_with(cx, |panel, _| panel.entries.clone());
         #[rustfmt::skip]
-        pretty_assertions::assert_matches!(
+        assert!(matches!(
             entries.as_slice(),
             &[
                 Status(GitStatusEntry { status: FileStatus::Untracked, staging: StageStatus::Unstaged, .. }),
@@ -5859,7 +5859,7 @@ mod tests {
                 Status(GitStatusEntry { status: FileStatus::Untracked, staging: StageStatus::Unstaged, .. }),
                 Status(GitStatusEntry { status: FileStatus::Tracked(..), staging: StageStatus::Unstaged, .. }),
             ],
-        );
+        ));
 
         assert_entry_paths(
             &entries,

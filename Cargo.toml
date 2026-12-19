@@ -278,7 +278,6 @@ pin-project = "1.2.0"
 plist = "1.10.5"
 postage = { version = "0.5.0", features = ["blocking", "futures-traits", "logging"] }
 postcard = { version = "1.2.0", default-features = false, features = ["use-std"] }
-pretty_assertions = { version = "1.4.1", features = ["std", "unstable"] }
 proc-macro2 = "1.0.107"
 profiling = "1.0.18"
 pulldown-cmark = { version = "0.13.6", default-features = false }
