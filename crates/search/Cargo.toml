@@ -42,7 +42,6 @@ ui.workspace = true
 util.workspace = true
 util_macros.workspace = true
 workspace.workspace = true
-worktree.workspace = true
 
 [dev-dependencies]
 editor = { workspace = true, features = ["test-support"] }

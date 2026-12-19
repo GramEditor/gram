@@ -17,7 +17,6 @@ async-io.workspace = true
 bitcode.workspace = true
 crash-handler.workspace = true
 extension_host.workspace = true
-futures.workspace = true
 log.workspace = true
 minidumper.workspace = true
 paths.workspace = true
