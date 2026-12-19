@@ -1,6 +1,5 @@
 use crate::ProjectPath;
 use anyhow::{Context as _, Result, anyhow, bail};
-use collections::HashMap;
 use fs::{Fs, copy_recursive};
 use futures::{FutureExt, future::Shared};
 use gpui::{App, AppContext as _, AsyncApp, Context, Entity, EntityId, EventEmitter, Task, WeakEntity};
@@ -10,6 +9,7 @@ use rpc::{
     proto::{self, REMOTE_SERVER_PROJECT_ID},
 };
 use std::{
+    collections::HashMap,
     path::{Path, PathBuf},
     sync::{Arc, atomic::AtomicUsize},
 };

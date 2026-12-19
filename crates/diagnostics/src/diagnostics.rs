@@ -1,15 +1,5 @@
-pub mod items;
-mod toolbar_controls;
-
-mod buffer_diagnostics;
-mod diagnostic_renderer;
-
-#[cfg(test)]
-mod diagnostics_tests;
-
 use anyhow::Result;
 use buffer_diagnostics::BufferDiagnosticsEditor;
-use collections::{BTreeSet, HashMap, HashSet};
 use diagnostic_renderer::DiagnosticBlock;
 use editor::{
     Editor, EditorEvent, EditorSettings, ExcerptRange, MultiBuffer, PathKey,
@@ -34,6 +24,7 @@ use settings::Settings;
 use std::{
     any::{Any, TypeId},
     cmp,
+    collections::{BTreeSet, HashMap, HashSet},
     ops::{Range, RangeInclusive},
     sync::Arc,
     time::Duration,
@@ -41,7 +32,6 @@ use std::{
 use text::{BufferId, OffsetRangeExt};
 use theme::ActiveTheme;
 use toolbar_controls::DiagnosticsToolbarEditor;
-pub use toolbar_controls::ToolbarControls;
 use ui::{Icon, IconName, Label, h_flex, prelude::*};
 use util::ResultExt;
 use workspace::{
@@ -49,6 +39,16 @@ use workspace::{
     item::{BreadcrumbText, Item, ItemEvent, ItemHandle, SaveOptions, TabContentParams},
     searchable::SearchableItemHandle,
 };
+
+pub use toolbar_controls::ToolbarControls;
+
+mod buffer_diagnostics;
+mod diagnostic_renderer;
+pub mod items;
+mod toolbar_controls;
+
+#[cfg(test)]
+mod diagnostics_tests;
 
 actions!(
     diagnostics,

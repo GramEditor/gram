@@ -1,9 +1,9 @@
 use anyhow::Result;
 use async_trait::async_trait;
-use collections::HashMap;
 use dap::{DapLocator, DebugRequest, adapters::DebugAdapterName};
 use gpui::SharedString;
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use task::{DebugScenario, SpawnInTerminal, TaskTemplate};
 
 pub(crate) struct GoLocator;

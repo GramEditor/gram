@@ -1,12 +1,8 @@
-use std::fmt::Display;
-use std::num;
-
-use collections::HashMap;
+use crate::{DelayMs, DiagnosticSeverityContent, ShowScrollbar, serialize_f32_with_two_decimal_places};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use settings_macros::{MergeFrom, with_fallible_options};
-
-use crate::{DelayMs, DiagnosticSeverityContent, ShowScrollbar, serialize_f32_with_two_decimal_places};
+use std::{collections::HashMap, fmt::Display, num};
 
 #[with_fallible_options]
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, JsonSchema, MergeFrom)]

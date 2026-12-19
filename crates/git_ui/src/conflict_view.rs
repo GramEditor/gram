@@ -1,4 +1,3 @@
-use collections::{HashMap, HashSet};
 use editor::{
     ConflictsOurs, ConflictsOursMarker, ConflictsOuter, ConflictsTheirs, ConflictsTheirsMarker, Editor, EditorEvent,
     ExcerptId, MultiBuffer, RowHighlightOptions,
@@ -7,7 +6,11 @@ use editor::{
 use gpui::{App, Context, Entity, InteractiveElement as _, ParentElement as _, Subscription, Task, WeakEntity};
 use language::{Anchor, Buffer, BufferId};
 use project::{ConflictRegion, ConflictSet, ConflictSetUpdate, ProjectItem as _};
-use std::{ops::Range, sync::Arc};
+use std::{
+    collections::{HashMap, HashSet},
+    ops::Range,
+    sync::Arc,
+};
 use ui::{ActiveTheme, Element as _, Styled, Window, prelude::*};
 use util::{ResultExt as _, debug_panic, maybe};
 

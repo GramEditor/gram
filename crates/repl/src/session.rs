@@ -1,19 +1,17 @@
-use crate::components::KernelListItem;
-use crate::kernels::RemoteRunningKernel;
-use crate::setup_editor_session_actions;
 use crate::{
-    kernels::{Kernel, KernelSpecification, NativeRunningKernel},
+    components::KernelListItem,
+    kernels::{Kernel, KernelSpecification, NativeRunningKernel, RemoteRunningKernel},
     outputs::{ExecutionStatus, ExecutionView, ExecutionViewFinishedEmpty, ExecutionViewFinishedSmall},
+    setup_editor_session_actions,
 };
 use anyhow::Context as _;
-use collections::{HashMap, HashSet};
-use editor::SelectionEffects;
 use editor::{
-    Anchor, AnchorRangeExt as _, Editor, Inlay, MultiBuffer, ToOffset, ToPoint,
+    Anchor, AnchorRangeExt as _, Editor, Inlay, MultiBuffer, SelectionEffects, ToOffset, ToPoint,
     display_map::{BlockContext, BlockId, BlockPlacement, BlockProperties, BlockStyle, CustomBlockId, RenderBlock},
     scroll::Autoscroll,
 };
 use project::InlayId;
+use std::collections::{HashMap, HashSet};
 
 /// Marker types
 enum ReplExecutedRange {}

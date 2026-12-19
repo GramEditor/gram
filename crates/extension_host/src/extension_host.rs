@@ -1,25 +1,18 @@
-mod capability_granter;
-pub mod extension_settings;
-pub mod headless_host;
-pub mod wasm_host;
-
 use anyhow::{Context as _, Result, anyhow, bail};
 use client::Client;
-use collections::{BTreeMap, HashMap, HashSet, btree_map};
-pub use extension::ExtensionManifest;
-use extension::extension_builder::{CompileExtensionOptions, ExtensionBuilder};
 use extension::{
     ExtensionDebugAdapterProviderProxy, ExtensionEvents, ExtensionGrammarProxy, ExtensionHostProxy,
     ExtensionLanguageProxy, ExtensionLanguageServerProxy, ExtensionSnippetProxy, ExtensionThemeProxy,
+    extension_builder::{CompileExtensionOptions, ExtensionBuilder},
 };
 use fs::{Fs, RemoveOptions};
-use futures::future::join_all;
 use futures::{
     Future, FutureExt as _, StreamExt as _,
     channel::{
         mpsc::{UnboundedSender, unbounded},
         oneshot,
     },
+    future::join_all,
     select_biased,
 };
 use gpui::{App, AppContext as _, AsyncApp, Context, Entity, EventEmitter, Global, Task, WeakEntity, actions};
@@ -33,10 +26,11 @@ use project::ContextProviderWithTasks;
 use remote::RemoteClient;
 use rpc::proto;
 use serde::{Deserialize, Serialize};
-use std::fs::{copy, create_dir_all, read_dir};
-use std::ops::RangeInclusive;
 use std::{
     cmp::Ordering,
+    collections::{BTreeMap, HashMap, HashSet, btree_map},
+    fs::{copy, create_dir_all, read_dir},
+    ops::RangeInclusive,
     path::{self, Path, PathBuf},
     sync::Arc,
     time::{Duration, Instant},
@@ -44,8 +38,15 @@ use std::{
 use util::ResultExt;
 use wasm_host::{WasmExtension, WasmHost};
 
-pub use extension::{ExtensionLibraryKind, GrammarManifestEntry, OldExtensionManifest, SchemaVersion};
+pub use extension::{
+    ExtensionLibraryKind, ExtensionManifest, GrammarManifestEntry, OldExtensionManifest, SchemaVersion,
+};
 pub use extension_settings::ExtensionSettings;
+
+mod capability_granter;
+pub mod extension_settings;
+pub mod headless_host;
+pub mod wasm_host;
 
 pub const RELOAD_DEBOUNCE_DURATION: Duration = Duration::from_millis(200);
 const FS_WATCH_LATENCY: Duration = Duration::from_millis(100);

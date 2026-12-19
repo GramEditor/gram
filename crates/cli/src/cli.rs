@@ -1,6 +1,7 @@
-use collections::HashMap;
-pub use ipc_channel::ipc;
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+
+pub use ipc_channel::ipc;
 
 #[derive(Serialize, Deserialize)]
 pub struct IpcHandshake {

@@ -1,26 +1,30 @@
+use crate::SettingsAssets;
 use anyhow::{Context as _, Result};
-use collections::{BTreeMap, HashMap, IndexMap};
 use fs::Fs;
 use gpui::{
     Action, ActionBuildError, App, InvalidKeystrokeError, KEYSTROKE_PARSE_EXPECTED_MESSAGE, KeyBinding,
     KeyBindingContextPredicate, KeyBindingMetaIndex, KeybindingKeystroke, Keystroke, NoAction, SharedString,
     register_action,
 };
+use indexmap::IndexMap;
 use schemars::{JsonSchema, json_schema};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use std::borrow::Cow;
-use std::{any::TypeId, fmt::Write, rc::Rc, sync::Arc, sync::LazyLock};
-use util::ResultExt as _;
-use util::schemars::AllowTrailingCommas;
-use util::{
-    asset_str,
-    markdown::{MarkdownEscaped, MarkdownInlineCode, MarkdownString},
-};
-
-use crate::SettingsAssets;
 use settings_json::{
     append_top_level_array_value_in_json_text, parse_json_with_comments, replace_top_level_array_value_in_json_text,
+};
+use std::{
+    any::TypeId,
+    borrow::Cow,
+    collections::{BTreeMap, HashMap},
+    fmt::Write,
+    rc::Rc,
+    sync::{Arc, LazyLock},
+};
+use util::{
+    ResultExt as _, asset_str,
+    markdown::{MarkdownEscaped, MarkdownInlineCode, MarkdownString},
+    schemars::AllowTrailingCommas,
 };
 
 pub trait KeyBindingValidator: Send + Sync {

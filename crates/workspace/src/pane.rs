@@ -14,7 +14,6 @@ use crate::{
     workspace_settings::{AutosaveSetting, TabBarSettings, WorkspaceSettings},
 };
 use anyhow::Result;
-use collections::{BTreeSet, HashMap, HashSet, VecDeque};
 use futures::{StreamExt, stream::FuturesUnordered};
 use gpui::{
     Action, AnyElement, App, AsyncWindowContext, Bounds, ClickEvent, ClipboardItem, Context, Corner, Div,
@@ -33,7 +32,9 @@ use settings::{Settings, SettingsStore, ShowTabBarButtonOptions};
 use std::{
     any::Any,
     cell::RefCell,
-    cmp, fmt, mem,
+    cmp,
+    collections::{BTreeSet, HashMap, HashSet, VecDeque},
+    fmt, mem,
     num::NonZeroUsize,
     ops::ControlFlow,
     path::PathBuf,

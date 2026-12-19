@@ -1,7 +1,6 @@
 use crate::{FakeFs, FakeFsEntry, Fs};
 use anyhow::{Context as _, Result, bail};
 use async_channel::Sender;
-use collections::{HashMap, HashSet};
 use futures::future::{self, BoxFuture, join_all};
 use futures_lite::future::FutureExt as _;
 use git::{
@@ -22,6 +21,7 @@ use parking_lot::Mutex;
 use paths::{PathStyle, rel_path::RelPath};
 use rope::Rope;
 use std::{
+    collections::{HashMap, HashSet},
     path::PathBuf,
     sync::{Arc, LazyLock},
 };

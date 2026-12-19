@@ -1,6 +1,4 @@
-use std::{collections::VecDeque, sync::Arc};
-
-use collections::HashMap;
+use crate::{LanguageServerLogType, LspStore, Project, ProjectItem as _};
 use futures::{StreamExt, channel::mpsc};
 use gpui::{App, AppContext as _, Context, Entity, EventEmitter, Global, Subscription, WeakEntity};
 use lsp::{
@@ -8,8 +6,10 @@ use lsp::{
 };
 use rpc::proto;
 use settings::WorktreeId;
-
-use crate::{LanguageServerLogType, LspStore, Project, ProjectItem as _};
+use std::{
+    collections::{HashMap, VecDeque},
+    sync::Arc,
+};
 
 const SEND_LINE: &str = "\n// Send:";
 const RECEIVE_LINE: &str = "\n// Receive:";

@@ -6,25 +6,24 @@
 //! language: buffers routinely mix languages (HTML with embedded JS/CSS), so
 //! syntax layers and language servers can both cover arbitrary subranges.
 
-mod buffer;
-mod diagnostic_set;
-mod highlight_map;
-mod language_registry;
-pub mod language_settings;
-mod manifest;
-mod outline;
-pub mod proto;
-pub mod runnable;
-mod syntax_map;
-mod task_context;
-mod text_diff;
-mod toolchain;
-
-#[cfg(test)]
-pub mod buffer_tests;
-
-// Standard library
+use crate::language_settings::SoftWrap;
+use anyhow::{Context, Result};
+use async_trait::async_trait;
+use futures::{Future, FutureExt as _, future::LocalBoxFuture, lock::OwnedMutexGuard};
+use gpui::{App, AsyncApp, Entity, SharedString};
+use http_client::HttpClient;
+use indexmap::IndexSet;
+use lsp::{CodeActionKind, InitializeParams, LanguageServerBinary, LanguageServerBinaryOptions, Uri};
+use parking_lot::Mutex;
+use paths::rel_path::RelPath;
+use regex::Regex;
+use schemars::{JsonSchema, SchemaGenerator, json_schema};
+use semver::Version;
+use serde::{Deserialize, Deserializer, Serialize, Serializer, de};
+use serde_json::Value;
+use settings::WorktreeId;
 use std::{
+    collections::{HashMap, HashSet},
     ffi::OsStr,
     fmt::Debug,
     hash::Hash,
@@ -38,32 +37,11 @@ use std::{
         atomic::{AtomicUsize, Ordering::SeqCst},
     },
 };
-
-// External dependencies
-use anyhow::{Context, Result};
-use async_trait::async_trait;
-use collections::{HashMap, HashSet, IndexSet};
-use futures::{Future, FutureExt as _, future::LocalBoxFuture, lock::OwnedMutexGuard};
-use gpui::{App, AsyncApp, Entity, SharedString};
-use http_client::HttpClient;
-use lsp::{CodeActionKind, InitializeParams, LanguageServerBinary, LanguageServerBinaryOptions, Uri};
-use parking_lot::Mutex;
-use paths::rel_path::RelPath;
-use regex::Regex;
-use schemars::{JsonSchema, SchemaGenerator, json_schema};
-use semver::Version;
-use serde::{Deserialize, Deserializer, Serialize, Serializer, de};
-use serde_json::Value;
-use settings::WorktreeId;
+use syntax_map::SyntaxSnapshot;
 use theme::SyntaxTheme;
 use tree_sitter::{self, Query, QueryCursor, WasmStore, wasmtime};
 use util::serde::default_true;
 
-// Internal dependencies
-use crate::language_settings::SoftWrap;
-use syntax_map::SyntaxSnapshot;
-
-// Public exports
 pub use crate::language_settings::IndentGuideSettings;
 pub use buffer::*;
 pub use diagnostic_set::{DiagnosticEntry, DiagnosticEntryRef, DiagnosticGroup};
@@ -84,6 +62,23 @@ pub use toolchain::{
     ToolchainScope,
 };
 pub use tree_sitter::{Node, Parser, Tree, TreeCursor};
+
+mod buffer;
+mod diagnostic_set;
+mod highlight_map;
+mod language_registry;
+pub mod language_settings;
+mod manifest;
+mod outline;
+pub mod proto;
+pub mod runnable;
+mod syntax_map;
+mod task_context;
+mod text_diff;
+mod toolchain;
+
+#[cfg(test)]
+pub mod buffer_tests;
 
 static QUERY_CURSORS: Mutex<Vec<QueryCursor>> = Mutex::new(vec![]);
 static PARSERS: Mutex<Vec<Parser>> = Mutex::new(vec![]);

@@ -1,10 +1,10 @@
 use crate::{PlatformDispatcher, RunnableVariant, TaskLabel};
 use backtrace::Backtrace;
-use collections::{HashMap, HashSet, VecDeque};
 use parking::Unparker;
 use parking_lot::Mutex;
 use rand::prelude::*;
 use std::{
+    collections::{HashMap, HashSet, VecDeque},
     future::Future,
     ops::RangeInclusive,
     pin::Pin,

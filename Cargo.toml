@@ -27,7 +27,6 @@ buffer_diff = { path = "crates/buffer_diff" }
 cli = { path = "crates/cli" }
 client = { path = "crates/client" }
 clock = { path = "crates/clock" }
-collections = { path = "crates/collections" }
 command = { path = "crates/command" }
 command_palette = { path = "crates/command_palette" }
 command_palette_hooks = { path = "crates/command_palette_hooks" }
@@ -290,7 +289,6 @@ regex = "1.13.2"
 resvg = { version = "0.47.0", default-features = false, features = ["text"] }
 rsa = "0.9.10"  # TODO: 0.10.0 require changes.
 rust-embed = { version = "8.14.0", features = ["compression", "debug-embed", "deterministic-timestamps", "include-exclude"] }
-rustc-hash = "2.1.4"
 rustls = { version = "0.23.48", default-features = false, features = ["logging", "ring", "std", "tls12"] }
 rustls-platform-verifier = "0.7.1"
 schemars = { version = "1.2.3", features = ["derive", "indexmap2", "smol_str03", "std"] }
@@ -530,7 +528,6 @@ activity_indicator = { codegen-units = 1 }
 app_actions = { codegen-units = 1 }
 assets = { codegen-units = 1 }
 breadcrumbs = { codegen-units = 1 }
-collections = { codegen-units = 1 }
 command_palette = { codegen-units = 1 }
 command_palette_hooks = { codegen-units = 1 }
 extension_cli = { codegen-units = 1 }

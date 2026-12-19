@@ -18,7 +18,6 @@ async-io.workspace = true
 async-tar.workspace = true
 async-trait.workspace = true
 blocking.workspace = true
-collections.workspace = true
 command.workspace = true
 futures.workspace = true
 futures-lite.workspace = true

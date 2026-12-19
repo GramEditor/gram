@@ -1,8 +1,4 @@
-mod vim_test_context;
-
-use std::{sync::Arc, time::Duration};
-
-use collections::HashMap;
+use crate::{PushSneak, PushSneakBackward, insert::NormalBefore, state::Mode};
 use command_palette::CommandPalette;
 use editor::{
     AnchorRangeExt, DisplayPoint, Editor, EditorMode, MultiBuffer, MultiBufferOffset, actions::WrapSelectionsInTag,
@@ -10,18 +6,17 @@ use editor::{
 };
 use futures::StreamExt;
 use gpui::{KeyBinding, Modifiers, MouseButton, TestAppContext, UpdateGlobal as _, px};
+use indoc::indoc;
 use language::{CursorShape, Language, LanguageConfig, Point};
+use search::BufferSearchBar;
 use settings::SettingsStore;
+use std::{collections::HashMap, sync::Arc, time::Duration};
 use ui::Pixels;
 use util::test::marked_text_ranges;
-pub use vim_test_context::*;
-
-use indoc::indoc;
-use search::BufferSearchBar;
-
-use crate::{PushSneak, PushSneakBackward, insert::NormalBefore, state::Mode};
-
 use util_macros::perf;
+
+mod vim_test_context;
+pub use vim_test_context::*;
 
 #[perf]
 #[gpui::test]

@@ -1,14 +1,16 @@
 use anyhow::Context as _;
-use collections::{HashMap, HashSet};
 use fs::Fs;
 use gpui::{AsyncApp, Entity};
-use language::language_settings::PrettierSettings;
-use language::{Buffer, Diff, Language, language_settings::language_settings};
+use language::{
+    Buffer, Diff, Language,
+    language_settings::{PrettierSettings, language_settings},
+};
 use lsp::{LanguageServer, LanguageServerId};
 use node_runtime::NodeRuntime;
 use paths::{PathStyle, locations::default_prettier_dir, path_matcher::PathMatcher, rel_path::RelPath};
 use serde::{Deserialize, Serialize};
 use std::{
+    collections::{HashMap, HashSet},
     ops::ControlFlow,
     path::{Path, PathBuf},
     sync::Arc,

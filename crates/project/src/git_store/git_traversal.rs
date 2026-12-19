@@ -1,12 +1,14 @@
-use collections::HashMap;
+use super::{RepositoryId, RepositorySnapshot, StatusEntry};
 use git::{repository::RepoPath, status::GitSummary};
 use paths::rel_path::RelPath;
-use std::{collections::BTreeMap, ops::Deref, path::Path};
+use std::{
+    collections::{BTreeMap, HashMap},
+    ops::Deref,
+    path::Path,
+};
 use sum_tree::Cursor;
 use text::Bias;
 use worktree::{Entry, PathProgress, PathTarget, Traversal};
-
-use super::{RepositoryId, RepositorySnapshot, StatusEntry};
 
 /// Walks the worktree entries and their associated git statuses.
 pub struct GitTraversal<'a> {

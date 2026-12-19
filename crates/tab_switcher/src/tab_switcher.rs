@@ -1,7 +1,3 @@
-#[cfg(test)]
-mod tab_switcher_tests;
-
-use collections::{HashMap, HashSet};
 use editor::items::{entry_diagnostic_aware_icon_decoration_and_color, entry_git_aware_label_color};
 use fuzzy::StringMatchCandidate;
 use gpui::{
@@ -14,7 +10,11 @@ use project::Project;
 use schemars::JsonSchema;
 use serde::Deserialize;
 use settings::Settings;
-use std::{cmp::Reverse, sync::Arc};
+use std::{
+    cmp::Reverse,
+    collections::{HashMap, HashSet},
+    sync::Arc,
+};
 use ui::{DecoratedIcon, IconDecoration, IconDecorationKind, ListItem, ListItemSpacing, Tooltip, prelude::*};
 use util::ResultExt;
 use workspace::{
@@ -22,6 +22,9 @@ use workspace::{
     item::{ItemHandle, ItemSettings, ShowDiagnostics, TabContentParams},
     pane::{render_item_indicator, tab_details},
 };
+
+#[cfg(test)]
+mod tab_switcher_tests;
 
 const PANEL_WIDTH_REMS: f32 = 34.;
 

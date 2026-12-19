@@ -1,11 +1,10 @@
 use crate::markdown_elements::*;
 use async_recursion::async_recursion;
-use collections::FxHashMap;
 use gpui::FontWeight;
 use language::LanguageRegistry;
 use markdown::parser::PARSE_OPTIONS;
 use pulldown_cmark::{Alignment, Event, Parser, Tag, TagEnd};
-use std::{mem, ops::Range, path::PathBuf, sync::Arc, vec};
+use std::{collections::HashMap, mem, ops::Range, path::PathBuf, sync::Arc, vec};
 
 pub async fn parse_markdown(
     markdown_input: &str,
@@ -505,8 +504,8 @@ impl<'a> MarkdownParser<'a> {
         let mut order = order;
         let mut order_stack = Vec::new();
 
-        let mut insertion_indices = FxHashMap::default();
-        let mut source_ranges = FxHashMap::default();
+        let mut insertion_indices = HashMap::default();
+        let mut source_ranges = HashMap::default();
         let mut start_item_range = list_source_range.clone();
 
         while !self.eof() {

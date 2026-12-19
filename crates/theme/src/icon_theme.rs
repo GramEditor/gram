@@ -1,9 +1,9 @@
-use std::sync::{Arc, LazyLock};
-
-use collections::HashMap;
-use gpui::SharedString;
-
 use crate::Appearance;
+use gpui::SharedString;
+use std::{
+    collections::HashMap,
+    sync::{Arc, LazyLock},
+};
 
 /// A family of icon themes.
 pub struct IconThemeFamily {

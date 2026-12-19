@@ -7,7 +7,6 @@ use crate::{
     },
 };
 pub use app_actions::quick_search::Toggle;
-use collections::{HashMap, HashSet};
 use editor::{Editor, EditorEvent, EditorMode, EditorSettings, RowHighlightOptions};
 use futures::StreamExt;
 use gpui::{
@@ -25,7 +24,14 @@ use project::{
     search::{SearchQuery, SearchResult},
 };
 use settings::Settings;
-use std::{cell::RefCell, ops::Range, pin::pin, sync::Arc, time::Duration};
+use std::{
+    cell::RefCell,
+    collections::{HashMap, HashSet},
+    ops::Range,
+    pin::pin,
+    sync::Arc,
+    time::Duration,
+};
 use text::{Anchor, Point, ToOffset};
 use theme::ActiveTheme;
 use ui::{

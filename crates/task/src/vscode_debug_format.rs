@@ -1,7 +1,6 @@
-use collections::HashMap;
-use serde::Deserialize;
-
 use crate::{DebugScenario, DebugTaskFile, EnvVariableReplacer, TcpArgumentsTemplate, VariableName};
+use serde::Deserialize;
+use std::collections::HashMap;
 
 // TODO support preLaunchTask linkage with other tasks
 #[derive(Clone, Debug, Deserialize, PartialEq)]

@@ -11,7 +11,6 @@ use crate::{
 };
 use anyhow::{Result, anyhow};
 use app_actions::{OpenDocs, RevealTarget};
-use collections::{HashMap, HashSet};
 use command_palette_hooks::{CommandInterceptItem, CommandInterceptResult};
 use editor::{
     Bias, Editor, EditorSettings, SelectionEffects, ToPoint,
@@ -34,6 +33,7 @@ use search::{BufferSearchBar, SearchOptions};
 use serde::Deserialize;
 use settings::{Settings, SettingsStore};
 use std::{
+    collections::{HashMap, HashSet},
     iter::Peekable,
     ops::{Deref, Range},
     path::{Path, PathBuf},

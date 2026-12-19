@@ -1,11 +1,11 @@
-use collections::HashMap;
-use std::collections::VecDeque;
-use std::sync::{
-    OnceLock, RwLock,
-    atomic::{AtomicU8, Ordering},
-};
-
 use crate::{SCOPE_DEPTH_MAX, SCOPE_STRING_SEP_STR, ScopeAlloc, ScopeRef, env_config, private};
+use std::{
+    collections::{HashMap, VecDeque},
+    sync::{
+        OnceLock, RwLock,
+        atomic::{AtomicU8, Ordering},
+    },
+};
 
 use log;
 

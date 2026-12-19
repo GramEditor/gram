@@ -1,12 +1,12 @@
-use collections::HashMap;
-use objc2::msg_send;
-use std::ffi::{CStr, c_void};
-
-use crate::{KeybindingKeystroke, Keystroke, PlatformKeyboardLayout, PlatformKeyboardMapper};
-
 use super::{
     TISCopyCurrentKeyboardLayoutInputSource, TISGetInputSourceProperty, kTISPropertyInputSourceID,
     kTISPropertyLocalizedName,
+};
+use crate::{KeybindingKeystroke, Keystroke, PlatformKeyboardLayout, PlatformKeyboardMapper};
+use objc2::msg_send;
+use std::{
+    collections::HashMap,
+    ffi::{CStr, c_void},
 };
 
 pub(crate) struct MacKeyboardLayout {

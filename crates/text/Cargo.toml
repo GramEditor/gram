@@ -13,7 +13,6 @@ path = "src/text.rs"
 [dependencies]
 anyhow.workspace = true
 clock.workspace = true
-collections.workspace = true
 log.workspace = true
 parking_lot.workspace = true
 postage.workspace = true
@@ -24,7 +23,6 @@ sum_tree.workspace = true
 util.workspace = true
 
 [dev-dependencies]
-collections = { workspace = true, features = ["test-support"] }
 ctor.workspace = true
 gpui = { workspace = true, features = ["test-support"] }
 util = { workspace = true, features = ["test-support"] }

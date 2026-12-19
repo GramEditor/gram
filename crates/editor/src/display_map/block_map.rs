@@ -7,7 +7,6 @@ use crate::{
     EditorStyle, GutterDimensions,
     display_map::{dimensions::RowDelta, wrap_map::WrapRow},
 };
-use collections::{Bound, HashMap, HashSet};
 use gpui::{AnyElement, App, EntityId, Pixels, Window};
 use language::{Patch, Point};
 use multi_buffer::{
@@ -18,6 +17,7 @@ use parking_lot::Mutex;
 use std::{
     cell::RefCell,
     cmp::{self, Ordering},
+    collections::{Bound, HashMap, HashSet},
     fmt::Debug,
     ops::{Deref, DerefMut, Not, Range, RangeBounds, RangeInclusive},
     sync::{

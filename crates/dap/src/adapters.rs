@@ -1,10 +1,9 @@
+use crate::settings::DapSettings;
 use anyhow::{Context as _, Result, anyhow};
 use async_compression::futures::bufread::GzipDecoder;
 use async_fs::File;
 use async_tar::Archive;
 use async_trait::async_trait;
-use collections::HashMap;
-pub use dap_types::{StartDebuggingRequestArguments, StartDebuggingRequestArgumentsRequest};
 use fs::Fs;
 use futures::io::BufReader;
 use gpui::{AsyncApp, SharedString};
@@ -17,6 +16,7 @@ use serde::{Deserialize, Serialize};
 use settings::WorktreeId;
 use std::{
     borrow::Borrow,
+    collections::HashMap,
     ffi::OsStr,
     fmt::Debug,
     net::Ipv4Addr,
@@ -28,7 +28,7 @@ use task::{DebugScenario, GramDebugConfig, TcpArgumentsTemplate};
 use tokio_util::compat::FuturesAsyncReadCompatExt;
 use util::archive::extract_zip;
 
-use crate::settings::DapSettings;
+pub use dap_types::{StartDebuggingRequestArguments, StartDebuggingRequestArgumentsRequest};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum DapStatus {

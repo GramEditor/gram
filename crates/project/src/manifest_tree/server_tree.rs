@@ -8,8 +8,8 @@
 
 use super::ManifestTree;
 use crate::{LanguageServerId, ProjectPath, project_settings::LspSettings, toolchain_store::LocalToolchainStore};
-use collections::IndexMap;
 use gpui::{App, Entity};
+use indexmap::IndexMap;
 use language::{
     CachedLspAdapter, LanguageName, LanguageRegistry, ManifestDelegate, ManifestName, Toolchain,
     language_settings::AllLanguageSettings,
@@ -17,10 +17,9 @@ use language::{
 use lsp::LanguageServerName;
 use paths::rel_path::RelPath;
 use settings::{Settings, SettingsLocation, WorktreeId};
-use std::sync::OnceLock;
 use std::{
     collections::{BTreeMap, BTreeSet},
-    sync::{Arc, Weak},
+    sync::{Arc, OnceLock, Weak},
 };
 
 #[derive(Clone, Debug, Default)]

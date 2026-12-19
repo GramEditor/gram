@@ -5,7 +5,6 @@ use crate::{
     inlays::{Inlay, InlayId, InlaySplice},
 };
 use clock::Global;
-use collections::{HashMap, HashSet};
 use futures::future::join_all;
 use gpui::{App, Entity, Task};
 use language::{
@@ -20,7 +19,7 @@ use project::{
     lsp_store::{CacheInlayHints, ResolvedHint},
 };
 use std::{
-    collections::hash_map,
+    collections::{HashMap, HashSet, hash_map},
     ops::{ControlFlow, Range},
     time::Duration,
 };
@@ -839,7 +838,6 @@ pub mod tests {
         Editor, ExcerptRange, SelectionEffects, editor_tests::update_test_language_settings,
         inlays::inlay_hints::InlayHintRefreshReason, scroll::Autoscroll, scroll::ScrollAmount,
     };
-    use collections::HashSet;
     use futures::{StreamExt, future};
     use gpui::{AppContext as _, Context, SemanticVersion, TestAppContext, WindowHandle};
     use itertools::Itertools as _;
@@ -856,6 +854,7 @@ pub mod tests {
     use serde_json::json;
     use settings::{AllLanguageSettingsContent, InlayHintSettingsContent, SettingsStore};
     use std::{
+        collections::HashSet,
         ops::Range,
         sync::{
             Arc,

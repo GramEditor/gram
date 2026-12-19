@@ -1,24 +1,25 @@
-use anyhow::{Context as _, bail};
-use futures::{FutureExt, StreamExt as _, channel::mpsc, future::Shared};
-use language::Buffer;
-use paths::rel_path::RelPath;
-use remote::RemoteClient;
-use rpc::proto::{self, REMOTE_SERVER_PROJECT_ID};
-use shell::Shell;
-use std::{collections::VecDeque, path::Path, sync::Arc};
-use task::shell_to_proto;
-use terminal::terminal_settings::TerminalSettings;
-use util::ResultExt;
-use worktree::Worktree;
-
-use collections::HashMap;
-use gpui::{App, AppContext as _, Context, Entity, EventEmitter, Task, WeakEntity};
-use settings::Settings as _;
-
 use crate::{
     project_settings::{DirenvSettings, ProjectSettings},
     worktree_store::WorktreeStore,
 };
+use anyhow::{Context as _, bail};
+use futures::{FutureExt, StreamExt as _, channel::mpsc, future::Shared};
+use gpui::{App, AppContext as _, Context, Entity, EventEmitter, Task, WeakEntity};
+use language::Buffer;
+use paths::rel_path::RelPath;
+use remote::RemoteClient;
+use rpc::proto::{self, REMOTE_SERVER_PROJECT_ID};
+use settings::Settings as _;
+use shell::Shell;
+use std::{
+    collections::{HashMap, VecDeque},
+    path::Path,
+    sync::Arc,
+};
+use task::shell_to_proto;
+use terminal::terminal_settings::TerminalSettings;
+use util::ResultExt;
+use worktree::Worktree;
 
 pub struct ProjectEnvironment {
     cli_environment: Option<HashMap<String, String>>,

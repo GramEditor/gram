@@ -16,7 +16,6 @@ anyhow.workspace = true
 async-fs.workspace = true
 async-io.workspace = true
 async_zip.workspace = true
-collections.workspace = true
 futures.workspace = true
 itertools.workspace = true
 log.workspace = true

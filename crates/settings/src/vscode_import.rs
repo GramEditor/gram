@@ -1,15 +1,9 @@
 use crate::*;
 use anyhow::{Context as _, Result, anyhow};
-use collections::HashMap;
 use fs::Fs;
 use paths::locations::{cursor_settings_file_paths, vscode_settings_file_paths};
 use serde_json::{Map, Value};
-use std::{
-    cell::OnceCell,
-    num::{NonZeroU32, NonZeroUsize},
-    path::Path,
-    sync::Arc,
-};
+use std::{cell::OnceCell, collections::HashMap, num::{NonZeroU32, NonZeroUsize}, path::Path, sync::Arc};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum VsCodeSettingsSource {

@@ -32,7 +32,6 @@ use crate::{
 };
 use app_actions::{DecreaseBufferFontSize, DecreaseUiFontSize, IncreaseBufferFontSize, IncreaseUiFontSize};
 use buffer_diff::{DiffHunkStatus, DiffHunkStatusKind};
-use collections::{BTreeMap, HashMap, HashSet};
 use file_icons::FileIcons;
 use git::{Oid, blame::BlameEntry, commit::ParsedCommitMessage, status::FileStatus};
 use gpui::{
@@ -52,7 +51,6 @@ use markdown::Markdown;
 use multi_buffer::{
     Anchor, ExcerptId, ExcerptInfo, ExpandExcerptDirection, ExpandInfo, MultiBufferPoint, MultiBufferRow, RowInfo,
 };
-
 use project::{
     Entry, ProjectPath,
     debugger::breakpoint_store::{Breakpoint, BreakpointSessionState},
@@ -67,6 +65,7 @@ use std::{
     borrow::Cow,
     cell::Cell,
     cmp::{self, Ordering},
+    collections::{BTreeMap, HashMap, HashSet},
     fmt::{self, Write},
     iter, mem,
     ops::Range,

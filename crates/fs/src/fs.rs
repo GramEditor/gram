@@ -11,6 +11,7 @@ use rope::Rope;
 use serde::{Deserialize, Serialize};
 use std::{
     borrow::Cow,
+    collections::VecDeque,
     io::{self, Write},
     path::{Component, Path, PathBuf},
     pin::Pin,
@@ -43,17 +44,16 @@ use std::mem::MaybeUninit;
 #[cfg(any(test, feature = "test-support"))]
 mod fake_git_repo;
 #[cfg(any(test, feature = "test-support"))]
-use collections::{BTreeMap, btree_map};
-#[cfg(any(test, feature = "test-support"))]
 use fake_git_repo::FakeGitRepositoryState;
+#[cfg(any(test, feature = "test-support"))]
+use futures_lite::io::AsyncReadExt as _;
 #[cfg(any(test, feature = "test-support"))]
 use git::{
     repository::{InitialGraphCommitData, RepoPath, repo_path},
     status::{FileStatus, StatusCode, TrackedStatus, UnmergedStatus},
 };
-
 #[cfg(any(test, feature = "test-support"))]
-use futures_lite::io::AsyncReadExt as _;
+use std::collections::{BTreeMap, btree_map};
 #[cfg(any(test, feature = "test-support"))]
 use std::ffi::OsStr;
 #[cfg(any(test, feature = "test-support"))]
@@ -1992,7 +1992,7 @@ impl FakeFs {
 
     pub fn paths(&self, include_dot_git: bool) -> Vec<PathBuf> {
         let mut result = Vec::new();
-        let mut queue = collections::VecDeque::new();
+        let mut queue = VecDeque::new();
         let state = &*self.state.lock();
         queue.push_back((PathBuf::from(util::path!("/")), &state.root));
         while let Some((path, entry)) = queue.pop_front() {
@@ -2010,7 +2010,7 @@ impl FakeFs {
 
     pub fn directories(&self, include_dot_git: bool) -> Vec<PathBuf> {
         let mut result = Vec::new();
-        let mut queue = collections::VecDeque::new();
+        let mut queue = VecDeque::new();
         let state = &*self.state.lock();
         queue.push_back((PathBuf::from(util::path!("/")), &state.root));
         while let Some((path, entry)) = queue.pop_front() {
@@ -2028,7 +2028,7 @@ impl FakeFs {
 
     pub fn files(&self) -> Vec<PathBuf> {
         let mut result = Vec::new();
-        let mut queue = collections::VecDeque::new();
+        let mut queue = VecDeque::new();
         let state = &*self.state.lock();
         queue.push_back((PathBuf::from(util::path!("/")), &state.root));
         while let Some((path, entry)) = queue.pop_front() {
@@ -2047,7 +2047,7 @@ impl FakeFs {
 
     pub fn files_with_contents(&self, prefix: &Path) -> Vec<(PathBuf, Vec<u8>)> {
         let mut result = Vec::new();
-        let mut queue = collections::VecDeque::new();
+        let mut queue = VecDeque::new();
         let state = &*self.state.lock();
         queue.push_back((PathBuf::from(util::path!("/")), &state.root));
         while let Some((path, entry)) = queue.pop_front() {

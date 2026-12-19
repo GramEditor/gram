@@ -1,12 +1,10 @@
+use crate::path_range::PathWithRange;
 use gpui::SharedString;
 use linkify::LinkFinder;
-pub use pulldown_cmark::TagEnd as MarkdownTagEnd;
 use pulldown_cmark::{Alignment, CowStr, HeadingLevel, LinkType, MetadataBlockKind, Options, Parser};
-use std::{ops::Range, sync::Arc};
+use std::{collections::HashSet, ops::Range, sync::Arc};
 
-use collections::HashSet;
-
-use crate::path_range::PathWithRange;
+pub use pulldown_cmark::TagEnd as MarkdownTagEnd;
 
 pub const PARSE_OPTIONS: Options = Options::ENABLE_TABLES
     .union(Options::ENABLE_FOOTNOTES)

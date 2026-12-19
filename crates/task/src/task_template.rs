@@ -1,16 +1,20 @@
-use anyhow::{Context as _, bail};
-use collections::{HashMap, HashSet};
-use schemars::JsonSchema;
-use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
-use std::path::PathBuf;
-use util::schemars::{AllowTrailingCommas, DefaultDenyUnknownFields};
-use util::serde::default_true;
-use util::{ResultExt, truncate_and_remove_front};
-
 use crate::{
     AttachRequest, NAME_PREFIX, ResolvedTask, RevealTarget, Shell, SpawnInTerminal, TaskContext, TaskId, VariableName,
     serde_helpers::non_empty_string_vec,
+};
+use anyhow::{Context as _, bail};
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::{
+    collections::{HashMap, HashSet},
+    path::PathBuf,
+};
+use util::{
+    ResultExt,
+    schemars::{AllowTrailingCommas, DefaultDenyUnknownFields},
+    serde::default_true,
+    truncate_and_remove_front,
 };
 
 /// A template definition of a Gram task to run.

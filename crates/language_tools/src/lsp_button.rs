@@ -1,5 +1,4 @@
 use crate::{lsp_config_view::OpenLanguageServerConfig, lsp_log_view};
-use collections::HashSet;
 use editor::{Editor, EditorEvent};
 use gpui::{Corner, Entity, Subscription, Task, WeakEntity, actions};
 use language::{BinaryStatus, BufferId, ServerHealth};
@@ -12,7 +11,7 @@ use proto;
 use settings::{Settings as _, SettingsStore};
 use std::{
     cell::RefCell,
-    collections::{BTreeMap, HashMap},
+    collections::{BTreeMap, HashMap, HashSet},
     path::{Path, PathBuf},
     rc::Rc,
     time::{Duration, Instant},

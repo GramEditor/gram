@@ -1,7 +1,10 @@
 use chrono::{DateTime, Local};
-use collections::{BTreeSet, HashMap};
 use serde_json_lenient::Value;
-use std::{path::Path, sync::Arc};
+use std::{
+    collections::{BTreeSet, HashMap},
+    path::Path,
+    sync::Arc,
+};
 
 #[derive(Clone, Debug)]
 pub struct PackageJson {

@@ -1,5 +1,5 @@
+use crate::*;
 use anyhow::{Context as _, bail};
-use collections::HashMap;
 use dap::{
     StartDebuggingRequestArguments,
     adapters::{DebugTaskDefinition, DownloadedFileType, TcpArguments, download_adapter_from_github},
@@ -10,17 +10,15 @@ use gpui::{AsyncApp, SharedString};
 use language::LanguageName;
 use log::warn;
 use serde_json::{Map, Value};
-use task::TcpArgumentsTemplate;
-
 use std::{
+    collections::HashMap,
     env::consts,
     ffi::OsStr,
     path::{Path, PathBuf},
     str::FromStr,
     sync::OnceLock,
 };
-
-use crate::*;
+use task::TcpArgumentsTemplate;
 
 #[derive(Default, Debug)]
 pub(crate) struct GoDebugAdapter {

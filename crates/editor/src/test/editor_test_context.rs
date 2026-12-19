@@ -1,11 +1,10 @@
+use super::{build_editor, build_editor_with_project};
 use crate::{
     AnchorRangeExt, DisplayPoint, Editor, ExcerptId, MultiBuffer, MultiBufferSnapshot, RowExt,
     display_map::{HighlightKey, ToDisplayPoint},
 };
 use buffer_diff::DiffHunkStatusKind;
-use collections::BTreeMap;
 use futures::Future;
-
 use git::repository::RepoPath;
 use gpui::{
     AnyWindowHandle, App, Context, Entity, Focusable as _, Keystroke, Pixels, Point, VisualTestContext, Window,
@@ -18,6 +17,7 @@ use parking_lot::RwLock;
 use project::{FakeFs, Project};
 use std::{
     any::TypeId,
+    collections::BTreeMap,
     ops::{Deref, DerefMut, Range},
     path::Path,
     sync::{
@@ -30,8 +30,6 @@ use util::{
     assert_set_eq,
     test::{generate_marked_text, marked_text_ranges},
 };
-
-use super::{build_editor, build_editor_with_project};
 
 pub struct EditorTestContext {
     pub cx: gpui::VisualTestContext,

@@ -1,9 +1,8 @@
-use anyhow::bail;
-use collections::HashMap;
-use serde::Deserialize;
-use util::ResultExt;
-
 use crate::{EnvVariableReplacer, TaskTemplate, TaskTemplates, VariableName};
+use anyhow::bail;
+use serde::Deserialize;
+use std::collections::HashMap;
+use util::ResultExt;
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]

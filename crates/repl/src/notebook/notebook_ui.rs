@@ -1,28 +1,23 @@
 #![allow(unused, dead_code)]
-use std::future::Future;
-use std::{path::PathBuf, sync::Arc};
 
+use super::{Cell, CellPosition, RenderableCell};
 use anyhow::{Context as _, Result};
-use collections::HashMap;
-use futures::FutureExt;
-use futures::future::Shared;
+use futures::{FutureExt, future::Shared};
 use gpui::{
     AnyElement, App, Entity, EventEmitter, FocusHandle, Focusable, ListScrollEvent, ListState, Point, Task, actions,
     list, prelude::*,
 };
 use language::{Language, LanguageRegistry};
+use nbformat::v4::{CellId, Metadata as NotebookMetadata};
 use project::{Project, ProjectEntryId, ProjectPath};
 use proto::ViewId;
+use std::{collections::HashMap, future::Future, path::PathBuf, sync::Arc};
 use ui::{Tooltip, prelude::*};
-use workspace::item::{ItemEvent, SaveOptions, TabContentParams};
-use workspace::searchable::SearchableItemHandle;
-use workspace::{Item, ItemHandle, Pane, ProjectItem, ToolbarItemLocation};
-use workspace::{ToolbarItemEvent, ToolbarItemView};
-
-use super::{Cell, CellPosition, RenderableCell};
-
-use nbformat::v4::CellId;
-use nbformat::v4::Metadata as NotebookMetadata;
+use workspace::{
+    Item, ItemHandle, Pane, ProjectItem, ToolbarItemEvent, ToolbarItemLocation, ToolbarItemView,
+    item::{ItemEvent, SaveOptions, TabContentParams},
+    searchable::SearchableItemHandle,
+};
 
 actions!(
     notebook,

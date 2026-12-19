@@ -1,14 +1,11 @@
-use std::sync::Arc;
-
-use collections::HashMap;
+use crate::{Vim, VimSettings, state::Operator};
 use editor::Editor;
 use gpui::{Action, App, Context, Keystroke, KeystrokeEvent, Window};
 use schemars::JsonSchema;
 use serde::Deserialize;
 use settings::Settings;
 use std::sync::LazyLock;
-
-use crate::{Vim, VimSettings, state::Operator};
+use std::{collections::HashMap, sync::Arc};
 
 mod default;
 
@@ -198,10 +195,9 @@ impl Vim {
 
 #[cfg(test)]
 mod test {
-    use collections::HashMap;
-    use settings::SettingsStore;
-
     use crate::{state::Mode, test::VimTestContext};
+    use settings::SettingsStore;
+    use std::collections::HashMap;
 
     #[gpui::test]
     async fn test_digraph_insert_multicursor(cx: &mut gpui::TestAppContext) {

@@ -4,7 +4,6 @@ use crate::{
 };
 use anyhow::{Result, anyhow};
 use breadcrumbs::Breadcrumbs;
-use collections::HashMap;
 use db::kvp::KEY_VALUE_STORE;
 use futures::{channel::oneshot, future::join_all};
 use gpui::{
@@ -16,7 +15,7 @@ use project::{Fs, Project, ProjectEntryId};
 use search::{BufferSearchBar, buffer_search::DivRegistrar};
 use settings::{Settings, TerminalDockPosition};
 use shell::{Shell, builder::ShellBuilder};
-use std::{cmp, ops::ControlFlow, path::PathBuf, process::ExitStatus, sync::Arc, time::Duration};
+use std::{cmp, collections::HashMap, ops::ControlFlow, path::PathBuf, process::ExitStatus, sync::Arc, time::Duration};
 use task::{RevealStrategy, RevealTarget, SpawnInTerminal, TaskId};
 use terminal::{Terminal, terminal_settings::TerminalSettings};
 use ui::{

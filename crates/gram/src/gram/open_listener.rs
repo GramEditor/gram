@@ -4,7 +4,6 @@ use cli::{
     CliRequest, CliResponse, IpcHandshake,
     ipc::{self, IpcSender},
 };
-use collections::HashMap;
 use db::kvp::KEY_VALUE_STORE;
 use editor::Editor;
 use fs::Fs;
@@ -25,6 +24,7 @@ use recent_projects::{SshSettings, open_remote_project};
 use remote::{RemoteConnectionOptions, WslConnectionOptions};
 use settings::Settings;
 use std::{
+    collections::HashMap,
     path::{Path, PathBuf},
     sync::Arc,
     thread,

@@ -1,13 +1,10 @@
-use std::{cmp::Ordering, ops::Range, time::Duration};
-
-use collections::HashSet;
+use crate::{DisplaySnapshot, Editor};
 use gpui::{App, AppContext as _, Context, Task, Window};
 use language::language_settings::language_settings;
 use multi_buffer::{IndentGuide, MultiBufferRow, ToPoint};
+use std::{cmp::Ordering, collections::HashSet, ops::Range, time::Duration};
 use text::{LineIndent, Point};
 use util::ResultExt;
-
-use crate::{DisplaySnapshot, Editor};
 
 struct ActiveIndentedRange {
     row_range: Range<MultiBufferRow>,

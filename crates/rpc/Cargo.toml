@@ -14,7 +14,6 @@ path = "src/rpc.rs"
 [dependencies]
 anyhow.workspace = true
 base64.workspace = true
-collections.workspace = true
 futures.workspace = true
 gpui = { workspace = true, optional = true }
 parking_lot.workspace = true
@@ -24,13 +23,12 @@ rsa.workspace = true
 sha2.workspace = true
 
 [dev-dependencies]
-collections = { workspace = true, features = ["test-support"] }
 gpui = { workspace = true, features = ["test-support"] }
 proto = { workspace = true, features = ["test-support"] }
 
 [features]
 gpui = ["dep:gpui"]
-test-support = ["collections/test-support", "gpui/test-support", "proto/test-support"]
+test-support = ["gpui/test-support", "proto/test-support"]
 
 [lints]
 workspace = true

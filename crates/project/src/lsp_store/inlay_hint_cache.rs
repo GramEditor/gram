@@ -1,6 +1,4 @@
-use std::{collections::hash_map, ops::Range, sync::Arc};
-
-use collections::HashMap;
+use crate::{InlayHint, InlayId};
 use futures::future::Shared;
 use gpui::{App, Entity, Task};
 use language::{
@@ -8,9 +6,12 @@ use language::{
     row_chunk::{RowChunk, RowChunks},
 };
 use lsp::LanguageServerId;
+use std::{
+    collections::{HashMap, hash_map},
+    ops::Range,
+    sync::Arc,
+};
 use text::Point;
-
-use crate::{InlayHint, InlayId};
 
 pub type CacheInlayHints = HashMap<LanguageServerId, Vec<(InlayId, InlayHint)>>;
 pub type CacheInlayHintsTask = Shared<Task<Result<CacheInlayHints, Arc<anyhow::Error>>>>;

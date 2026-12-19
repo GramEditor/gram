@@ -1,15 +1,15 @@
+use crate::helpers::{find_cached_server_binary, verify_metadata, write_metadata};
 use anyhow::{Result, anyhow};
 use async_trait::async_trait;
-use collections::HashMap;
 use gpui::AsyncApp;
-use http_client::github::{AssetKind, GitHubLspBinaryVersion, latest_github_release};
-use http_client::github_download::download_server_binary;
+use http_client::{
+    github::{AssetKind, GitHubLspBinaryVersion, latest_github_release},
+    github_download::download_server_binary,
+};
 use language::{LanguageServerName, LspAdapter, LspAdapterDelegate, LspInstaller, Toolchain};
 use lsp::LanguageServerBinary;
-use std::path::PathBuf;
+use std::{collections::HashMap, path::PathBuf};
 use util::fs::make_file_executable;
-
-use crate::helpers::{find_cached_server_binary, verify_metadata, write_metadata};
 
 pub struct TombiLspAdapter;
 

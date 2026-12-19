@@ -1,11 +1,8 @@
-use std::{path::Path, sync::Arc};
-
+use crate::{Snippet, SnippetKind, file_stem_to_key};
 use anyhow::Result;
-use collections::HashMap;
 use gpui::{App, Global, ReadGlobal, UpdateGlobal};
 use parking_lot::RwLock;
-
-use crate::{Snippet, SnippetKind, file_stem_to_key};
+use std::{collections::HashMap, path::Path, sync::Arc};
 
 struct GlobalSnippetRegistry(Arc<SnippetRegistry>);
 

@@ -1,6 +1,45 @@
+use crate::{
+    Action, AnyWindowHandle, App, AsyncWindowContext, BackgroundExecutor, Bounds, DEFAULT_WINDOW_SIZE, DevicePixels,
+    DispatchEventResult, Font, FontId, FontMetrics, FontRun, ForegroundExecutor, GlyphId, GpuSpecs, ImageSource,
+    Keymap, LineLayout, Pixels, PlatformInput, Point, RenderGlyphParams, RenderImage, RenderImageParams,
+    RenderSvgParams, Scene, ShapedGlyph, ShapedRun, SharedString, Size, SvgRenderer, SystemWindowTab, Task, TaskLabel,
+    TaskTiming, ThreadTaskTimings, Window, WindowControlArea, hash, point, px, size,
+};
+use anyhow::Result;
+use async_task::Runnable;
+use avif::AvifDecoder;
+use futures::channel::oneshot;
+use image::{
+    AnimationDecoder as _, DynamicImage, Frame, ImageDecoder, ImageReader, Rgba, RgbaImage,
+    codecs::{gif::GifDecoder, webp::WebPDecoder},
+    metadata::Orientation,
+};
+use jxl::api::JxlSignature;
+use jxl_image_rs_integration::JxlDecoder;
+use raw_window_handle::{HasDisplayHandle, HasWindowHandle};
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+use smallvec::SmallVec;
+use std::{
+    borrow::Cow,
+    fmt::{self, Debug},
+    hash::{DefaultHasher, Hash, Hasher},
+    io::Cursor,
+    ops::{self, Range},
+    path::{Path, PathBuf},
+    rc::Rc,
+    sync::Arc,
+    time::{Duration, Instant},
+};
+use strum::EnumIter;
+use uuid::Uuid;
+
 mod app_menu;
 mod keyboard;
 mod keystroke;
+pub use app_menu::*;
+pub use keyboard::*;
+pub use keystroke::*;
 
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
 mod linux;
@@ -22,46 +61,6 @@ mod test;
 
 #[cfg(target_os = "windows")]
 mod windows;
-
-use crate::{
-    Action, AnyWindowHandle, App, AsyncWindowContext, BackgroundExecutor, Bounds, DEFAULT_WINDOW_SIZE, DevicePixels,
-    DispatchEventResult, Font, FontId, FontMetrics, FontRun, ForegroundExecutor, GlyphId, GpuSpecs, ImageSource,
-    Keymap, LineLayout, Pixels, PlatformInput, Point, RenderGlyphParams, RenderImage, RenderImageParams,
-    RenderSvgParams, Scene, ShapedGlyph, ShapedRun, SharedString, Size, SvgRenderer, SystemWindowTab, Task, TaskLabel,
-    TaskTiming, ThreadTaskTimings, Window, WindowControlArea, hash, point, px, size,
-};
-use anyhow::Result;
-use async_task::Runnable;
-use avif::AvifDecoder;
-use collections::FxHasher;
-use futures::channel::oneshot;
-use image::codecs::gif::GifDecoder;
-use image::codecs::webp::WebPDecoder;
-use image::metadata::Orientation;
-use image::{AnimationDecoder as _, DynamicImage, Frame, ImageDecoder, ImageReader, Rgba, RgbaImage};
-use jxl::api::JxlSignature;
-use jxl_image_rs_integration::JxlDecoder;
-use raw_window_handle::{HasDisplayHandle, HasWindowHandle};
-use schemars::JsonSchema;
-use serde::{Deserialize, Serialize};
-use std::borrow::Cow;
-use std::hash::{Hash, Hasher};
-use std::io::Cursor;
-use std::ops;
-use std::time::{Duration, Instant};
-use std::{
-    fmt::{self, Debug},
-    ops::Range,
-    path::{Path, PathBuf},
-    rc::Rc,
-    sync::Arc,
-};
-use strum::EnumIter;
-use uuid::Uuid;
-
-pub use app_menu::*;
-pub use keyboard::*;
-pub use keystroke::*;
 
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
 pub(crate) use linux::*;
@@ -1976,7 +1975,7 @@ impl ClipboardString {
 
     #[cfg_attr(any(target_os = "linux", target_os = "freebsd"), allow(dead_code))]
     pub(crate) fn text_hash(text: &str) -> u64 {
-        let mut hasher = FxHasher::default();
+        let mut hasher = DefaultHasher::default();
         text.hash(&mut hasher);
         hasher.finish()
     }

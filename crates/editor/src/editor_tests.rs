@@ -13,7 +13,6 @@ use crate::{
     },
 };
 use buffer_diff::{BufferDiff, DiffHunkSecondaryStatus, DiffHunkStatus, DiffHunkStatusKind};
-use collections::HashMap;
 use futures::{StreamExt, channel::oneshot};
 use gpui::{
     BackgroundExecutor, DismissEvent, Rgba, SemanticVersion, TestAppContext, UpdateGlobal, VisualTestContext, div,
@@ -46,6 +45,7 @@ use settings::{
 };
 use std::{
     cell::RefCell,
+    collections::HashMap,
     future::Future,
     iter,
     path::Path,

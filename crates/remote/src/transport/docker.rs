@@ -1,24 +1,17 @@
-use anyhow::Result;
-use anyhow::anyhow;
+use crate::{
+    RemoteClientDelegate, RemoteConnection, RemoteConnectionOptions, RemotePlatform,
+    remote_client::{CommandTemplate, RemoteArch, RemoteOs},
+};
+use anyhow::{Result, anyhow};
 use async_trait::async_trait;
-use collections::HashMap;
-use parking_lot::Mutex;
-use paths::PathStyle;
-use paths::rel_path::RelPath;
-use paths::remote_path::RemotePathBuf;
-use release_channel::{AppVersion, ReleaseChannel};
-use semver::Version as SemanticVersion;
-use std::{path::PathBuf, process::Stdio, sync::Arc};
-
 use futures::channel::mpsc::{Sender, UnboundedReceiver, UnboundedSender};
 use gpui::{App, AppContext, AsyncApp, Task};
+use parking_lot::Mutex;
+use paths::{PathStyle, rel_path::RelPath, remote_path::RemotePathBuf};
+use release_channel::{AppVersion, ReleaseChannel};
 use rpc::proto::Envelope;
-
-use crate::remote_client::RemoteArch;
-use crate::remote_client::RemoteOs;
-use crate::{
-    RemoteClientDelegate, RemoteConnection, RemoteConnectionOptions, RemotePlatform, remote_client::CommandTemplate,
-};
+use semver::Version as SemanticVersion;
+use std::{collections::HashMap, path::PathBuf, process::Stdio, sync::Arc};
 
 #[derive(Debug, Default, Clone, PartialEq, Eq, Hash)]
 pub struct DockerConnectionOptions {

@@ -1,8 +1,8 @@
+use crate::{PackageJson, PackageJsonData};
 use anyhow::{Context as _, Result};
 use async_lock::RwLock;
 use async_trait::async_trait;
 use chrono::{DateTime, Local};
-use collections::HashMap;
 use futures::future::join_all;
 use gpui::{App, AppContext, AsyncApp, Task};
 use itertools::Itertools as _;
@@ -18,14 +18,13 @@ use semver::Version;
 use serde_json::{Value, json};
 use std::{
     borrow::Cow,
+    collections::HashMap,
     ffi::OsString,
     path::{Path, PathBuf},
     sync::{Arc, LazyLock},
 };
 use task::{TaskTemplate, TaskTemplates, VariableName};
 use util::{ResultExt, maybe};
-
-use crate::{PackageJson, PackageJsonData};
 
 pub(crate) struct TypeScriptContextProvider {
     fs: Arc<dyn Fs>,

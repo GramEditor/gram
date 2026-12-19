@@ -2,7 +2,6 @@ use anyhow::Context as _;
 use app_actions::{About, OpenBrowser, OpenGramUrl, OpenServerSettings, OpenSettingsFile, Quit, ToggleTitleBar};
 use assets::Assets;
 use breadcrumbs::Breadcrumbs;
-use collections::VecDeque;
 use debugger_ui::debugger_panel::DebugPanel;
 use editor::{Editor, MultiBuffer};
 use extension_host::ExtensionStore;
@@ -40,9 +39,12 @@ use settings::{
 };
 use std::{
     borrow::Cow,
+    collections::VecDeque,
     path::{Path, PathBuf},
-    sync::Arc,
-    sync::atomic::{self, AtomicBool},
+    sync::{
+        Arc,
+        atomic::{self, AtomicBool},
+    },
 };
 use system_specs::CopySystemSpecsIntoClipboard;
 use terminal_view::terminal_panel::{self, TerminalPanel};
@@ -2019,7 +2021,6 @@ pub fn eager_load_active_theme_and_icon_theme(fs: Arc<dyn Fs>, cx: &mut App) {
 mod tests {
     use super::*;
     use assets::Assets;
-    use collections::HashSet;
     use editor::{DisplayPoint, Editor, MultiBufferOffset, SelectionEffects, display_map::DisplayRow};
     use gpui::{
         Action, AnyWindowHandle, App, AssetSource, BorrowAppContext, SemanticVersion, TestAppContext, UpdateGlobal,
@@ -2033,6 +2034,7 @@ mod tests {
     use serde_json::json;
     use settings::{SettingsStore, watch_config_file};
     use std::{
+        collections::HashSet,
         path::{Path, PathBuf},
         time::Duration,
     };

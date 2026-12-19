@@ -5,7 +5,6 @@ use crate::{
 };
 use anyhow::{Context as _, anyhow};
 use app_actions::{ChangeKeybinding, OpenKeymap};
-use collections::{HashMap, HashSet};
 use editor::{Editor, EditorEvent, EditorMode, SizingBehavior, completion::CompletionProvider};
 use fs::Fs;
 use fuzzy::{StringMatch, StringMatchCandidate};
@@ -23,6 +22,7 @@ use settings::{BaseKeymap, KeybindSource, KeymapFile, Settings as _, SettingsAss
 use std::{
     cell::RefCell,
     cmp::{self},
+    collections::{HashMap, HashSet},
     ops::{Not as _, Range},
     rc::Rc,
     sync::Arc,

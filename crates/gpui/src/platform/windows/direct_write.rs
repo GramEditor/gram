@@ -1,14 +1,14 @@
+use crate::*;
+use ::util::ResultExt;
+use anyhow::{Context, Result};
+use itertools::Itertools;
+use parking_lot::{RwLock, RwLockUpgradableReadGuard};
 use std::{
     borrow::Cow,
+    collections::HashMap,
     ffi::{c_uint, c_void},
     sync::Arc,
 };
-
-use ::util::ResultExt;
-use anyhow::{Context, Result};
-use collections::HashMap;
-use itertools::Itertools;
-use parking_lot::{RwLock, RwLockUpgradableReadGuard};
 use windows::{
     Win32::{
         Foundation::*,
@@ -23,8 +23,6 @@ use windows::{
     core::*,
 };
 use windows_numerics::Vector2;
-
-use crate::*;
 
 #[derive(Debug)]
 struct FontInfo {

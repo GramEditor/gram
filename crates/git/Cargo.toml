@@ -17,7 +17,6 @@ async-channel.workspace = true
 async-fs.workspace = true
 async-process.workspace = true
 async-trait.workspace = true
-collections.workspace = true
 command.workspace = true
 derive_more.workspace = true
 futures.workspace = true

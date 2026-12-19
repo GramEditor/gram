@@ -1,12 +1,12 @@
-use std::sync::Arc;
-
-use collections::{BTreeMap, HashMap};
+use crate::{AllLanguageSettingsContent, DelayMs, ExtendingVec, ProjectTerminalSettingsContent};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use settings_macros::{MergeFrom, with_fallible_options};
+use std::{
+    collections::{BTreeMap, HashMap},
+    sync::Arc,
+};
 use util::serde::default_true;
-
-use crate::{AllLanguageSettingsContent, DelayMs, ExtendingVec, ProjectTerminalSettingsContent};
 
 #[with_fallible_options]
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, JsonSchema, MergeFrom)]

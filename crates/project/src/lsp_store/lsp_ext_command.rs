@@ -9,7 +9,6 @@ use crate::{
 };
 use anyhow::{Context as _, Result};
 use async_trait::async_trait;
-use collections::HashMap;
 use gpui::{App, AsyncApp, Entity};
 use language::{
     Buffer, point_to_lsp,
@@ -19,6 +18,7 @@ use lsp::{AdapterServerCapabilities, LanguageServer, LanguageServerId};
 use rpc::proto::{self, PeerId};
 use serde::{Deserialize, Serialize};
 use std::{
+    collections::HashMap,
     path::{Path, PathBuf},
     sync::Arc,
 };

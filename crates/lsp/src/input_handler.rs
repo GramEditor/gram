@@ -1,8 +1,4 @@
-use std::str;
-use std::sync::Arc;
-
 use anyhow::{Context as _, Result};
-use collections::HashMap;
 use futures::{
     AsyncBufReadExt, AsyncRead, AsyncReadExt as _,
     channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded},
@@ -11,6 +7,7 @@ use futures_lite::io::BufReader;
 use gpui::{BackgroundExecutor, Task};
 use log::warn;
 use parking_lot::Mutex;
+use std::{collections::HashMap, sync::Arc};
 
 use crate::{AnyResponse, CONTENT_LEN_HEADER, IoHandler, IoKind, NotificationOrRequest, RequestId, ResponseHandler};
 
@@ -87,7 +84,7 @@ impl LspStdoutHandler {
             buffer.resize(message_len, 0);
             stdout.read_exact(&mut buffer).await?;
 
-            if let Ok(message) = str::from_utf8(&buffer) {
+            if let Ok(message) = std::str::from_utf8(&buffer) {
                 log::trace!("incoming message: {message}");
                 for handler in io_handlers.lock().values_mut() {
                     handler(IoKind::StdOut, message);

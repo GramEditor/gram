@@ -1,8 +1,3 @@
-pub mod branch_diff;
-mod conflict_set;
-pub mod git_traversal;
-pub mod pending_op;
-
 use crate::{
     ProjectEnvironment, ProjectItem, ProjectPath,
     buffer_store::{BufferStore, BufferStoreEvent},
@@ -11,8 +6,6 @@ use crate::{
 use anyhow::{Context as _, Result, anyhow, bail};
 use askpass::{AskPassDelegate, EncryptedPassword, IKnowWhatIAmDoingAndIHaveReadTheDocs};
 use buffer_diff::{BufferDiff, BufferDiffEvent};
-use collections::HashMap;
-pub use conflict_set::{ConflictRegion, ConflictSet, ConflictSetSnapshot, ConflictSetUpdate};
 use fs::Fs;
 use futures::{
     FutureExt, StreamExt,
@@ -58,7 +51,7 @@ use settings::WorktreeId;
 use shell::Shell;
 use std::{
     cmp::Ordering,
-    collections::{BTreeSet, HashSet, VecDeque},
+    collections::{BTreeSet, HashMap, HashSet, VecDeque},
     future::Future,
     mem,
     ops::Range,
@@ -78,6 +71,13 @@ use worktree::{
     UpdatedGitRepository, Worktree,
 };
 use zeroize::Zeroize;
+
+pub mod branch_diff;
+mod conflict_set;
+pub mod git_traversal;
+pub mod pending_op;
+
+pub use conflict_set::{ConflictRegion, ConflictSet, ConflictSetSnapshot, ConflictSetUpdate};
 
 pub struct GitStore {
     state: GitStoreState,

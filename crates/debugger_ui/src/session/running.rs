@@ -7,7 +7,6 @@ use crate::{
 };
 use anyhow::{Context as _, Result, anyhow, bail};
 use breakpoint_list::BreakpointList;
-use collections::{HashMap, IndexMap};
 use console::Console;
 use dap::{
     Capabilities, DapRegistry, RunInTerminalRequestArguments, Thread,
@@ -20,6 +19,7 @@ use gpui::{
     Action as _, AnyView, AppContext, Axis, Entity, EntityId, EventEmitter, FocusHandle, Focusable, NoAction, Pixels,
     Point, Subscription, Task, WeakEntity,
 };
+use indexmap::IndexMap;
 use language::Buffer;
 use loaded_source_list::LoadedSourceList;
 use module_list::ModuleList;
@@ -34,6 +34,7 @@ use shell::{Shell, builder::ShellBuilder};
 use stack_frame_list::StackFrameList;
 use std::{
     any::Any,
+    collections::HashMap,
     ops::ControlFlow,
     path::PathBuf,
     sync::{Arc, LazyLock},

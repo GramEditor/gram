@@ -1,5 +1,8 @@
+use crate::{
+    task_store::{TaskSettingsLocation, TaskStore},
+    worktree_store::{WorktreeStore, WorktreeStoreEvent},
+};
 use anyhow::Context as _;
-use collections::HashMap;
 use dap::{adapters::DebugAdapterName, settings::DapSettings};
 use fs::Fs;
 use futures::StreamExt as _;
@@ -19,21 +22,16 @@ use rpc::{
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-pub use settings::DirenvSettings;
-pub use settings::LspSettings;
 use settings::{
     InvalidSettingsError, LocalSettingsKind, RegisterSetting, Settings, SettingsLocation, SettingsStore,
     parse_json_with_comments, watch_config_file,
 };
-use std::{path::PathBuf, sync::Arc, time::Duration};
+use std::{collections::HashMap, path::PathBuf, sync::Arc, time::Duration};
 use task::{DebugTaskFile, TaskTemplates, VsCodeDebugTaskFile, VsCodeTaskFile};
 use util::ResultExt;
 use worktree::{PathChange, UpdatedEntriesSet, Worktree, WorktreeId};
 
-use crate::{
-    task_store::{TaskSettingsLocation, TaskStore},
-    worktree_store::{WorktreeStore, WorktreeStoreEvent},
-};
+pub use settings::{DirenvSettings, LspSettings};
 
 #[derive(Debug, Clone, RegisterSetting)]
 pub struct ProjectSettings {

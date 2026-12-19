@@ -1,10 +1,9 @@
 use crate::{Oid, repository::RepoPath};
 use anyhow::{Result, anyhow};
-use collections::HashMap;
 use gpui::SharedString;
 use paths::rel_path::RelPath;
 use serde::{Deserialize, Serialize};
-use std::{str::FromStr, sync::Arc};
+use std::{collections::HashMap, str::FromStr, sync::Arc};
 use util::ResultExt;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]

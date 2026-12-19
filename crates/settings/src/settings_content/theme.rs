@@ -1,13 +1,12 @@
-use collections::{HashMap, IndexMap};
+use crate::serialize_f32_with_two_decimal_places;
 use gpui::{FontFallbacks, FontFeatures, FontStyle, FontWeight, Pixels, SharedString};
+use indexmap::IndexMap;
 use schemars::{JsonSchema, JsonSchema_repr};
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 use serde_repr::{Deserialize_repr, Serialize_repr};
 use settings_macros::{MergeFrom, with_fallible_options};
-use std::{fmt::Display, sync::Arc};
-
-use crate::serialize_f32_with_two_decimal_places;
+use std::{collections::HashMap, fmt::Display, sync::Arc};
 
 /// Settings for rendering text in UI and text buffers.
 

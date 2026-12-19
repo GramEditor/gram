@@ -8,7 +8,6 @@ use crate::{
 };
 use anyhow::{Context as _, Result, anyhow};
 use app_actions::preview::{markdown::OpenPreview as OpenMarkdownPreview, svg::OpenPreview as OpenSvgPreview};
-use collections::{HashMap, HashSet};
 use file_icons::FileIcons;
 use futures::future::try_join_all;
 use git::status::GitSummary;
@@ -33,6 +32,7 @@ use std::{
     any::{Any, TypeId},
     borrow::Cow,
     cmp::{self, Ordering},
+    collections::{HashMap, HashSet},
     iter,
     ops::Range,
     path::{Path, PathBuf},

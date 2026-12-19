@@ -1,8 +1,5 @@
-mod extension_card;
-mod extension_suggest;
-
+use crate::extension_card::ExtensionCard;
 use app_actions::ExtensionCategoryFilter;
-use collections::{BTreeMap, BTreeSet};
 use editor::{Editor, EditorElement, EditorStyle};
 use extension_host::{ExtensionManifest, ExtensionOperation, ExtensionStore};
 use fuzzy::{StringMatchCandidate, match_strings};
@@ -15,21 +12,24 @@ use project::DirectoryLister;
 use schemars::JsonSchema;
 use serde::Deserialize;
 use settings::{Settings, SettingsContent};
-use std::path::PathBuf;
-use std::sync::OnceLock;
-use std::time::Duration;
-use std::{ops::Range, sync::Arc};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    ops::Range,
+    path::PathBuf,
+    sync::{Arc, OnceLock},
+    time::Duration,
+};
 use strum::IntoEnumIterator as _;
 use theme::ThemeSettings;
 use ui::{Banner, Divider, Modal, ModalHeader, ScrollableHandle, Section, Switch, Tooltip, WithScrollbar, prelude::*};
 use vim_mode_setting::VimModeSetting;
-use workspace::ModalView;
 use workspace::{
-    Workspace,
+    ModalView, Workspace,
     item::{Item, ItemEvent},
 };
 
-use crate::extension_card::ExtensionCard;
+mod extension_card;
+mod extension_suggest;
 
 #[derive(Debug, PartialEq, Ord, PartialOrd, Eq, Copy, Clone, strum::EnumString, strum::Display, strum::EnumIter)]
 pub enum ExtensionProvides {

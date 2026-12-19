@@ -2,14 +2,12 @@
 //! Uses tree-sitter queries from brackets.scm to capture bracket pairs,
 //! and theme accents to colorize those.
 
-use std::ops::Range;
-
 use crate::Editor;
-use collections::HashMap;
 use gpui::{Context, HighlightStyle};
 use itertools::Itertools;
 use language::language_settings;
 use multi_buffer::{Anchor, ExcerptId};
+use std::{collections::HashMap, ops::Range};
 use ui::{ActiveTheme, utils::ensure_minimum_contrast};
 
 struct ColorizedBracketsHighlight;
@@ -137,8 +135,6 @@ impl Editor {
 
 #[cfg(test)]
 mod tests {
-    use std::{cmp, sync::Arc, time::Duration};
-
     use super::*;
     use crate::{
         DisplayPoint, EditorMode, EditorSnapshot, MoveToBeginning, MoveToEnd, MoveUp,
@@ -146,7 +142,6 @@ mod tests {
         editor_tests::init_test,
         test::{editor_lsp_test_context::EditorLspTestContext, editor_test_context::EditorTestContext},
     };
-    use collections::HashSet;
     use fs::FakeFs;
     use gpui::{AppContext as _, UpdateGlobal as _};
     use indoc::indoc;
@@ -159,6 +154,7 @@ mod tests {
     use rope::Point;
     use serde_json::json;
     use settings::SettingsStore;
+    use std::{cmp, collections::HashSet, sync::Arc, time::Duration};
     use text::{Bias, OffsetRangeExt, ToOffset};
     use util::{path, post_inc};
 

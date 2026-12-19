@@ -7,7 +7,6 @@ use crate::{
     surrounds::SurroundsType,
 };
 use anyhow::Result;
-use collections::HashMap;
 use command_palette_hooks::{CommandPaletteFilter, GlobalCommandPaletteInterceptor};
 use db::{
     sqlez::{domain::Domain, thread_safe_connection::ThreadSafeConnection},
@@ -28,7 +27,14 @@ use picker::{Picker, PickerDelegate};
 use project::{Project, ProjectItem, ProjectPath};
 use serde::{Deserialize, Serialize};
 use settings::{Settings, SettingsStore};
-use std::{borrow::BorrowMut, collections::HashSet, fmt::Display, ops::Range, path::Path, sync::Arc};
+use std::{
+    borrow::BorrowMut,
+    collections::{HashMap, HashSet},
+    fmt::Display,
+    ops::Range,
+    path::Path,
+    sync::Arc,
+};
 use text::{Bias, ToPoint};
 use theme::ThemeSettings;
 use ui::{

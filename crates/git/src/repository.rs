@@ -7,7 +7,6 @@ use crate::{
 };
 use anyhow::{Context as _, Result, anyhow, bail};
 use async_channel::Sender;
-use collections::HashMap;
 use command::new_async_command;
 use futures::{AsyncWriteExt, FutureExt as _, channel::oneshot, future::BoxFuture, io::BufWriter, select_biased};
 use futures_lite::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
@@ -20,7 +19,7 @@ use schemars::JsonSchema;
 use serde::Deserialize;
 use std::{
     cmp::Ordering,
-    collections::HashSet,
+    collections::{HashMap, HashSet},
     ffi::{OsStr, OsString},
     path::{Path, PathBuf},
     process::{ExitStatus, Stdio},

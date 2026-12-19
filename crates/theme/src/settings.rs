@@ -2,15 +2,15 @@ use crate::{
     Appearance, DEFAULT_ICON_THEME_NAME, SyntaxTheme, Theme, status_colors_refinement, syntax_overrides,
     theme_colors_refinement,
 };
-use collections::HashMap;
 use derive_more::{Deref, DerefMut};
 use gpui::{App, Context, Font, FontFallbacks, FontStyle, FontWeight, Global, Pixels, Subscription, Window, px};
 use refineable::Refineable;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-pub use settings::{FontFamilyName, IconThemeName, ThemeAppearanceMode, ThemeName};
 use settings::{RegisterSetting, Settings, SettingsContent, ThemeStyleContent};
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
+
+pub use settings::{FontFamilyName, IconThemeName, ThemeAppearanceMode, ThemeName};
 
 const MIN_FONT_SIZE: Pixels = px(6.0);
 const MAX_FONT_SIZE: Pixels = px(100.0);

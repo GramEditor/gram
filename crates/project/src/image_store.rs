@@ -4,7 +4,6 @@ use crate::{
 };
 use anyhow::{Context as _, Result};
 use avif::AvifDecoder;
-use collections::{HashMap, HashSet, hash_map};
 use futures::{StreamExt, channel::oneshot};
 use gpui::{
     App, AsyncApp, Context, Entity, EventEmitter, ImageFormat, Img, Subscription, Task, WeakEntity, prelude::*,
@@ -15,9 +14,13 @@ use jxl_image_rs_integration::JxlDecoder;
 use language::{DiskState, File};
 use paths::rel_path::RelPath;
 use rpc::{AnyProtoClient, ErrorExt as _, TypedEnvelope, proto};
-use std::path::PathBuf;
-use std::sync::Arc;
-use std::{io::Cursor, num::NonZeroU64};
+use std::{
+    collections::{HashMap, HashSet, hash_map},
+    io::Cursor,
+    num::NonZeroU64,
+    path::PathBuf,
+    sync::Arc,
+};
 use util::ResultExt;
 use worktree::{FileType, LoadedBinaryFile, PathChange, Worktree, WorktreeId};
 

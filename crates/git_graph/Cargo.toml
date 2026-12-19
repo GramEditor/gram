@@ -14,7 +14,6 @@ path = "src/git_graph.rs"
 anyhow.workspace = true
 app_actions.workspace = true
 async-io.workspace = true
-collections.workspace = true
 db.workspace = true
 git.workspace = true
 git_ui.workspace = true

@@ -1,7 +1,6 @@
 use crate::git_panel::GitPanel;
 use anyhow::{Context as _, Result};
 use buffer_diff::BufferDiff;
-use collections::HashMap;
 use editor::{
     Addon, Editor, EditorEvent, ExcerptRange, MultiBuffer, SplittableEditor,
     actions::ToggleSplitDiff,
@@ -28,7 +27,7 @@ use paths::{PathStyle, rel_path::RelPath};
 use project::{Project, WorktreeId, git_store::Repository};
 use std::{
     any::{Any, TypeId},
-    collections::HashSet,
+    collections::{HashMap, HashSet},
     path::PathBuf,
     sync::Arc,
 };

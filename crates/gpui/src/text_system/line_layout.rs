@@ -1,14 +1,13 @@
+use super::LineWrapper;
 use crate::{FontId, GlyphId, Pixels, PlatformTextSystem, Point, SharedString, Size, point, px};
-use collections::FxHashMap;
 use parking_lot::{Mutex, RwLock, RwLockUpgradableReadGuard};
 use std::{
     borrow::Borrow,
+    collections::HashMap,
     hash::{Hash, Hasher},
     ops::Range,
     sync::Arc,
 };
-
-use super::LineWrapper;
 
 /// A laid out and styled line of text
 #[derive(Default, Debug)]
@@ -361,8 +360,8 @@ pub(crate) struct LineLayoutCache {
 
 #[derive(Default)]
 struct FrameCache {
-    lines: FxHashMap<Arc<CacheKey>, Arc<LineLayout>>,
-    wrapped_lines: FxHashMap<Arc<CacheKey>, Arc<WrappedLineLayout>>,
+    lines: HashMap<Arc<CacheKey>, Arc<LineLayout>>,
+    wrapped_lines: HashMap<Arc<CacheKey>, Arc<WrappedLineLayout>>,
     used_lines: Vec<Arc<CacheKey>>,
     used_wrapped_lines: Vec<Arc<CacheKey>>,
 }

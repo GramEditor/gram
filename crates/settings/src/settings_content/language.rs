@@ -1,13 +1,13 @@
-use std::num::NonZeroU32;
-
-use collections::{HashMap, HashSet};
+use crate::{DelayMs, ExtendingVec, merge_from};
 use gpui::{Modifiers, SharedString};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use settings_macros::{MergeFrom, with_fallible_options};
-use std::sync::Arc;
-
-use crate::{DelayMs, ExtendingVec, merge_from};
+use std::{
+    collections::{HashMap, HashSet},
+    num::NonZeroU32,
+    sync::Arc,
+};
 
 #[with_fallible_options]
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, JsonSchema)]

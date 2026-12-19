@@ -53,10 +53,10 @@ use crate::{
     Action, ActionRegistry, App, DispatchPhase, EntityId, FocusId, KeyBinding, KeyContext, Keymap, Keystroke,
     ModifiersChangedEvent, Window,
 };
-use collections::FxHashMap;
 use std::{
     any::{Any, TypeId},
     cell::RefCell,
+    collections::HashMap,
     mem,
     ops::Range,
     rc::Rc,
@@ -72,8 +72,8 @@ pub(crate) struct DispatchTree {
     pub(crate) context_stack: Vec<KeyContext>,
     view_stack: Vec<EntityId>,
     nodes: Vec<DispatchNode>,
-    focusable_node_ids: FxHashMap<FocusId, DispatchNodeId>,
-    view_node_ids: FxHashMap<EntityId, DispatchNodeId>,
+    focusable_node_ids: HashMap<FocusId, DispatchNodeId>,
+    view_node_ids: HashMap<EntityId, DispatchNodeId>,
     keymap: Rc<RefCell<Keymap>>,
     action_registry: Rc<ActionRegistry>,
 }
@@ -142,8 +142,8 @@ impl DispatchTree {
             context_stack: Vec::new(),
             view_stack: Vec::new(),
             nodes: Vec::new(),
-            focusable_node_ids: FxHashMap::default(),
-            view_node_ids: FxHashMap::default(),
+            focusable_node_ids: HashMap::default(),
+            view_node_ids: HashMap::default(),
             keymap,
             action_registry,
         }

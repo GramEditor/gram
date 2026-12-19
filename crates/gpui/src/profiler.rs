@@ -1,9 +1,8 @@
-use collections::FxHasher;
 use serde::{Deserialize, Serialize};
 use std::{
     cell::LazyCell,
     collections::VecDeque,
-    hash::{Hash, Hasher},
+    hash::{DefaultHasher, Hash, Hasher},
     sync::{Arc, Mutex},
     thread::ThreadId,
     time::Instant,
@@ -131,7 +130,7 @@ impl<'a> SerializedThreadTaskTimings<'a> {
     pub fn convert(anchor: Instant, timings: ThreadTaskTimings) -> SerializedThreadTaskTimings<'static> {
         let serialized_timings = SerializedTaskTiming::convert(anchor, &timings.timings);
 
-        let mut hasher = FxHasher::default();
+        let mut hasher = DefaultHasher::default();
         timings.thread_id.hash(&mut hasher);
         let thread_id = hasher.finish();
 

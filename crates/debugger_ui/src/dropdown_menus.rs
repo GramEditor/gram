@@ -1,15 +1,12 @@
-use std::rc::Rc;
-
-use collections::HashMap;
-use gpui::{Corner, Entity, WeakEntity};
-use project::debugger::session::{ThreadId, ThreadStatus};
-use ui::{CommonAnimationExt, ContextMenu, DropdownMenu, DropdownStyle, Indicator, prelude::*};
-use util::{maybe, truncate_and_trailoff};
-
 use crate::{
     debugger_panel::DebugPanel,
     session::{DebugSession, running::RunningState},
 };
+use gpui::{Corner, Entity, WeakEntity};
+use project::debugger::session::{ThreadId, ThreadStatus};
+use std::{collections::HashMap, rc::Rc};
+use ui::{CommonAnimationExt, ContextMenu, DropdownMenu, DropdownStyle, Indicator, prelude::*};
+use util::{maybe, truncate_and_trailoff};
 
 struct SessionListEntry {
     ancestors: Vec<Entity<DebugSession>>,

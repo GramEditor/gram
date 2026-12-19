@@ -1,23 +1,10 @@
-mod anchor;
-#[cfg(test)]
-mod multi_buffer_tests;
-mod path_key;
-mod transaction;
-
-use self::transaction::History;
-
-#[cfg(any(test, feature = "test-support"))]
-use rand::RngExt as _;
-
-pub use anchor::{Anchor, AnchorRangeExt};
-
 use anyhow::{Result, anyhow};
 use buffer_diff::{
     BufferDiff, BufferDiffEvent, BufferDiffSnapshot, DiffHunk, DiffHunkSecondaryStatus, DiffHunkStatus,
     DiffHunkStatusKind,
 };
 use clock::ReplicaId;
-use collections::{BTreeMap, Bound, HashMap, HashSet};
+use futures_lite::future::yield_now;
 use gpui::{App, Context, Entity, EntityId, EventEmitter, WeakEntity};
 use itertools::Itertools;
 use language::{
@@ -28,12 +15,8 @@ use language::{
     language_settings::{LanguageSettings, language_settings},
     runnable::RunnableRange,
 };
-
-#[cfg(any(test, feature = "test-support"))]
-use gpui::AppContext as _;
-
-use futures_lite::future::yield_now;
 use rope::DimensionPair;
+use std::collections::{BTreeMap, Bound, HashMap, HashSet};
 use std::{
     any::type_name,
     borrow::Cow,
@@ -59,7 +42,19 @@ use theme::SyntaxTheme;
 use unicode_segmentation::UnicodeSegmentation;
 use util::post_inc;
 
+#[cfg(any(test, feature = "test-support"))]
+use gpui::AppContext as _;
+#[cfg(any(test, feature = "test-support"))]
+use rand::RngExt as _;
+
 pub use self::path_key::PathKey;
+pub use anchor::{Anchor, AnchorRangeExt};
+
+mod anchor;
+#[cfg(test)]
+mod multi_buffer_tests;
+mod path_key;
+mod transaction;
 
 #[derive(Debug, Default, Clone, Copy, Hash, PartialEq, Eq, PartialOrd, Ord)]
 pub struct ExcerptId(u32);
@@ -1157,7 +1152,7 @@ impl MultiBuffer {
             excerpts_by_path: Default::default(),
             paths_by_excerpt: Default::default(),
             buffer_changed_since_sync: Default::default(),
-            history: History::default(),
+            history: transaction::History::default(),
         }
     }
 

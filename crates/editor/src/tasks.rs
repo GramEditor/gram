@@ -1,10 +1,9 @@
 use crate::Editor;
-
-use collections::HashMap;
 use gpui::{App, Task, Window};
 use lsp::LanguageServerName;
 use project::{Location, project_settings::ProjectSettings};
 use settings::Settings as _;
+use std::collections::HashMap;
 use task::{TaskContext, TaskVariables, VariableName};
 use text::{BufferId, ToOffset, ToPoint};
 

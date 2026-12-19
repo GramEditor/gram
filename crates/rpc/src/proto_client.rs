@@ -1,5 +1,4 @@
 use anyhow::{Context, Result};
-use collections::HashMap;
 use futures::{
     Future, FutureExt as _,
     channel::oneshot,
@@ -13,6 +12,7 @@ use proto::{
 };
 use std::{
     any::{Any, TypeId},
+    collections::HashMap,
     sync::{
         Arc, OnceLock,
         atomic::{self, AtomicU64},

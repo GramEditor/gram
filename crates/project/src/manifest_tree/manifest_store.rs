@@ -1,9 +1,11 @@
-use collections::{HashMap, HashSet};
 use gpui::{App, Global, SharedString};
-use parking_lot::RwLock;
-use std::{ops::Deref, sync::Arc};
-
 use language::{ManifestName, ManifestProvider};
+use parking_lot::RwLock;
+use std::{
+    collections::{HashMap, HashSet},
+    ops::Deref,
+    sync::Arc,
+};
 
 #[derive(Default)]
 struct ManifestProvidersState {

@@ -1,5 +1,5 @@
-use collections::HashMap;
 use settings::DapSettingsContent;
+use std::collections::HashMap;
 
 #[derive(Default, Debug, Clone)]
 pub struct DapSettings {

@@ -1,6 +1,6 @@
-use collections::{BTreeMap, BTreeSet};
 use std::{
     cell::{Cell, RefCell},
+    collections::{BTreeMap, BTreeSet},
     fmt::Debug,
     mem,
     rc::Rc,

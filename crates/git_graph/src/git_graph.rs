@@ -1,4 +1,3 @@
-use collections::{BTreeMap, HashMap};
 use git::{
     BuildCommitPermalinkParams, GitHostingProviderRegistry, GitRemote, Oid, ParsedGitRemote, parse_git_remote_url,
     repository::{CommitDiff, InitialGraphCommitData, LogOrder, LogSource},
@@ -15,7 +14,12 @@ use project::{
     git_store::{CommitDataState, GitStoreEvent, Repository, RepositoryEvent},
 };
 use settings::Settings;
-use std::{ops::Range, rc::Rc, sync::Arc};
+use std::{
+    collections::{BTreeMap, HashMap},
+    ops::Range,
+    rc::Rc,
+    sync::Arc,
+};
 use theme::{AccentColors, ThemeSettings};
 use ui::{CommonAnimationExt as _, ContextMenu, ScrollableHandle, Table, TableInteractionState, Tooltip, prelude::*};
 use workspace::{
@@ -1565,17 +1569,18 @@ mod persistence {
 mod tests {
     use super::*;
     use anyhow::{Context, Result, bail};
-    use collections::{HashMap, HashSet};
     use fs::FakeFs;
-    use git::Oid;
-    use git::repository::InitialGraphCommitData;
+    use git::{Oid, repository::InitialGraphCommitData};
     use gpui::TestAppContext;
     use project::Project;
     use rand::prelude::*;
     use serde_json::json;
     use settings::SettingsStore;
-    use std::path::Path;
-    use std::sync::Arc;
+    use std::{
+        collections::{HashMap, HashSet},
+        path::Path,
+        sync::Arc,
+    };
 
     fn init_test(cx: &mut TestAppContext) {
         cx.update(|cx| {

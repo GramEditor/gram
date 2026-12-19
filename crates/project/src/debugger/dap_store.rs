@@ -10,7 +10,6 @@ use crate::{
 };
 use anyhow::{Context as _, Result, anyhow};
 use async_trait::async_trait;
-use collections::HashMap;
 use dap::{
     Capabilities, DapRegistry, DebugRequest, EvaluateArgumentsContext, StackFrameId,
     adapters::{DapDelegate, DebugAdapterBinary, DebugAdapterName, DebugTaskDefinition, TcpArguments},
@@ -36,11 +35,10 @@ use rpc::{
     proto::{self},
 };
 use serde::{Deserialize, Serialize};
-use settings::InlayHintKind;
-use settings::{Settings, SettingsLocation, WorktreeId};
+use settings::{InlayHintKind, Settings, SettingsLocation, WorktreeId};
 use std::{
     borrow::Borrow,
-    collections::BTreeMap,
+    collections::{BTreeMap, HashMap},
     ffi::OsStr,
     net::Ipv4Addr,
     path::{Path, PathBuf},

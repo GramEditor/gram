@@ -4,7 +4,6 @@ use super::{
 };
 use alacritty_terminal::vte::ansi;
 use anyhow::Result;
-use collections::HashMap;
 use dap::{CompletionItem, CompletionItemType, OutputEvent};
 use editor::{
     Bias, Editor, EditorElement, EditorMode, EditorStyle, ExcerptId, MultiBufferOffset, SizingBehavior,
@@ -24,8 +23,7 @@ use project::{
     search_history::{SearchHistory, SearchHistoryCursor},
 };
 use settings::Settings;
-use std::fmt::Write;
-use std::{ops::Range, rc::Rc};
+use std::{collections::HashMap, fmt::Write, ops::Range, rc::Rc};
 use theme::{Theme, ThemeSettings};
 use ui::{ContextMenu, Divider, PopoverMenu, SplitButton, Tooltip, prelude::*};
 use util::ResultExt;

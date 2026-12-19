@@ -2,7 +2,6 @@ use crate::helpers::{find_cached_server_binary, verify_metadata, write_metadata}
 use anyhow::{Context as _, Result, anyhow, ensure};
 use async_lock::OnceCell;
 use async_trait::async_trait;
-use collections::HashMap;
 use command::new_async_command;
 use futures::{AsyncBufReadExt, StreamExt as _, lock::OwnedMutexGuard};
 use gpui::{App, AsyncApp, SharedString, Task};
@@ -34,6 +33,7 @@ use shell::ShellKind;
 use std::{
     borrow::Cow,
     cmp::{Ordering, Reverse},
+    collections::HashMap,
     env::consts,
     fmt::Write,
     path::{Path, PathBuf},

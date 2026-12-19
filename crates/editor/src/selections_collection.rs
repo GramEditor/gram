@@ -1,21 +1,20 @@
-use std::{
-    cmp, fmt, iter, mem,
-    ops::{AddAssign, Deref, DerefMut, Range, Sub},
-    sync::Arc,
-};
-
-use collections::HashMap;
-use gpui::Pixels;
-use itertools::Itertools as _;
-use language::{Bias, Point, Selection, SelectionGoal};
-use multi_buffer::{MultiBufferDimension, MultiBufferOffset};
-use util::post_inc;
-
 use crate::{
     Anchor, DisplayPoint, DisplayRow, ExcerptId, MultiBufferSnapshot, SelectMode, ToOffset,
     display_map::{DisplaySnapshot, ToDisplayPoint},
     movement::TextLayoutDetails,
 };
+use gpui::Pixels;
+use itertools::Itertools as _;
+use language::{Bias, Point, Selection, SelectionGoal};
+use multi_buffer::{MultiBufferDimension, MultiBufferOffset};
+use std::{
+    cmp,
+    collections::HashMap,
+    fmt, iter, mem,
+    ops::{AddAssign, Deref, DerefMut, Range, Sub},
+    sync::Arc,
+};
+use util::post_inc;
 
 #[derive(Debug, Clone)]
 pub struct PendingSelection {

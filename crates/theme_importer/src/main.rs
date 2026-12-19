@@ -1,21 +1,19 @@
-mod color;
-mod vscode;
-
-use std::fs::File;
-use std::io::{Read, Write};
-use std::path::PathBuf;
-
+use crate::vscode::{VsCodeTheme, VsCodeThemeConverter};
 use anyhow::{Context as _, Result};
 use clap::Parser;
-use collections::IndexMap;
+use indexmap::IndexMap;
 use log::LevelFilter;
 use serde::Deserialize;
-use simplelog::ColorChoice;
-use simplelog::{TermLogger, TerminalMode};
+use simplelog::{ColorChoice, TermLogger, TerminalMode};
+use std::{
+    fs::File,
+    io::{Read, Write},
+    path::PathBuf,
+};
 use theme::{Appearance, AppearanceContent};
 
-use crate::vscode::VsCodeTheme;
-use crate::vscode::VsCodeThemeConverter;
+mod color;
+mod vscode;
 
 const GRAM_THEME_SCHEMA_URL: &str = "https://zed.dev/schema/themes/v0.2.0.json";
 

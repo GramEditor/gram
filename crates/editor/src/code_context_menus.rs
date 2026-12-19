@@ -1,48 +1,44 @@
-use crate::completion::CompletionProvider;
-use crate::scroll::ScrollAmount;
+use crate::{
+    CodeActionProvider, CodeActionSource, CompletionId, DisplayRow, Editor, EditorSettings, EditorStyle, ResolvedTasks,
+    actions::{ConfirmCodeAction, ConfirmCompletion},
+    completion::CompletionProvider,
+    hover_popover::open_markdown_url,
+    scroll::ScrollAmount,
+    split_words, styled_runs_for_code_label,
+};
 use fuzzy::{StringMatch, StringMatchCandidate};
 use gpui::{
     AnyElement, Entity, Focusable, FontWeight, ListSizingBehavior, ScrollHandle, ScrollStrategy, SharedString, Size,
     StrikethroughStyle, StyledText, Task, UniformListScrollHandle, div, px, uniform_list,
 };
 use itertools::Itertools;
-use language::CodeLabel;
-use language::{Buffer, LanguageName, LanguageRegistry};
+use language::{Buffer, CodeLabel, LanguageName, LanguageRegistry};
 use lsp::{CompletionItemKind, CompletionItemTag};
-use markdown::style::MarkdownStyle;
-use markdown::{Markdown, MarkdownElement};
+use markdown::{Markdown, MarkdownElement, style::MarkdownStyle};
 use multi_buffer::{Anchor, ExcerptId};
 use ordered_float::OrderedFloat;
-use project::lsp_store::CompletionDocumentation;
-use project::{CodeAction, Completion, TaskSourceKind};
-use project::{CompletionDisplayOptions, CompletionSource};
-use task::DebugScenario;
-use task::TaskContext;
-
-use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use project::{
+    CodeAction, Completion, CompletionDisplayOptions, CompletionSource, TaskSourceKind,
+    lsp_store::CompletionDocumentation,
+};
+use settings::{CompletionMenuItemKind, Settings, SnippetSortOrder};
 use std::{
     cell::RefCell,
     cmp::{Reverse, min},
+    collections::{HashSet, VecDeque},
     iter,
     ops::Range,
     rc::Rc,
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
 };
-use task::ResolvedTask;
+use task::{DebugScenario, ResolvedTask, TaskContext};
 use ui::{
     Color, IntoElement, ListItem, Pixels, Popover, ScrollAxes, Scrollbars, Styled, Tooltip, WithScrollbar, prelude::*,
 };
 use util::ResultExt;
-
-use crate::hover_popover::open_markdown_url;
-use crate::{
-    CodeActionProvider, CompletionId, DisplayRow, Editor, EditorStyle, ResolvedTasks,
-    actions::{ConfirmCodeAction, ConfirmCompletion},
-    split_words, styled_runs_for_code_label,
-};
-use crate::{CodeActionSource, EditorSettings};
-use collections::{HashSet, VecDeque};
-use settings::{CompletionMenuItemKind, Settings, SnippetSortOrder};
 
 pub const MENU_GAP: Pixels = px(4.);
 pub const MENU_ASIDE_X_PADDING: Pixels = px(16.);

@@ -1,15 +1,14 @@
-use collections::BTreeMap;
+use crate::display_map::{HighlightKey, TextHighlights};
 use gpui::HighlightStyle;
 use language::Chunk;
 use multi_buffer::{MultiBufferChunks, MultiBufferOffset, MultiBufferSnapshot, ToOffset as _};
 use std::{
     cmp,
+    collections::BTreeMap,
     iter::{self, Peekable},
     ops::Range,
     vec,
 };
-
-use crate::display_map::{HighlightKey, TextHighlights};
 
 pub struct CustomHighlightsChunks<'a> {
     buffer_chunks: MultiBufferChunks<'a>,

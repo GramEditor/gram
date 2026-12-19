@@ -1,6 +1,9 @@
-use std::sync::Arc;
-
-use collections::HashMap;
+use crate::{
+    Vim,
+    motion::{Motion, MotionKind, first_non_whitespace, next_line_end, start_of_line},
+    object::Object,
+    state::{Mark, Mode, Operator},
+};
 use editor::{
     Bias, DisplayPoint, Editor, MultiBufferOffset, SelectionEffects,
     display_map::{DisplaySnapshot, ToDisplayPoint},
@@ -10,15 +13,9 @@ use gpui::{Context, Window, actions};
 use language::{Point, Selection, SelectionGoal};
 use multi_buffer::MultiBufferRow;
 use search::BufferSearchBar;
+use std::{collections::HashMap, sync::Arc};
 use util::ResultExt;
 use workspace::searchable::Direction;
-
-use crate::{
-    Vim,
-    motion::{Motion, MotionKind, first_non_whitespace, next_line_end, start_of_line},
-    object::Object,
-    state::{Mark, Mode, Operator},
-};
 
 actions!(
     vim,

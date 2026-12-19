@@ -1,8 +1,7 @@
-use std::sync::LazyLock;
-
+use crate::{ClipboardEntry, ClipboardItem, ClipboardString, ExternalPaths, Image, ImageFormat, hash};
 use anyhow::Result;
-use collections::FxHashMap;
 use itertools::Itertools;
+use std::{collections::HashMap, sync::LazyLock};
 use windows::Win32::{
     Foundation::{HANDLE, HGLOBAL},
     System::{
@@ -17,8 +16,6 @@ use windows::Win32::{
     UI::Shell::{DragQueryFileW, HDROP},
 };
 use windows_core::PCWSTR;
-
-use crate::{ClipboardEntry, ClipboardItem, ClipboardString, ExternalPaths, Image, ImageFormat, hash};
 
 // https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-dragqueryfilew
 const DRAGDROP_GET_FILES_COUNT: u32 = 0xFFFFFFFF;
@@ -35,8 +32,8 @@ static CLIPBOARD_PNG_FORMAT: LazyLock<u32> = LazyLock::new(|| register_clipboard
 static CLIPBOARD_JPG_FORMAT: LazyLock<u32> = LazyLock::new(|| register_clipboard_format(windows::core::w!("JFIF")));
 
 // Helper maps and sets
-static FORMATS_MAP: LazyLock<FxHashMap<u32, ClipboardFormatType>> = LazyLock::new(|| {
-    let mut formats_map = FxHashMap::default();
+static FORMATS_MAP: LazyLock<HashMap<u32, ClipboardFormatType>> = LazyLock::new(|| {
+    let mut formats_map = HashMap::default();
     formats_map.insert(CF_UNICODETEXT.0 as u32, ClipboardFormatType::Text);
     formats_map.insert(*CLIPBOARD_PNG_FORMAT, ClipboardFormatType::Image);
     formats_map.insert(*CLIPBOARD_GIF_FORMAT, ClipboardFormatType::Image);
@@ -46,8 +43,8 @@ static FORMATS_MAP: LazyLock<FxHashMap<u32, ClipboardFormatType>> = LazyLock::ne
     formats_map.insert(CF_HDROP.0 as u32, ClipboardFormatType::Files);
     formats_map
 });
-static IMAGE_FORMATS_MAP: LazyLock<FxHashMap<u32, ImageFormat>> = LazyLock::new(|| {
-    let mut formats_map = FxHashMap::default();
+static IMAGE_FORMATS_MAP: LazyLock<HashMap<u32, ImageFormat>> = LazyLock::new(|| {
+    let mut formats_map = HashMap::default();
     formats_map.insert(*CLIPBOARD_PNG_FORMAT, ImageFormat::Png);
     formats_map.insert(*CLIPBOARD_GIF_FORMAT, ImageFormat::Gif);
     formats_map.insert(*CLIPBOARD_JPG_FORMAT, ImageFormat::Jpeg);

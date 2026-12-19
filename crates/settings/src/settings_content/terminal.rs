@@ -1,12 +1,9 @@
-use std::path::PathBuf;
-
-use collections::HashMap;
+use crate::{FontFamilyName, FontSize};
 use gpui::{AbsoluteLength, FontFeatures, FontWeight, SharedString, px};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use settings_macros::{MergeFrom, with_fallible_options};
-
-use crate::{FontFamilyName, FontSize};
+use std::{collections::HashMap, path::PathBuf};
 
 #[derive(Clone, Debug, PartialEq, Default, Serialize, Deserialize, JsonSchema, MergeFrom)]
 pub struct ProjectTerminalSettingsContent {

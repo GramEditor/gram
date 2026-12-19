@@ -1,6 +1,3 @@
-use std::{cmp, ops::Range};
-
-use collections::HashMap;
 use futures::future::join_all;
 use gpui::{Hsla, Rgba, Task};
 use itertools::Itertools;
@@ -8,6 +5,7 @@ use language::point_from_lsp;
 use multi_buffer::Anchor;
 use project::{DocumentColor, InlayId};
 use settings::Settings as _;
+use std::{cmp, collections::HashMap, ops::Range};
 use text::{Bias, BufferId, OffsetRangeExt as _};
 use ui::{App, Context, Window};
 use util::post_inc;

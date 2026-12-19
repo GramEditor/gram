@@ -1,13 +1,8 @@
-mod ignore;
-mod worktree_settings;
-#[cfg(test)]
-mod worktree_tests;
-
 use ::ignore::gitignore::{Gitignore, GitignoreBuilder};
 use anyhow::{Context as _, Result, anyhow};
+use async_channel::{self, Sender};
 use chardetng::EncodingDetector;
 use clock::ReplicaId;
-use collections::{HashMap, HashSet, VecDeque};
 use encoding_rs::Encoding;
 use fs::{Fs, MTime, Metadata, PathEvent, RemoveOptions, Watcher, copy_recursive, read_dir_items};
 use futures::{
@@ -24,14 +19,14 @@ use git::{
     COMMIT_MESSAGE, DOT_GIT, FSMONITOR_DAEMON, GITIGNORE, INDEX_LOCK, LFS_DIR, REPO_EXCLUDE, status::GitSummary,
 };
 use gpui::{App, AppContext as _, AsyncApp, BackgroundExecutor, Context, Entity, EventEmitter, Task};
-use ignore::IgnoreStack;
 use language::DiskState;
-
-use async_channel::{self, Sender};
 use parking_lot::Mutex;
-use paths::locations::{local_settings_folder_name, local_vscode_folder_name, local_vscodium_folder_name};
 use paths::{
-    PathStyle, locations::home_dir, path_matcher::PathMatcher, rel_path::RelPath, sanitized_path::SanitizedPath,
+    PathStyle,
+    locations::{home_dir, local_settings_folder_name, local_vscode_folder_name, local_vscodium_folder_name},
+    path_matcher::PathMatcher,
+    rel_path::RelPath,
+    sanitized_path::SanitizedPath,
 };
 use postage::{
     barrier,
@@ -42,13 +37,12 @@ use rpc::{
     AnyProtoClient,
     proto::{self, split_worktree_update},
 };
-pub use settings::WorktreeId;
 use settings::{Settings, SettingsLocation, SettingsStore};
 use std::{
     any::Any,
     borrow::Borrow as _,
     cmp::Ordering,
-    collections::hash_map,
+    collections::{HashMap, HashSet, VecDeque, hash_map},
     convert::TryFrom,
     ffi::OsStr,
     fmt,
@@ -66,9 +60,17 @@ use std::{
 use sum_tree::{Bias, Dimensions, Edit, KeyedItem, SeekTarget, SumTree, Summary, TreeMap, TreeSet};
 use text::{LineEnding, Rope};
 use util::{ResultExt, debug_panic, maybe};
+
+#[cfg(test)]
+mod worktree_tests;
+
+mod ignore;
+use ignore::{IgnoreKind, IgnoreStack};
+
+mod worktree_settings;
 pub use worktree_settings::WorktreeSettings;
 
-use crate::ignore::IgnoreKind;
+pub use settings::WorktreeId;
 
 pub const FS_WATCH_LATENCY: Duration = Duration::from_millis(100);
 

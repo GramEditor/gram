@@ -1,13 +1,12 @@
 use crate::ShellKind;
 use anyhow::{Context as _, Result};
-use collections::HashMap;
 use serde::Deserialize;
-use std::path::Path;
+use std::{collections::HashMap, path::Path};
 
 #[cfg(windows)]
 use paths::PathExt;
 
-fn parse_env_map_from_noisy_output(output: &str) -> Result<collections::HashMap<String, String>> {
+fn parse_env_map_from_noisy_output(output: &str) -> Result<HashMap<String, String>> {
     for (position, _) in output.match_indices('{') {
         let candidate = &output[position..];
         let mut deserializer = serde_json::Deserializer::from_str(candidate);
@@ -32,7 +31,7 @@ pub async fn capture(
     shell_path: impl AsRef<Path>,
     args: &[String],
     directory: impl AsRef<Path>,
-) -> Result<collections::HashMap<String, String>> {
+) -> Result<HashMap<String, String>> {
     #[cfg(windows)]
     return capture_windows(shell_path.as_ref(), args, directory.as_ref()).await;
     #[cfg(unix)]
@@ -40,11 +39,7 @@ pub async fn capture(
 }
 
 #[cfg(unix)]
-async fn capture_unix(
-    shell_path: &Path,
-    args: &[String],
-    directory: &Path,
-) -> Result<collections::HashMap<String, String>> {
+async fn capture_unix(shell_path: &Path, args: &[String], directory: &Path) -> Result<HashMap<String, String>> {
     use command::new_std_command;
     use std::os::unix::process::CommandExt;
 

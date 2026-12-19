@@ -1,7 +1,6 @@
 use crate::{LanguageServerRegistryProxy, LspAccess};
 use anyhow::{Context as _, Result};
 use async_trait::async_trait;
-use collections::{HashMap, HashSet};
 use extension::{Extension, ExtensionLanguageServerProxy, WorktreeDelegate};
 use futures::{FutureExt, future::join_all, lock::OwnedMutexGuard};
 use gpui::{App, AppContext, AsyncApp, Task};
@@ -16,6 +15,7 @@ use paths::rel_path::RelPath;
 use serde::Serialize;
 use serde_json::Value;
 use std::{
+    collections::{HashMap, HashSet},
     ops::Range,
     path::{Path, PathBuf},
     sync::Arc,

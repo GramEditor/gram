@@ -1,12 +1,9 @@
-pub mod model;
-
 use crate::{
     WorkspaceId,
     path_list::{PathList, SerializedPathList},
     persistence::model::RemoteConnectionKind,
 };
 use anyhow::{Context as _, Result, bail};
-use collections::{HashMap, IndexSet};
 use db::{
     kvp::KEY_VALUE_STORE,
     query,
@@ -16,8 +13,10 @@ use db::{
 use gpui::{Axis, Bounds, Task, WindowBounds, WindowId, point, size};
 use language::{LanguageName, Toolchain, ToolchainScope};
 use paths::rel_path::RelPath;
-use project::WorktreeId;
-use project::debugger::breakpoint_store::{BreakpointState, SourceBreakpoint};
+use project::{
+    WorktreeId,
+    debugger::breakpoint_store::{BreakpointState, SourceBreakpoint},
+};
 use remote::{DockerConnectionOptions, RemoteConnectionOptions, SshConnectionOptions, WslConnectionOptions};
 use serde::{Deserialize, Serialize};
 use sqlez::{
@@ -27,22 +26,20 @@ use sqlez::{
 };
 use std::{
     borrow::Cow,
-    collections::BTreeMap,
+    collections::{BTreeMap, HashMap, IndexSet},
     path::{Path, PathBuf},
     str::FromStr,
     sync::Arc,
 };
-
 use ui::{App, SharedString, px};
 use util::{ResultExt, maybe};
 use uuid::Uuid;
 
+pub mod model;
 use model::{
-    GroupId, ItemId, PaneId, RemoteConnectionId, SerializedItem, SerializedPane, SerializedPaneGroup,
-    SerializedWorkspace,
+    DockStructure, GroupId, ItemId, PaneId, RemoteConnectionId, SerializedItem, SerializedPane, SerializedPaneGroup,
+    SerializedWorkspace, SerializedWorkspaceLocation,
 };
-
-use self::model::{DockStructure, SerializedWorkspaceLocation};
 
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub(crate) struct SerializedAxis(pub(crate) gpui::Axis);

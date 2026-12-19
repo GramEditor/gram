@@ -1,11 +1,12 @@
 use crate::{App, SharedString, SharedUri};
 use futures::{Future, TryFutureExt};
-
-use std::fmt::Debug;
-use std::hash::{Hash, Hasher};
-use std::marker::PhantomData;
-use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::{
+    fmt::Debug,
+    hash::{DefaultHasher, Hash, Hasher},
+    marker::PhantomData,
+    path::{Path, PathBuf},
+    sync::Arc,
+};
 
 /// An enum representing
 #[derive(Debug, PartialEq, Eq, Hash, Clone)]
@@ -72,7 +73,7 @@ where
 
 /// Use a quick, non-cryptographically secure hash function to get an identifier from data
 pub fn hash<T: Hash>(data: &T) -> u64 {
-    let mut hasher = collections::FxHasher::default();
+    let mut hasher = DefaultHasher::default();
     data.hash(&mut hasher);
     hasher.finish()
 }

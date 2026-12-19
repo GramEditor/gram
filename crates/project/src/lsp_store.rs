@@ -9,16 +9,7 @@
 //! - [`LspStore`], which unifies the two under one consistent interface for interacting with language servers.
 //!
 //! Most of the interesting work happens at the local layer, as bulk of the complexity is with managing the lifecycle of language servers. The actual implementation of the LSP protocol is handled by [`lsp`] crate.
-pub mod clangd_ext;
-pub mod json_language_server_ext;
-pub mod log_store;
-pub mod lsp_ext_command;
-pub mod rust_analyzer_ext;
-pub mod vue_language_server_ext;
 
-mod inlay_hint_cache;
-
-use self::inlay_hint_cache::BufferInlayHints;
 use crate::{
     CodeAction, ColorPresentation, Completion, CompletionDisplayOptions, CompletionResponse, CompletionSource,
     CoreCompletion, DocumentColor, Hover, InlayHint, InlayId, LocationLink, LspAction, LspPullDiagnostics,
@@ -44,7 +35,6 @@ use anyhow::{Context as _, Result, anyhow};
 use async_channel::Sender;
 use async_trait::async_trait;
 use clock::Global;
-use collections::{BTreeMap, BTreeSet, HashMap, HashSet, btree_map};
 use futures::{
     AsyncWriteExt, Future, FutureExt, StreamExt,
     future::{Either, Shared, join_all, pending, select},
@@ -102,6 +92,7 @@ use std::{
     borrow::Cow,
     cell::RefCell,
     cmp::{Ordering, Reverse},
+    collections::{BTreeMap, BTreeSet, HashMap, HashSet, btree_map},
     convert::TryInto,
     ffi::OsStr,
     future::ready,
@@ -124,15 +115,26 @@ use util::{
     redact::redact_command,
 };
 
+mod inlay_hint_cache;
+use inlay_hint_cache::BufferInlayHints;
+
+pub mod clangd_ext;
+pub mod json_language_server_ext;
+pub mod log_store;
+pub mod lsp_ext_command;
+pub mod rust_analyzer_ext;
+pub mod vue_language_server_ext;
+
 pub use fs::*;
 pub use language::Location;
 pub use lsp_store::inlay_hint_cache::{CacheInlayHints, InvalidationStrategy};
-#[cfg(any(test, feature = "test-support"))]
-pub use prettier::FORMAT_SUFFIX as TEST_PRETTIER_FORMAT_SUFFIX;
 pub use worktree::{
     Entry, EntryKind, FS_WATCH_LATENCY, File, LocalWorktree, PathChange, ProjectEntryId, UpdatedEntriesSet,
     UpdatedGitRepositoriesSet, Worktree, WorktreeId, WorktreeSettings,
 };
+
+#[cfg(any(test, feature = "test-support"))]
+pub use prettier::FORMAT_SUFFIX as TEST_PRETTIER_FORMAT_SUFFIX;
 
 const SERVER_LAUNCHING_BEFORE_SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(5);
 pub const SERVER_PROGRESS_THROTTLE_TIMEOUT: Duration = Duration::from_millis(100);

@@ -1,15 +1,11 @@
-// TODO: Clean up imports in this file.
-
 use crate::{
     RemoteClientDelegate, RemotePlatform,
     remote_client::{CommandTemplate, RemoteArch, RemoteConnection, RemoteConnectionOptions, RemoteOs},
     transport::{parse_platform, parse_shell},
 };
 use anyhow::{Context as _, Result, anyhow};
-#[cfg(debug_assertions)]
-use async_fs;
+use async_process::{self, Child, Stdio};
 use async_trait::async_trait;
-use collections::HashMap;
 use futures::{
     AsyncReadExt as _, FutureExt as _,
     channel::mpsc::{Sender, UnboundedReceiver, UnboundedSender},
@@ -17,24 +13,25 @@ use futures::{
 };
 use gpui::{App, AppContext as _, AsyncApp, SemanticVersion, Task};
 use parking_lot::Mutex;
+use paths::{PathStyle, locations::remote_server_dir_relative, rel_path::RelPath, remote_path::RemotePathBuf};
 use release_channel::{AppVersion, ReleaseChannel};
 use rpc::proto::Envelope;
-pub use settings::SshPortForwardOption;
-
-use async_process::{self, Child, Stdio};
+use shell::ShellKind;
 use std::{
+    collections::HashMap,
     fmt,
     net::IpAddr,
     path::{Path, PathBuf},
     sync::Arc,
 };
+use tempfile::TempDir;
 
+#[cfg(debug_assertions)]
+use async_fs;
 #[cfg(debug_assertions)]
 use std::time::Instant;
 
-use paths::{PathStyle, locations::remote_server_dir_relative, rel_path::RelPath, remote_path::RemotePathBuf};
-use shell::ShellKind;
-use tempfile::TempDir;
+pub use settings::SshPortForwardOption;
 
 pub(crate) struct SshRemoteConnection {
     socket: SshSocket,

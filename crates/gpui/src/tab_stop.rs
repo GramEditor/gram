@@ -1,8 +1,5 @@
-use std::fmt::Debug;
-
-use collections::FxHashMap;
-
 use crate::{FocusHandle, FocusId};
+use std::{collections::HashMap, fmt::Debug};
 
 /// Represents a collection of focus handles using the tab-index APIs.
 ///
@@ -14,7 +11,7 @@ pub(crate) struct TabStopMap {
     current_path: TabStopPath,
     pub(crate) insertion_history: Vec<TabStopOperation>,
     /// Index into `nodes` of each focus handle's most recent insertion.
-    by_id: FxHashMap<FocusId, usize>,
+    by_id: HashMap<FocusId, usize>,
     nodes: Vec<TabStopNode>,
     sorted: bool,
 }

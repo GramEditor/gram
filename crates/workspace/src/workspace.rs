@@ -1,3 +1,5 @@
+// TODO: Clean up the imports in this file...
+
 pub mod active_file_name;
 pub mod dock;
 pub mod history_manager;
@@ -26,7 +28,6 @@ pub use toast_layer::{ToastAction, ToastLayer, ToastView};
 use anyhow::{Context as _, Result, anyhow};
 use app_actions::Spawn;
 use client::Client;
-use collections::{FxHasher, HashMap, HashSet, hash_map};
 use dock::{Dock, DockPosition, PanelButtons, PanelHandle, RESIZE_HANDLE_SIZE};
 use futures::{
     Future, FutureExt, StreamExt,
@@ -90,9 +91,9 @@ use std::{
     borrow::Cow,
     cell::RefCell,
     cmp,
-    collections::VecDeque,
+    collections::{HashMap, HashSet, VecDeque, hash_map},
     env,
-    hash::{Hash, Hasher},
+    hash::{DefaultHasher, Hash, Hasher},
     path::{Path, PathBuf},
     process::ExitStatus,
     rc::Rc,
@@ -1083,7 +1084,7 @@ impl Workspace {
                 project::Event::LanguageServerPrompt(request) => {
                     struct LanguageServerPrompt;
 
-                    let mut hasher = FxHasher::default();
+                    let mut hasher = DefaultHasher::default();
                     request.lsp_name.as_str().hash(&mut hasher);
                     let id = hasher.finish();
 

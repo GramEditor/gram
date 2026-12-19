@@ -1,33 +1,13 @@
-mod anchor;
-pub mod locator;
-#[cfg(any(test, feature = "test-support"))]
-pub mod network;
-pub mod operation_queue;
-mod patch;
-mod selection;
-pub mod subscription;
-#[cfg(test)]
-mod tests;
-mod undo_map;
-#[cfg(any(test, feature = "test-support"))]
-use rand::RngExt as _;
-
-pub use anchor::*;
 use anyhow::{Context as _, Result};
 use clock::Lamport;
-pub use clock::ReplicaId;
-use collections::{HashMap, HashSet};
 use locator::Locator;
 use operation_queue::OperationQueue;
-pub use patch::Patch;
 use postage::{oneshot, prelude::*};
-
 use regex::Regex;
-pub use rope::*;
-pub use selection::*;
 use std::{
     borrow::Cow,
     cmp::{self, Ordering, Reverse},
+    collections::{HashMap, HashSet},
     fmt::Display,
     future::Future,
     iter::Iterator,
@@ -37,14 +17,35 @@ use std::{
     sync::{Arc, LazyLock},
     time::{Duration, Instant},
 };
-pub use subscription::*;
-pub use sum_tree::Bias;
 use sum_tree::{Dimensions, FilterCursor, SumTree, TreeMap, TreeSet};
 use undo_map::UndoMap;
 use util::debug_panic;
 
 #[cfg(any(test, feature = "test-support"))]
+use rand::RngExt as _;
+#[cfg(any(test, feature = "test-support"))]
 use util::RandomCharIter;
+
+pub use subscription::*;
+pub use sum_tree::Bias;
+mod anchor;
+pub mod locator;
+pub mod operation_queue;
+mod patch;
+mod selection;
+pub mod subscription;
+pub use patch::Patch;
+pub use rope::*;
+pub use selection::*;
+mod undo_map;
+pub use anchor::*;
+pub use clock::ReplicaId;
+
+#[cfg(any(test, feature = "test-support"))]
+pub mod network;
+
+#[cfg(test)]
+mod tests;
 
 static LINE_SEPARATORS_REGEX: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\r\n|\r").expect("Failed to create LINE_SEPARATORS_REGEX"));
@@ -3389,7 +3390,7 @@ pub mod debug {
     impl Key {
         fn new<K: Hash + 'static>(key: &K) -> Self {
             let type_id = TypeId::of::<K>();
-            let mut hasher = collections::FxHasher::default();
+            let mut hasher = std::hash::DefaultHasher::default();
             key.hash(&mut hasher);
             Key {
                 type_id,

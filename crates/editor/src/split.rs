@@ -6,7 +6,6 @@ use crate::{
     },
 };
 use buffer_diff::BufferDiff;
-use collections::{HashMap, HashSet};
 use gpui::{Action, AppContext as _, Entity, EventEmitter, Focusable, NoAction, Subscription, WeakEntity};
 use language::{Buffer, Capability};
 use multi_buffer::{
@@ -14,7 +13,11 @@ use multi_buffer::{
 };
 use project::Project;
 use rope::Point;
-use std::{ops::Range, sync::Arc};
+use std::{
+    collections::{HashMap, HashSet},
+    ops::Range,
+    sync::Arc,
+};
 use text::{Bias, OffsetRangeExt as _, ToPoint as _};
 use ui::{
     App, Context, InteractiveElement as _, IntoElement as _, ParentElement as _, Render, Styled as _, Window, div,

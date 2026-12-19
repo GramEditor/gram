@@ -1,18 +1,17 @@
+use crate::ExtensionCapability;
 use anyhow::{Context as _, Result, anyhow, bail};
-use collections::{BTreeMap, HashMap};
 use fs::Fs;
 use language::LanguageName;
 use lsp::LanguageServerName;
 use semver::Version as SemanticVersion;
 use serde::{Deserialize, Serialize};
 use std::{
+    collections::{BTreeMap, HashMap},
     ffi::OsStr,
     fmt,
     path::{Path, PathBuf},
     sync::Arc,
 };
-
-use crate::ExtensionCapability;
 
 /// This is the old version of the extension manifest, from when it was `extension.json`.
 #[derive(Debug, PartialEq, Eq, Clone, Serialize, Deserialize)]

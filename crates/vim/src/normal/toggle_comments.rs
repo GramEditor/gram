@@ -1,8 +1,8 @@
 use crate::{Vim, motion::Motion, object::Object};
-use collections::HashMap;
 use editor::{Bias, SelectionEffects, display_map::ToDisplayPoint};
 use gpui::{Context, Window};
 use language::SelectionGoal;
+use std::collections::HashMap;
 
 impl Vim {
     pub fn toggle_comments_motion(

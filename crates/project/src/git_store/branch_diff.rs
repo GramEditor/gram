@@ -4,7 +4,6 @@ use crate::{
 };
 use anyhow::{Context as _, Result};
 use buffer_diff::BufferDiff;
-use collections::HashSet;
 use futures::StreamExt;
 use git::{
     repository::RepoPath,
@@ -15,7 +14,7 @@ use gpui::{
     WeakEntity, Window,
 };
 use language::{Buffer, DiskState};
-use std::sync::Arc;
+use std::{collections::HashSet, sync::Arc};
 use text::BufferId;
 use util::ResultExt;
 use worktree::{FileType, Worktree};

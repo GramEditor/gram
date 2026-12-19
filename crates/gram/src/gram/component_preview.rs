@@ -2,9 +2,6 @@
 //!
 //! A view for exploring Gram components.
 
-mod persistence;
-
-use collections::HashMap;
 use component::{ComponentId, ComponentMetadata, components};
 use gpui::{App, Entity, EventEmitter, FocusHandle, Focusable, Task, WeakEntity, Window, list, prelude::*};
 use gpui::{ListState, ScrollHandle, ScrollStrategy, UniformListScrollHandle};
@@ -12,12 +9,14 @@ use languages::LanguageRegistry;
 use notifications::status_toast::{StatusToast, ToastIcon};
 use persistence::COMPONENT_PREVIEW_DB;
 use project::Project;
-use std::{iter::Iterator, ops::Range, sync::Arc};
+use std::{collections::HashMap, iter::Iterator, ops::Range, sync::Arc};
 use ui::{Divider, HighlightedLabel, ListItem, ListSubHeader, prelude::*};
 use ui_input::InputField;
 use workspace::{
     AppState, Item, ItemId, SerializableItem, Workspace, WorkspaceId, delete_unloaded_items, item::ItemEvent,
 };
+
+mod persistence;
 
 pub fn init(app_state: Arc<AppState>, cx: &mut App) {
     workspace::register_serializable_item::<ComponentPreview>(cx);
@@ -188,8 +187,6 @@ impl ComponentPreview {
     }
 
     fn scope_ordered_entries(&self) -> Vec<PreviewEntry> {
-        use collections::HashMap;
-
         let mut scope_groups: HashMap<ComponentScope, Vec<(ComponentMetadata, Option<Vec<usize>>)>> =
             HashMap::default();
         let lowercase_filter = self.filter_text.to_lowercase();

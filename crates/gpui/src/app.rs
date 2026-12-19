@@ -43,12 +43,46 @@ use crate::{
     colors::{Colors, GlobalColors},
     current_platform, hash, init_app_menus,
 };
+use anyhow::{Context as _, Result};
+use derive_more::{Deref, DerefMut};
+use futures::{
+    Future, FutureExt,
+    channel::oneshot,
+    future::{LocalBoxFuture, Shared},
+};
+use http_client::{HttpClient, Url};
+use itertools::Itertools;
+use parking_lot::RwLock;
+use slotmap::SlotMap;
+use smallvec::SmallVec;
+use std::{
+    any::{TypeId, type_name},
+    cell::{BorrowMutError, Cell, Ref, RefCell, RefMut},
+    collections::{HashMap, HashSet, VecDeque},
+    marker::PhantomData,
+    mem::{self, DropGuard},
+    ops::{Deref, DerefMut},
+    path::{Path, PathBuf},
+    rc::{Rc, Weak},
+    sync::{Arc, atomic::Ordering::SeqCst},
+    time::{Duration, Instant},
+};
+use util::{ResultExt, debug_panic};
 
+#[cfg(any(feature = "inspector", debug_assertions))]
+use crate::InspectorElementRegistry;
+
+pub use async_context::*;
+pub use context::*;
+pub use entity_map::*;
 mod async_context;
 mod context;
 mod entity_map;
+
 #[cfg(any(test, feature = "test-support"))]
 mod test_context;
+#[cfg(any(test, feature = "test-support"))]
+pub use test_context::*;
 
 /// The duration for which futures returned from [Context::on_app_quit] can run before the application fully quits.
 pub const SHUTDOWN_TIMEOUT: Duration = Duration::from_millis(100);
@@ -279,7 +313,7 @@ impl SystemWindowTab {
 #[derive(Default)]
 pub struct SystemWindowTabController {
     visible: Option<bool>,
-    tab_groups: FxHashMap<usize, Vec<SystemWindowTab>>,
+    tab_groups: HashMap<usize, Vec<SystemWindowTab>>,
 }
 
 impl Global for SystemWindowTabController {}
@@ -289,7 +323,7 @@ impl SystemWindowTabController {
     pub fn new() -> Self {
         Self {
             visible: None,
-            tab_groups: FxHashMap::default(),
+            tab_groups: HashMap::default(),
         }
     }
 
@@ -299,7 +333,7 @@ impl SystemWindowTabController {
     }
 
     /// Get all tab groups.
-    pub fn tab_groups(&self) -> &FxHashMap<usize, Vec<SystemWindowTab>> {
+    pub fn tab_groups(&self) -> &HashMap<usize, Vec<SystemWindowTab>> {
         &self.tab_groups
     }
 
@@ -548,24 +582,24 @@ pub struct App {
     pub(crate) active_drag: Option<AnyDrag>,
     pub(crate) background_executor: BackgroundExecutor,
     pub(crate) foreground_executor: ForegroundExecutor,
-    pub(crate) loading_assets: FxHashMap<(TypeId, u64), Box<dyn Any>>,
+    pub(crate) loading_assets: HashMap<(TypeId, u64), Box<dyn Any>>,
     asset_source: Arc<dyn AssetSource>,
     pub(crate) svg_renderer: SvgRenderer,
     http_client: Arc<dyn HttpClient>,
-    pub(crate) globals_by_type: FxHashMap<TypeId, Box<dyn Any>>,
+    pub(crate) globals_by_type: HashMap<TypeId, Box<dyn Any>>,
     pub(crate) entities: EntityMap,
     pub(crate) window_update_stack: Vec<WindowId>,
     pub(crate) new_entity_observers: SubscriberSet<TypeId, NewEntityListener>,
     pub(crate) windows: SlotMap<WindowId, Option<Box<Window>>>,
-    pub(crate) window_handles: FxHashMap<WindowId, AnyWindowHandle>,
+    pub(crate) window_handles: HashMap<WindowId, AnyWindowHandle>,
     pub(crate) focus_handles: Arc<FocusMap>,
     pub(crate) keymap: Rc<RefCell<Keymap>>,
     pub(crate) keyboard_layout: Box<dyn PlatformKeyboardLayout>,
     pub(crate) keyboard_mapper: Rc<dyn PlatformKeyboardMapper>,
-    pub(crate) global_action_listeners: FxHashMap<TypeId, Vec<Rc<dyn Fn(&dyn Any, DispatchPhase, &mut Self)>>>,
+    pub(crate) global_action_listeners: HashMap<TypeId, Vec<Rc<dyn Fn(&dyn Any, DispatchPhase, &mut Self)>>>,
     pending_effects: VecDeque<Effect>,
-    pub(crate) pending_notifications: FxHashSet<EntityId>,
-    pub(crate) pending_global_notifications: FxHashSet<TypeId>,
+    pub(crate) pending_notifications: HashSet<EntityId>,
+    pub(crate) pending_global_notifications: HashSet<TypeId>,
     pub(crate) observers: SubscriberSet<EntityId, Handler>,
     // TypeId is the type of the event that the listener callback expects
     pub(crate) event_listeners: SubscriberSet<EntityId, (TypeId, Listener)>,
@@ -582,8 +616,8 @@ pub struct App {
     pub(crate) layout_id_buffer: Vec<LayoutId>, // We recycle this memory across layout requests.
     pub(crate) propagate_event: bool,
     pub(crate) prompt_builder: Option<PromptBuilder>,
-    pub(crate) window_invalidators_by_entity: FxHashMap<EntityId, FxHashMap<WindowId, WindowInvalidator>>,
-    pub(crate) tracked_entities: FxHashMap<WindowId, FxHashSet<EntityId>>,
+    pub(crate) window_invalidators_by_entity: HashMap<EntityId, HashMap<WindowId, WindowInvalidator>>,
+    pub(crate) tracked_entities: HashMap<WindowId, HashSet<EntityId>>,
     #[cfg(any(feature = "inspector", debug_assertions))]
     pub(crate) inspector_renderer: Option<crate::InspectorRenderer>,
     #[cfg(any(feature = "inspector", debug_assertions))]
@@ -627,23 +661,23 @@ impl App {
                 loading_assets: Default::default(),
                 asset_source,
                 http_client,
-                globals_by_type: FxHashMap::default(),
+                globals_by_type: HashMap::default(),
                 entities,
                 new_entity_observers: SubscriberSet::new(),
                 windows: SlotMap::with_key(),
                 window_update_stack: Vec::new(),
-                window_handles: FxHashMap::default(),
+                window_handles: HashMap::default(),
                 focus_handles: Arc::new(RwLock::new(SlotMap::with_key())),
                 keymap: Rc::new(RefCell::new(Keymap::default())),
                 keyboard_layout,
                 keyboard_mapper,
-                global_action_listeners: FxHashMap::default(),
+                global_action_listeners: HashMap::default(),
                 pending_effects: VecDeque::new(),
-                pending_notifications: FxHashSet::default(),
-                pending_global_notifications: FxHashSet::default(),
+                pending_notifications: HashSet::default(),
+                pending_global_notifications: HashSet::default(),
                 observers: SubscriberSet::new(),
-                tracked_entities: FxHashMap::default(),
-                window_invalidators_by_entity: FxHashMap::default(),
+                tracked_entities: HashMap::default(),
+                window_invalidators_by_entity: HashMap::default(),
                 event_listeners: SubscriberSet::new(),
                 release_listeners: SubscriberSet::new(),
                 keystroke_observers: SubscriberSet::new(),
@@ -811,14 +845,14 @@ impl App {
     pub(crate) fn detect_accessed_entities<R>(
         &mut self,
         callback: impl FnOnce(&mut App) -> R,
-    ) -> (R, FxHashSet<EntityId>) {
+    ) -> (R, HashSet<EntityId>) {
         let accessed_entities_start = self.entities.accessed_entities.borrow().clone();
         let result = callback(self);
         let accessed_entities_end = self.entities.accessed_entities.borrow().clone();
         let entities_accessed_in_callback = accessed_entities_end
             .difference(&accessed_entities_start)
             .copied()
-            .collect::<FxHashSet<EntityId>>();
+            .collect::<HashSet<EntityId>>();
         (result, entities_accessed_in_callback)
     }
 
@@ -826,7 +860,7 @@ impl App {
         &mut self,
         window_handle: AnyWindowHandle,
         invalidator: WindowInvalidator,
-        entities: &FxHashSet<EntityId>,
+        entities: &HashSet<EntityId>,
     ) {
         let mut tracked_entities = std::mem::take(self.tracked_entities.entry(window_handle.id).or_default());
         for entity in tracked_entities.iter() {

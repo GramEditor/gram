@@ -1,5 +1,4 @@
 use super::*;
-use collections::{HashMap, HashSet};
 use editor::{
     DisplayPoint, EditorSettings,
     actions::{GoToDiagnostic, GoToPreviousDiagnostic, Hover, MoveToBeginning},
@@ -23,6 +22,7 @@ use rand::{Rng, RngExt as _, rngs::StdRng, seq::IteratorRandom as _};
 use serde_json::json;
 use settings::SettingsStore;
 use std::{
+    collections::{HashMap, HashSet},
     env,
     path::{Path, PathBuf},
     str::FromStr,

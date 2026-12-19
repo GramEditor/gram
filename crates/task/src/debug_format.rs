@@ -1,14 +1,11 @@
+use crate::{TaskTemplate, adapter_schema::AdapterSchemas};
 use anyhow::Result;
-use collections::FxHashMap;
 use gpui::SharedString;
 use log as _;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use std::net::Ipv4Addr;
-use std::path::PathBuf;
+use std::{collections::HashMap, net::Ipv4Addr, path::PathBuf};
 use util::{debug_panic, schemars::add_new_subschema};
-
-use crate::{TaskTemplate, adapter_schema::AdapterSchemas};
 
 /// Represents the host information of the debug adapter
 #[derive(Default, Deserialize, Serialize, PartialEq, Eq, JsonSchema, Clone, Debug)]
@@ -92,7 +89,7 @@ pub struct LaunchRequest {
     #[serde(default)]
     pub args: Vec<String>,
     #[serde(default)]
-    pub env: FxHashMap<String, String>,
+    pub env: HashMap<String, String>,
 }
 
 impl LaunchRequest {

@@ -1,8 +1,8 @@
 use crate::{Vim, motion::Motion, object::Object, state::Mode};
-use collections::HashMap;
 use editor::{Bias, Editor, RewrapOptions, SelectionEffects, display_map::ToDisplayPoint};
 use gpui::{Context, Window, actions};
 use language::SelectionGoal;
+use std::collections::HashMap;
 
 actions!(
     vim,

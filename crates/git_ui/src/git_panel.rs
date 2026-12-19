@@ -13,7 +13,6 @@ use crate::{
 };
 use anyhow::Context as _;
 use askpass::AskPassDelegate;
-use collections::{BTreeMap, HashMap, HashSet};
 use db::kvp::KEY_VALUE_STORE;
 use editor::{
     Direction, Editor, EditorElement, EditorMode, MultiBuffer, MultiBufferOffset, RewrapOptions, SizingBehavior,
@@ -53,7 +52,15 @@ use project::{
 };
 use serde::{Deserialize, Serialize};
 use settings::{Settings, SettingsStore, StatusStyle};
-use std::{fmt, future::Future, ops::Range, path::Path, sync::Arc, time::Duration};
+use std::{
+    collections::{BTreeMap, HashMap, HashSet},
+    fmt,
+    future::Future,
+    ops::Range,
+    path::Path,
+    sync::Arc,
+    time::Duration,
+};
 use strum::{IntoEnumIterator, VariantNames};
 use ui::{
     ButtonLike, Checkbox, ContextMenu, DiffStat as DiffStatLabel, ElevationIndex, IndentGuideColors, PopoverMenu,

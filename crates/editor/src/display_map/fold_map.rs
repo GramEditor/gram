@@ -1559,10 +1559,9 @@ mod tests {
     use super::*;
     use crate::{MultiBuffer, ToPoint, display_map::inlay_map::InlayMap};
     use Bias::{Left, Right};
-    use collections::HashSet;
     use rand::prelude::*;
     use settings::SettingsStore;
-    use std::{env, mem};
+    use std::{collections::HashSet, env, mem};
     use text::Patch;
     use util::RandomCharIter;
     use util::test::sample_text;

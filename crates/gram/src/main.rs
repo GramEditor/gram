@@ -4,7 +4,6 @@ use assets::Assets;
 use clap::Parser;
 use cli::FORCE_CLI_MODE_ENV_VAR_NAME;
 use client::{Client, ProxySettings};
-use collections::HashMap;
 use crashes::InitCrashHandler;
 use db::kvp::KEY_VALUE_STORE;
 use editor::Editor;
@@ -34,6 +33,7 @@ use session::{AppSession, Session};
 use settings::{Settings, SettingsStore, watch_config_file};
 use std::{
     cell::RefCell,
+    collections::HashMap,
     env,
     io::{self, IsTerminal},
     path::{Path, PathBuf},

@@ -11,7 +11,6 @@ path = "src/component.rs"
 test = false
 
 [dependencies]
-collections.workspace = true
 gpui.workspace = true
 inventory.workspace = true
 parking_lot.workspace = true

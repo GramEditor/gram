@@ -1,9 +1,21 @@
+use crate::{
+    Action, AnyWindowHandle, BackgroundExecutor, ClipboardItem, CursorStyle, DisplayId, ForegroundExecutor, Keymap,
+    LinuxDispatcher, Menu, MenuItem, OwnedMenu, PathPromptOptions, Pixels, Platform, PlatformDisplay,
+    PlatformKeyboardLayout, PlatformKeyboardMapper, PlatformTextSystem, PlatformWindow, Point, Result, RunnableVariant,
+    Task, ThermalState, WindowAppearance, WindowParams, px,
+};
+use anyhow::{Context as _, anyhow};
+use calloop::{LoopSignal, channel::Channel};
+use command::{new_async_command, new_std_command};
+use futures::channel::oneshot;
 use std::{
     env,
     path::{Path, PathBuf},
     rc::Rc,
     sync::Arc,
 };
+use util::ResultExt as _;
+
 #[cfg(any(feature = "wayland", feature = "x11"))]
 use std::{
     ffi::OsString,
@@ -13,20 +25,8 @@ use std::{
     time::Duration,
 };
 
-use anyhow::{Context as _, anyhow};
-use calloop::{LoopSignal, channel::Channel};
-use command::{new_async_command, new_std_command};
-use futures::channel::oneshot;
-use util::ResultExt as _;
 #[cfg(any(feature = "wayland", feature = "x11"))]
 use xkbcommon::xkb::{self, Keycode, Keysym, State};
-
-use crate::{
-    Action, AnyWindowHandle, BackgroundExecutor, ClipboardItem, CursorStyle, DisplayId, ForegroundExecutor, Keymap,
-    LinuxDispatcher, Menu, MenuItem, OwnedMenu, PathPromptOptions, Pixels, Platform, PlatformDisplay,
-    PlatformKeyboardLayout, PlatformKeyboardMapper, PlatformTextSystem, PlatformWindow, Point, Result, RunnableVariant,
-    Task, ThermalState, WindowAppearance, WindowParams, px,
-};
 
 #[cfg(any(feature = "wayland", feature = "x11"))]
 pub(crate) const SCROLL_LINES: f32 = 3.0;

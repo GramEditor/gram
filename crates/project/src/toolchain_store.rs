@@ -5,7 +5,6 @@ use crate::{
 };
 use anyhow::{Context as _, Result};
 use async_trait::async_trait;
-use collections::{BTreeMap, IndexSet};
 use fs::Fs;
 use gpui::{App, AppContext as _, AsyncApp, Context, Entity, EventEmitter, Subscription, Task, WeakEntity};
 use language::{
@@ -15,7 +14,12 @@ use paths::rel_path::RelPath;
 use rpc::{AnyProtoClient, TypedEnvelope, proto};
 use settings::WorktreeId;
 use shell::Shell;
-use std::{path::PathBuf, str::FromStr, sync::Arc};
+use std::{
+    collections::{BTreeMap, IndexSet},
+    path::PathBuf,
+    str::FromStr,
+    sync::Arc,
+};
 use util::ResultExt as _;
 
 pub struct ToolchainStore {

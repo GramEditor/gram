@@ -1,6 +1,5 @@
 use anyhow::{Context as _, Result};
 use async_trait::async_trait;
-use collections::HashMap;
 use futures::StreamExt;
 use gpui::{App, AsyncApp, Task};
 use http_client::github::latest_github_release;
@@ -14,6 +13,7 @@ use regex::Regex;
 use serde_json::json;
 use std::{
     borrow::Cow,
+    collections::HashMap,
     ffi::{OsStr, OsString},
     ops::Range,
     path::{Path, PathBuf},

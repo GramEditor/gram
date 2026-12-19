@@ -1,6 +1,5 @@
-use collections::HashMap;
-
 use crate::{KeybindingKeystroke, Keystroke};
+use std::collections::HashMap;
 
 /// A trait for platform-specific keyboard layouts
 pub trait PlatformKeyboardLayout {

@@ -1,5 +1,22 @@
+use crate::{
+    Vim,
+    indent::IndentDirection,
+    motion::{self, Motion, first_non_whitespace, next_line_end, right},
+    object::Object,
+    state::{Mark, Mode, Operator},
+    surrounds::SurroundsType,
+};
+use editor::{Anchor, Bias, Editor, SelectionEffects, ToPoint, display_map::ToDisplayPoint, movement};
+use gpui::{Context, Window, actions};
+use language::{Point, SelectionGoal};
+use log::error;
+use multi_buffer::MultiBufferRow;
+use std::{
+    collections::{BTreeSet, HashMap},
+    sync::Arc,
+};
+
 mod change;
-mod convert;
 mod delete;
 mod increment;
 pub(crate) mod mark;
@@ -11,27 +28,8 @@ pub mod substitute;
 mod toggle_comments;
 pub(crate) mod yank;
 
-use std::collections::HashMap;
-use std::sync::Arc;
-
-use crate::{
-    Vim,
-    indent::IndentDirection,
-    motion::{self, Motion, first_non_whitespace, next_line_end, right},
-    object::Object,
-    state::{Mark, Mode, Operator},
-    surrounds::SurroundsType,
-};
-use collections::BTreeSet;
+mod convert;
 use convert::ConvertTarget;
-use editor::Editor;
-use editor::{Anchor, SelectionEffects};
-use editor::{Bias, ToPoint};
-use editor::{display_map::ToDisplayPoint, movement};
-use gpui::{Context, Window, actions};
-use language::{Point, SelectionGoal};
-use log::error;
-use multi_buffer::MultiBufferRow;
 
 actions!(
     vim,

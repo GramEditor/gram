@@ -1,12 +1,5 @@
-use std::{
-    ops::ControlFlow,
-    path::{Path, PathBuf},
-    sync::Arc,
-    time::Duration,
-};
-
+use crate::{File, PathChange, ProjectEntryId, Worktree, lsp_store::WorktreeId, worktree_store::WorktreeStore};
 use anyhow::{Context as _, Result, anyhow};
-use collections::{HashMap, HashSet};
 use fs::Fs;
 use futures::{
     FutureExt,
@@ -23,9 +16,14 @@ use lsp::{LanguageServer, LanguageServerId, LanguageServerName};
 use node_runtime::NodeRuntime;
 use paths::{locations::default_prettier_dir, rel_path::RelPath};
 use prettier::Prettier;
+use std::{
+    collections::{HashMap, HashSet},
+    ops::ControlFlow,
+    path::{Path, PathBuf},
+    sync::Arc,
+    time::Duration,
+};
 use util::{ResultExt, TryFutureExt};
-
-use crate::{File, PathChange, ProjectEntryId, Worktree, lsp_store::WorktreeId, worktree_store::WorktreeStore};
 
 pub struct PrettierStore {
     node: NodeRuntime,

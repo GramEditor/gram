@@ -1,12 +1,5 @@
-use std::{
-    path::{Path, PathBuf},
-    str::FromStr,
-    sync::Arc,
-};
-
 use anyhow::{Context, Result};
 use async_trait::async_trait;
-use collections::HashMap;
 use dap::{
     StartDebuggingRequestArgumentsRequest,
     adapters::{DapDelegate, DebugAdapter, DebugAdapterBinary, DebugAdapterName, DebugTaskDefinition},
@@ -15,6 +8,12 @@ use dap::{
 use extension::{Extension, WorktreeDelegate};
 use gpui::AsyncApp;
 use paths::rel_path::RelPath;
+use std::{
+    collections::HashMap,
+    path::{Path, PathBuf},
+    str::FromStr,
+    sync::Arc,
+};
 use task::{DebugScenario, GramDebugConfig};
 
 pub(crate) struct ExtensionDapAdapter {

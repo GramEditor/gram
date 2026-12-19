@@ -1,16 +1,15 @@
-use std::sync::Arc;
-
+use crate::{
+    JupyterSettings, KernelSpecification, Session,
+    kernels::{list_remote_kernelspecs, local_kernel_specifications, python_env_kernel_specifications},
+};
 use anyhow::{Context as _, Result};
-use collections::HashMap;
 use command_palette_hooks::CommandPaletteFilter;
 use gpui::{App, Context, Entity, EntityId, Global, Subscription, Task, prelude::*};
 use jupyter_websocket_client::RemoteServer;
 use language::Language;
 use project::{Fs, Project, WorktreeId};
 use settings::{Settings, SettingsStore};
-
-use crate::kernels::{list_remote_kernelspecs, local_kernel_specifications, python_env_kernel_specifications};
-use crate::{JupyterSettings, KernelSpecification, Session};
+use std::{collections::HashMap, sync::Arc};
 
 struct GlobalReplStore(Entity<ReplStore>);
 

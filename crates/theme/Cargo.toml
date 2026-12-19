@@ -12,7 +12,6 @@ path = "src/theme.rs"
 
 [dependencies]
 anyhow.workspace = true
-collections.workspace = true
 derive_more.workspace = true
 fs.workspace = true
 futures.workspace = true

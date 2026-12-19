@@ -1,13 +1,11 @@
-use std::num::NonZeroUsize;
-
 use crate::DockPosition;
-use collections::HashMap;
 use serde::{Deserialize, Serialize};
 use settings::StatusBarPosition;
 pub use settings::{
     AutosaveSetting, BottomDockLayout, EncodingDisplayOptions, InactiveOpacity, PaneSplitDirectionHorizontal,
     PaneSplitDirectionVertical, RegisterSetting, RestoreOnStartupBehavior, Settings, ShowTabBarButtonOptions,
 };
+use std::{collections::HashMap, num::NonZeroUsize};
 use ui::rems_from_px;
 
 #[derive(Copy, Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq, strum::VariantNames)]

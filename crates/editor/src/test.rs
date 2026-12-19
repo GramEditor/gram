@@ -1,14 +1,7 @@
-pub mod editor_lsp_test_context;
-pub mod editor_test_context;
-
-use std::{rc::Rc, sync::LazyLock};
-
-pub use crate::rust_analyzer_ext::expand_macro_recursively;
 use crate::{
     DisplayPoint, Editor, EditorMode, FoldPlaceholder, MultiBuffer, SelectionEffects,
     display_map::{Block, BlockPlacement, CustomBlockId, DisplayMap, DisplayRow, DisplaySnapshot, ToDisplayPoint},
 };
-use collections::HashMap;
 use gpui::{
     AppContext as _, Context, Entity, EntityId, Font, FontFeatures, FontStyle, FontWeight, Pixels, VisualTestContext,
     Window, font, size,
@@ -16,8 +9,14 @@ use gpui::{
 use multi_buffer::{MultiBufferOffset, ToPoint};
 use pretty_assertions::assert_eq;
 use project::{Project, project_settings::DiagnosticSeverity};
+use std::{collections::HashMap, rc::Rc, sync::LazyLock};
 use ui::{App, BorrowAppContext, IntoElement as _, px};
 use util::test::{generate_marked_text, marked_text_offsets, marked_text_ranges};
+
+pub use crate::rust_analyzer_ext::expand_macro_recursively;
+
+pub mod editor_lsp_test_context;
+pub mod editor_test_context;
 
 #[cfg(test)]
 #[ctor::ctor(unsafe)]

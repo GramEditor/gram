@@ -4,7 +4,6 @@ use crate::{
 };
 use anyhow::{Context as _, Result};
 use async_trait::async_trait;
-use collections::HashMap;
 use futures::StreamExt;
 use futures::lock::OwnedMutexGuard;
 use gpui::{App, AppContext, AsyncApp, SharedString, Task};
@@ -22,6 +21,7 @@ use settings::Settings as _;
 use std::{
     borrow::Cow,
     cmp::Reverse,
+    collections::HashMap,
     fmt::Display,
     ops::Range,
     path::{Path, PathBuf},

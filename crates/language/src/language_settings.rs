@@ -1,7 +1,6 @@
 //! Provides `language`-related settings.
 
 use crate::{File, LanguageName, LanguageServerName};
-use collections::{FxHashMap, HashMap, HashSet};
 use ec4rs::{
     Properties as EditorconfigProperties,
     property::{FinalNewline, IndentSize, IndentStyle, MaxLineLen, TabWidth, TrimTrailingWs},
@@ -9,13 +8,18 @@ use ec4rs::{
 use globset::{Glob, GlobSet, GlobSetBuilder};
 use gpui::{App, Modifiers, SharedString};
 use itertools::{Either, Itertools};
+use settings::{RegisterSetting, Settings, SettingsLocation, SettingsStore};
+use std::{
+    borrow::Cow,
+    collections::{HashMap, HashSet},
+    num::NonZeroU32,
+    sync::Arc,
+};
 
 pub use settings::{
     CompletionSettingsContent, FormatOnSave, Formatter, FormatterList, InlayHintKind, LanguageSettingsContent,
     LspInsertMode, RewrapBehavior, ShowWhitespaceSetting, SoftWrap, WordsCompletionMode,
 };
-use settings::{RegisterSetting, Settings, SettingsLocation, SettingsStore};
-use std::{borrow::Cow, num::NonZeroU32, sync::Arc};
 
 /// Returns the settings for the specified language from the provided file.
 pub fn language_settings<'a>(
@@ -44,7 +48,7 @@ pub fn all_language_settings<'a>(file: Option<&'a Arc<dyn File>>, cx: &'a App) -
 pub struct AllLanguageSettings {
     pub defaults: LanguageSettings,
     languages: HashMap<LanguageName, LanguageSettings>,
-    pub file_types: FxHashMap<Arc<str>, (GlobSet, Vec<String>)>,
+    pub file_types: HashMap<Arc<str>, (GlobSet, Vec<String>)>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -514,7 +518,7 @@ impl settings::Settings for AllLanguageSettings {
             );
         }
 
-        let mut file_types: FxHashMap<Arc<str>, (GlobSet, Vec<String>)> = FxHashMap::default();
+        let mut file_types: HashMap<Arc<str>, (GlobSet, Vec<String>)> = HashMap::default();
 
         for (language, patterns) in all_languages.file_types.iter().flatten() {
             let mut builder = GlobSetBuilder::new();

@@ -80,7 +80,6 @@ use code_context_menus::{
     AvailableCodeAction, CodeActionContents, CodeActionsItem, CodeActionsMenu, CodeContextMenu, CompletionsMenu,
     ContextMenuOrigin,
 };
-use collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use display_map::*;
 use editor_settings::{GoToDefinitionFallback, Minimap as MinimapSettings};
 use element::{LineWithInvisibles, PositionMap};
@@ -163,7 +162,7 @@ use std::{
     borrow::Cow,
     cell::{OnceCell, RefCell},
     cmp::{self, Ordering, Reverse},
-    collections::hash_map,
+    collections::{BTreeMap, HashMap, HashSet, VecDeque, hash_map},
     iter::{self, Peekable},
     mem,
     num::NonZeroU32,

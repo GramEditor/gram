@@ -6,7 +6,6 @@ use crate::{
 };
 use anyhow::Context;
 use async_channel::{Receiver, Sender, bounded, unbounded};
-use collections::HashSet;
 use fs::Fs;
 use futures::{SinkExt, StreamExt, select_biased, stream::FuturesOrdered};
 use futures_lite::future::FutureExt;
@@ -18,7 +17,7 @@ use postage::oneshot;
 use rpc::{AnyProtoClient, proto};
 use std::{
     cell::LazyCell,
-    collections::BTreeSet,
+    collections::{BTreeSet, HashSet},
     io::{BufRead, BufReader},
     ops::Range,
     path::{Path, PathBuf},

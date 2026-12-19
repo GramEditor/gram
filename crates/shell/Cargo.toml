@@ -16,7 +16,6 @@ doctest = false
 [dependencies]
 anyhow.workspace = true
 async-process.workspace = true
-collections.workspace = true
 command.workspace = true
 libc.workspace = true
 log.workspace = true

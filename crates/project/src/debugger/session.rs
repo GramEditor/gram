@@ -17,7 +17,6 @@ use crate::debugger::{
 use anyhow::{Context as _, Result, anyhow, bail};
 use async_net::{TcpListener, TcpStream};
 use base64::Engine;
-use collections::{HashMap, HashSet, IndexMap};
 use dap::{
     Capabilities, ContinueArguments, EvaluateArgumentsContext, ExceptionBreakpointsFilter, ExceptionFilterOptions,
     Module, OutputEvent, OutputEventCategory, RunInTerminalRequestArguments, Source, StackFrameId,
@@ -48,7 +47,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{
     any::{Any, TypeId},
-    collections::{BTreeMap, VecDeque, hash_map::Entry},
+    collections::{BTreeMap, HashMap, HashSet, IndexMap, VecDeque, hash_map::Entry},
     hash::{Hash, Hasher},
     net::Ipv4Addr,
     ops::RangeInclusive,

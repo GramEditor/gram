@@ -1,90 +1,88 @@
-use std::{
-    cell::{RefCell, RefMut},
-    hash::Hash,
-    os::fd::{AsRawFd, BorrowedFd},
-    path::PathBuf,
-    rc::{Rc, Weak},
-    time::{Duration, Instant},
+use super::{
+    display::WaylandDisplay,
+    window::{ImeInput, WaylandWindowStatePtr},
 };
-
+use crate::{
+    AnyWindowHandle, Bounds, Capslock, CursorStyle, DOUBLE_CLICK_INTERVAL, DevicePixels, DisplayId, FileDropEvent,
+    ForegroundExecutor, KeyDownEvent, KeyUpEvent, Keystroke, LinuxCommon, LinuxDispatcher, LinuxKeyboardLayout,
+    Modifiers, ModifiersChangedEvent, MouseButton, MouseDownEvent, MouseExitEvent, MouseMoveEvent, MouseUpEvent,
+    NavigationDirection, Pixels, PlatformDisplay, PlatformInput, PlatformKeyboardLayout, Point, ResultExt as _,
+    RunnableVariant, SCROLL_LINES, ScrollDelta, ScrollWheelEvent, SharedString, Size, TaskTiming, TouchPhase,
+    WindowParams,
+    platform::{
+        PlatformWindow,
+        linux::{
+            LinuxClient, PIPE_READ_TIMEOUT, get_xkb_compose_state, is_within_click_distance, open_uri_internal,
+            read_fd_with_timeout, reveal_path_internal,
+            wayland::{
+                clipboard::{Clipboard, DataOffer, FILE_LIST_MIME_TYPE, TEXT_MIME_TYPES},
+                cursor::Cursor,
+                serial::{SerialKind, SerialTracker},
+                window::WaylandWindow,
+            },
+            xdg_desktop_portal::{Event as XDPEvent, XDPEventSource},
+        },
+        wgpu::WgpuContext,
+    },
+    point, px, size,
+};
 use ashpd::WindowIdentifier;
 use calloop::{
     EventLoop, LoopHandle,
     timer::{TimeoutAction, Timer},
 };
 use calloop_wayland_source::WaylandSource;
-use collections::HashMap;
 use filedescriptor::Pipe;
 use http_client::Url;
+use std::{
+    cell::{RefCell, RefMut},
+    collections::HashMap,
+    hash::Hash,
+    os::fd::{AsRawFd, BorrowedFd},
+    path::PathBuf,
+    rc::{Rc, Weak},
+    time::{Duration, Instant},
+};
 use util::ResultExt as _;
-use wayland_backend::client::ObjectId;
-use wayland_backend::protocol::WEnum;
-use wayland_client::event_created_child;
-use wayland_client::globals::{GlobalList, GlobalListContents, registry_queue_init};
-use wayland_client::protocol::wl_callback::{self, WlCallback};
-use wayland_client::protocol::wl_data_device_manager::DndAction;
-use wayland_client::protocol::wl_data_offer::WlDataOffer;
-use wayland_client::protocol::wl_pointer::AxisSource;
-use wayland_client::protocol::{
-    wl_data_device, wl_data_device_manager, wl_data_offer, wl_data_source, wl_output, wl_region,
-};
+use wayland_backend::{client::ObjectId, protocol::WEnum};
 use wayland_client::{
-    Connection, Dispatch, Proxy, QueueHandle, delegate_noop,
+    Connection, Dispatch, Proxy, QueueHandle, delegate_noop, event_created_child,
+    globals::{GlobalList, GlobalListContents, registry_queue_init},
     protocol::{
-        wl_buffer, wl_compositor, wl_keyboard, wl_pointer, wl_registry, wl_seat, wl_shm, wl_shm_pool, wl_surface,
+        wl_buffer,
+        wl_callback::{self, WlCallback},
+        wl_compositor, wl_data_device,
+        wl_data_device_manager::{self, DndAction},
+        wl_data_offer::{self, WlDataOffer},
+        wl_data_source, wl_keyboard, wl_output,
+        wl_pointer::{self, AxisSource},
+        wl_region, wl_registry, wl_seat, wl_shm, wl_shm_pool, wl_surface,
     },
 };
-use wayland_protocols::ext::background_effect::v1::client::{
-    ext_background_effect_manager_v1, ext_background_effect_surface_v1,
-};
-use wayland_protocols::wp::cursor_shape::v1::client::{wp_cursor_shape_device_v1, wp_cursor_shape_manager_v1};
-use wayland_protocols::wp::fractional_scale::v1::client::{wp_fractional_scale_manager_v1, wp_fractional_scale_v1};
-use wayland_protocols::wp::primary_selection::zv1::client::zwp_primary_selection_offer_v1::{
-    self, ZwpPrimarySelectionOfferV1,
-};
-use wayland_protocols::wp::primary_selection::zv1::client::{
-    zwp_primary_selection_device_manager_v1, zwp_primary_selection_device_v1, zwp_primary_selection_source_v1,
-};
-use wayland_protocols::wp::text_input::zv3::client::zwp_text_input_v3::{ContentHint, ContentPurpose};
-use wayland_protocols::wp::text_input::zv3::client::{zwp_text_input_manager_v3, zwp_text_input_v3};
-use wayland_protocols::wp::viewporter::client::{wp_viewport, wp_viewporter};
-use wayland_protocols::xdg::activation::v1::client::{xdg_activation_token_v1, xdg_activation_v1};
-use wayland_protocols::xdg::decoration::zv1::client::{zxdg_decoration_manager_v1, zxdg_toplevel_decoration_v1};
-use wayland_protocols::xdg::shell::client::{xdg_surface, xdg_toplevel, xdg_wm_base};
-use wayland_protocols_wlr::layer_shell::v1::client::{zwlr_layer_shell_v1, zwlr_layer_surface_v1};
-use xkbcommon::xkb::ffi::XKB_KEYMAP_FORMAT_TEXT_V1;
-use xkbcommon::xkb::{self, KEYMAP_COMPILE_NO_FLAGS, Keycode};
-
-use super::{
-    display::WaylandDisplay,
-    window::{ImeInput, WaylandWindowStatePtr},
-};
-
-use crate::{
-    AnyWindowHandle, Bounds, Capslock, CursorStyle, DOUBLE_CLICK_INTERVAL, DevicePixels, DisplayId, FileDropEvent,
-    ForegroundExecutor, KeyDownEvent, KeyUpEvent, Keystroke, LinuxCommon, LinuxDispatcher, LinuxKeyboardLayout,
-    Modifiers, ModifiersChangedEvent, MouseButton, MouseDownEvent, MouseExitEvent, MouseMoveEvent, MouseUpEvent,
-    NavigationDirection, Pixels, PlatformDisplay, PlatformInput, PlatformKeyboardLayout, Point, ResultExt as _,
-    SCROLL_LINES, ScrollDelta, ScrollWheelEvent, Size, TouchPhase, WindowParams, point, px, size,
-};
-use crate::{
-    RunnableVariant, TaskTiming,
-    platform::{PlatformWindow, wgpu::WgpuContext},
-};
-use crate::{
-    SharedString,
-    platform::linux::{
-        LinuxClient, PIPE_READ_TIMEOUT, get_xkb_compose_state, is_within_click_distance, open_uri_internal,
-        read_fd_with_timeout, reveal_path_internal,
-        wayland::{
-            clipboard::{Clipboard, DataOffer, FILE_LIST_MIME_TYPE, TEXT_MIME_TYPES},
-            cursor::Cursor,
-            serial::{SerialKind, SerialTracker},
-            window::WaylandWindow,
+use wayland_protocols::{
+    ext::background_effect::v1::client::{ext_background_effect_manager_v1, ext_background_effect_surface_v1},
+    wp::{
+        cursor_shape::v1::client::{wp_cursor_shape_device_v1, wp_cursor_shape_manager_v1},
+        fractional_scale::v1::client::{wp_fractional_scale_manager_v1, wp_fractional_scale_v1},
+        primary_selection::zv1::client::{
+            zwp_primary_selection_device_manager_v1, zwp_primary_selection_device_v1,
+            zwp_primary_selection_offer_v1::{self, ZwpPrimarySelectionOfferV1},
+            zwp_primary_selection_source_v1,
         },
-        xdg_desktop_portal::{Event as XDPEvent, XDPEventSource},
+        text_input::zv3::client::{
+            zwp_text_input_manager_v3,
+            zwp_text_input_v3::{self, ContentHint, ContentPurpose},
+        },
+        viewporter::client::{wp_viewport, wp_viewporter},
+    },
+    xdg::{
+        activation::v1::client::{xdg_activation_token_v1, xdg_activation_v1},
+        decoration::zv1::client::{zxdg_decoration_manager_v1, zxdg_toplevel_decoration_v1},
+        shell::client::{xdg_surface, xdg_toplevel, xdg_wm_base},
     },
 };
+use wayland_protocols_wlr::layer_shell::v1::client::{zwlr_layer_shell_v1, zwlr_layer_surface_v1};
+use xkbcommon::xkb::{self, KEYMAP_COMPILE_NO_FLAGS, Keycode, ffi::XKB_KEYMAP_FORMAT_TEXT_V1};
 
 /// Used to convert evdev scancode to xkb scancode
 const MIN_KEYCODE: u32 = 8;

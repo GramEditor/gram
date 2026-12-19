@@ -1,19 +1,18 @@
-use anyhow::Context as _;
-use collections::HashMap;
-use dap::{Capabilities, adapters::DebugAdapterName};
-use db::kvp::KEY_VALUE_STORE;
-use gpui::{Axis, Context, Entity, EntityId, Focusable, Subscription, WeakEntity, Window};
-use project::Project;
-use serde::{Deserialize, Serialize};
-use ui::{App, SharedString};
-use util::ResultExt;
-use workspace::{Member, Pane, PaneAxis, Workspace};
-
 use crate::session::running::{
     self, DebugTerminal, RunningState, SubView, breakpoint_list::BreakpointList, console::Console,
     loaded_source_list::LoadedSourceList, memory_view::MemoryView, module_list::ModuleList,
     stack_frame_list::StackFrameList, variable_list::VariableList,
 };
+use anyhow::Context as _;
+use dap::{Capabilities, adapters::DebugAdapterName};
+use db::kvp::KEY_VALUE_STORE;
+use gpui::{Axis, Context, Entity, EntityId, Focusable, Subscription, WeakEntity, Window};
+use project::Project;
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+use ui::{App, SharedString};
+use util::ResultExt;
+use workspace::{Member, Pane, PaneAxis, Workspace};
 
 #[derive(Clone, Hash, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub(crate) enum DebuggerPaneItem {

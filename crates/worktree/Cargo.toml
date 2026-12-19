@@ -20,7 +20,6 @@ async-io.workspace = true
 async-lock.workspace = true
 chardetng.workspace = true
 clock.workspace = true
-collections.workspace = true
 encoding_rs.workspace = true
 fs.workspace = true
 futures.workspace = true
@@ -42,7 +41,6 @@ util.workspace = true
 
 [dev-dependencies]
 clock = { workspace = true, features = ["test-support"] }
-collections = { workspace = true, features = ["test-support"] }
 gpui = { workspace = true, features = ["test-support"] }
 paths = { workspace = true, features = ["test-support"] }
 pretty_assertions.workspace = true

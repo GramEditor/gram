@@ -1,10 +1,7 @@
-use std::{
-    path::{Path, PathBuf},
-    sync::Arc,
+use crate::{
+    BasicContextProvider, Inventory, ProjectEnvironment, buffer_store::BufferStore, worktree_store::WorktreeStore,
 };
-
 use anyhow::Context as _;
-use collections::HashMap;
 use fs::Fs;
 use gpui::{App, AsyncApp, Context, Entity, EventEmitter, Task, WeakEntity};
 use language::{
@@ -13,13 +10,14 @@ use language::{
 };
 use rpc::{AnyProtoClient, TypedEnvelope, proto};
 use settings::{InvalidSettingsError, SettingsLocation};
+use std::{
+    collections::HashMap,
+    path::{Path, PathBuf},
+    sync::Arc,
+};
 use task::{TaskContext, TaskVariables, VariableName};
 use text::{BufferId, OffsetRangeExt};
 use util::ResultExt;
-
-use crate::{
-    BasicContextProvider, Inventory, ProjectEnvironment, buffer_store::BufferStore, worktree_store::WorktreeStore,
-};
 
 // platform-dependent warning
 pub enum TaskStore {

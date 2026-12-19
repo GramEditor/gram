@@ -4,7 +4,6 @@ use crate::{
     toolbar_controls::DiagnosticsToolbarEditor,
 };
 use anyhow::Result;
-use collections::HashMap;
 use editor::{
     Editor, EditorEvent, EditorSettings, ExcerptRange, MultiBuffer, PathKey,
     display_map::{BlockPlacement, BlockProperties, BlockStyle, CustomBlockId},
@@ -23,6 +22,7 @@ use settings::Settings;
 use std::{
     any::{Any, TypeId},
     cmp::{self, Ordering},
+    collections::HashMap,
     sync::Arc,
 };
 use text::{Anchor, BufferSnapshot, OffsetRangeExt};

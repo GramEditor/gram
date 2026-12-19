@@ -1,20 +1,16 @@
-use std::sync::Arc;
-use std::{fmt::Debug, path::Path};
-
+use crate::{
+    Appearance, AppearanceContent, ChevronIcons, DEFAULT_ICON_THEME_NAME, DirectoryIcons, IconDefinition, IconTheme,
+    Theme, ThemeFamily, ThemeFamilyContent, default_icon_theme, read_icon_theme, read_user_theme, refine_theme_family,
+};
 use anyhow::{Context as _, Result};
-use collections::HashMap;
 use derive_more::{Deref, DerefMut};
 use fs::Fs;
 use futures::StreamExt;
 use gpui::{App, AssetSource, Global, SharedString};
 use parking_lot::RwLock;
+use std::{collections::HashMap, fmt::Debug, path::Path, sync::Arc};
 use thiserror::Error;
 use util::ResultExt;
-
-use crate::{
-    Appearance, AppearanceContent, ChevronIcons, DEFAULT_ICON_THEME_NAME, DirectoryIcons, IconDefinition, IconTheme,
-    Theme, ThemeFamily, ThemeFamilyContent, default_icon_theme, read_icon_theme, read_user_theme, refine_theme_family,
-};
 
 /// The metadata for a theme.
 #[derive(Debug, Clone)]

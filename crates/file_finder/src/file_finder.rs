@@ -1,4 +1,3 @@
-use collections::HashMap;
 use editor::Editor;
 use file_finder_settings::{FileFinderSettings, FileFinderWidth};
 use file_icons::FileIcons;
@@ -17,6 +16,7 @@ use settings::Settings;
 use std::{
     borrow::Cow,
     cmp,
+    collections::HashMap,
     ops::Range,
     path::{Component, Path, PathBuf},
     sync::{

@@ -1,14 +1,11 @@
-use anyhow::anyhow;
-use collections::HashMap;
-use gpui::{Context, Entity, Window};
-use multi_buffer::{BufferOffset, MultiBuffer, ToOffset};
-use std::ops::Range;
-use util::ResultExt as _;
-
-use language::{JsxTagAutoCloseConfig, LanguageBufferSnapshot, Node};
-use text::{Anchor, OffsetRangeExt as _};
-
 use crate::{Editor, SelectionEffects};
+use anyhow::anyhow;
+use gpui::{Context, Entity, Window};
+use language::{JsxTagAutoCloseConfig, LanguageBufferSnapshot, Node};
+use multi_buffer::{BufferOffset, MultiBuffer, ToOffset};
+use std::{collections::HashMap, ops::Range};
+use text::{Anchor, OffsetRangeExt as _};
+use util::ResultExt as _;
 
 pub struct JsxTagCompletionState {
     edit_index: usize,

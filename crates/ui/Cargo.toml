@@ -12,7 +12,6 @@ path = "src/ui.rs"
 
 [dependencies]
 chrono.workspace = true
-collections.workspace = true
 component.workspace = true
 documented.workspace = true
 gpui.workspace = true
