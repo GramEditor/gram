@@ -8476,7 +8476,7 @@ async fn test_conflicted_cherry_pick(cx: &mut gpui::TestAppContext) {
     std::fs::read_to_string(root_path.join("project/.git/CHERRY_PICK_HEAD")).expect("No CHERRY_PICK_HEAD");
     // pretty_assertions::assert_eq!(
     //     git_status(&repo),
-    //     collections::HashMap::<_, _>::from_iter([("a.txt".to_owned(), git2::Status::CONFLICTED)])
+    //     std::collections::HashMap::<_, _>::from_iter([("a.txt".to_owned(), git2::Status::CONFLICTED)])
     // );
     tree.flush_fs_events(cx).await;
     project.update(cx, |project, cx| project.git_scans_complete(cx)).await;
@@ -8490,7 +8490,7 @@ async fn test_conflicted_cherry_pick(cx: &mut gpui::TestAppContext) {
     // Attempt to manually simulate what `git cherry-pick --continue` would do.
     git_commit("whatevs", &repo);
     std::fs::remove_file(root.path().join("project/.git/CHERRY_PICK_HEAD")).expect("Failed to remove CHERRY_PICK_HEAD");
-    pretty_assertions::assert_eq!(git_status(&repo), collections::HashMap::new());
+    pretty_assertions::assert_eq!(git_status(&repo), std::collections::HashMap::new());
     tree.flush_fs_events(cx).await;
     let conflicts = repository.update(cx, |repository, _| {
         repository.merge_conflicts.iter().cloned().collect::<Vec<_>>()
@@ -9907,7 +9907,7 @@ fn git_rev_parse(rev: &str, work_dir: &Path) -> String {
 
 #[cfg(any())]
 #[track_caller]
-fn git_status(work_dir: &Path) -> collections::HashMap<String, String> {
+fn git_status(work_dir: &Path) -> std::collections::HashMap<String, String> {
     let output = git_cmd(work_dir)
         .args(["status", "--porcelain=v1"])
         .output()

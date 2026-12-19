@@ -153,7 +153,7 @@ async fn capture_windows(
     shell_path: &Path,
     args: &[String],
     directory: &Path,
-) -> Result<collections::HashMap<String, String>> {
+) -> Result<std::collections::HashMap<String, String>> {
     use std::process::Stdio;
 
     let shell_kind = ShellKind::new(shell_path, true);
