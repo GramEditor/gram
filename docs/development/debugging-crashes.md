@@ -19,7 +19,6 @@ locally by downloading sources and an unstripped binary (or separate symbols
 file) for your Gram release and running:
 
 ```bash
-zstd -d ~/.local/share/gram/ -o minidump.dmp <uuid >.dmp
 minidump-stackwalk minidump.dmp
 ```
 

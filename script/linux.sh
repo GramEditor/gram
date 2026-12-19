@@ -35,7 +35,6 @@ if [[ -n $apt ]]; then
 		libx11-xcb-dev
 		libxkbcommon-x11-dev
 		libssl-dev
-		libzstd-dev
 		libvulkan1
 		make
 		cmake
@@ -87,7 +86,6 @@ if [[ -n $dnf ]] || [[ -n $yum ]]; then
 		libxcb-devel
 		libxkbcommon-x11-devel
 		openssl-devel
-		libzstd-devel
 		vulkan-loader
 		sqlite-devel
 		jq
@@ -157,7 +155,6 @@ if [[ -n $zyp ]]; then
 		libxcb-devel
 		libxkbcommon-devel
 		libxkbcommon-x11-devel
-		libzstd-devel
 		make
 		mold
 		nasm
@@ -186,7 +183,6 @@ if [[ -n $pacman ]]; then
 		libxcb
 		libxkbcommon-x11
 		openssl
-		zstd
 		pkgconf
 		mold
 		nasm
@@ -215,7 +211,6 @@ if [[ -n $xbps ]]; then
 		fontconfig-devel
 		libxcb-devel
 		libxkbcommon-devel
-		libzstd-devel
 		openssl-devel
 		wayland-devel
 		vulkan-loader
@@ -234,7 +229,6 @@ fi
 emerge=$(command -v emerge || true)
 if [[ -n $emerge ]]; then
 	deps=(
-		app-arch/zstd
 		app-misc/jq
 		dev-build/cmake
 		dev-db/sqlite

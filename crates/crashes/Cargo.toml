@@ -12,18 +12,21 @@ path = "src/crashes.rs"
 test = false
 
 [dependencies]
+anyhow.workspace = true
+async-compression.workspace = true
 async-io.workspace = true
 async-process.workspace = true
 bitcode.workspace = true
 crash-handler.workspace = true
 extension_host.workspace = true
+futures.workspace = true
 log.workspace = true
 minidumper.workspace = true
 paths.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 system_specs.workspace = true
-zstd.workspace = true
+util.workspace = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
 mach2.workspace = true

@@ -1,7 +1,11 @@
+use async_compression::{Level, futures::write::GzipEncoder};
 use crash_handler::{CrashEventResult, CrashHandler};
+use futures::io::{AllowStdIo, AsyncWriteExt};
 use log::info;
 use minidumper::{Client, LoopAction, MinidumpBinary, SocketName};
 use serde::{Deserialize, Serialize};
+use std::io::BufWriter;
+use util::ResultExt as _;
 
 #[cfg(not(target_os = "windows"))]
 use async_process::Command;
@@ -199,11 +203,21 @@ impl minidumper::ServerHandler for CrashServer {
                 file.flush().ok();
                 // TODO: clean this up once https://github.com/EmbarkStudios/crash-handling/issues/101 is addressed
                 drop(file);
-                let original_file = File::open(&path).unwrap();
-                let compressed_path = path.with_extension("zstd");
-                let compressed_file = File::create(&compressed_path).unwrap();
-                zstd::stream::copy_encode(original_file, compressed_file, 0).ok();
-                fs::rename(&compressed_path, path).unwrap();
+
+                async fn recompress_as_gzip(path: &Path) -> anyhow::Result<()> {
+                    let compressed_path = path.with_extension("gz");
+                    let original_file = File::open(path)?;
+                    let compressed_file = File::create(&compressed_path)?;
+                    let mut reader = AllowStdIo::new(original_file);
+                    let writer = AllowStdIo::new(BufWriter::new(compressed_file));
+                    let mut encoder = GzipEncoder::with_quality(writer, Level::Default);
+                    futures::io::copy(&mut reader, &mut encoder).await?;
+                    encoder.close().await?;
+                    fs::rename(&compressed_path, path)?;
+                    Ok(())
+                }
+
+                async_io::block_on(async { recompress_as_gzip(&path).await }).log_err();
                 None
             }
             Err(e) => Some(format!("{e:?}")),
