@@ -23,8 +23,8 @@ serde.workspace = true
 util_macros.workspace = true
 
 [target."cfg(windows)".dependencies]
+bytemuck.workspace = true
 dunce.workspace = true
-tendril.workspace = true
 
 [features]
 test-support = []

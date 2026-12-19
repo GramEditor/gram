@@ -1,6 +1,9 @@
 use crate::locations::home_dir;
 use itertools::Itertools;
-use std::path::{Path, PathBuf};
+use std::{
+    ffi::OsString,
+    path::{Path, PathBuf},
+};
 
 pub trait PathExt {
     /// Compacts a given file path by replacing the user's home directory
@@ -16,28 +19,27 @@ pub trait PathExt {
     /// Returns a file's extension or, if the file is hidden, its name without the leading dot
     fn extension_or_hidden_file_name(&self) -> Option<&str>;
 
-    fn try_from_bytes<'a>(bytes: &'a [u8]) -> anyhow::Result<Self>
+    fn try_from_bytes(bytes: impl AsRef<[u8]>) -> anyhow::Result<Self>
     where
-        Self: From<&'a Path>,
+        Self: From<OsString>,
     {
-        cfg_select! {
-            unix => {
-                use std::{ffi::OsStr, os::unix::prelude::OsStrExt};
-                Ok(Self::from(Path::new(OsStr::from_bytes(bytes))))
-            }
+        let path_os_string = {
+            cfg_select! {
+                unix => {
+                    let bytes = bytes.as_ref().to_owned();
+                    std::os::unix::ffi::OsStringExt::from_vec(bytes)
+                }
 
-            windows => {
-                use anyhow::Context;
-                use tendril::fmt::{Format, WTF8};
-                use std::ffi::OsStr;
-                WTF8::validate(bytes)
-                    .then(|| {
-                        // Safety: bytes are valid WTF-8 sequence.
-                        Self::from(Path::new(unsafe { OsStr::from_encoded_bytes_unchecked(bytes) }))
-                    })
-                    .with_context(|| format!("Invalid WTF-8 sequence: {bytes:?}"))
+                windows => {
+                    let bytes = bytemuck::try_cast_slice::<&[u8], &[u16]>(bytes.as_ref())
+                        .with_context(|| format!("Invalid WTF-8 sequence: {bytes:x?}"));
+
+                    std::os::windows::ffi::OsStringExt::from_wide(bytes)
+                }
             }
-        }
+        };
+
+        Ok(Self::from(path_os_string))
     }
 
     /// Converts a local path to one that can be used inside of WSL.
