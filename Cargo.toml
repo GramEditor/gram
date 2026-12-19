@@ -364,7 +364,6 @@ usvg = { version = "0.47.0", default-features = false, features = ["fontdb", "te
 uuid = { version = "1.29.3", features = ["serde", "std", "v4", "v5", "v7"] }
 vscode_theme = "0.2.0"
 waker-fn = "1.2.0"
-walkdir = "3.1.0"
 # TODO: 0.264.0 require changes.
 wasm-encoder = "0.254.2"
 wasmparser = "0.254.2"

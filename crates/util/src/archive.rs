@@ -113,6 +113,7 @@ mod tests {
     use async_zip::base::write::ZipFileWriter;
     use futures::io::Cursor;
     use futures::{AsyncSeek, AsyncWriteExt};
+    use std::fs;
     use tempfile::TempDir;
 
     use super::*;
@@ -122,7 +123,7 @@ mod tests {
         let mut out = async_fs::File::create(dst).await?;
         let mut writer = ZipFileWriter::new(&mut out);
 
-        for entry in walkdir::WalkDir::new(src_dir) {
+        for entry in fs::read_dir(src_dir)? {
             let entry = entry?;
             let path = entry.path();
 
