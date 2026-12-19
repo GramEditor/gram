@@ -1,3 +1,18 @@
+use crate::{ActiveSettingsProfileName, merge_from};
+use gpui::{App, SharedString};
+use indexmap::IndexMap;
+use release_channel::ReleaseChannel;
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+use settings_macros::{MergeFrom, with_fallible_options};
+use std::{
+    collections::{BTreeSet, HashMap},
+    env,
+    sync::Arc,
+};
+
+pub use util::serde::default_true;
+
 mod editor;
 mod extension;
 mod language;
@@ -5,7 +20,6 @@ mod project;
 mod terminal;
 mod theme;
 mod workspace;
-
 pub use editor::*;
 pub use extension::*;
 pub use language::*;
@@ -13,19 +27,6 @@ pub use project::*;
 pub use terminal::*;
 pub use theme::*;
 pub use workspace::*;
-
-use collections::{HashMap, IndexMap};
-use gpui::{App, SharedString};
-use release_channel::ReleaseChannel;
-use schemars::JsonSchema;
-use serde::{Deserialize, Serialize};
-use settings_macros::{MergeFrom, with_fallible_options};
-use std::collections::BTreeSet;
-use std::env;
-use std::sync::Arc;
-pub use util::serde::default_true;
-
-use crate::{ActiveSettingsProfileName, merge_from};
 
 #[with_fallible_options]
 #[derive(Debug, PartialEq, Default, Clone, Serialize, Deserialize, JsonSchema, MergeFrom)]
@@ -738,7 +739,7 @@ pub struct SshConnection {
     #[serde(default)]
     pub args: Vec<String>,
     #[serde(default)]
-    pub projects: collections::BTreeSet<RemoteProject>,
+    pub projects: BTreeSet<RemoteProject>,
     /// Name to use for this server in UI.
     pub nickname: Option<String>,
     // By default Gram will download the binary to the host directly.

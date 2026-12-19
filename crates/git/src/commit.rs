@@ -3,9 +3,8 @@ use crate::{
     repository::GitBinary, status::StatusCode,
 };
 use anyhow::{Context as _, Result};
-use collections::HashMap;
 use gpui::SharedString;
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
 
 #[derive(Clone, Debug, Default)]
 pub struct ParsedCommitMessage {
@@ -49,7 +48,7 @@ impl ParsedCommitMessage {
 
 pub async fn get_messages(git: &GitBinary, shas: &[Oid]) -> Result<HashMap<Oid, String>> {
     if shas.is_empty() {
-        return Ok(HashMap::default());
+        return Ok(HashMap::new());
     }
 
     let output = if cfg!(windows) {

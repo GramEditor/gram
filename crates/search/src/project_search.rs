@@ -6,7 +6,6 @@ use crate::{
     search_bar::{ActionButtonState, input_base_styles, render_action_button, render_text_input},
 };
 use anyhow::Context as _;
-use collections::HashMap;
 use editor::{
     Anchor, Editor, EditorEvent, EditorSettings, MAX_TAB_TITLE_LEN, MultiBuffer, PathKey, SelectionEffects,
     actions::{Backtab, SelectAll, Tab},
@@ -34,6 +33,7 @@ use project::{
 use settings::Settings;
 use std::{
     any::{Any, TypeId},
+    collections::HashMap,
     mem,
     ops::{Not, Range},
     pin::pin,
@@ -924,7 +924,7 @@ impl ProjectSearchView {
             query_editor,
             results_editor,
             search_options: options,
-            panels_with_errors: HashMap::default(),
+            panels_with_errors: HashMap::new(),
             active_match_index: None,
             included_files_editor,
             excluded_files_editor,

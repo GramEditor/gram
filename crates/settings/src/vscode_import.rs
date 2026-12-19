@@ -1,11 +1,11 @@
 use crate::*;
 use anyhow::{Context as _, Result, anyhow};
-use collections::HashMap;
 use fs::Fs;
 use paths::locations::{cursor_settings_file_paths, vscode_settings_file_paths};
 use serde_json::{Map, Value};
 use std::{
     cell::OnceCell,
+    collections::HashMap,
     num::{NonZeroU32, NonZeroUsize},
     path::Path,
     sync::Arc,
@@ -466,7 +466,7 @@ impl VsCodeSettings {
 
     fn file_types(&self) -> Option<HashMap<Arc<str>, ExtendingVec<String>>> {
         // vscodes file association map is inverted from ours, so we flip the mapping before merging
-        let mut associations: HashMap<Arc<str>, ExtendingVec<String>> = HashMap::default();
+        let mut associations: HashMap<Arc<str>, ExtendingVec<String>> = HashMap::new();
         let map = self.read_value("files.associations")?.as_object()?;
         for (k, v) in map {
             let Some(v) = v.as_str() else { continue };

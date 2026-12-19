@@ -4,7 +4,6 @@ use crate::{
 };
 use anyhow::{Result, anyhow};
 use breadcrumbs::Breadcrumbs;
-use collections::HashMap;
 use db::kvp::KEY_VALUE_STORE;
 use futures::{channel::oneshot, future::join_all};
 use gpui::{
@@ -16,7 +15,7 @@ use project::{Fs, Project, ProjectEntryId};
 use search::{BufferSearchBar, buffer_search::DivRegistrar};
 use settings::{Settings, TerminalDockPosition};
 use shell::{Shell, builder::ShellBuilder};
-use std::{cmp, ops::ControlFlow, path::PathBuf, process::ExitStatus, sync::Arc, time::Duration};
+use std::{cmp, collections::HashMap, ops::ControlFlow, path::PathBuf, process::ExitStatus, sync::Arc, time::Duration};
 use task::{RevealStrategy, RevealTarget, SpawnInTerminal, TaskId};
 use terminal::{Terminal, terminal_settings::TerminalSettings};
 use ui::{
@@ -104,7 +103,7 @@ impl TerminalPanel {
             width: None,
             height: None,
             pending_terminals_to_add: 0,
-            deferred_tasks: HashMap::default(),
+            deferred_tasks: HashMap::new(),
             active: false,
         };
         terminal_panel.apply_tab_bar_buttons(&terminal_panel.active_pane, cx);
@@ -1576,7 +1575,7 @@ mod tests {
                     .expect("When spawning a task, should have the task metadata")
                     .spawned_task
                     .clone();
-                assert_eq!(task_metadata.env, HashMap::default());
+                assert_eq!(task_metadata.env, HashMap::new());
                 assert_eq!(task_metadata.cwd, None);
                 assert_eq!(task_metadata.shell, shell::Shell::System);
                 assert_eq!(
@@ -1678,7 +1677,7 @@ mod tests {
                     .expect("When spawning a task, should have the task metadata")
                     .spawned_task
                     .clone();
-                assert_eq!(task_metadata.env, HashMap::default());
+                assert_eq!(task_metadata.env, HashMap::new());
                 assert_eq!(task_metadata.cwd, Some(expected_cwd));
                 assert_eq!(task_metadata.shell, shell::Shell::System);
                 assert_eq!(task_metadata.command, Some(shell.clone()));
@@ -1746,7 +1745,7 @@ mod tests {
                     .expect("When spawning a task, should have the task metadata")
                     .spawned_task
                     .clone();
-                assert_eq!(task_metadata.env, HashMap::default());
+                assert_eq!(task_metadata.env, HashMap::new());
                 assert_eq!(task_metadata.cwd, Some(expected_cwd));
                 assert_eq!(task_metadata.shell, shell::Shell::System);
                 assert_eq!(task_metadata.command, Some(shell.clone()));

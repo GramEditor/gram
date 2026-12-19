@@ -427,40 +427,40 @@ fn main() -> Result<()> {
     };
 
     let (env, activation_token) = {
-        #[cfg(any(target_os = "linux", target_os = "freebsd"))]
-        {
-            use collections::HashMap;
-            let activation_token = std::env::var("XDG_ACTIVATION_TOKEN").ok();
+        cfg_select! {
+            any(target_os = "linux", target_os = "freebsd") => {
+                use std::collections::HashMap;
 
-            // IMPORTANT: This has to be done before any additional threads have been started.
-            unsafe {
-                std::env::remove_var("XDG_ACTIVATION_TOKEN");
+                let activation_token = std::env::var("XDG_ACTIVATION_TOKEN").ok();
+
+                // IMPORTANT: This has to be done before any additional threads have been started.
+                unsafe {
+                    std::env::remove_var("XDG_ACTIVATION_TOKEN");
+                }
+
+                // On Linux, the desktop entry uses `cli` to spawn `gram`.
+                // We need to handle env vars correctly since std::env::vars() may not contain
+                // project-specific vars (e.g. those set by direnv).
+                // By setting env to None here, the LSP will use worktree env vars instead,
+                // which is what we want.
+                if !std::io::stdout().is_terminal() {
+                    (None, activation_token)
+                } else {
+                    (Some(std::env::vars().collect::<HashMap<_, _>>()), activation_token)
+                }
             }
 
-            // On Linux, the desktop entry uses `cli` to spawn `gram`.
-            // We need to handle env vars correctly since std::env::vars() may not contain
-            // project-specific vars (e.g. those set by direnv).
-            // By setting env to None here, the LSP will use worktree env vars instead,
-            // which is what we want.
-            if !std::io::stdout().is_terminal() {
-                (None, activation_token)
-            } else {
-                (Some(std::env::vars().collect::<HashMap<_, _>>()), activation_token)
+            target_os = "windows" => {
+                // On Windows, by default, a child process inherits a copy of the environment block of the parent process.
+                // So we don't need to pass env vars explicitly.
+                (None, None)
             }
-        }
 
-        #[cfg(target_os = "windows")]
-        {
-            // On Windows, by default, a child process inherits a copy of the environment block of the parent process.
-            // So we don't need to pass env vars explicitly.
-            (None, None)
-        }
+            not(any(target_os = "linux", target_os = "freebsd", target_os = "windows")) => {
+                use std::collections::HashMap;
 
-        #[cfg(not(any(target_os = "linux", target_os = "freebsd", target_os = "windows")))]
-        {
-            use collections::HashMap;
-
-            (Some(std::env::vars().collect::<HashMap<_, _>>()), None)
+                (Some(std::env::vars().collect::<HashMap<_, _>>()), None)
+            }
         }
     };
 
@@ -475,10 +475,10 @@ fn main() -> Result<()> {
         diff_paths.push([parse_path_with_position(&path[0])?, parse_path_with_position(&path[1])?]);
     }
 
-    #[cfg(target_os = "windows")]
-    let wsl = args.wsl.as_ref();
-    #[cfg(not(target_os = "windows"))]
-    let wsl = None;
+    let wsl = cfg_select! {
+        target_os = "windows" => { args.wsl.as_ref() },
+        not(target_os = "windows") => { None }
+    };
 
     for path in args.paths_with_position.iter() {
         if URL_PREFIX.iter().any(|&prefix| path.starts_with(prefix)) {

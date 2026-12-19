@@ -6,7 +6,6 @@ use crate::{
 };
 use anyhow::{Context as _, Result, anyhow};
 use buffer_diff::{BufferDiff, DiffHunkSecondaryStatus};
-use collections::{HashMap, HashSet};
 use editor::{
     Addon, Editor, EditorEvent, SelectionEffects, SplittableEditor,
     actions::{GoToHunk, GoToPreviousHunk},
@@ -37,6 +36,7 @@ use project::{
 use settings::{Settings, SettingsStore};
 use std::{
     any::{Any, TypeId},
+    collections::{HashMap, HashSet},
     sync::Arc,
 };
 use theme::ActiveTheme;
@@ -1410,7 +1410,6 @@ impl Addon for BranchDiffAddon {
 
 #[cfg(test)]
 mod tests {
-    use collections::HashMap;
     use db::indoc;
     use editor::test::editor_test_context::{EditorTestContext, assert_state_with_diff};
     use git::status::{TrackedStatus, UnmergedStatus, UnmergedStatusCode};
@@ -1419,7 +1418,7 @@ mod tests {
     use project::FakeFs;
     use serde_json::json;
     use settings::SettingsStore;
-    use std::path::Path;
+    use std::{collections::HashMap, path::Path};
     use unindent::Unindent as _;
     use util::path;
 
@@ -2112,7 +2111,7 @@ mod tests {
 
         assert_eq!(
             statuses,
-            HashMap::from_iter([
+            HashMap::<_, _>::from_iter([
                 (
                     unix_rel_path("a.txt").to_arc(),
                     Some(FileStatus::Tracked(TrackedStatus {

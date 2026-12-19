@@ -1,81 +1,22 @@
-// TODO: Clean up imports in this file.
-
-pub mod buffer_store;
-mod color_extractor;
-pub mod debounced_delay;
-pub mod debugger;
-pub mod git_store;
-pub mod image_store;
-pub mod lsp_command;
-pub mod lsp_store;
-mod manifest_tree;
-pub mod prettier_store;
-mod project_search;
-pub mod project_settings;
-pub mod search;
-mod task_inventory;
-pub mod task_store;
-pub mod terminals;
-pub mod toolchain_store;
-pub mod worktree_store;
-
-#[cfg(test)]
-mod project_tests;
-
-mod environment;
-use buffer_diff::BufferDiff;
-pub use environment::ProjectEnvironmentEvent;
-use git_store::{Repository, RepositoryId};
-pub mod search_history;
-mod yarn;
-
-use dap::inline_value::{InlineValueLocation, VariableLookupKind, VariableScope};
-use postage::stream::Stream;
-
-use crate::{
-    git_store::GitStore,
-    lsp_store::{SymbolLocation, log_store::LogKind},
-    project_search::SearchResultsHandle,
-};
-pub use git_store::{
-    ConflictRegion, ConflictSet, ConflictSetSnapshot, ConflictSetUpdate,
-    git_traversal::{ChildEntriesGitIter, GitEntry, GitEntryRef, GitTraversal},
-};
-pub use manifest_tree::ManifestTree;
-pub use project_search::{Search, SearchResults};
-
+use ::git::{blame::Blame, status::FileStatus};
 use anyhow::{Context as _, Result, anyhow};
-use buffer_store::{BufferStore, BufferStoreEvent};
+use buffer_diff::BufferDiff;
 use client::Client;
 use clock::ReplicaId;
-use rpc::{TypedEnvelope, proto};
-
-use dap::client::DebugAdapterClient;
-
-use collections::{BTreeSet, HashMap, HashSet, IndexSet};
-use debounced_delay::DebouncedDelay;
-pub use debugger::breakpoint_store::BreakpointWithPosition;
-use debugger::{
-    breakpoint_store::{ActiveStackFrame, BreakpointStore},
-    dap_store::{DapStore, DapStoreEvent},
-    session::Session,
+use dap::{
+    client::DebugAdapterClient,
+    inline_value::{InlineValueLocation, VariableLookupKind, VariableScope},
 };
-pub use environment::ProjectEnvironment;
-#[cfg(test)]
-use futures::future::join_all;
 use futures::{
     StreamExt,
     channel::mpsc::{self, UnboundedReceiver},
     future::try_join_all,
 };
-pub use image_store::{ImageItem, ImageStore};
-use image_store::{ImageItemEvent, ImageStoreEvent};
-
-use ::git::{blame::Blame, status::FileStatus};
 use gpui::{
     App, AppContext, AsyncApp, BorrowAppContext, Context, Entity, EventEmitter, Hsla, SharedString, Task, WeakEntity,
     Window,
 };
+use indexmap::IndexSet;
 use language::{
     Buffer, BufferEvent, CodeLabel, DiskState, Language, LanguageName, LanguageRegistry, PointUtf16, ToOffset,
     ToPointUtf16, Toolchain, ToolchainMetadata, ToolchainScope, Transaction, Unclipped,
@@ -85,28 +26,21 @@ use lsp::{
     CodeActionKind, CompletionContext, CompletionItemKind, DocumentHighlightKind, InsertTextMode, LanguageServerBinary,
     LanguageServerId, LanguageServerName, LanguageServerSelector, MessageActionItem,
 };
-use lsp_command::*;
-use lsp_store::{CompletionDocumentation, LspFormatTarget, OpenLspBufferHandle};
-pub use manifest_tree::ManifestProvidersStore;
 use node_runtime::NodeRuntime;
 use parking_lot::Mutex;
 use paths::{PathStyle, is_absolute, rel_path::RelPath, sanitized_path::SanitizedPath};
-pub use prettier_store::PrettierStore;
-use project_settings::{ProjectSettings, SettingsObserver, SettingsObserverEvent};
+use postage::stream::Stream;
 use remote::{RemoteClient, RemoteConnectionOptions};
 use rpc::{
     AnyProtoClient, ErrorCode,
     proto::{LanguageServerPromptResponse, REMOTE_SERVER_PROJECT_ID},
 };
-use search::{SearchInputKind, SearchQuery, SearchResult};
-use search_history::SearchHistory;
+use rpc::{TypedEnvelope, proto};
 use settings::{InvalidSettingsError, Settings, SettingsLocation, SettingsStore};
 use snippet::Snippet;
-pub use snippet_provider;
-use snippet_provider::SnippetProvider;
 use std::{
     borrow::Cow,
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet, HashMap, HashSet},
     ffi::OsString,
     ops::Range,
     path::{Path, PathBuf},
@@ -115,32 +49,107 @@ use std::{
     sync::Arc,
     time::{Duration, Instant},
 };
-use task_store::TaskStore;
-use terminals::Terminals;
 use text::{Anchor, BufferId, OffsetRangeExt, Point, Rope};
 use util::{ResultExt as _, maybe};
 use worktree::{CreatedEntry, Snapshot, Traversal};
-pub use worktree::{
-    Entry, EntryKind, FS_WATCH_LATENCY, File, LocalWorktree, PathChange, ProjectEntryId, UpdatedEntriesSet,
-    UpdatedGitRepositoriesSet, Worktree, WorktreeId, WorktreeSettings,
-};
-use worktree_store::{WorktreeStore, WorktreeStoreEvent};
 
-pub use fs::*;
-pub use language::Location;
-#[cfg(any(test, feature = "test-support"))]
-pub use prettier::FORMAT_SUFFIX as TEST_PRETTIER_FORMAT_SUFFIX;
-pub use task_inventory::{
-    BasicContextProvider, ContextProviderWithTasks, DebugScenarioContext, Inventory, TaskContexts, TaskSourceKind,
+#[cfg(test)]
+use futures::future::join_all;
+
+pub use snippet_provider;
+use snippet_provider::SnippetProvider;
+
+mod color_extractor;
+
+pub mod debounced_delay;
+use debounced_delay::DebouncedDelay;
+
+pub mod debugger;
+pub use debugger::breakpoint_store::BreakpointWithPosition;
+use debugger::{
+    breakpoint_store::{ActiveStackFrame, BreakpointStore},
+    dap_store::{DapStore, DapStoreEvent},
+    session::Session,
 };
 
-pub use buffer_store::ProjectTransaction;
+pub mod image_store;
+pub use image_store::{ImageItem, ImageStore};
+use image_store::{ImageItemEvent, ImageStoreEvent};
+
+pub mod lsp_command;
+use lsp_command::*;
+
+pub mod prettier_store;
+pub use prettier_store::PrettierStore;
+
+pub mod project_settings;
+use project_settings::{ProjectSettings, SettingsObserver, SettingsObserverEvent};
+
+mod environment;
+pub use environment::{ProjectEnvironment, ProjectEnvironmentEvent};
+
+pub mod search_history;
+use search_history::SearchHistory;
+
+pub mod git_store;
+pub use git_store::{
+    ConflictRegion, ConflictSet, ConflictSetSnapshot, ConflictSetUpdate,
+    git_traversal::{ChildEntriesGitIter, GitEntry, GitEntryRef, GitTraversal},
+};
+use git_store::{GitStore, Repository, RepositoryId};
+
+pub mod search;
+use search::{SearchInputKind, SearchQuery, SearchResult};
+
+pub mod lsp_store;
+use lsp_store::{CompletionDocumentation, LspFormatTarget, OpenLspBufferHandle, SymbolLocation, log_store::LogKind};
 pub use lsp_store::{
     DiagnosticSummary, InvalidationStrategy, LanguageServerLogType, LanguageServerProgress,
     LanguageServerPromptRequest, LanguageServerStatus, LanguageServerToQuery, LspStore, LspStoreEvent, ProgressToken,
     SERVER_PROGRESS_THROTTLE_TIMEOUT,
 };
+
+mod task_inventory;
+pub use task_inventory::{
+    BasicContextProvider, ContextProviderWithTasks, DebugScenarioContext, Inventory, TaskContexts, TaskSourceKind,
+};
+pub mod task_store;
+use task_store::TaskStore;
+
+pub mod terminals;
+use terminals::Terminals;
+
+pub mod worktree_store;
+use worktree_store::{WorktreeStore, WorktreeStoreEvent};
+
+pub mod buffer_store;
+pub use buffer_store::ProjectTransaction;
+use buffer_store::{BufferStore, BufferStoreEvent};
+
+pub mod toolchain_store;
 pub use toolchain_store::{ToolchainStore, Toolchains};
+
+mod manifest_tree;
+pub use manifest_tree::{ManifestProvidersStore, ManifestTree};
+
+mod project_search;
+use project_search::SearchResultsHandle;
+pub use project_search::{Search, SearchResults};
+
+mod yarn;
+
+pub use fs::*;
+pub use language::Location;
+pub use worktree::{
+    Entry, EntryKind, FS_WATCH_LATENCY, File, LocalWorktree, PathChange, ProjectEntryId, UpdatedEntriesSet,
+    UpdatedGitRepositoriesSet, Worktree, WorktreeId, WorktreeSettings,
+};
+
+#[cfg(any(test, feature = "test-support"))]
+pub use prettier::FORMAT_SUFFIX as TEST_PRETTIER_FORMAT_SUFFIX;
+
+#[cfg(test)]
+mod project_tests;
 
 const MAX_PROJECT_SEARCH_HISTORY_SIZE: usize = 500;
 
@@ -1062,7 +1071,7 @@ impl Project {
 
                 toolchain_store: Some(toolchain_store),
 
-                last_refresh: HashMap::default(),
+                last_refresh: HashMap::new(),
             }
         })
     }
@@ -1230,7 +1239,7 @@ impl Project {
 
                 toolchain_store: Some(toolchain_store),
 
-                last_refresh: HashMap::default(),
+                last_refresh: HashMap::new(),
             };
 
             // remote server -> local machine handlers
@@ -1875,7 +1884,7 @@ impl Project {
 
     pub fn register_buffer_with_language_servers(&self, buffer: &Entity<Buffer>, cx: &mut App) -> OpenLspBufferHandle {
         self.lsp_store.update(cx, |lsp_store, cx| {
-            lsp_store.register_buffer_with_language_servers(buffer, HashSet::default(), false, cx)
+            lsp_store.register_buffer_with_language_servers(buffer, HashSet::new(), false, cx)
         })
     }
 
@@ -1999,7 +2008,7 @@ impl Project {
     ) -> Result<()> {
         const MAX_BATCH_SIZE: usize = 128;
 
-        let mut operations_by_buffer_id = HashMap::default();
+        let mut operations_by_buffer_id = HashMap::<BufferId, Vec<proto::Operation>>::default();
         let mut changes = rx.ready_chunks(MAX_BATCH_SIZE);
 
         while let Some(changes) = changes.next().await {
@@ -4010,7 +4019,7 @@ fn provide_inline_values(
     max_row: usize,
 ) -> Vec<InlineValueLocation> {
     let mut variables = Vec::new();
-    let mut variable_position = HashSet::default();
+    let mut variable_position = HashSet::<usize>::default();
     let mut scopes = Vec::new();
 
     let active_debug_line_offset = snapshot.point_to_offset(Point::new(max_row as u32, 0));

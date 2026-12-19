@@ -1,19 +1,18 @@
-mod extension_snippet;
-pub mod format;
-mod registry;
-
+use anyhow::Result;
+use format::VsSnippetsFile;
+use fs::Fs;
+use futures::stream::StreamExt;
+use gpui::{App, AppContext as _, AsyncApp, Context, Entity, Task, WeakEntity};
 use std::{
+    collections::{BTreeMap, BTreeSet, HashMap},
     path::{Path, PathBuf},
     sync::Arc,
     time::Duration,
 };
 
-use anyhow::Result;
-use collections::{BTreeMap, BTreeSet, HashMap};
-use format::VsSnippetsFile;
-use fs::Fs;
-use futures::stream::StreamExt;
-use gpui::{App, AppContext as _, AsyncApp, Context, Entity, Task, WeakEntity};
+mod extension_snippet;
+pub mod format;
+mod registry;
 pub use registry::*;
 
 pub fn init(cx: &mut App) {

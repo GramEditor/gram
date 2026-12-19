@@ -4,7 +4,6 @@ use crate::{
     object::Object,
     state::Mode,
 };
-use collections::{HashMap, HashSet};
 use editor::{
     Bias, DisplayPoint,
     display_map::{DisplaySnapshot, ToDisplayPoint},
@@ -12,6 +11,7 @@ use editor::{
 use gpui::{Context, Window};
 use language::{Point, Selection};
 use multi_buffer::MultiBufferRow;
+use std::collections::{HashMap, HashSet};
 
 impl Vim {
     pub fn delete_motion(

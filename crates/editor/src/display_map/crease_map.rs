@@ -1,13 +1,11 @@
-use collections::HashMap;
+use crate::{BlockStyle, FoldPlaceholder, RenderBlock};
 use gpui::{AnyElement, IntoElement};
 use multi_buffer::{Anchor, AnchorRangeExt, MultiBufferRow, MultiBufferSnapshot, ToPoint};
 use serde::{Deserialize, Serialize};
-use std::{cmp::Ordering, fmt::Debug, ops::Range, sync::Arc};
+use std::{cmp::Ordering, collections::HashMap, fmt::Debug, ops::Range, sync::Arc};
 use sum_tree::{Bias, SeekTarget, SumTree};
 use text::Point;
 use ui::{App, SharedString, Window};
-
-use crate::{BlockStyle, FoldPlaceholder, RenderBlock};
 
 #[derive(Copy, Clone, Default, Debug, Eq, PartialEq, PartialOrd, Ord, Hash)]
 pub struct CreaseId(usize);
@@ -23,7 +21,7 @@ impl CreaseMap {
         CreaseMap {
             snapshot: CreaseSnapshot::new(snapshot),
             next_id: CreaseId::default(),
-            id_to_range: HashMap::default(),
+            id_to_range: HashMap::new(),
         }
     }
 }

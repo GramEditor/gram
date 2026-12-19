@@ -14,7 +14,6 @@ use crate::{
     workspace_settings::{AutosaveSetting, TabBarSettings, WorkspaceSettings},
 };
 use anyhow::Result;
-use collections::{BTreeSet, HashMap, HashSet, VecDeque};
 use futures::{StreamExt, stream::FuturesUnordered};
 use gpui::{
     Action, AnyElement, App, AsyncWindowContext, Bounds, ClickEvent, ClipboardItem, Context, Corner, Div,
@@ -33,7 +32,9 @@ use settings::{Settings, SettingsStore, ShowTabBarButtonOptions};
 use std::{
     any::Any,
     cell::RefCell,
-    cmp, fmt, mem,
+    cmp,
+    collections::{BTreeSet, HashMap, HashSet, VecDeque},
+    fmt, mem,
     num::NonZeroUsize,
     ops::ControlFlow,
     path::PathBuf,
@@ -573,7 +574,7 @@ impl Pane {
             display_nav_history_buttons: Some(TabBarSettings::get_global(cx).show_nav_history_buttons),
             _subscriptions: subscriptions,
             double_click_dispatch_action,
-            save_modals_spawned: HashSet::default(),
+            save_modals_spawned: HashSet::new(),
             close_pane_if_empty: true,
             split_item_context_menu_handle: Default::default(),
             new_item_context_menu_handle: Default::default(),
@@ -581,7 +582,7 @@ impl Pane {
             diagnostics: Default::default(),
             zoom_out_on_close: true,
             diagnostic_summary_update: Task::ready(()),
-            project_item_restoration_data: HashMap::default(),
+            project_item_restoration_data: HashMap::new(),
             welcome_page: None,
             in_center_group: false,
             is_upper_left: false,
@@ -727,7 +728,7 @@ impl Pane {
                 })
                 .collect()
         } else {
-            HashMap::default()
+            HashMap::new()
         }
     }
 
@@ -1067,7 +1068,7 @@ impl Pane {
             // A special case that won't ever get a `project_entry_id` but has to be deduplicated nonetheless.
             if let Some(invalid_buffer_view) = new_item.downcast::<InvalidItemView>() {
                 let mut already_open_view = None;
-                let mut views_to_close = HashSet::default();
+                let mut views_to_close = HashSet::<EntityId>::default();
                 for existing_error_view in self
                     .items_of_type::<InvalidItemView>()
                     .filter(|item| item.read(cx).abs_path == invalid_buffer_view.read(cx).abs_path)
@@ -1675,7 +1676,7 @@ impl Pane {
 
         let mut index_list = Vec::new();
         let mut items_len = self.items_len();
-        let mut indexes: HashMap<EntityId, usize> = HashMap::default();
+        let mut indexes: HashMap<EntityId, usize> = HashMap::new();
         let active_ix = self.active_item_index();
 
         for (index, item) in self.items.iter().enumerate() {
@@ -3299,7 +3300,7 @@ impl Pane {
     }
 
     fn wrap_identities(rows: &[Vec<usize>]) -> HashMap<usize, WrapTabIdentity> {
-        let mut map = HashMap::default();
+        let mut map = HashMap::new();
         let last_row = rows.len().saturating_sub(1);
         for (r, row) in rows.iter().enumerate() {
             let is_final = r == last_row;
@@ -4890,7 +4891,7 @@ fn scaled_char_budget(avail: Pixels, measured: Pixels, char_count: usize) -> usi
 
 pub fn tab_details(items: &[Box<dyn ItemHandle>], _window: &Window, cx: &App) -> Vec<usize> {
     let mut tab_details = items.iter().map(|_| 0).collect::<Vec<_>>();
-    let mut tab_descriptions = HashMap::default();
+    let mut tab_descriptions = HashMap::<SharedString, Vec<usize>>::default();
     let mut done = false;
     while !done {
         done = true;

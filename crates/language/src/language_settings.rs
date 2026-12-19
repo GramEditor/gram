@@ -1,7 +1,6 @@
 //! Provides `language`-related settings.
 
 use crate::{File, LanguageName, LanguageServerName};
-use collections::{FxHashMap, HashMap, HashSet};
 use ec4rs::{
     Properties as EditorconfigProperties,
     property::{FinalNewline, IndentSize, IndentStyle, MaxLineLen, TabWidth, TrimTrailingWs},
@@ -9,13 +8,18 @@ use ec4rs::{
 use globset::{Glob, GlobSet, GlobSetBuilder};
 use gpui::{App, Modifiers, SharedString};
 use itertools::{Either, Itertools};
+use settings::{RegisterSetting, Settings, SettingsLocation, SettingsStore};
+use std::{
+    borrow::Cow,
+    collections::{HashMap, HashSet},
+    num::NonZeroU32,
+    sync::Arc,
+};
 
 pub use settings::{
     CompletionSettingsContent, FormatOnSave, Formatter, FormatterList, InlayHintKind, LanguageSettingsContent,
     LspInsertMode, RewrapBehavior, ShowWhitespaceSetting, SoftWrap, WordsCompletionMode,
 };
-use settings::{RegisterSetting, Settings, SettingsLocation, SettingsStore};
-use std::{borrow::Cow, num::NonZeroU32, sync::Arc};
 
 /// Returns the settings for the specified language from the provided file.
 pub fn language_settings<'a>(
@@ -44,7 +48,7 @@ pub fn all_language_settings<'a>(file: Option<&'a Arc<dyn File>>, cx: &'a App) -
 pub struct AllLanguageSettings {
     pub defaults: LanguageSettings,
     languages: HashMap<LanguageName, LanguageSettings>,
-    pub file_types: FxHashMap<Arc<str>, (GlobSet, Vec<String>)>,
+    pub file_types: HashMap<Arc<str>, (GlobSet, Vec<String>)>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -338,7 +342,7 @@ pub struct InlayHintSettings {
 impl InlayHintSettings {
     /// Returns the kinds of inlay hints that are enabled based on the settings.
     pub fn enabled_inlay_hint_kinds(&self) -> HashSet<Option<InlayHintKind>> {
-        let mut kinds = HashSet::default();
+        let mut kinds = HashSet::new();
         if self.show_type_hints {
             kinds.insert(Some(InlayHintKind::Type));
         }
@@ -504,7 +508,7 @@ impl settings::Settings for AllLanguageSettings {
 
         let default_language_settings = load_from_content(all_languages.defaults.clone());
 
-        let mut languages = HashMap::default();
+        let mut languages = HashMap::new();
         for (language_name, settings) in &all_languages.languages.0 {
             let mut language_settings = all_languages.defaults.clone();
             settings::merge_from::MergeFrom::merge_from(&mut language_settings, settings);
@@ -514,7 +518,7 @@ impl settings::Settings for AllLanguageSettings {
             );
         }
 
-        let mut file_types: FxHashMap<Arc<str>, (GlobSet, Vec<String>)> = FxHashMap::default();
+        let mut file_types: HashMap<Arc<str>, (GlobSet, Vec<String>)> = HashMap::new();
 
         for (language, patterns) in all_languages.file_types.iter().flatten() {
             let mut builder = GlobSetBuilder::new();

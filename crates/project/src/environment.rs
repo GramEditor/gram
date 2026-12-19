@@ -1,24 +1,25 @@
-use anyhow::{Context as _, bail};
-use futures::{FutureExt, StreamExt as _, channel::mpsc, future::Shared};
-use language::Buffer;
-use paths::rel_path::RelPath;
-use remote::RemoteClient;
-use rpc::proto::{self, REMOTE_SERVER_PROJECT_ID};
-use shell::Shell;
-use std::{collections::VecDeque, path::Path, sync::Arc};
-use task::shell_to_proto;
-use terminal::terminal_settings::TerminalSettings;
-use util::ResultExt;
-use worktree::Worktree;
-
-use collections::HashMap;
-use gpui::{App, AppContext as _, Context, Entity, EventEmitter, Task, WeakEntity};
-use settings::Settings as _;
-
 use crate::{
     project_settings::{DirenvSettings, ProjectSettings},
     worktree_store::WorktreeStore,
 };
+use anyhow::{Context as _, bail};
+use futures::{FutureExt, StreamExt as _, channel::mpsc, future::Shared};
+use gpui::{App, AppContext as _, Context, Entity, EventEmitter, Task, WeakEntity};
+use language::Buffer;
+use paths::rel_path::RelPath;
+use remote::RemoteClient;
+use rpc::proto::{self, REMOTE_SERVER_PROJECT_ID};
+use settings::Settings as _;
+use shell::Shell;
+use std::{
+    collections::{HashMap, VecDeque},
+    path::Path,
+    sync::Arc,
+};
+use task::shell_to_proto;
+use terminal::terminal_settings::TerminalSettings;
+use util::ResultExt;
+use worktree::Worktree;
 
 pub struct ProjectEnvironment {
     cli_environment: Option<HashMap<String, String>>,
@@ -72,7 +73,7 @@ impl ProjectEnvironment {
     /// Returns the inherited CLI environment, if this project was opened from the Gram CLI.
     pub(crate) fn get_cli_environment(&self) -> Option<HashMap<String, String>> {
         if cfg!(any(test, feature = "test-support")) {
-            return Some(HashMap::default());
+            return Some(HashMap::new());
         }
         if let Some(mut env) = self.cli_environment.clone() {
             set_origin_marker(&mut env, EnvironmentOrigin::Cli);
@@ -246,7 +247,7 @@ impl ProjectEnvironment {
         cx: &mut App,
     ) -> Shared<Task<Option<HashMap<String, String>>>> {
         if cfg!(any(test, feature = "test-support")) {
-            return Task::ready(Some(HashMap::default())).shared();
+            return Task::ready(Some(HashMap::new())).shared();
         }
 
         self.remote_environments
@@ -305,7 +306,7 @@ async fn load_directory_shell_environment(
     tx: mpsc::UnboundedSender<String>,
 ) -> anyhow::Result<HashMap<String, String>> {
     if let DirenvSettings::Disabled = load_direnv {
-        return Ok(HashMap::default());
+        return Ok(HashMap::new());
     }
 
     let meta = async_fs::metadata(&abs_path).await.with_context(|| {
@@ -376,7 +377,7 @@ async fn load_direnv_environment(
     dir: &Path,
 ) -> anyhow::Result<HashMap<String, Option<String>>> {
     let Some(direnv_path) = which::which("direnv").ok() else {
-        return Ok(HashMap::default());
+        return Ok(HashMap::new());
     };
 
     let args = &["export", "json"];
@@ -400,7 +401,7 @@ async fn load_direnv_environment(
     let output = String::from_utf8_lossy(&direnv_output.stdout);
     if output.is_empty() {
         // direnv outputs nothing when it has no changes to apply to environment variables
-        return Ok(HashMap::default());
+        return Ok(HashMap::new());
     }
 
     serde_json::from_str(&output).context("parsing direnv json")

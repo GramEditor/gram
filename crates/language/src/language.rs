@@ -6,25 +6,24 @@
 //! language: buffers routinely mix languages (HTML with embedded JS/CSS), so
 //! syntax layers and language servers can both cover arbitrary subranges.
 
-mod buffer;
-mod diagnostic_set;
-mod highlight_map;
-mod language_registry;
-pub mod language_settings;
-mod manifest;
-mod outline;
-pub mod proto;
-pub mod runnable;
-mod syntax_map;
-mod task_context;
-mod text_diff;
-mod toolchain;
-
-#[cfg(test)]
-pub mod buffer_tests;
-
-// Standard library
+use crate::language_settings::SoftWrap;
+use anyhow::{Context, Result};
+use async_trait::async_trait;
+use futures::{Future, FutureExt as _, future::LocalBoxFuture, lock::OwnedMutexGuard};
+use gpui::{App, AsyncApp, Entity, SharedString};
+use http_client::HttpClient;
+use indexmap::IndexSet;
+use lsp::{CodeActionKind, InitializeParams, LanguageServerBinary, LanguageServerBinaryOptions, Uri};
+use parking_lot::Mutex;
+use paths::rel_path::RelPath;
+use regex::Regex;
+use schemars::{JsonSchema, SchemaGenerator, json_schema};
+use semver::Version;
+use serde::{Deserialize, Deserializer, Serialize, Serializer, de};
+use serde_json::Value;
+use settings::WorktreeId;
 use std::{
+    collections::{HashMap, HashSet},
     ffi::OsStr,
     fmt::Debug,
     hash::Hash,
@@ -38,32 +37,11 @@ use std::{
         atomic::{AtomicUsize, Ordering::SeqCst},
     },
 };
-
-// External dependencies
-use anyhow::{Context, Result};
-use async_trait::async_trait;
-use collections::{HashMap, HashSet, IndexSet};
-use futures::{Future, FutureExt as _, future::LocalBoxFuture, lock::OwnedMutexGuard};
-use gpui::{App, AsyncApp, Entity, SharedString};
-use http_client::HttpClient;
-use lsp::{CodeActionKind, InitializeParams, LanguageServerBinary, LanguageServerBinaryOptions, Uri};
-use parking_lot::Mutex;
-use paths::rel_path::RelPath;
-use regex::Regex;
-use schemars::{JsonSchema, SchemaGenerator, json_schema};
-use semver::Version;
-use serde::{Deserialize, Deserializer, Serialize, Serializer, de};
-use serde_json::Value;
-use settings::WorktreeId;
+use syntax_map::SyntaxSnapshot;
 use theme::SyntaxTheme;
 use tree_sitter::{self, Query, QueryCursor, WasmStore, wasmtime};
 use util::serde::default_true;
 
-// Internal dependencies
-use crate::language_settings::SoftWrap;
-use syntax_map::SyntaxSnapshot;
-
-// Public exports
 pub use crate::language_settings::IndentGuideSettings;
 pub use buffer::*;
 pub use diagnostic_set::{DiagnosticEntry, DiagnosticEntryRef, DiagnosticGroup};
@@ -84,6 +62,23 @@ pub use toolchain::{
     ToolchainScope,
 };
 pub use tree_sitter::{Node, Parser, Tree, TreeCursor};
+
+mod buffer;
+mod diagnostic_set;
+mod highlight_map;
+mod language_registry;
+pub mod language_settings;
+mod manifest;
+mod outline;
+pub mod proto;
+pub mod runnable;
+mod syntax_map;
+mod task_context;
+mod text_diff;
+mod toolchain;
+
+#[cfg(test)]
+pub mod buffer_tests;
 
 static QUERY_CURSORS: Mutex<Vec<QueryCursor>> = Mutex::new(vec![]);
 static PARSERS: Mutex<Vec<Parser>> = Mutex::new(vec![]);
@@ -484,7 +479,7 @@ pub trait LspAdapter: 'static + Send + Sync + DynLspInstaller {
     }
 
     fn language_ids(&self) -> HashMap<LanguageName, String> {
-        HashMap::default()
+        HashMap::new()
     }
 
     /// Support custom initialize params.
@@ -1676,7 +1671,7 @@ impl Language {
                 Capture::Optional("outdent", &mut outdent_capture_ix),
             ],
         ) {
-            let mut suffixed_start_captures = HashMap::default();
+            let mut suffixed_start_captures = HashMap::new();
             for (ix, name) in query.capture_names().iter().enumerate() {
                 if let Some(suffix) = name.strip_prefix("start.") {
                     suffixed_start_captures.insert(ix as u32, suffix.to_owned().into());
@@ -1768,7 +1763,7 @@ impl Language {
     pub fn with_override_query(mut self, source: &str) -> anyhow::Result<Self> {
         let query = Query::new(&self.expect_grammar()?.ts_language, source)?;
 
-        let mut override_configs_by_id = HashMap::default();
+        let mut override_configs_by_id = HashMap::new();
         for (ix, mut name) in query.capture_names().iter().copied().enumerate() {
             let mut range_is_inclusive = false;
             if name.starts_with('_') {

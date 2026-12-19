@@ -1,6 +1,4 @@
-use std::{collections::hash_map, ops::Range, sync::Arc};
-
-use collections::HashMap;
+use crate::{InlayHint, InlayId};
 use futures::future::Shared;
 use gpui::{App, Entity, Task};
 use language::{
@@ -8,9 +6,12 @@ use language::{
     row_chunk::{RowChunk, RowChunks},
 };
 use lsp::LanguageServerId;
+use std::{
+    collections::{HashMap, hash_map},
+    ops::Range,
+    sync::Arc,
+};
 use text::Point;
-
-use crate::{InlayHint, InlayId};
 
 pub type CacheInlayHints = HashMap<LanguageServerId, Vec<(InlayId, InlayHint)>>;
 pub type CacheInlayHintsTask = Shared<Task<Result<CacheInlayHints, Arc<anyhow::Error>>>>;
@@ -83,9 +84,9 @@ impl BufferInlayHints {
         Self {
             hints_by_chunks: vec![None; chunks.len()],
             fetches_by_chunks: vec![None; chunks.len()],
-            latest_invalidation_requests: HashMap::default(),
-            hints_by_id: HashMap::default(),
-            hint_resolves: HashMap::default(),
+            latest_invalidation_requests: HashMap::new(),
+            hints_by_id: HashMap::new(),
+            hint_resolves: HashMap::new(),
             chunks,
         }
     }

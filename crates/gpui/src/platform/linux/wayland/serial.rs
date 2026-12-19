@@ -1,4 +1,4 @@
-use collections::HashMap;
+use std::collections::HashMap;
 
 #[derive(Debug, Hash, PartialEq, Eq)]
 pub(crate) enum SerialKind {
@@ -29,7 +29,7 @@ pub(crate) struct SerialTracker {
 impl SerialTracker {
     pub fn new() -> Self {
         Self {
-            serials: HashMap::default(),
+            serials: HashMap::new(),
         }
     }
 

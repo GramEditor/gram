@@ -1,12 +1,9 @@
-use std::{path::PathBuf, sync::Arc};
-
 use crate::{File, LanguageToolchainStore, Location, runnable::RunnableResolver};
-
 use anyhow::Result;
-use collections::HashMap;
 use fs::Fs;
 use gpui::{App, Task};
 use lsp::LanguageServerName;
+use std::{collections::HashMap, path::PathBuf, sync::Arc};
 use task::{TaskTemplates, TaskVariables};
 
 /// Language Contexts are used by Gram tasks to extract information about the source file where the tasks are supposed to be scheduled from.

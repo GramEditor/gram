@@ -1,9 +1,3 @@
-use collections::HashMap;
-use editor::{SelectionEffects, display_map::ToDisplayPoint};
-use gpui::{Context, Window};
-use language::{Bias, Point, SelectionGoal};
-use multi_buffer::MultiBufferRow;
-
 use crate::{
     Vim,
     motion::Motion,
@@ -11,6 +5,11 @@ use crate::{
     object::Object,
     state::Mode,
 };
+use editor::{SelectionEffects, display_map::ToDisplayPoint};
+use gpui::{Context, Window};
+use language::{Bias, Point, SelectionGoal};
+use multi_buffer::MultiBufferRow;
+use std::collections::HashMap;
 
 pub enum ConvertTarget {
     LowerCase,

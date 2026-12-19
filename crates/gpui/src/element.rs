@@ -35,11 +35,10 @@ use crate::{
     App, ArenaBox, AvailableSpace, Bounds, Context, DispatchNodeId, ELEMENT_ARENA, ElementId, FocusHandle,
     InspectorElementId, LayoutId, Pixels, Point, Size, Style, Window, util::FluentBuilder,
 };
-use collections::FxHasher;
 use std::{
     any::{Any, type_name},
     fmt::{self, Debug, Display},
-    hash::Hash,
+    hash::{DefaultHasher, Hash, Hasher},
     mem, panic,
     sync::Arc,
 };
@@ -282,8 +281,8 @@ impl PathHash {
 
     /// The hash of this path with `id` appended.
     pub(crate) fn extend(self, id: &ElementId) -> Self {
-        use std::hash::{Hash, Hasher};
-        let mut hasher = FxHasher::with_seed(self.0 as usize);
+        let mut hasher = DefaultHasher::new();
+        self.0.hash(&mut hasher);
         id.hash(&mut hasher);
         Self(hasher.finish())
     }
@@ -829,10 +828,8 @@ impl Element for Empty {
 
 #[cfg(test)]
 mod global_element_id_tests {
-    use collections::FxHasher;
-
     use super::*;
-    use std::hash::{Hash, Hasher};
+    use std::hash::{DefaultHasher, Hash, Hasher};
 
     fn path(depth: usize, leaf: u64) -> Vec<ElementId> {
         let mut ids: Vec<ElementId> = (0..depth as u64)
@@ -842,8 +839,8 @@ mod global_element_id_tests {
         ids
     }
 
-    fn fx_hash(value: &impl Hash) -> u64 {
-        let mut hasher = FxHasher::default();
+    fn hash(value: &impl Hash) -> u64 {
+        let mut hasher = DefaultHasher::default();
         value.hash(&mut hasher);
         hasher.finish()
     }
@@ -855,10 +852,10 @@ mod global_element_id_tests {
         let c = GlobalElementId::new(&path(8, 2));
         let shallower = GlobalElementId::new(&path(7, 1));
         assert_eq!(a, b);
-        assert_eq!(fx_hash(&a), fx_hash(&b));
+        assert_eq!(hash(&a), hash(&b));
         assert_ne!(a, c);
         assert_ne!(a, shallower);
-        assert_ne!(fx_hash(&a), fx_hash(&c));
+        assert_ne!(hash(&a), hash(&c));
         assert_eq!(&*a, path(8, 1).as_slice());
         assert_eq!(a.to_string(), b.to_string());
         assert_eq!(GlobalElementId::default(), GlobalElementId::new(&[]));

@@ -12,7 +12,6 @@ doctest = false
 [dependencies]
 anyhow.workspace = true
 async-io.workspace = true
-collections.workspace = true
 futures.workspace = true
 indoc.workspace = true
 libsqlite3-sys.workspace = true

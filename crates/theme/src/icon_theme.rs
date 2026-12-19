@@ -1,9 +1,9 @@
-use std::sync::{Arc, LazyLock};
-
-use collections::HashMap;
-use gpui::SharedString;
-
 use crate::Appearance;
+use gpui::SharedString;
+use std::{
+    collections::HashMap,
+    sync::{Arc, LazyLock},
+};
 
 /// A family of icon themes.
 pub struct IconThemeFamily {
@@ -370,7 +370,7 @@ const FILE_ICONS: &[(&str, &str)] = &[
 
 /// Returns a mapping of file associations to icon keys.
 fn icon_keys_by_association(associations_by_icon_key: &[(&str, &[&str])]) -> HashMap<String, String> {
-    let mut icon_keys_by_association = HashMap::default();
+    let mut icon_keys_by_association = HashMap::new();
     for (icon_key, associations) in associations_by_icon_key {
         for association in *associations {
             icon_keys_by_association.insert(association.to_string(), icon_key.to_string());
@@ -392,14 +392,14 @@ static DEFAULT_ICON_THEME: LazyLock<Arc<IconTheme>> = LazyLock::new(|| {
             collapsed: Some("icons/file_icons/folder.svg".into()),
             expanded: Some("icons/file_icons/folder_open.svg".into()),
         },
-        named_directory_icons: HashMap::default(),
+        named_directory_icons: HashMap::new(),
         chevron_icons: ChevronIcons {
             collapsed: Some("icons/file_icons/chevron_right.svg".into()),
             expanded: Some("icons/file_icons/chevron_down.svg".into()),
         },
         file_stems: icon_keys_by_association(FILE_STEMS_BY_ICON_KEY),
         file_suffixes: icon_keys_by_association(FILE_SUFFIXES_BY_ICON_KEY),
-        file_icons: HashMap::from_iter(
+        file_icons: HashMap::<_, _>::from_iter(
             FILE_ICONS
                 .iter()
                 .map(|(ty, path)| (ty.to_string(), IconDefinition { path: (*path).into() })),

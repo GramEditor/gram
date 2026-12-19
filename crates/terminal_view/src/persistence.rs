@@ -1,26 +1,23 @@
+use crate::{
+    TerminalView, default_working_directory,
+    terminal_panel::{TerminalPanel, new_terminal_pane},
+};
 use anyhow::Result;
 use async_recursion::async_recursion;
-use collections::HashSet;
-use futures::{StreamExt as _, stream::FuturesUnordered};
-use gpui::{AppContext as _, AsyncWindowContext, Axis, Entity, Task, WeakEntity};
-use project::Project;
-use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
-use ui::{App, Context, Pixels, Window};
-use util::ResultExt as _;
-
 use db::{
     query,
     sqlez::{domain::Domain, statement::Statement, thread_safe_connection::ThreadSafeConnection},
     sqlez_macros::sql,
 };
+use futures::{StreamExt as _, stream::FuturesUnordered};
+use gpui::{AppContext as _, AsyncWindowContext, Axis, Entity, Task, WeakEntity};
+use project::Project;
+use serde::{Deserialize, Serialize};
+use std::{collections::HashSet, path::PathBuf};
+use ui::{App, Context, Pixels, Window};
+use util::ResultExt as _;
 use workspace::{
     ItemHandle, ItemId, Member, Pane, PaneAxis, PaneGroup, SerializableItem as _, Workspace, WorkspaceDb, WorkspaceId,
-};
-
-use crate::{
-    TerminalView, default_working_directory,
-    terminal_panel::{TerminalPanel, new_terminal_pane},
 };
 
 pub(crate) fn serialize_pane_group(
@@ -53,7 +50,7 @@ fn build_serialized_pane_group(pane_group: &Member, active_pane: &Entity<Pane>, 
 }
 
 fn serialize_pane(pane: &Entity<Pane>, active: bool, cx: &mut App) -> SerializedPane {
-    let mut items_to_serialize = HashSet::default();
+    let mut items_to_serialize = HashSet::new();
     let pane = pane.read(cx);
     let children = pane
         .items()

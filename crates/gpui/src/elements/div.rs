@@ -15,6 +15,7 @@
 //! and Tailwind-like styling that you can use to build your own custom elements. Div is
 //! constructed by combining these two systems into an all-in-one element.
 
+use super::ImageCacheProvider;
 use crate::{
     AbsoluteLength, Action, AnyDrag, AnyElement, AnyTooltip, AnyView, App, Bounds, ClickEvent, DispatchPhase, Display,
     Element, ElementId, Entity, FocusHandle, Global, GlobalElementId, Hitbox, HitboxBehavior, HitboxId,
@@ -23,12 +24,12 @@ use crate::{
     MouseUpEvent, Overflow, ParentElement, Pixels, Point, Render, ScrollWheelEvent, SharedString, Size, Style,
     StyleRefinement, Styled, Task, TooltipId, Visibility, Window, WindowControlArea, point, px, size,
 };
-use collections::HashMap;
 use refineable::Refineable;
 use std::{
     any::{Any, TypeId},
     cell::RefCell,
     cmp::Ordering,
+    collections::HashMap,
     fmt::Debug,
     marker::PhantomData,
     mem,
@@ -37,8 +38,6 @@ use std::{
     time::Duration,
 };
 use util::ResultExt;
-
-use super::ImageCacheProvider;
 
 const DRAG_THRESHOLD: f64 = 2.;
 const TOOLTIP_SHOW_DELAY: Duration = Duration::from_millis(500);

@@ -1,11 +1,9 @@
 use crate::{Vim, motion::Motion, object::Object, state::Mode};
-use collections::HashMap;
-use editor::SelectionEffects;
-use editor::{Bias, Editor, display_map::ToDisplayPoint};
-use gpui::actions;
-use gpui::{Context, Window};
+use editor::{Bias, Editor, SelectionEffects, display_map::ToDisplayPoint};
+use gpui::{Context, Window, actions};
 use language::SelectionGoal;
 use settings::Settings;
+use std::collections::HashMap;
 use vim_mode_setting::HelixModeSetting;
 
 #[derive(PartialEq, Eq)]

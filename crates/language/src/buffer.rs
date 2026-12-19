@@ -1,5 +1,3 @@
-pub mod row_chunk;
-
 use crate::{
     DebuggerTextObject, LanguageScope, Outline, OutlineConfig, PLAIN_TEXT, TextObject, TreeSitterOptions,
     diagnostic_set::{DiagnosticEntry, DiagnosticEntryRef, DiagnosticGroup},
@@ -14,30 +12,19 @@ use crate::{
     text_diff::text_diff,
     unified_diff,
 };
-pub use crate::{
-    Grammar, Language, LanguageRegistry,
-    diagnostic_set::DiagnosticSet,
-    highlight_map::{HighlightId, HighlightMap},
-    proto,
-};
 use anyhow::{Context as _, Result};
 use clock::Lamport;
-pub use clock::ReplicaId;
-use collections::{HashMap, HashSet};
 use encoding_rs::Encoding;
 use fs::MTime;
 use futures::channel::oneshot;
+use futures_lite::future::yield_now;
 use gpui::{
     App, AppContext as _, Context, Entity, EventEmitter, HighlightStyle, SharedString, StyledText, Task, TaskLabel,
     TextStyle,
 };
-
-use futures_lite::future::yield_now;
 use lsp::{LanguageServerId, NumberOrString};
 use parking_lot::Mutex;
 use paths::{PathStyle, rel_path::RelPath};
-#[cfg(any(test, feature = "test-support"))]
-use rand::RngExt as _;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use settings::WorktreeId;
@@ -46,7 +33,7 @@ use std::{
     borrow::Cow,
     cell::Cell,
     cmp::{self, Ordering, Reverse},
-    collections::{BTreeMap, BTreeSet},
+    collections::{BTreeMap, BTreeSet, HashMap, HashSet},
     future::Future,
     iter::{self, Iterator, Peekable},
     mem,
@@ -60,22 +47,32 @@ use std::{
 };
 use sum_tree::TreeMap;
 use task::RunnableTag;
-use text::operation_queue::OperationQueue;
-use text::*;
+use text::{operation_queue::OperationQueue, *};
+use theme::{ActiveTheme as _, SyntaxTheme};
+use util::{RangeExt, debug_panic, maybe};
+
+#[cfg(any(test, feature = "test-support"))]
+use rand::RngExt as _;
+#[cfg(any(test, feature = "test-support"))]
+use util::RandomCharIter;
+
+pub mod row_chunk;
+pub use crate::{
+    Grammar, Language, LanguageRegistry,
+    diagnostic_set::DiagnosticSet,
+    highlight_map::{HighlightId, HighlightMap},
+    proto,
+};
+pub use clock::ReplicaId;
+pub use lsp::DiagnosticSeverity;
 pub use text::{
     Anchor, Bias, Buffer as TextBuffer, BufferId, BufferSnapshot as TextBufferSnapshot, Edit, LineIndent,
     OffsetRangeExt, OffsetUtf16, Patch, Point, PointUtf16, Rope, Selection, SelectionGoal, Subscription, TextDimension,
     TextSummary, ToOffset, ToOffsetUtf16, ToPoint, ToPointUtf16, Transaction, TransactionId, Unclipped,
 };
-use theme::{ActiveTheme as _, SyntaxTheme};
-#[cfg(any(test, feature = "test-support"))]
-use util::RandomCharIter;
-use util::{RangeExt, debug_panic, maybe};
 
 #[cfg(any(test, feature = "test-support"))]
 pub use {tree_sitter_python, tree_sitter_rust, tree_sitter_typescript};
-
-pub use lsp::DiagnosticSeverity;
 
 /// A label for the background task spawned by the buffer to compute
 /// a diff against the contents of its file.
@@ -3212,8 +3209,8 @@ impl LanguageBufferSnapshot {
         start_positions.sort_by_key(|b| b.start);
 
         // Find the suggested indentation increases and decreased based on regexes.
-        let mut regex_outdent_map = HashMap::default();
-        let mut last_seen_suffix: HashMap<String, Vec<StartPosition>> = HashMap::default();
+        let mut regex_outdent_map = HashMap::<_, _>::default();
+        let mut last_seen_suffix: HashMap<String, Vec<StartPosition>> = HashMap::new();
         let mut start_positions_iter = start_positions.iter().peekable();
 
         let mut indent_change_rows = Vec::<(u32, Ordering)>::new();
@@ -4141,7 +4138,7 @@ impl LanguageBufferSnapshot {
         range: Range<usize>,
         known_chunks: Option<&HashSet<Range<BufferRow>>>,
     ) -> HashMap<Range<BufferRow>, Vec<BracketMatch<usize>>> {
-        let mut all_bracket_matches = HashMap::default();
+        let mut all_bracket_matches = HashMap::new();
 
         for chunk in self.tree_sitter_data.chunks.applicable_chunks(&[range.to_point(self)]) {
             if known_chunks.is_some_and(|chunks| chunks.contains(&chunk.row_range())) {
@@ -4259,7 +4256,7 @@ impl LanguageBufferSnapshot {
                 let mut unique_opens_vec: Vec<_> = unique_opens.iter().copied().collect();
                 unique_opens_vec.sort();
 
-                let mut valid_pairs: HashSet<((usize, usize), (usize, usize))> = HashSet::default();
+                let mut valid_pairs: HashSet<((usize, usize), (usize, usize))> = HashSet::new();
                 let mut open_stack: Vec<(usize, usize)> = Vec::new();
                 let mut open_idx = 0;
 

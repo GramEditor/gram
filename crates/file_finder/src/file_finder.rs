@@ -1,4 +1,3 @@
-use collections::HashMap;
 use editor::Editor;
 use file_finder_settings::{FileFinderSettings, FileFinderWidth};
 use file_icons::FileIcons;
@@ -17,6 +16,7 @@ use settings::Settings;
 use std::{
     borrow::Cow,
     cmp,
+    collections::HashMap,
     ops::Range,
     path::{Component, Path, PathBuf},
     sync::{
@@ -638,7 +638,7 @@ fn matching_history_items<'a>(
     query: &FileSearchQuery,
     path_style: PathStyle,
 ) -> HashMap<ProjectPath, Match> {
-    let mut candidates_paths = HashMap::default();
+    let mut candidates_paths = HashMap::new();
 
     let history_items_by_worktrees = history_items
         .into_iter()
@@ -655,14 +655,14 @@ fn matching_history_items<'a>(
             candidates_paths.insert(&found_path.project, found_path);
             Some((found_path.project.worktree_id, candidate))
         })
-        .fold(HashMap::default(), |mut candidates, (worktree_id, new_candidate)| {
+        .fold(HashMap::new(), |mut candidates, (worktree_id, new_candidate)| {
             candidates
                 .entry(worktree_id)
                 .or_insert_with(Vec::new)
                 .push(new_candidate);
             candidates
         });
-    let mut matching_history_paths = HashMap::default();
+    let mut matching_history_paths = HashMap::new();
     for (worktree, candidates) in history_items_by_worktrees {
         let max_results = candidates.len() + 1;
         let worktree_root_name = worktree_name_by_id.as_ref().and_then(|w| w.get(&worktree).cloned());

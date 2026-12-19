@@ -6,7 +6,6 @@ use crate::{
     },
 };
 use buffer_diff::BufferDiff;
-use collections::{HashMap, HashSet};
 use gpui::{Action, AppContext as _, Entity, EventEmitter, Focusable, NoAction, Subscription, WeakEntity};
 use language::{Buffer, Capability};
 use multi_buffer::{
@@ -14,7 +13,11 @@ use multi_buffer::{
 };
 use project::Project;
 use rope::Point;
-use std::{ops::Range, sync::Arc};
+use std::{
+    collections::{HashMap, HashSet},
+    ops::Range,
+    sync::Arc,
+};
 use text::{Bias, OffsetRangeExt as _, ToPoint as _};
 use ui::{
     App, Context, InteractiveElement as _, IntoElement as _, ParentElement as _, Render, Styled as _, Window, div,
@@ -542,9 +545,9 @@ impl SplittableEditor {
             multibuffer: secondary_multibuffer,
             pane: secondary_pane.clone(),
             has_latest_selection: false,
-            primary_to_secondary: HashMap::default(),
-            secondary_to_primary: HashMap::default(),
-            synced_paths: HashMap::default(),
+            primary_to_secondary: HashMap::new(),
+            secondary_to_primary: HashMap::new(),
+            synced_paths: HashMap::new(),
             _subscriptions: subscriptions,
         };
         self.primary_editor.update(cx, |editor, cx| {
@@ -662,7 +665,7 @@ impl SplittableEditor {
         direction: ExpandExcerptDirection,
         cx: &mut Context<Self>,
     ) {
-        let mut corresponding_paths = HashMap::default();
+        let mut corresponding_paths = HashMap::new();
         self.primary_multibuffer.update(cx, |multibuffer, cx| {
             let snapshot = multibuffer.snapshot(cx);
             if self.secondary.is_some() {

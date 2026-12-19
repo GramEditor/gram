@@ -7,19 +7,25 @@ use crate::{
     ProjectPath,
     worktree_store::{WorktreeStore, WorktreeStoreEvent},
 };
-use collections::HashMap;
 use gpui::{App, AppContext as _, Context, Entity, Subscription};
 use language::{ManifestDelegate, ManifestName, ManifestQuery};
-pub use manifest_store::ManifestProvidersStore;
-use path_trie::{LabelPresence, RootPathTrie, TriePath};
 use paths::rel_path::RelPath;
 use settings::{SettingsStore, WorktreeId};
-use std::{borrow::Borrow, collections::hash_map::Entry, ops::ControlFlow, sync::Arc};
+use std::{
+    borrow::Borrow,
+    collections::{HashMap, hash_map::Entry},
+    ops::ControlFlow,
+    sync::Arc,
+};
 use worktree::{Event as WorktreeEvent, Snapshot, Worktree};
 
-mod manifest_store;
-mod path_trie;
 mod server_tree;
+
+mod manifest_store;
+pub use manifest_store::ManifestProvidersStore;
+
+mod path_trie;
+use path_trie::{LabelPresence, RootPathTrie, TriePath};
 
 pub(crate) use server_tree::{LanguageServerTree, LanguageServerTreeNode, LaunchDisposition};
 

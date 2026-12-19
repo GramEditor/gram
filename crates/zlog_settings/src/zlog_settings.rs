@@ -1,8 +1,6 @@
-//! # zlog_settings
-use collections::HashMap;
-
 use gpui::App;
 use settings::{RegisterSetting, Settings, SettingsStore};
+use std::collections::HashMap;
 
 pub fn init(cx: &mut App) {
     cx.observe_global::<SettingsStore>(|cx| {

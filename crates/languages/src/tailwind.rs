@@ -1,6 +1,5 @@
 use anyhow::Result;
 use async_trait::async_trait;
-use collections::HashMap;
 use gpui::AsyncApp;
 use language::{LanguageName, LspAdapter, LspAdapterDelegate, LspInstaller, Toolchain};
 use lsp::{LanguageServerBinary, LanguageServerName, Uri};
@@ -9,6 +8,7 @@ use project::lsp_store::language_server_settings;
 use semver::Version;
 use serde_json::{Value, json};
 use std::{
+    collections::HashMap,
     ffi::OsString,
     path::{Path, PathBuf},
     sync::Arc,
@@ -171,7 +171,7 @@ impl LspAdapter for TailwindLspAdapter {
     }
 
     fn language_ids(&self) -> HashMap<LanguageName, String> {
-        HashMap::from_iter([
+        HashMap::<_, _>::from_iter([
             (LanguageName::new_static("Astro"), "astro".to_string()),
             (LanguageName::new_static("HTML"), "html".to_string()),
             (LanguageName::new_static("Gleam"), "html".to_string()),

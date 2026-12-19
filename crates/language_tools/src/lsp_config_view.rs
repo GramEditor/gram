@@ -1,6 +1,3 @@
-use std::{collections::HashMap, sync::Arc};
-
-use collections::HashSet;
 use dap::{adapters::DebugAdapterName, registry::DapRegistry, settings::DapSettings};
 use editor::EditorEvent;
 use gpui::{EventEmitter, FocusHandle, Focusable, Global, ScrollHandle, actions};
@@ -15,6 +12,10 @@ use proto::{
     UpdateLanguageServerVariant::{RegisteredForBuffer, StatusUpdate},
 };
 use settings::{BinarySettings, DapSettingsContent, Settings, SettingsStore};
+use std::{
+    collections::{HashMap, HashSet},
+    sync::Arc,
+};
 use ui::{
     ActiveTheme as _, App, Context, IntoElement, Label, LabelSize, Render, Switch, ToggleState, Tooltip, Window,
     WithScrollbar as _, prelude::*,

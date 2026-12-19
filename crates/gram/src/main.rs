@@ -4,7 +4,6 @@ use assets::Assets;
 use clap::Parser;
 use cli::FORCE_CLI_MODE_ENV_VAR_NAME;
 use client::{Client, ProxySettings};
-use collections::HashMap;
 use crashes::InitCrashHandler;
 use db::kvp::KEY_VALUE_STORE;
 use editor::Editor;
@@ -34,6 +33,7 @@ use session::{AppSession, Session};
 use settings::{Settings, SettingsStore, watch_config_file};
 use std::{
     cell::RefCell,
+    collections::HashMap,
     env,
     io::{self, IsTerminal},
     path::{Path, PathBuf},
@@ -1073,7 +1073,7 @@ fn init_paths() -> HashMap<io::ErrorKind, Vec<&'static Path>> {
         paths::locations::hang_traces_dir(),
     ]
     .into_iter()
-    .fold(HashMap::default(), |mut errors, path| {
+    .fold(HashMap::new(), |mut errors, path| {
         if let Err(e) = std::fs::create_dir_all(path) {
             errors.entry(e.kind()).or_insert_with(Vec::new).push(path);
         }

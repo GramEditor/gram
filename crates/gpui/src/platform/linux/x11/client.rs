@@ -1,6 +1,27 @@
+use super::{
+    ButtonOrScroll, ScrollDirection, X11Display, X11WindowStatePtr, XcbAtoms, XimCallbackEvent, XimHandler,
+    button_or_scroll_from_event_detail, check_reply,
+    clipboard::{self, Clipboard},
+    get_reply, get_valuator_axis_index, handle_connection_error, modifiers_from_state, pressed_button_from_mask,
+};
 use crate::{
-    Capslock, LinuxDispatcher, ResultExt as _, RunnableVariant, TaskTiming, platform::linux::x11::window::RawWindow,
-    xcb_flush,
+    AnyWindowHandle, Bounds, Capslock, ClipboardItem, CursorStyle, DisplayId, FileDropEvent, Keystroke,
+    LinuxDispatcher, LinuxKeyboardLayout, Modifiers, ModifiersChangedEvent, MouseButton, Pixels, Platform,
+    PlatformDisplay, PlatformInput, PlatformKeyboardLayout, Point, RequestFrameOptions, ResultExt as _,
+    RunnableVariant, ScrollDelta, Size, TaskTiming, TouchPhase, WindowParams, X11Window, modifiers_from_xinput_info,
+    platform::{
+        LinuxCommon, PlatformWindow,
+        linux::{
+            DEFAULT_CURSOR_ICON_NAME, LinuxClient, get_xkb_compose_state, is_within_click_distance,
+            log_cursor_icon_warning, open_uri_internal,
+            platform::{DOUBLE_CLICK_INTERVAL, SCROLL_LINES},
+            reveal_path_internal,
+            x11::window::RawWindow,
+            xdg_desktop_portal::{Event as XDPEvent, XDPEventSource},
+        },
+        wgpu::WgpuContext,
+    },
+    point, px, xcb_flush,
 };
 use anyhow::{Context as _, anyhow};
 use ashpd::WindowIdentifier;
@@ -8,20 +29,17 @@ use calloop::{
     EventLoop, LoopHandle, RegistrationToken,
     generic::{FdWrapper, Generic},
 };
-use collections::HashMap;
-use core::str;
 use http_client::Url;
 use log::Level;
 use std::{
     cell::RefCell,
-    collections::{BTreeMap, HashSet},
+    collections::{BTreeMap, HashMap, HashSet},
     ops::Deref,
     path::PathBuf,
     rc::{Rc, Weak},
     time::{Duration, Instant},
 };
 use util::ResultExt as _;
-
 use x11rb::{
     connection::{Connection, RequestConnection},
     cursor,
@@ -41,31 +59,6 @@ use x11rb::{
 use xim::{AttributeName, Client, InputStyle, x11rb::X11rbClient};
 use xkbc::x11::ffi::{XKB_X11_MIN_MAJOR_XKB_VERSION, XKB_X11_MIN_MINOR_XKB_VERSION};
 use xkbcommon::xkb::{self as xkbc, STATE_LAYOUT_EFFECTIVE};
-
-use super::{
-    ButtonOrScroll, ScrollDirection, X11Display, X11WindowStatePtr, XcbAtoms, XimCallbackEvent, XimHandler,
-    button_or_scroll_from_event_detail, check_reply,
-    clipboard::{self, Clipboard},
-    get_reply, get_valuator_axis_index, handle_connection_error, modifiers_from_state, pressed_button_from_mask,
-};
-
-use crate::platform::{
-    LinuxCommon, PlatformWindow,
-    linux::{
-        DEFAULT_CURSOR_ICON_NAME, LinuxClient, get_xkb_compose_state, is_within_click_distance,
-        log_cursor_icon_warning, open_uri_internal,
-        platform::{DOUBLE_CLICK_INTERVAL, SCROLL_LINES},
-        reveal_path_internal,
-        xdg_desktop_portal::{Event as XDPEvent, XDPEventSource},
-    },
-    wgpu::WgpuContext,
-};
-use crate::{
-    AnyWindowHandle, Bounds, ClipboardItem, CursorStyle, DisplayId, FileDropEvent, Keystroke, LinuxKeyboardLayout,
-    Modifiers, ModifiersChangedEvent, MouseButton, Pixels, Platform, PlatformDisplay, PlatformInput,
-    PlatformKeyboardLayout, Point, RequestFrameOptions, ScrollDelta, Size, TouchPhase, WindowParams, X11Window,
-    modifiers_from_xinput_info, point, px,
-};
 
 /// Value for DeviceId parameters which selects all devices.
 pub(crate) const XINPUT_ALL_DEVICES: xinput::DeviceId = 0;
@@ -502,7 +495,7 @@ impl X11Client {
             x_root_index,
             resource_database,
             atoms,
-            windows: HashMap::default(),
+            windows: HashMap::new(),
             mouse_focused_window: None,
             keyboard_focused_window: None,
             xkb: xkb_state,
@@ -516,8 +509,8 @@ impl X11Client {
             composing: false,
 
             cursor_handle,
-            cursor_styles: HashMap::default(),
-            cursor_cache: HashMap::default(),
+            cursor_styles: HashMap::new(),
+            cursor_cache: HashMap::new(),
 
             pointer_device_states,
 
@@ -2305,7 +2298,7 @@ fn legacy_get_randr_scale_factor(connection: &XCBConnection, root: u32) -> Optio
         }
     }
 
-    let mut crtc_infos: HashMap<randr::Crtc, randr::GetCrtcInfoReply> = HashMap::default();
+    let mut crtc_infos: HashMap<randr::Crtc, randr::GetCrtcInfoReply> = HashMap::new();
     let mut valid_outputs: HashSet<randr::Output> = HashSet::new();
     for (crtc, cookie) in crtc_cookies {
         if let Ok(reply) = cookie.reply()
@@ -2328,7 +2321,7 @@ fn legacy_get_randr_scale_factor(connection: &XCBConnection, root: u32) -> Optio
             output_cookies.push((output, cookie));
         }
     }
-    let mut output_infos: HashMap<randr::Output, randr::GetOutputInfoReply> = HashMap::default();
+    let mut output_infos: HashMap<randr::Output, randr::GetOutputInfoReply> = HashMap::new();
     for (output, cookie) in output_cookies {
         if let Ok(reply) = cookie.reply() {
             output_infos.insert(output, reply);

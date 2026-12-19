@@ -1,4 +1,3 @@
-use collections::{HashMap, HashSet};
 use editor::{
     ConflictsOurs, ConflictsOursMarker, ConflictsOuter, ConflictsTheirs, ConflictsTheirsMarker, Editor, EditorEvent,
     ExcerptId, MultiBuffer, RowHighlightOptions,
@@ -7,7 +6,11 @@ use editor::{
 use gpui::{App, Context, Entity, InteractiveElement as _, ParentElement as _, Subscription, Task, WeakEntity};
 use language::{Anchor, Buffer, BufferId};
 use project::{ConflictRegion, ConflictSet, ConflictSetUpdate, ProjectItem as _};
-use std::{ops::Range, sync::Arc};
+use std::{
+    collections::{HashMap, HashSet},
+    ops::Range,
+    sync::Arc,
+};
 use ui::{ActiveTheme, Element as _, Styled, Window, prelude::*};
 use util::{ResultExt as _, debug_panic, maybe};
 
@@ -131,7 +134,7 @@ fn buffer_added(editor: &mut Editor, buffer: Entity<Buffer>, cx: &mut Context<Ed
 }
 
 fn buffers_removed(editor: &mut Editor, removed_buffer_ids: &[BufferId], cx: &mut Context<Editor>) {
-    let mut removed_block_ids = HashSet::default();
+    let mut removed_block_ids = HashSet::new();
     editor
         .addon_mut::<ConflictAddon>()
         .unwrap()
@@ -193,7 +196,7 @@ fn conflicts_updated(
     if let Some((buffer_conflicts, old_range)) = conflict_addon.buffers.get_mut(&buffer_id).zip(old_range.clone()) {
         let old_conflicts = buffer_conflicts.block_ids[old_range].to_owned();
         let mut removed_highlighted_ranges = Vec::new();
-        let mut removed_block_ids = HashSet::default();
+        let mut removed_block_ids = HashSet::new();
         for (conflict_range, block_id) in old_conflicts {
             let Some((excerpt_id, _)) = excerpts.iter().find(|(_, range)| {
                 let precedes_start = range.context.start.cmp(&conflict_range.start, buffer_snapshot).is_le();
@@ -410,7 +413,7 @@ pub(crate) fn resolve_conflict(
                 editor.remove_highlighted_rows::<ConflictsTheirs>(vec![range.clone()], cx);
                 editor.remove_highlighted_rows::<ConflictsOursMarker>(vec![range.clone()], cx);
                 editor.remove_highlighted_rows::<ConflictsTheirsMarker>(vec![range], cx);
-                editor.remove_blocks(HashSet::from_iter([block_id]), None, cx);
+                editor.remove_blocks(HashSet::<_>::from_iter([block_id]), None, cx);
                 Some((workspace, project, multibuffer, buffer))
             })
             .ok()

@@ -101,7 +101,7 @@ pub(crate) struct PendingRequests {
 impl PendingRequests {
     fn new() -> Self {
         Self {
-            inner: Some(HashMap::default()),
+            inner: Some(HashMap::new()),
         }
     }
 
@@ -760,8 +760,8 @@ impl FakeTransport {
 
     async fn start_tcp(connection: TcpArguments, cx: &mut AsyncApp) -> Result<Self> {
         Ok(Self {
-            request_handlers: Arc::new(Mutex::new(HashMap::default())),
-            response_handlers: Arc::new(Mutex::new(HashMap::default())),
+            request_handlers: Arc::new(Mutex::new(HashMap::new())),
+            response_handlers: Arc::new(Mutex::new(HashMap::new())),
             message_handler: None,
             kind: FakeTransportKind::Tcp {
                 connection,
@@ -874,8 +874,8 @@ impl FakeTransport {
         };
 
         let mut this = Self {
-            request_handlers: Arc::new(Mutex::new(HashMap::default())),
-            response_handlers: Arc::new(Mutex::new(HashMap::default())),
+            request_handlers: Arc::new(Mutex::new(HashMap::new())),
+            response_handlers: Arc::new(Mutex::new(HashMap::new())),
             message_handler: None,
             kind,
         };

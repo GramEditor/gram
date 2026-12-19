@@ -7,7 +7,6 @@ use crate::{
     },
 };
 pub use app_actions::quick_search::Toggle;
-use collections::{HashMap, HashSet};
 use editor::{Editor, EditorEvent, EditorMode, EditorSettings, RowHighlightOptions};
 use futures::StreamExt;
 use gpui::{
@@ -25,7 +24,14 @@ use project::{
     search::{SearchQuery, SearchResult},
 };
 use settings::Settings;
-use std::{cell::RefCell, ops::Range, pin::pin, sync::Arc, time::Duration};
+use std::{
+    cell::RefCell,
+    collections::{HashMap, HashSet},
+    ops::Range,
+    pin::pin,
+    sync::Arc,
+    time::Duration,
+};
 use text::{Anchor, Point, ToOffset};
 use theme::ActiveTheme;
 use ui::{
@@ -192,7 +198,7 @@ impl QuickSearch {
                             if let Some(m) = delegate.matches.get(delegate.selected_index) {
                                 let buffer = m.buffer.clone();
                                 let project = delegate.project.clone();
-                                let mut buffers = HashSet::default();
+                                let mut buffers = HashSet::new();
                                 buffers.insert(buffer);
                                 project
                                     .update(cx, |p, cx| p.save_buffers(buffers, cx))
@@ -241,7 +247,7 @@ impl QuickSearch {
 
         project
             .update(cx, |project, cx| {
-                let mut buffers = HashSet::default();
+                let mut buffers = HashSet::new();
                 buffers.insert(buffer);
                 project.save_buffers(buffers, cx)
             })
@@ -271,7 +277,7 @@ impl QuickSearch {
                 .push(m.anchor_range.clone());
         }
 
-        let mut edited_buffers: HashSet<Entity<Buffer>> = HashSet::default();
+        let mut edited_buffers: HashSet<Entity<Buffer>> = HashSet::new();
 
         for (_, (buffer, mut anchor_ranges)) in buffer_edits {
             buffer.update(cx, |buf, cx| {
@@ -780,7 +786,7 @@ impl QuickSearchDelegate {
             search_options: SearchOptions::from_settings(&EditorSettings::get_global(cx).search),
             search_in_progress: false,
             pending_initial_query: RefCell::new(initial_query),
-            panels_with_errors: HashMap::default(),
+            panels_with_errors: HashMap::new(),
             split_popover_menu_handle: PopoverMenuHandle::default(),
         }
     }

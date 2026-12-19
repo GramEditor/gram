@@ -1,7 +1,6 @@
 use crate::git_panel::GitPanel;
 use anyhow::{Context as _, Result};
 use buffer_diff::BufferDiff;
-use collections::HashMap;
 use editor::{
     Addon, Editor, EditorEvent, ExcerptRange, MultiBuffer, SplittableEditor,
     actions::ToggleSplitDiff,
@@ -28,7 +27,7 @@ use paths::{PathStyle, rel_path::RelPath};
 use project::{Project, WorktreeId, git_store::Repository};
 use std::{
     any::{Any, TypeId},
-    collections::HashSet,
+    collections::{HashMap, HashSet},
     path::PathBuf,
     sync::Arc,
 };
@@ -289,8 +288,8 @@ impl CommitView {
         let repository_clone = repository.clone();
 
         cx.spawn(async move |this, cx| {
-            let mut binary_buffer_ids: HashSet<language::BufferId> = HashSet::default();
-            let mut file_statuses: HashMap<language::BufferId, FileStatus> = HashMap::default();
+            let mut binary_buffer_ids: HashSet<language::BufferId> = HashSet::new();
+            let mut file_statuses: HashMap<language::BufferId, FileStatus> = HashMap::new();
 
             for file in commit_diff.files {
                 let is_created = file.old_text.is_none();

@@ -1,14 +1,11 @@
-use std::num::NonZeroUsize;
-
-use collections::HashMap;
-use schemars::JsonSchema;
-use serde::{Deserialize, Serialize};
-use settings_macros::{MergeFrom, with_fallible_options};
-
 use crate::{
     CenteredPaddingSettings, DelayMs, DockPosition, DockSide, InactiveOpacity, ScrollbarSettingsContent,
     ShowIndentGuides, serialize_optional_f32_with_two_decimal_places,
 };
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+use settings_macros::{MergeFrom, with_fallible_options};
+use std::{collections::HashMap, num::NonZeroUsize};
 
 #[with_fallible_options]
 #[derive(Clone, Debug, PartialEq, Default, Serialize, Deserialize, JsonSchema, MergeFrom)]

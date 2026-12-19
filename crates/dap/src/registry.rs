@@ -1,13 +1,14 @@
+use crate::adapters::{DebugAdapter, DebugAdapterName};
 use anyhow::Result;
 use async_trait::async_trait;
-use collections::FxHashMap;
 use gpui::{App, Global, SharedString};
 use language::LanguageName;
 use parking_lot::RwLock;
+use std::{
+    collections::{BTreeMap, HashMap},
+    sync::Arc,
+};
 use task::{AdapterSchema, AdapterSchemas, DebugRequest, DebugScenario, SpawnInTerminal, TaskTemplate};
-
-use crate::adapters::{DebugAdapter, DebugAdapterName};
-use std::{collections::BTreeMap, sync::Arc};
 
 /// Given a user build configuration, locator creates a fill-in debug target ([DebugScenario]) on behalf of the user.
 #[async_trait]
@@ -27,7 +28,7 @@ pub trait DapLocator: Send + Sync {
 #[derive(Default)]
 struct DapRegistryState {
     adapters: BTreeMap<DebugAdapterName, Arc<dyn DebugAdapter>>,
-    locators: FxHashMap<SharedString, Arc<dyn DapLocator>>,
+    locators: HashMap<SharedString, Arc<dyn DapLocator>>,
 }
 
 #[derive(Clone, Default)]
@@ -77,7 +78,7 @@ impl DapRegistry {
         AdapterSchemas(schemas)
     }
 
-    pub fn locators(&self) -> FxHashMap<SharedString, Arc<dyn DapLocator>> {
+    pub fn locators(&self) -> HashMap<SharedString, Arc<dyn DapLocator>> {
         self.0.read().locators.clone()
     }
 

@@ -1,11 +1,5 @@
-mod input_handler;
-
-pub use lsp_types::request::*;
-pub use lsp_types::*;
-
 use anyhow::{Context as _, Result, anyhow};
 use async_process::Child;
-use collections::{BTreeMap, HashMap};
 use futures::{
     AsyncRead, AsyncWrite, Future, FutureExt,
     channel::oneshot::{self, Canceled},
@@ -20,15 +14,15 @@ use postage::{barrier, prelude::Stream};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::{Value, json, value::RawValue};
-
 use std::{
-    collections::BTreeSet,
+    collections::{BTreeMap, BTreeSet, HashMap},
     ffi::{OsStr, OsString},
     fmt,
     io::Write,
     ops::DerefMut,
-    path::PathBuf,
+    path::{Path, PathBuf},
     pin::Pin,
+    process::Stdio,
     sync::{
         Arc, Weak,
         atomic::{AtomicI32, Ordering::SeqCst},
@@ -36,8 +30,12 @@ use std::{
     task::Poll,
     time::{Duration, Instant},
 };
-use std::{path::Path, process::Stdio};
 use util::{ConnectionResult, ResultExt, TryFutureExt, redact};
+
+pub use lsp_types::request::*;
+pub use lsp_types::*;
+
+mod input_handler;
 
 const JSON_RPC_VERSION: &str = "2.0";
 const CONTENT_LEN_HEADER: &str = "Content-Length: ";
@@ -415,7 +413,7 @@ impl LanguageServer {
         let (output_done_tx, output_done_rx) = barrier::channel();
         let notification_handlers = Arc::new(Mutex::new(HashMap::<_, NotificationHandler>::default()));
         let response_handlers = Arc::new(Mutex::new(Some(HashMap::<_, ResponseHandler>::default())));
-        let io_handlers = Arc::new(Mutex::new(HashMap::default()));
+        let io_handlers = Arc::new(Mutex::new(HashMap::new()));
 
         let stdout_input_task = cx.spawn({
             let unhandled_notification_wrapper = {

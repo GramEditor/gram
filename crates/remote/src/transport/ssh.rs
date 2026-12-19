@@ -1,15 +1,11 @@
-// TODO: Clean up imports in this file.
-
 use crate::{
     RemoteClientDelegate, RemotePlatform,
     remote_client::{CommandTemplate, RemoteArch, RemoteConnection, RemoteConnectionOptions, RemoteOs},
     transport::{parse_platform, parse_shell},
 };
 use anyhow::{Context as _, Result, anyhow};
-#[cfg(debug_assertions)]
-use async_fs;
+use async_process::{self, Child, Stdio};
 use async_trait::async_trait;
-use collections::HashMap;
 use futures::{
     AsyncReadExt as _, FutureExt as _,
     channel::mpsc::{Sender, UnboundedReceiver, UnboundedSender},
@@ -17,24 +13,25 @@ use futures::{
 };
 use gpui::{App, AppContext as _, AsyncApp, SemanticVersion, Task};
 use parking_lot::Mutex;
+use paths::{PathStyle, locations::remote_server_dir_relative, rel_path::RelPath, remote_path::RemotePathBuf};
 use release_channel::{AppVersion, ReleaseChannel};
 use rpc::proto::Envelope;
-pub use settings::SshPortForwardOption;
-
-use async_process::{self, Child, Stdio};
+use shell::ShellKind;
 use std::{
+    collections::HashMap,
     fmt,
     net::IpAddr,
     path::{Path, PathBuf},
     sync::Arc,
 };
+use tempfile::TempDir;
 
+#[cfg(debug_assertions)]
+use async_fs;
 #[cfg(debug_assertions)]
 use std::time::Instant;
 
-use paths::{PathStyle, locations::remote_server_dir_relative, rel_path::RelPath, remote_path::RemotePathBuf};
-use shell::ShellKind;
-use tempfile::TempDir;
+pub use settings::SshPortForwardOption;
 
 pub(crate) struct SshRemoteConnection {
     socket: SshSocket,
@@ -902,7 +899,7 @@ impl SshSocket {
     async fn new(options: SshConnectionOptions, socket_path: PathBuf) -> Result<Self> {
         Ok(Self {
             connection_options: options,
-            envs: HashMap::default(),
+            envs: HashMap::new(),
             socket_path,
         })
     }
@@ -913,7 +910,7 @@ impl SshSocket {
         password: askpass::EncryptedPassword,
         executor: gpui::BackgroundExecutor,
     ) -> Result<Self> {
-        let mut envs = HashMap::default();
+        let mut envs = HashMap::new();
         let get_password = move |_| Task::ready(std::ops::ControlFlow::Continue(Ok(password.clone())));
 
         let _proxy = askpass::PasswordProxy::new(get_password, executor).await?;
@@ -1415,9 +1412,9 @@ mod tests {
 
     #[test]
     fn test_build_command() -> Result<()> {
-        let mut input_env = HashMap::default();
+        let mut input_env = HashMap::new();
         input_env.insert("INPUT_VA".to_string(), "val".to_string());
-        let mut env = HashMap::default();
+        let mut env = HashMap::new();
         env.insert("SSH_VAR".to_string(), "ssh-val".to_string());
 
         let command = build_command(
@@ -1446,9 +1443,9 @@ mod tests {
         );
         assert_eq!(command.env, env);
 
-        let mut input_env = HashMap::default();
+        let mut input_env = HashMap::new();
         input_env.insert("INPUT_VA".to_string(), "val".to_string());
-        let mut env = HashMap::default();
+        let mut env = HashMap::new();
         env.insert("SSH_VAR".to_string(), "ssh-val".to_string());
 
         let command = build_command(

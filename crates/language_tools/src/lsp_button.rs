@@ -1,5 +1,4 @@
 use crate::{lsp_config_view::OpenLanguageServerConfig, lsp_log_view};
-use collections::HashSet;
 use editor::{Editor, EditorEvent};
 use gpui::{Corner, Entity, Subscription, Task, WeakEntity, actions};
 use language::{BinaryStatus, BufferId, ServerHealth};
@@ -12,7 +11,7 @@ use proto;
 use settings::{Settings as _, SettingsStore};
 use std::{
     cell::RefCell,
-    collections::{BTreeMap, HashMap},
+    collections::{BTreeMap, HashMap, HashSet},
     path::{Path, PathBuf},
     rc::Rc,
     time::{Duration, Instant},
@@ -509,7 +508,7 @@ impl LanguageServerState {
                                 .update(cx, |lsp_store, cx| {
                                     lsp_store.restart_language_servers_for_buffers(
                                         buffers,
-                                        HashSet::from_iter([LanguageServerSelector::Name(
+                                        HashSet::<_>::from_iter([LanguageServerSelector::Name(
                                             server_name_for_restart.clone(),
                                         )]),
                                         cx,
@@ -529,7 +528,7 @@ impl LanguageServerState {
                                     lsp_store
                                         .stop_language_servers_for_buffers(
                                             Vec::new(),
-                                            HashSet::from_iter([server_selector_for_stop.clone()]),
+                                            HashSet::<_>::from_iter([server_selector_for_stop.clone()]),
                                             cx,
                                         )
                                         .detach_and_log_err(cx);
@@ -894,7 +893,7 @@ impl LspButton {
                         .servers_per_buffer_abs_path
                         .entry(PathBuf::from(&update.buffer_abs_path))
                         .or_insert_with(|| ServersForPath {
-                            servers: HashMap::default(),
+                            servers: HashMap::new(),
                             worktree: worktree.clone(),
                         });
                     entry.servers.insert(*language_server_id, name.clone());
@@ -976,7 +975,7 @@ impl LspButton {
                 .ok();
 
             let mut servers_per_worktree = BTreeMap::<SharedString, Vec<ServerData>>::new();
-            let mut servers_with_health_checks = HashSet::default();
+            let mut servers_with_health_checks = HashSet::new();
 
             for (server_id, health) in &state.language_servers.health_statuses {
                 let worktree = server_ids_to_worktrees.get(server_id).or_else(|| {
@@ -1120,7 +1119,8 @@ impl StatusItemView for LspButton {
                         .and_then(|active_editor| active_editor.editor.upgrade())
                         .as_ref()
                 {
-                    let editor_buffers = HashSet::from_iter(editor.read(cx).buffer().read(cx).excerpt_buffer_ids());
+                    let editor_buffers =
+                        HashSet::<_>::from_iter(editor.read(cx).buffer().read(cx).excerpt_buffer_ids());
                     let _editor_subscription =
                         cx.subscribe_in(&editor, window, |lsp_button, _, e: &EditorEvent, window, cx| match e {
                             EditorEvent::ExcerptsAdded { buffer, .. } => {
@@ -1383,7 +1383,7 @@ mod tests {
             .servers_per_buffer_abs_path
             .entry(buffer.clone())
             .or_insert_with(|| ServersForPath {
-                servers: HashMap::default(),
+                servers: HashMap::new(),
                 worktree: None,
             });
         entry.servers.insert(server_id(2), Some(server_name(name)));

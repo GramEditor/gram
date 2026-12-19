@@ -1455,7 +1455,7 @@ impl SettingsWindow {
             title_bar,
             original_window,
 
-            worktree_root_dirs: HashMap::default(),
+            worktree_root_dirs: HashMap::new(),
             files: vec![],
 
             current_file,
@@ -1475,7 +1475,7 @@ impl SettingsWindow {
             content_focus_handle: NonFocusableHandle::new(CONTENT_CONTAINER_TAB_INDEX, false, window, cx),
             files_focus_handle: cx.focus_handle().tab_index(HEADER_CONTAINER_TAB_INDEX).tab_stop(false),
             search_index: None,
-            shown_errors: HashSet::default(),
+            shown_errors: HashSet::new(),
             list_state,
             last_copied_link_path: None,
         };
@@ -3669,7 +3669,7 @@ pub mod test {
         let mut settings_window = SettingsWindow {
             title_bar: None,
             original_window: None,
-            worktree_root_dirs: HashMap::default(),
+            worktree_root_dirs: HashMap::new(),
             files: Vec::default(),
             current_file: crate::SettingsUiFile::User,
             pages,
@@ -3689,7 +3689,7 @@ pub mod test {
             files_focus_handle: cx.focus_handle(),
             search_index: None,
             list_state: ListState::new(0, gpui::ListAlignment::Top, px(0.0)),
-            shown_errors: HashSet::default(),
+            shown_errors: HashSet::new(),
             last_copied_link_path: None,
         };
 

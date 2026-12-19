@@ -14,7 +14,6 @@ path = "src/multi_buffer.rs"
 anyhow.workspace = true
 buffer_diff.workspace = true
 clock.workspace = true
-collections.workspace = true
 ctor.workspace = true
 futures-lite.workspace = true
 gpui.workspace = true

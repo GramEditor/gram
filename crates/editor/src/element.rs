@@ -32,7 +32,6 @@ use crate::{
 };
 use app_actions::{DecreaseBufferFontSize, DecreaseUiFontSize, IncreaseBufferFontSize, IncreaseUiFontSize};
 use buffer_diff::{DiffHunkStatus, DiffHunkStatusKind};
-use collections::{BTreeMap, HashMap, HashSet};
 use file_icons::FileIcons;
 use git::{Oid, blame::BlameEntry, commit::ParsedCommitMessage, status::FileStatus};
 use gpui::{
@@ -52,7 +51,6 @@ use markdown::Markdown;
 use multi_buffer::{
     Anchor, ExcerptId, ExcerptInfo, ExpandExcerptDirection, ExpandInfo, MultiBufferPoint, MultiBufferRow, RowInfo,
 };
-
 use project::{
     Entry, ProjectPath,
     debugger::breakpoint_store::{Breakpoint, BreakpointSessionState},
@@ -67,6 +65,7 @@ use std::{
     borrow::Cow,
     cell::Cell,
     cmp::{self, Ordering},
+    collections::{BTreeMap, HashMap, HashSet},
     fmt::{self, Write},
     iter, mem,
     ops::Range,
@@ -1468,7 +1467,7 @@ impl EditorElement {
         let cursor_layouts = self.editor.update(cx, |editor, cx| {
             let mut cursors = Vec::new();
 
-            let mut handled_animation_cursors = HashSet::default();
+            let mut handled_animation_cursors = HashSet::new();
             let mut request_animation_frame = false;
             let show_local_cursors = editor.show_local_cursors(window, cx);
             let animation_settings = EditorSettings::get_global(cx).smooth_cursor;
@@ -2061,7 +2060,7 @@ impl EditorElement {
             .flatten()
         {
             Some(max_severity) => max_severity,
-            None => return HashMap::default(),
+            None => return HashMap::new(),
         };
 
         let active_diagnostics_group = if let ActiveDiagnostic::Group(group) = &self.editor.read(cx).active_diagnostics
@@ -2088,14 +2087,14 @@ impl EditorElement {
                 .skip_while(|(point, _)| point.row() < start_row)
                 .take_while(|(point, _)| point.row() < end_row)
                 .filter(|(point, _)| !row_block_types.contains_key(&point.row()))
-                .fold(HashMap::default(), |mut acc, (point, diagnostic)| {
+                .fold(HashMap::<_, _>::default(), |mut acc, (point, diagnostic)| {
                     acc.entry(point.row()).or_insert_with(Vec::new).push(diagnostic);
                     acc
                 })
         });
 
         if diagnostics_by_rows.is_empty() {
-            return HashMap::default();
+            return HashMap::new();
         }
 
         let severity_to_color = |sev: &lsp::DiagnosticSeverity| match *sev {
@@ -2113,7 +2112,7 @@ impl EditorElement {
             window,
         );
 
-        let mut elements = HashMap::default();
+        let mut elements = HashMap::new();
         for (row, mut diagnostics) in diagnostics_by_rows {
             diagnostics.sort_by_key(|diagnostic| {
                 (
@@ -3039,7 +3038,7 @@ impl EditorElement {
             Some((multi_buffer_row, segment))
         });
 
-        let mut line_numbers: HashMap<MultiBufferRow, LineNumberLayout> = HashMap::default();
+        let mut line_numbers: HashMap<MultiBufferRow, LineNumberLayout> = HashMap::new();
         for (buffer_row, segment) in segments {
             line_numbers
                 .entry(buffer_row)
@@ -4053,8 +4052,8 @@ impl EditorElement {
         let mut focused_block = self.editor.update(cx, |editor, _| editor.take_focused_block());
         let mut fixed_block_max_width = Pixels::ZERO;
         let mut blocks = Vec::new();
-        let mut resized_blocks = HashMap::default();
-        let mut row_block_types = HashMap::default();
+        let mut resized_blocks = HashMap::new();
+        let mut row_block_types = HashMap::new();
         let mut block_resize_offset: i32 = 0;
 
         for (row, block) in fixed_blocks {
@@ -8668,7 +8667,7 @@ impl Element for EditorElement {
                                     .disjoint_in_range(start_anchor..end_anchor, &snapshot.display_snapshot);
                                 selections.extend(editor.selections.pending(&snapshot.display_snapshot));
 
-                                let mut anchors_by_buffer: HashMap<BufferId, (usize, Anchor)> = HashMap::default();
+                                let mut anchors_by_buffer: HashMap<BufferId, (usize, Anchor)> = HashMap::new();
                                 for selection in all_anchor_selections.iter() {
                                     let head = selection.head();
                                     if let Some(buffer_id) = head.text_anchor.buffer_id {
@@ -8691,7 +8690,7 @@ impl Element for EditorElement {
                                 (selections, selected_buffer_ids, latest_selection_anchors)
                             })
                         })
-                        .unwrap_or_else(|| (Vec::new(), Vec::new(), HashMap::default()));
+                        .unwrap_or_else(|| (Vec::new(), Vec::new(), HashMap::new()));
 
                     let (selections, mut active_rows, newest_selection_head) = self.layout_selections(
                         start_anchor,

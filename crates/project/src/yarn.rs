@@ -6,11 +6,11 @@
 //! for .zip handling, we unpack the contents into the temp directory (yes, this is bad, against the spirit of Yarn and what-not)
 
 use anyhow::Result;
-use collections::HashMap;
 use fs::Fs;
 use gpui::{App, AppContext as _, Context, Entity, Task};
 use paths::{PathStyle, rel_path::RelPath};
 use std::{
+    collections::HashMap,
     ffi::OsStr,
     path::{Path, PathBuf},
     sync::Arc,

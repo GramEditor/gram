@@ -1,12 +1,14 @@
-mod binding;
-mod context;
-
-pub use binding::*;
-pub use context::*;
-
 use crate::{Action, AsKeystroke, Keystroke, is_no_action};
-use collections::{HashMap, HashSet};
-use std::any::TypeId;
+use std::{
+    any::TypeId,
+    collections::{HashMap, HashSet},
+};
+
+mod binding;
+pub use binding::*;
+
+mod context;
+pub use context::*;
 
 /// An opaque identifier of which version of the keymap is currently active.
 /// The keymap's version is changed whenever bindings are added or removed.
@@ -180,17 +182,20 @@ impl Keymap {
             first_binding_index.get_or_insert(ix);
         }
 
-        let mut pending = HashSet::default();
+        // TODO: This can probably be rewritten to be simplified.
+        let mut pending = HashSet::new();
         for (ix, binding) in pending_bindings.into_iter().rev() {
             if let Some(binding_ix) = first_binding_index
                 && binding_ix > ix
             {
                 continue;
             }
+
             if is_no_action(&*binding.action) {
                 pending.remove(&&binding.keystrokes);
                 continue;
             }
+
             pending.insert(&binding.keystrokes);
         }
 

@@ -1,24 +1,15 @@
-use std::sync::Arc;
-use std::time::Duration;
-
 use crate::Editor;
-use collections::HashMap;
 use futures::TryFutureExt;
-use gpui::{App, Entity, Task};
-use gpui::{AsyncApp, FutureExt as _};
+use gpui::{App, AsyncApp, Entity, FutureExt as _, Task};
 use itertools::Itertools;
-use language::Buffer;
-use language::Language;
-use lsp::LanguageServerId;
-use lsp::LanguageServerName;
+use language::{Buffer, Language};
+use lsp::{LanguageServerId, LanguageServerName};
 use multi_buffer::Anchor;
-use project::LanguageServerToQuery;
-use project::LocationLink;
-use project::Project;
-use project::TaskSourceKind;
-use project::lsp_store::lsp_ext_command::GetLspRunnables;
-use task::ResolvedTask;
-use task::TaskContext;
+use project::{
+    LanguageServerToQuery, LocationLink, Project, TaskSourceKind, lsp_store::lsp_ext_command::GetLspRunnables,
+};
+use std::{collections::HashMap, sync::Arc, time::Duration};
+use task::{ResolvedTask, TaskContext};
 use text::BufferId;
 use ui::SharedString;
 use util::ResultExt as _;
@@ -119,7 +110,7 @@ pub fn lsp_tasks(
 
     cx.spawn(async move |cx| {
         cx.spawn(async move |cx| {
-            let mut lsp_tasks = HashMap::default();
+            let mut lsp_tasks = HashMap::new();
             for (server_id, buffers) in lsp_task_sources {
                 let mut new_lsp_tasks = Vec::new();
                 for buffer in buffers {

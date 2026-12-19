@@ -1,6 +1,3 @@
-use std::{cmp, ops::Range};
-
-use collections::HashMap;
 use futures::future::join_all;
 use gpui::{Hsla, Rgba, Task};
 use itertools::Itertools;
@@ -8,6 +5,7 @@ use language::point_from_lsp;
 use multi_buffer::Anchor;
 use project::{DocumentColor, InlayId};
 use settings::Settings as _;
+use std::{cmp, collections::HashMap, ops::Range};
 use text::{Bias, BufferId, OffsetRangeExt as _};
 use ui::{App, Context, Window};
 use util::post_inc;
@@ -33,7 +31,7 @@ struct BufferColors {
 impl LspColorData {
     pub fn new(cx: &App) -> Self {
         Self {
-            buffer_colors: HashMap::default(),
+            buffer_colors: HashMap::new(),
             render_mode: EditorSettings::get_global(cx).lsp_document_colors,
         }
     }
@@ -195,7 +193,7 @@ impl Editor {
             let Ok((multi_buffer_snapshot, editor_excerpts)) = editor.update(cx, |editor, cx| {
                 let multi_buffer_snapshot = editor.buffer().read(cx).snapshot(cx);
                 let editor_excerpts = multi_buffer_snapshot.excerpts().fold(
-                    HashMap::default(),
+                    HashMap::new(),
                     |mut acc, (excerpt_id, buffer_snapshot, excerpt_range)| {
                         let excerpt_data = acc.entry(buffer_snapshot.remote_id()).or_insert_with(Vec::new);
                         let excerpt_point_range = excerpt_range.context.to_point_utf16(buffer_snapshot);
@@ -208,7 +206,7 @@ impl Editor {
                 return;
             };
 
-            let mut new_editor_colors = HashMap::default();
+            let mut new_editor_colors = HashMap::new();
             for (buffer_id, colors) in all_colors {
                 let Some(excerpts) = editor_excerpts.get(&buffer_id) else {
                     continue;

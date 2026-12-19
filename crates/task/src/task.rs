@@ -1,26 +1,19 @@
 //! Baseline interface of Tasks in Gram: all tasks in Gram are intended to use those for implementing their own logic.
 
-mod adapter_schema;
-mod debug_format;
-mod serde_helpers;
-pub mod static_source;
-mod task_template;
-mod vscode_debug_format;
-mod vscode_format;
-
-use collections::{HashMap, HashSet, hash_map};
-use gpui::SharedString;
-use serde::{Deserialize, Serialize};
-use shell::Shell;
-use std::borrow::Cow;
-use std::path::PathBuf;
-use std::str::FromStr;
-
 pub use adapter_schema::{AdapterSchema, AdapterSchemas};
 pub use app_actions::RevealTarget;
 pub use debug_format::{
     AttachRequest, BuildTaskDefinition, DebugRequest, DebugScenario, DebugTaskFile, GramDebugConfig, LaunchRequest,
     Request, TcpArgumentsTemplate,
+};
+use gpui::SharedString;
+use serde::{Deserialize, Serialize};
+use shell::Shell;
+use std::{
+    borrow::Cow,
+    collections::{BTreeMap, HashMap, HashSet},
+    path::PathBuf,
+    str::FromStr,
 };
 pub use task_template::{
     DebugArgsRequest, HideStrategy, RevealStrategy, SaveStrategy, TaskTemplate, TaskTemplates,
@@ -28,6 +21,14 @@ pub use task_template::{
 };
 pub use vscode_debug_format::VsCodeDebugTaskFile;
 pub use vscode_format::VsCodeTaskFile;
+
+mod adapter_schema;
+mod debug_format;
+mod serde_helpers;
+pub mod static_source;
+mod task_template;
+mod vscode_debug_format;
+mod vscode_format;
 
 /// Task identifier, unique within the application.
 /// Based on it, task reruns and terminal tabs are managed.
@@ -140,7 +141,7 @@ impl ResolvedTask {
 /// Name of the variable must be a valid shell variable identifier, which generally means that it is
 /// a word  consisting only  of alphanumeric characters and underscores,
 /// and beginning with an alphabetic character or an  underscore.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, PartialOrd, Ord)]
 pub enum VariableName {
     /// An absolute path of the currently opened file.
     File,
@@ -245,7 +246,7 @@ impl std::fmt::Display for VariableName {
 
 /// Container for predefined environment variables that describe state of Gram at the time the task was spawned.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
-pub struct TaskVariables(HashMap<VariableName, String>);
+pub struct TaskVariables(BTreeMap<VariableName, String>);
 
 impl TaskVariables {
     /// Inserts another variable into the container, overwriting the existing one if it already exists — in this case, the old value is returned.
@@ -279,14 +280,14 @@ impl TaskVariables {
 
 impl FromIterator<(VariableName, String)> for TaskVariables {
     fn from_iter<T: IntoIterator<Item = (VariableName, String)>>(iter: T) -> Self {
-        Self(HashMap::from_iter(iter))
+        Self(BTreeMap::<_, _>::from_iter(iter))
     }
 }
 
 impl IntoIterator for TaskVariables {
     type Item = (VariableName, String);
 
-    type IntoIter = hash_map::IntoIter<VariableName, String>;
+    type IntoIter = std::collections::btree_map::IntoIter<VariableName, String>;
 
     fn into_iter(self) -> Self::IntoIter {
         self.0.into_iter()
@@ -348,7 +349,7 @@ impl EnvVariableReplacer {
     fn new(variables: HashMap<VsCodeEnvVariable, GramEnvVariable>) -> Self {
         Self {
             variables,
-            commands: HashMap::default(),
+            commands: HashMap::new(),
         }
     }
 

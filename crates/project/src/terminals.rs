@@ -1,7 +1,6 @@
 use crate::{Project, ProjectPath};
 use anyhow::Result;
 use async_channel::bounded;
-use collections::HashMap;
 use futures::{FutureExt, future::Shared};
 use gpui::{App, AppContext as _, Context, Entity, Task, WeakEntity};
 use itertools::Itertools as _;
@@ -11,6 +10,7 @@ use remote::RemoteClient;
 use settings::{Settings, SettingsLocation};
 use shell::{Shell, ShellKind, builder::ShellBuilder, get_default_system_shell};
 use std::{
+    collections::HashMap,
     path::{Path, PathBuf},
     sync::Arc,
 };

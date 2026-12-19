@@ -20,7 +20,7 @@ pub fn try_init(filter: Option<String>) -> anyhow::Result<()> {
     log::set_logger(&ZLOG)?;
     log::set_max_level(log::LevelFilter::max());
     process_env(filter);
-    filter::refresh_from_settings(&std::collections::HashMap::default());
+    filter::refresh_from_settings(&std::collections::HashMap::new());
     Ok(())
 }
 

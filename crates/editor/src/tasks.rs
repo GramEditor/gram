@@ -1,10 +1,9 @@
 use crate::Editor;
-
-use collections::HashMap;
 use gpui::{App, Task, Window};
 use lsp::LanguageServerName;
 use project::{Location, project_settings::ProjectSettings};
 use settings::Settings as _;
+use std::collections::HashMap;
 use task::{TaskContext, TaskVariables, VariableName};
 use text::{BufferId, ToOffset, ToPoint};
 
@@ -77,7 +76,7 @@ impl Editor {
                     None
                 }
             })
-            .fold(HashMap::default(), |mut acc, (lsp_task_source, buffer_id)| {
+            .fold(HashMap::new(), |mut acc, (lsp_task_source, buffer_id)| {
                 acc.entry(lsp_task_source).or_insert_with(Vec::new).push(buffer_id);
                 acc
             })

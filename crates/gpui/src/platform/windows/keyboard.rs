@@ -1,5 +1,6 @@
+use crate::{KeybindingKeystroke, Keystroke, Modifiers, PlatformKeyboardLayout, PlatformKeyboardMapper};
 use anyhow::Result;
-use collections::HashMap;
+use std::collections::HashMap;
 use windows::Win32::UI::{
     Input::KeyboardAndMouse::{
         GetKeyboardLayoutNameW, MAPVK_VK_TO_CHAR, MAPVK_VK_TO_VSC, MapVirtualKeyW, ToUnicode, VIRTUAL_KEY, VK_0, VK_1,
@@ -9,8 +10,6 @@ use windows::Win32::UI::{
     },
     WindowsAndMessaging::KL_NAMELENGTH,
 };
-
-use crate::{KeybindingKeystroke, Keystroke, Modifiers, PlatformKeyboardLayout, PlatformKeyboardMapper};
 
 pub(crate) struct WindowsKeyboardLayout {
     id: String,
@@ -101,9 +100,9 @@ impl WindowsKeyboardLayout {
 
 impl WindowsKeyboardMapper {
     pub(crate) fn new() -> Self {
-        let mut key_to_vkey = HashMap::default();
-        let mut vkey_to_key = HashMap::default();
-        let mut vkey_to_shifted = HashMap::default();
+        let mut key_to_vkey = HashMap::new();
+        let mut vkey_to_key = HashMap::new();
+        let mut vkey_to_shifted = HashMap::new();
         for vkey in CANDIDATE_VKEYS {
             if let Some(key) = get_key_from_vkey(*vkey) {
                 key_to_vkey.insert(key.clone(), (vkey.0, false));

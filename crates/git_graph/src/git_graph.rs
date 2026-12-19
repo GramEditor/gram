@@ -1,4 +1,3 @@
-use collections::{BTreeMap, HashMap};
 use git::{
     BuildCommitPermalinkParams, GitHostingProviderRegistry, GitRemote, Oid, ParsedGitRemote, parse_git_remote_url,
     repository::{CommitDiff, InitialGraphCommitData, LogOrder, LogSource},
@@ -15,7 +14,12 @@ use project::{
     git_store::{CommitDataState, GitStoreEvent, Repository, RepositoryEvent},
 };
 use settings::Settings;
-use std::{ops::Range, rc::Rc, sync::Arc};
+use std::{
+    collections::{BTreeMap, HashMap},
+    ops::Range,
+    rc::Rc,
+    sync::Arc,
+};
 use theme::{AccentColors, ThemeSettings};
 use ui::{CommonAnimationExt as _, ContextMenu, ScrollableHandle, Table, TableInteractionState, Tooltip, prelude::*};
 use workspace::{
@@ -289,16 +293,16 @@ impl GraphData {
     fn new(accent_colors_count: usize) -> Self {
         GraphData {
             lane_states: Vec::default(),
-            lane_colors: HashMap::default(),
-            parent_to_lanes: HashMap::default(),
+            lane_colors: HashMap::new(),
+            parent_to_lanes: HashMap::new(),
             next_color: BranchColor(0),
             accent_colors_count,
             commits: Vec::default(),
             max_commit_count: AllCommitCount::NotLoaded,
             max_lanes: 0,
             lines: Vec::default(),
-            active_commit_lines: HashMap::default(),
-            active_commit_lines_by_parent: HashMap::default(),
+            active_commit_lines: HashMap::new(),
+            active_commit_lines_by_parent: HashMap::new(),
         }
     }
 
@@ -1565,17 +1569,18 @@ mod persistence {
 mod tests {
     use super::*;
     use anyhow::{Context, Result, bail};
-    use collections::{HashMap, HashSet};
     use fs::FakeFs;
-    use git::Oid;
-    use git::repository::InitialGraphCommitData;
+    use git::{Oid, repository::InitialGraphCommitData};
     use gpui::TestAppContext;
     use project::Project;
     use rand::prelude::*;
     use serde_json::json;
     use settings::SettingsStore;
-    use std::path::Path;
-    use std::sync::Arc;
+    use std::{
+        collections::{HashMap, HashSet},
+        path::Path,
+        sync::Arc,
+    };
 
     fn init_test(cx: &mut TestAppContext) {
         cx.update(|cx| {
@@ -1864,14 +1869,14 @@ mod tests {
     }
 
     fn verify_coverage(graph: &GraphData) -> Result<()> {
-        let mut expected_edges: HashSet<(Oid, Oid)> = HashSet::default();
+        let mut expected_edges: HashSet<(Oid, Oid)> = HashSet::new();
         for entry in &graph.commits {
             for parent in &entry.data.parents {
                 expected_edges.insert((entry.data.sha, *parent));
             }
         }
 
-        let mut found_edges: HashSet<(Oid, Oid)> = HashSet::default();
+        let mut found_edges: HashSet<(Oid, Oid)> = HashSet::new();
         for line in &graph.lines {
             let edge = (line.child, line.parent);
 

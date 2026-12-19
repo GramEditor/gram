@@ -1,5 +1,5 @@
+use crate::{FontStyle, FontWeight, IsZero, font_name_with_fallbacks};
 use anyhow::{Context as _, Result};
-use collections::HashMap;
 use cosmic_text::{
     Attrs, AttrsList, Ellipsize, Family, Font as CosmicTextFont, FontFeatures as CosmicFontFeatures, FontSystem,
     ShapeBuffer, ShapeLine, Stretch, Style, Weight,
@@ -9,19 +9,16 @@ use gpui::{
     PlatformTextSystem, RenderGlyphParams, SUBPIXEL_VARIANTS_X, SUBPIXEL_VARIANTS_Y, ShapedGlyph, ShapedRun,
     SharedString, Size, TextRenderingMode, point, size,
 };
-
 use itertools::Itertools;
 use lru::LruCache;
 use parking_lot::RwLock;
-use std::{borrow::Cow, num::NonZero, sync::Arc};
+use std::{borrow::Cow, collections::HashMap, num::NonZero, sync::Arc};
 use swash::{
     NormalizedCoord,
     scale::{Render, ScaleContext, Source, StrikeWith},
     zeno::{Format, Vector},
 };
 use unicode_segmentation::UnicodeSegmentation;
-
-use crate::{FontStyle, FontWeight, IsZero, font_name_with_fallbacks};
 
 const GLYPH_CACHE_SIZE: usize = 2048;
 
@@ -90,7 +87,7 @@ impl CosmicTextSystem {
             swash_scale_context: ScaleContext::new(),
             glyph_cache: LruCache::new(NonZero::new(GLYPH_CACHE_SIZE).unwrap()),
             loaded_fonts: Vec::new(),
-            font_id_cache: HashMap::default(),
+            font_id_cache: HashMap::new(),
             system_font_fallback: system_font_fallback.to_string(),
         }))
     }

@@ -1,5 +1,34 @@
 //! Vim support for Gram.
 
+use editor::{
+    Anchor, Bias, Editor, EditorEvent, EditorSettings, HideMouseCursorOrigin, MultiBufferOffset, SelectionEffects,
+    actions::Paste,
+    display_map::{BlockProperties, CustomBlockId, ToDisplayPoint},
+    movement::{self, FindRange},
+};
+use gpui::{
+    Action, App, AppContext, Axis, Context, Entity, EventEmitter, HighlightStyle, KeyContext, KeystrokeEvent, Render,
+    Subscription, Task, WeakEntity, Window, actions,
+};
+use language::{CursorShape, Point, Selection, SelectionGoal, TransactionId};
+use multi_buffer::ToPoint as _;
+use schemars::JsonSchema;
+use search::BufferSearchBar;
+use serde::Deserialize;
+use settings::RegisterSetting;
+pub use settings::{ModeContent, Settings, SettingsStore, UseSystemClipboard, update_settings_file};
+use std::{
+    collections::{HashMap, HashSet},
+    mem,
+    ops::Range,
+    sync::Arc,
+};
+use theme::ThemeSettings;
+use ui::{IntoElement, SharedString, px};
+use vim_mode_setting::HelixModeSetting;
+use vim_mode_setting::VimModeSetting;
+use workspace::{self, Pane, Workspace};
+
 #[cfg(test)]
 mod test;
 
@@ -8,55 +37,32 @@ mod command;
 mod digraph;
 mod helix;
 mod indent;
-mod insert;
-mod mode_indicator;
-mod motion;
-mod normal;
-mod object;
 mod replace;
 mod rewrap;
-mod state;
-mod surrounds;
 mod visual;
 
-use crate::normal::paste::Paste as VimPaste;
-use collections::{HashMap, HashSet};
-use editor::display_map::{BlockProperties, CustomBlockId};
-use editor::{
-    Anchor, Bias, Editor, EditorEvent, EditorSettings, HideMouseCursorOrigin, MultiBufferOffset, SelectionEffects,
-    actions::Paste,
-    display_map::ToDisplayPoint,
-    movement::{self, FindRange},
-};
-use gpui::{
-    Action, App, AppContext, Axis, Context, Entity, EventEmitter, HighlightStyle, KeyContext, KeystrokeEvent, Render,
-    Subscription, Task, WeakEntity, Window, actions,
-};
+mod insert;
 use insert::{NormalBefore, TemporaryNormal};
-use language::{CursorShape, Point, Selection, SelectionGoal, TransactionId};
-pub use mode_indicator::ModeIndicator;
-use motion::Motion;
-use multi_buffer::ToPoint as _;
-use normal::search::SearchSubmit;
-use object::Object;
-use schemars::JsonSchema;
-use search::BufferSearchBar;
-use serde::Deserialize;
-use settings::RegisterSetting;
-pub use settings::{ModeContent, Settings, SettingsStore, UseSystemClipboard, update_settings_file};
-use state::{HelixJumpBehaviour, HelixJumpLabel, Mode, Operator, RecordedSelection, SearchState, VimGlobals};
-use std::{mem, ops::Range, sync::Arc};
-use surrounds::SurroundsType;
-use theme::ThemeSettings;
-use ui::{IntoElement, SharedString, px};
-use vim_mode_setting::HelixModeSetting;
-use vim_mode_setting::VimModeSetting;
-use workspace::{self, Pane, Workspace};
 
-use crate::{
-    normal::{GoToPreviousTab, GoToTab},
-    state::ReplayableAction,
+mod mode_indicator;
+pub use mode_indicator::ModeIndicator;
+
+mod motion;
+use motion::Motion;
+
+mod normal;
+use normal::{GoToPreviousTab, GoToTab, paste::Paste as VimPaste, search::SearchSubmit};
+
+mod object;
+use object::Object;
+
+mod state;
+use state::{
+    HelixJumpBehaviour, HelixJumpLabel, Mode, Operator, RecordedSelection, ReplayableAction, SearchState, VimGlobals,
 };
+
+mod surrounds;
+use surrounds::SurroundsType;
 
 /// Number is used to manage vim's count. Pushing a digit
 /// multiplies the current value by 10 and adds the digit.
@@ -566,7 +572,7 @@ impl Vim {
             undo_last_line_tx: None,
             current_anchor: None,
             extended_pending_selection_id: None,
-            undo_modes: HashMap::default(),
+            undo_modes: HashMap::new(),
 
             status_label: None,
             selected_register: None,

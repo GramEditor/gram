@@ -1,12 +1,12 @@
-use collections::HashMap;
-use objc2::msg_send;
-use std::ffi::{CStr, c_void};
-
-use crate::{KeybindingKeystroke, Keystroke, PlatformKeyboardLayout, PlatformKeyboardMapper};
-
 use super::{
     TISCopyCurrentKeyboardLayoutInputSource, TISGetInputSourceProperty, kTISPropertyInputSourceID,
     kTISPropertyLocalizedName,
+};
+use crate::{KeybindingKeystroke, Keystroke, PlatformKeyboardLayout, PlatformKeyboardMapper};
+use objc2::msg_send;
+use std::{
+    collections::HashMap,
+    ffi::{CStr, c_void},
 };
 
 pub(crate) struct MacKeyboardLayout {
@@ -1485,5 +1485,5 @@ fn get_key_equivalents(layout_id: &str) -> Option<HashMap<char, char>> {
         _ => return None,
     };
 
-    Some(HashMap::from_iter(mappings.iter().cloned()))
+    Some(HashMap::<_, _>::from_iter(mappings.iter().cloned()))
 }

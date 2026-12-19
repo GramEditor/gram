@@ -1158,7 +1158,6 @@ dependencies = [
  "askpass",
  "clap",
  "clap_complete",
- "collections",
  "command",
  "fork",
  "ipc-channel",
@@ -1224,14 +1223,6 @@ dependencies = [
  "serde",
  "termcolor",
  "unicode-width",
-]
-
-[[package]]
-name = "collections"
-version = "3.7.0"
-dependencies = [
- "indexmap",
- "rustc-hash 2.1.4",
 ]
 
 [[package]]
@@ -1306,7 +1297,6 @@ dependencies = [
 name = "command_palette_hooks"
 version = "3.7.0"
 dependencies = [
- "collections",
  "derive_more",
  "gpui",
  "workspace",
@@ -1316,7 +1306,6 @@ dependencies = [
 name = "component"
 version = "3.7.0"
 dependencies = [
- "collections",
  "documented",
  "gpui",
  "inventory",
@@ -1845,7 +1834,6 @@ dependencies = [
  "async-process",
  "async-tar",
  "async-trait",
- "collections",
  "command",
  "dap-types",
  "fs",
@@ -1890,7 +1878,6 @@ dependencies = [
  "async-fs",
  "async-lock",
  "async-trait",
- "collections",
  "command",
  "dap",
  "dotenvy",
@@ -1987,7 +1974,6 @@ version = "3.7.0"
 dependencies = [
  "anyhow",
  "async-trait",
- "collections",
  "dap",
  "extension",
  "gpui",
@@ -2022,7 +2008,6 @@ dependencies = [
  "anyhow",
  "app_actions",
  "bitflags 2.13.2",
- "collections",
  "command_palette_hooks",
  "dap",
  "dap_adapters",
@@ -2034,6 +2019,7 @@ dependencies = [
  "fuzzy",
  "gpui",
  "hex",
+ "indexmap",
  "indoc",
  "itertools 0.14.0",
  "language",
@@ -2148,7 +2134,6 @@ name = "diagnostics"
 version = "3.7.0"
 dependencies = [
  "anyhow",
- "collections",
  "ctor",
  "editor",
  "gpui",
@@ -2357,7 +2342,6 @@ dependencies = [
  "async-io",
  "buffer_diff",
  "clock",
- "collections",
  "criterion",
  "ctor",
  "db",
@@ -2592,7 +2576,6 @@ version = "3.7.0"
 dependencies = [
  "anyhow",
  "async-trait",
- "collections",
  "command",
  "dap",
  "fs",
@@ -2651,7 +2634,6 @@ dependencies = [
  "async-compression",
  "async-trait",
  "client",
- "collections",
  "command",
  "criterion",
  "dap",
@@ -2695,7 +2677,6 @@ name = "extensions_ui"
 version = "3.7.0"
 dependencies = [
  "app_actions",
- "collections",
  "db",
  "editor",
  "extension_host",
@@ -2775,7 +2756,6 @@ name = "file_finder"
 version = "3.7.0"
 dependencies = [
  "anyhow",
- "collections",
  "ctor",
  "editor",
  "file_icons",
@@ -2869,7 +2849,7 @@ dependencies = [
  "fastrand 2.5.0",
  "futures-core",
  "futures-sink",
- "spin 0.9.9",
+ "spin",
 ]
 
 [[package]]
@@ -2989,14 +2969,12 @@ dependencies = [
  "async-tar",
  "async-trait",
  "blocking",
- "collections",
  "command",
  "futures",
  "futures-lite 2.7.0",
  "git",
  "gpui",
  "ignore",
- "is_executable",
  "libc",
  "log",
  "notify",
@@ -3266,7 +3244,6 @@ dependencies = [
  "async-fs",
  "async-process",
  "async-trait",
- "collections",
  "command",
  "derive_more",
  "futures",
@@ -3302,7 +3279,6 @@ dependencies = [
  "anyhow",
  "app_actions",
  "async-io",
- "collections",
  "db",
  "fs",
  "git",
@@ -3344,7 +3320,6 @@ dependencies = [
  "askpass",
  "async-io",
  "buffer_diff",
- "collections",
  "component",
  "ctor",
  "db",
@@ -3510,7 +3485,6 @@ dependencies = [
  "bytemuck",
  "calloop",
  "calloop-wayland-source",
- "collections",
  "command",
  "cosmic-text",
  "ctor",
@@ -3560,7 +3534,6 @@ dependencies = [
  "serde_json",
  "shell",
  "slotmap",
- "spin 0.12.3",
  "strum 0.28.0",
  "sum_tree",
  "swash",
@@ -3627,7 +3600,6 @@ dependencies = [
  "clap",
  "cli",
  "client",
- "collections",
  "command_palette",
  "component",
  "crashes",
@@ -4624,15 +4596,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "is_executable"
-version = "1.0.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "82cb6a9f675da968c63b6208c641b9dca58fc0133ae53375736b1767b0cab8bd"
-dependencies = [
- "windows-sys 0.61.2",
-]
-
-[[package]]
 name = "is_terminal_polyfill"
 version = "1.70.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4967,7 +4930,6 @@ dependencies = [
  "anyhow",
  "app_actions",
  "async-io",
- "collections",
  "command_palette",
  "db",
  "editor",
@@ -5067,7 +5029,6 @@ dependencies = [
  "async-fs",
  "async-trait",
  "clock",
- "collections",
  "ctor",
  "ec4rs",
  "encoding_rs",
@@ -5080,6 +5041,7 @@ dependencies = [
  "gpui_tokio",
  "http_client",
  "imara-diff",
+ "indexmap",
  "indoc",
  "itertools 0.14.0",
  "log",
@@ -5128,7 +5090,6 @@ version = "3.7.0"
 dependencies = [
  "anyhow",
  "async-trait",
- "collections",
  "extension",
  "futures",
  "gpui",
@@ -5167,7 +5128,6 @@ version = "3.7.0"
 dependencies = [
  "anyhow",
  "app_actions",
- "collections",
  "command_palette_hooks",
  "dap",
  "editor",
@@ -5204,7 +5164,6 @@ dependencies = [
  "async-trait",
  "chrono",
  "codebook-tree-sitter-typst",
- "collections",
  "command",
  "futures",
  "futures-lite 2.7.0",
@@ -5285,7 +5244,7 @@ version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb"
 dependencies = [
- "spin 0.9.9",
+ "spin",
 ]
 
 [[package]]
@@ -5482,7 +5441,6 @@ dependencies = [
  "async-channel",
  "async-pipe",
  "async-process",
- "collections",
  "command",
  "ctor",
  "futures",
@@ -5629,7 +5587,6 @@ version = "3.7.0"
 dependencies = [
  "assets",
  "base64 0.23.1",
- "collections",
  "env_logger 0.11.13",
  "fs",
  "futures",
@@ -5654,7 +5611,6 @@ dependencies = [
  "anyhow",
  "app_actions",
  "async-recursion",
- "collections",
  "editor",
  "fs",
  "gpui",
@@ -5926,7 +5882,6 @@ dependencies = [
  "anyhow",
  "buffer_diff",
  "clock",
- "collections",
  "ctor",
  "futures-lite 2.7.0",
  "gpui",
@@ -6648,7 +6603,6 @@ dependencies = [
  "anyhow",
  "app_actions",
  "async-channel",
- "collections",
  "db",
  "editor",
  "file_icons",
@@ -6822,7 +6776,6 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 name = "perf"
 version = "0.1.0"
 dependencies = [
- "collections",
  "serde",
  "serde_json",
 ]
@@ -7545,7 +7498,6 @@ name = "prettier"
 version = "3.7.0"
 dependencies = [
  "anyhow",
- "collections",
  "fs",
  "gpui",
  "language",
@@ -7658,7 +7610,6 @@ dependencies = [
  "buffer_diff",
  "client",
  "clock",
- "collections",
  "command",
  "dap",
  "encoding_rs",
@@ -7744,7 +7695,6 @@ version = "3.7.0"
 dependencies = [
  "anyhow",
  "app_actions",
- "collections",
  "command_palette_hooks",
  "criterion",
  "db",
@@ -8305,7 +8255,6 @@ dependencies = [
  "async-io",
  "async-process",
  "async-trait",
- "collections",
  "command",
  "futures",
  "futures-lite 2.7.0",
@@ -8343,7 +8292,6 @@ dependencies = [
  "blocking",
  "clap",
  "client",
- "collections",
  "command",
  "crashes",
  "dap_adapters",
@@ -8411,7 +8359,6 @@ dependencies = [
  "async-net",
  "async-process",
  "base64 0.23.1",
- "collections",
  "command",
  "command_palette_hooks",
  "editor",
@@ -8541,7 +8488,6 @@ version = "3.7.0"
 dependencies = [
  "anyhow",
  "base64 0.23.1",
- "collections",
  "futures",
  "gpui",
  "parking_lot",
@@ -8914,7 +8860,6 @@ dependencies = [
  "async-channel",
  "bitflags 2.13.2",
  "clock",
- "collections",
  "editor",
  "fs",
  "futures",
@@ -9119,12 +9064,12 @@ name = "settings"
 version = "3.7.0"
 dependencies = [
  "anyhow",
- "collections",
  "derive_more",
  "ec4rs",
  "fs",
  "futures",
  "gpui",
+ "indexmap",
  "indoc",
  "inventory",
  "log",
@@ -9275,7 +9220,6 @@ version = "3.7.0"
 dependencies = [
  "anyhow",
  "async-process",
- "collections",
  "command",
  "command-fds",
  "libc",
@@ -9444,7 +9388,6 @@ name = "snippet_provider"
 version = "3.7.0"
 dependencies = [
  "anyhow",
- "collections",
  "extension",
  "fs",
  "futures",
@@ -9498,15 +9441,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "spin"
-version = "0.12.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0134f9043ed38b087ac4f7d4af44c79e2c9e5094421fe3164f435ce585953b10"
-dependencies = [
- "lock_api",
-]
-
-[[package]]
 name = "spirv"
 version = "0.4.0+sdk-1.4.341.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -9531,7 +9465,6 @@ version = "3.7.0"
 dependencies = [
  "anyhow",
  "async-io",
- "collections",
  "futures",
  "indoc",
  "libsqlite3-sys",
@@ -9879,7 +9812,6 @@ name = "tab_switcher"
 version = "3.7.0"
 dependencies = [
  "async-io",
- "collections",
  "ctor",
  "editor",
  "fuzzy",
@@ -9923,7 +9855,6 @@ version = "3.7.0"
 dependencies = [
  "anyhow",
  "app_actions",
- "collections",
  "futures",
  "gpui",
  "hex",
@@ -9947,7 +9878,6 @@ version = "3.7.0"
 dependencies = [
  "anyhow",
  "app_actions",
- "collections",
  "editor",
  "file_icons",
  "fuzzy",
@@ -10005,7 +9935,6 @@ dependencies = [
  "alacritty_terminal",
  "anyhow",
  "async-channel",
- "collections",
  "futures",
  "futures-lite 2.7.0",
  "gpui",
@@ -10050,7 +9979,6 @@ dependencies = [
  "async-io",
  "async-recursion",
  "breadcrumbs",
- "collections",
  "db",
  "dirs 7.0.0",
  "editor",
@@ -10085,7 +10013,6 @@ version = "3.7.0"
 dependencies = [
  "anyhow",
  "clock",
- "collections",
  "ctor",
  "gpui",
  "log",
@@ -10104,7 +10031,6 @@ name = "theme"
 version = "3.7.0"
 dependencies = [
  "anyhow",
- "collections",
  "derive_more",
  "fs",
  "futures",
@@ -10141,7 +10067,6 @@ version = "3.7.0"
 dependencies = [
  "anyhow",
  "clap",
- "collections",
  "gpui",
  "indexmap",
  "log",
@@ -11087,7 +11012,6 @@ name = "ui"
 version = "3.7.0"
 dependencies = [
  "chrono",
- "collections",
  "component",
  "documented",
  "gpui",
@@ -11304,7 +11228,6 @@ dependencies = [
  "async-fs",
  "async-io",
  "async_zip",
- "collections",
  "futures",
  "itertools 0.14.0",
  "log",
@@ -11404,7 +11327,6 @@ dependencies = [
  "anyhow",
  "app_actions",
  "async-io",
- "collections",
  "command_palette",
  "command_palette_hooks",
  "db",
@@ -13007,7 +12929,6 @@ dependencies = [
  "async-io",
  "async-recursion",
  "client",
- "collections",
  "component",
  "db",
  "fs",
@@ -13015,6 +12936,7 @@ dependencies = [
  "git",
  "gpui",
  "http_client",
+ "indexmap",
  "itertools 0.14.0",
  "language",
  "log",
@@ -13054,7 +12976,6 @@ dependencies = [
  "async-lock",
  "chardetng",
  "clock",
- "collections",
  "encoding_rs",
  "fs",
  "futures",
@@ -13506,7 +13427,6 @@ version = "3.7.0"
 dependencies = [
  "anyhow",
  "chrono",
- "collections",
  "jiff",
  "log",
  "tempfile",
@@ -13516,7 +13436,6 @@ dependencies = [
 name = "zlog_settings"
 version = "3.7.0"
 dependencies = [
- "collections",
  "gpui",
  "settings",
  "zlog",

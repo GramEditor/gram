@@ -15,7 +15,6 @@ alacritty_terminal.workspace = true
 anyhow.workspace = true
 app_actions.workspace = true
 bitflags.workspace = true
-collections.workspace = true
 command_palette_hooks.workspace = true
 dap.workspace = true
 dap_adapters = { workspace = true, optional = true }
@@ -27,6 +26,7 @@ futures.workspace = true
 fuzzy.workspace = true
 gpui.workspace = true
 hex.workspace = true
+indexmap.workspace = true
 indoc.workspace = true
 itertools.workspace = true
 language.workspace = true

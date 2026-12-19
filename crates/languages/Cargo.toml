@@ -18,7 +18,6 @@ async-tar.workspace = true
 async-trait.workspace = true
 chrono.workspace = true
 codebook-tree-sitter-typst = { workspace = true, optional = true }
-collections.workspace = true
 futures.workspace = true
 futures-lite.workspace = true
 globset.workspace = true

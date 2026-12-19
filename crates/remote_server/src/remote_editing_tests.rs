@@ -3,7 +3,6 @@
 /// We neead to find a way to test Windows-Non-Windows interactions.
 use crate::headless_project::HeadlessProject;
 use client::Client;
-use collections::HashSet;
 use extension::ExtensionHostProxy;
 use fs::{FakeFs, Fs};
 use futures_lite::stream::StreamExt;
@@ -24,6 +23,7 @@ use remote::RemoteClient;
 use serde_json::json;
 use settings::{Settings, SettingsLocation, SettingsStore, initial_server_settings_content};
 use std::{
+    collections::HashSet,
     path::{Path, PathBuf},
     sync::Arc,
 };

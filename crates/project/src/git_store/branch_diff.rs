@@ -4,7 +4,6 @@ use crate::{
 };
 use anyhow::{Context as _, Result};
 use buffer_diff::BufferDiff;
-use collections::HashSet;
 use futures::StreamExt;
 use git::{
     repository::RepoPath,
@@ -15,7 +14,7 @@ use gpui::{
     WeakEntity, Window,
 };
 use language::{Buffer, DiskState};
-use std::sync::Arc;
+use std::{collections::HashSet, sync::Arc};
 use text::BufferId;
 use util::ResultExt;
 use worktree::{FileType, Worktree};
@@ -246,7 +245,7 @@ impl BranchDiff {
         };
 
         self.project.update(cx, |_project, cx| {
-            let mut seen = HashSet::default();
+            let mut seen = HashSet::new();
 
             for item in repo.read(cx).cached_status() {
                 seen.insert(item.repo_path.clone());

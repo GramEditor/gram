@@ -1,11 +1,4 @@
-pub mod mappings;
-
-pub use alacritty_terminal;
-
-mod pty_info;
-mod terminal_hyperlinks;
-pub mod terminal_settings;
-
+use crate::mappings::{colors::to_alac_rgb, keys::to_esc_str};
 use alacritty_terminal::{
     Term,
     event::{Event as AlacTermEvent, EventListener, Notify, WindowSize},
@@ -24,36 +17,29 @@ use alacritty_terminal::{
     vte::ansi::{ClearMode, CursorStyle as AlacCursorStyle, Handler, NamedPrivateMode, PrivateMode},
 };
 use anyhow::{Context as _, Result, bail};
-use log::trace;
-
+use async_channel::{Receiver, Sender};
 use futures::{
-    FutureExt,
+    FutureExt, StreamExt,
     channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded},
 };
-
+use gpui::{
+    App, AppContext as _, Bounds, ClipboardItem, Context, EventEmitter, Hsla, Keystroke, Modifiers, MouseButton,
+    MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, Rgba, ScrollWheelEvent, Size, Task, TouchPhase,
+    Window, actions, black, px,
+};
 use itertools::Itertools as _;
+use log::trace;
 use mappings::mouse::{
     alt_scroll, grid_point, grid_point_and_side, mouse_button_report, mouse_moved_report, scroll_report,
 };
-
-use async_channel::{Receiver, Sender};
-use collections::{HashMap, VecDeque};
-use futures::StreamExt;
 use pty_info::{ProcessIdGetter, PtyProcessInfo};
 use serde::{Deserialize, Serialize};
 use settings::Settings;
 use shell::Shell;
-use task::{HideStrategy, SpawnInTerminal};
-use terminal_hyperlinks::RegexSearches;
-use terminal_settings::{AlternateScroll, CursorShape, TerminalSettings};
-use theme::{ActiveTheme, Theme};
-use util::truncate_and_trailoff;
-
-#[cfg(unix)]
-use std::os::unix::process::ExitStatusExt;
 use std::{
     borrow::Cow,
     cmp::{self, min},
+    collections::{HashMap, VecDeque},
     fmt::Display,
     ops::{Deref, RangeInclusive},
     path::PathBuf,
@@ -61,15 +47,21 @@ use std::{
     sync::Arc,
     time::Instant,
 };
+use task::{HideStrategy, SpawnInTerminal};
+use terminal_hyperlinks::RegexSearches;
+use terminal_settings::{AlternateScroll, CursorShape, TerminalSettings};
+use theme::{ActiveTheme, Theme};
 use thiserror::Error;
+use util::truncate_and_trailoff;
 
-use gpui::{
-    App, AppContext as _, Bounds, ClipboardItem, Context, EventEmitter, Hsla, Keystroke, Modifiers, MouseButton,
-    MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, Rgba, ScrollWheelEvent, Size, Task, TouchPhase,
-    Window, actions, black, px,
-};
+#[cfg(unix)]
+use std::os::unix::process::ExitStatusExt;
 
-use crate::mappings::{colors::to_alac_rgb, keys::to_esc_str};
+pub mod mappings;
+pub use alacritty_terminal;
+mod pty_info;
+mod terminal_hyperlinks;
+pub mod terminal_settings;
 
 actions!(
     terminal,
@@ -395,7 +387,7 @@ impl TerminalBuilder {
             activation_script: Vec::new(),
             template: CopyTemplate {
                 shell: Shell::System,
-                env: HashMap::default(),
+                env: HashMap::new(),
                 cursor_shape,
                 alternate_scroll,
                 max_scroll_history_lines,
@@ -2370,15 +2362,13 @@ mod tests {
         index::{Column, Line, Point as AlacPoint},
         term::cell::Cell,
     };
-    use collections::HashMap;
     use gpui::{
         Entity, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, TestAppContext,
         bounds, point, size, smol_timeout,
     };
-    use rand::RngExt as _;
-    use rand::{distr, rngs::ThreadRng};
+    use rand::{RngExt as _, distr, rngs::ThreadRng};
     use shell::builder::ShellBuilder;
-    use std::time::Duration;
+    use std::{collections::HashMap, time::Duration};
 
     fn init_ctrl_click_hyperlink_test(cx: &mut TestAppContext, output: &[u8]) -> Entity<Terminal> {
         cx.update(|cx| {
@@ -2461,7 +2451,7 @@ mod tests {
                         args,
                         title_override: None,
                     },
-                    HashMap::default(),
+                    HashMap::new(),
                     CursorShape::default(),
                     AlternateScroll::On,
                     None,
@@ -2511,7 +2501,7 @@ mod tests {
                     None,
                     None,
                     Shell::System,
-                    HashMap::default(),
+                    HashMap::new(),
                     CursorShape::default(),
                     AlternateScroll::On,
                     None,
@@ -2586,7 +2576,7 @@ mod tests {
                     None,
                     None,
                     Shell::System,
-                    HashMap::default(),
+                    HashMap::new(),
                     CursorShape::default(),
                     AlternateScroll::On,
                     None,
@@ -2647,7 +2637,7 @@ mod tests {
                         args,
                         title_override: None,
                     },
-                    HashMap::default(),
+                    HashMap::new(),
                     CursorShape::default(),
                     AlternateScroll::On,
                     None,
@@ -3125,7 +3115,7 @@ mod tests {
                         None,
                         None,
                         Shell::System,
-                        HashMap::default(),
+                        HashMap::new(),
                         CursorShape::default(),
                         AlternateScroll::On,
                         None,

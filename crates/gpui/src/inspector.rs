@@ -22,8 +22,10 @@ pub use conditional::*;
 mod conditional {
     use super::*;
     use crate::{AnyElement, App, Context, Empty, IntoElement, Render, Window};
-    use collections::FxHashMap;
-    use std::any::{Any, TypeId};
+    use std::{
+        any::{Any, TypeId},
+        collections::HashMap,
+    };
 
     /// `GlobalElementId` qualified by source location of element construction.
     #[derive(Debug, Eq, PartialEq, Hash)]
@@ -63,14 +65,14 @@ mod conditional {
 
     struct InspectedElement {
         id: InspectorElementId,
-        states: FxHashMap<TypeId, Box<dyn Any>>,
+        states: HashMap<TypeId, Box<dyn Any>>,
     }
 
     impl InspectedElement {
         fn new(id: InspectorElementId) -> Self {
             InspectedElement {
                 id,
-                states: FxHashMap::default(),
+                states: HashMap::new(),
             }
         }
     }
@@ -181,7 +183,7 @@ mod conditional {
     #[derive(Default)]
     pub(crate) struct InspectorElementRegistry {
         renderers_by_type_id:
-            FxHashMap<TypeId, Box<dyn Fn(InspectorElementId, &dyn Any, &mut Window, &mut App) -> AnyElement>>,
+            HashMap<TypeId, Box<dyn Fn(InspectorElementId, &dyn Any, &mut Window, &mut App) -> AnyElement>>,
     }
 
     impl InspectorElementRegistry {

@@ -4,10 +4,10 @@ use crate::{
     Size, TestPlatform, TileId, WindowAppearance, WindowBackgroundAppearance, WindowBounds, WindowControlArea,
     WindowParams,
 };
-use collections::HashMap;
 use parking_lot::Mutex;
 use raw_window_handle::{HasDisplayHandle, HasWindowHandle};
 use std::{
+    collections::HashMap,
     rc::{Rc, Weak},
     sync::{self, Arc},
 };
@@ -311,7 +311,7 @@ impl TestAtlas {
     pub fn new() -> Self {
         TestAtlas(Mutex::new(TestAtlasState {
             next_id: 0,
-            tiles: HashMap::default(),
+            tiles: HashMap::new(),
         }))
     }
 }

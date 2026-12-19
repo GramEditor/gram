@@ -1,23 +1,10 @@
-mod anchor;
-#[cfg(test)]
-mod multi_buffer_tests;
-mod path_key;
-mod transaction;
-
-use self::transaction::History;
-
-#[cfg(any(test, feature = "test-support"))]
-use rand::RngExt as _;
-
-pub use anchor::{Anchor, AnchorRangeExt};
-
 use anyhow::{Result, anyhow};
 use buffer_diff::{
     BufferDiff, BufferDiffEvent, BufferDiffSnapshot, DiffHunk, DiffHunkSecondaryStatus, DiffHunkStatus,
     DiffHunkStatusKind,
 };
 use clock::ReplicaId;
-use collections::{BTreeMap, Bound, HashMap, HashSet};
+use futures_lite::future::yield_now;
 use gpui::{App, Context, Entity, EntityId, EventEmitter, WeakEntity};
 use itertools::Itertools;
 use language::{
@@ -28,17 +15,14 @@ use language::{
     language_settings::{LanguageSettings, language_settings},
     runnable::RunnableRange,
 };
-
-#[cfg(any(test, feature = "test-support"))]
-use gpui::AppContext as _;
-
-use futures_lite::future::yield_now;
 use rope::DimensionPair;
 use std::{
     any::type_name,
     borrow::Cow,
     cell::{Cell, Ref, RefCell},
-    cmp, fmt,
+    cmp,
+    collections::{BTreeMap, Bound, HashMap, HashSet},
+    fmt,
     future::Future,
     io,
     iter::{self, FromIterator},
@@ -59,7 +43,19 @@ use theme::SyntaxTheme;
 use unicode_segmentation::UnicodeSegmentation;
 use util::post_inc;
 
+#[cfg(any(test, feature = "test-support"))]
+use gpui::AppContext as _;
+#[cfg(any(test, feature = "test-support"))]
+use rand::RngExt as _;
+
 pub use self::path_key::PathKey;
+pub use anchor::{Anchor, AnchorRangeExt};
+
+mod anchor;
+#[cfg(test)]
+mod multi_buffer_tests;
+mod path_key;
+mod transaction;
 
 #[derive(Debug, Default, Clone, Copy, Hash, PartialEq, Eq, PartialOrd, Ord)]
 pub struct ExcerptId(u32);
@@ -81,7 +77,7 @@ pub struct MultiBuffer {
     /// If true, the multi-buffer only contains a single [`Buffer`] and a single [`Excerpt`]
     singleton: bool,
     /// The history of the multi-buffer.
-    history: History,
+    history: transaction::History,
     /// The explicit title of the multi-buffer.
     /// If `None`, it will be derived from the underlying path or content.
     title: Option<String>,
@@ -1149,7 +1145,7 @@ impl MultiBuffer {
         Self {
             snapshot: RefCell::new(snapshot),
             buffers: Default::default(),
-            diffs: HashMap::default(),
+            diffs: HashMap::new(),
             subscriptions: Topic::default(),
             singleton: false,
             capability,
@@ -1157,7 +1153,7 @@ impl MultiBuffer {
             excerpts_by_path: Default::default(),
             paths_by_excerpt: Default::default(),
             buffer_changed_since_sync: Default::default(),
-            history: History::default(),
+            history: transaction::History::default(),
         }
     }
 
@@ -1182,7 +1178,7 @@ impl MultiBuffer {
                 },
             );
         }
-        let mut diff_bases = HashMap::default();
+        let mut diff_bases = HashMap::new();
         for (buffer_id, diff) in self.diffs.iter() {
             diff_bases.insert(*buffer_id, DiffState::new(diff.diff.clone(), new_cx));
         }
@@ -2934,7 +2930,7 @@ impl MultiBuffer {
         let mut inverted_diff_touch_info: HashMap<
             Locator,
             (BufferDiffSnapshot, text::BufferSnapshot, text::BufferSnapshot),
-        > = HashMap::default();
+        > = HashMap::new();
         for (buffer_id, old_diff_snapshot, new_main_buffer) in &main_buffer_changed_diffs {
             if let Some(old_main_buffer) = &old_diff_snapshot.main_buffer
                 && let Some(buffer_state) = buffers.get(buffer_id)
@@ -3066,7 +3062,7 @@ impl MultiBuffer {
             .diff_transforms
             .cursor::<Dimensions<ExcerptOffset, MultiBufferOffset>>(());
         let mut new_diff_transforms = SumTree::default();
-        let mut old_expanded_hunks = HashSet::default();
+        let mut old_expanded_hunks = HashSet::new();
         let mut output_edits = Vec::new();
         let mut output_delta = 0_isize;
         let mut at_transform_boundary = true;
@@ -3563,7 +3559,7 @@ impl MultiBuffer {
                 continue;
             } else if rng.random_bool(0.1) && !self.excerpt_ids().is_empty() {
                 let ids = self.excerpt_ids();
-                let mut excerpts = HashSet::default();
+                let mut excerpts = HashSet::new();
                 for _ in 0..rng.random_range(0..ids.len()) {
                     excerpts.extend(ids.choose(rng).copied());
                 }

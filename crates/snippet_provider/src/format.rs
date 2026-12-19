@@ -1,7 +1,6 @@
-use collections::HashMap;
 use schemars::{JsonSchema, json_schema};
 use serde::Deserialize;
-use std::borrow::Cow;
+use std::{borrow::Cow, collections::HashMap};
 use util::schemars::{AllowTrailingCommas, DefaultDenyUnknownFields};
 
 #[derive(Deserialize)]

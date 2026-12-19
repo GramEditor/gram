@@ -1,7 +1,5 @@
-use std::{path::PathBuf, sync::Arc};
-
+use crate::wasm_host::{WasmExtension, WasmHost};
 use anyhow::{Context as _, Result};
-use collections::{HashMap, HashSet};
 use extension::{
     Extension, ExtensionDebugAdapterProviderProxy, ExtensionHostProxy, ExtensionLanguageProxy,
     ExtensionLanguageServerProxy, ExtensionManifest,
@@ -14,8 +12,11 @@ use language::{LanguageConfig, LanguageName, LanguageQueries, LoadedLanguage};
 use lsp::LanguageServerName;
 use node_runtime::NodeRuntime;
 use rpc::{TypedEnvelope, proto};
-
-use crate::wasm_host::{WasmExtension, WasmHost};
+use std::{
+    collections::{HashMap, HashSet},
+    path::PathBuf,
+    sync::Arc,
+};
 
 #[derive(Clone, Debug)]
 pub struct ExtensionVersion {
@@ -66,7 +67,7 @@ impl HeadlessExtensionStore {
         extensions: Vec<ExtensionVersion>,
         cx: &Context<Self>,
     ) -> Task<Result<Vec<ExtensionVersion>>> {
-        let on_client = HashSet::from_iter(extensions.iter().map(|e| e.id.as_str()));
+        let on_client = HashSet::<_>::from_iter(extensions.iter().map(|e| e.id.as_str()));
         let to_remove: Vec<Arc<str>> = self
             .loaded_extensions
             .keys()

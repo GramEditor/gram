@@ -3,7 +3,6 @@ use crate::{
     debugger_panel::DebugPanel,
 };
 use anyhow::{Context as _, bail};
-use collections::{FxHashMap, HashMap, HashSet};
 use dap::{DapRegistry, DebugRequest, adapters::DebugAdapterName};
 use editor::Editor;
 use fuzzy::{StringMatch, StringMatchCandidate};
@@ -19,6 +18,7 @@ use project::{DebugScenarioContext, Project, TaskContexts, TaskSourceKind, task_
 use shell::ShellKind;
 use std::{
     borrow::Cow,
+    collections::{HashMap, HashSet},
     path::{Path, PathBuf},
     sync::Arc,
 };
@@ -734,7 +734,7 @@ impl ConfigureMode {
         }
         let command = self.program.read(cx).text(cx);
         let mut args = ShellKind::Posix.split(&command).into_iter().flatten().peekable();
-        let mut env = FxHashMap::default();
+        let mut env = HashMap::new();
         while args.peek().is_some_and(|arg| arg.contains('=')) {
             let arg = args.next().unwrap();
             let (lhs, rhs) = arg.split_once('=').unwrap();
@@ -744,7 +744,7 @@ impl ConfigureMode {
         let program = if let Some(program) = args.next() {
             program
         } else {
-            env = FxHashMap::default();
+            env = HashMap::new();
             command
         };
 
@@ -1134,7 +1134,7 @@ impl PickerDelegate for DebugDelegate {
             .unwrap_or_default();
 
         let mut args = ShellKind::Posix.split(&text).into_iter().flatten().peekable();
-        let mut env = HashMap::default();
+        let mut env = HashMap::new();
         while args.peek().is_some_and(|arg| arg.contains('=')) {
             let arg = args.next().unwrap();
             let (lhs, rhs) = arg.split_once('=').unwrap();
@@ -1144,7 +1144,7 @@ impl PickerDelegate for DebugDelegate {
         let program = if let Some(program) = args.next() {
             program
         } else {
-            env = HashMap::default();
+            env = HashMap::new();
             text
         };
 

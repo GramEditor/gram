@@ -1,7 +1,6 @@
-use collections::HashMap;
-use serde::Deserialize;
-
 use crate::{DebugScenario, DebugTaskFile, EnvVariableReplacer, TcpArgumentsTemplate, VariableName};
+use serde::Deserialize;
+use std::collections::HashMap;
 
 // TODO support preLaunchTask linkage with other tasks
 #[derive(Clone, Debug, Deserialize, PartialEq)]
@@ -54,7 +53,7 @@ impl TryFrom<VsCodeDebugTaskFile> for DebugTaskFile {
     type Error = anyhow::Error;
 
     fn try_from(file: VsCodeDebugTaskFile) -> Result<Self, Self::Error> {
-        let replacer = EnvVariableReplacer::new(HashMap::from_iter([
+        let replacer = EnvVariableReplacer::new(HashMap::<_, _>::from_iter([
             ("workspaceFolder".to_owned(), VariableName::WorktreeRoot.to_string()),
             ("relativeFile".to_owned(), VariableName::RelativeFile.to_string()),
             ("file".to_owned(), VariableName::File.to_string()),

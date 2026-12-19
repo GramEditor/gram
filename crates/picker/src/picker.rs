@@ -289,7 +289,7 @@ impl<D: PickerDelegate> Picker<D> {
             show_scrollbar: false,
             is_modal: true,
             picker_bounds: Rc::new(Cell::new(None)),
-            item_bounds: Rc::new(RefCell::new(HashMap::default())),
+            item_bounds: Rc::new(RefCell::new(HashMap::new())),
         };
         this.update_matches("".to_string(), window, cx);
         // give the delegate 4ms to render the first set of suggestions.

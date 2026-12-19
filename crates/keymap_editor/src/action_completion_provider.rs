@@ -1,9 +1,9 @@
-use collections::HashMap;
 use editor::{Editor, completion::CompletionProvider};
 use fuzzy::StringMatchCandidate;
 use gpui::{Context, Entity, SharedString, Window};
 use language::{self, ToOffset};
 use project::{self, CompletionDisplayOptions};
+use std::collections::HashMap;
 
 pub struct ActionCompletionProvider {
     action_names: Vec<&'static str>,

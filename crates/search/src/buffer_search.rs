@@ -1,5 +1,3 @@
-mod registrar;
-
 use crate::{
     FocusSearch, NextHistoryQuery, PreviousHistoryQuery, ReplaceAll, ReplaceNext, SearchOption, SearchOptions,
     SearchSource, SelectAllMatches, SelectNextMatch, SelectPreviousMatch, ToggleCaseSensitive, ToggleRegex,
@@ -10,7 +8,6 @@ use crate::{
 use any_vec::AnyVec;
 use anyhow::Context as _;
 use app_actions::{outline::ToggleOutline, workspace::CopyPath, workspace::CopyRelativePath};
-use collections::HashMap;
 use editor::{
     DisplayPoint, Editor, EditorSettings, MultiBufferOffset,
     actions::{Backtab, Tab},
@@ -30,7 +27,7 @@ use registrar::{ForDeployed, ForDismissed, SearchActionsRegistrar};
 use schemars::JsonSchema;
 use serde::Deserialize;
 use settings::Settings;
-use std::{sync::Arc, time::Duration};
+use std::{collections::HashMap, sync::Arc, time::Duration};
 use ui::{
     BASE_REM_SIZE_IN_PX, IconButton, IconButtonShape, IconName, Tooltip, h_flex, prelude::*, utils::SearchInputWidth,
 };
@@ -41,6 +38,7 @@ use workspace::{
     searchable::{Direction, FilteredSearchRange, SearchEvent, SearchableItemHandle, WeakSearchableItemHandle},
 };
 
+mod registrar;
 pub use registrar::DivRegistrar;
 
 const MAX_BUFFER_SEARCH_HISTORY_SIZE: usize = 50;

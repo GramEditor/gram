@@ -1,17 +1,14 @@
-use std::{ops::Range, time::Duration};
-
 use crate::{
     Vim, VimSettings,
     motion::{Motion, MotionKind},
     object::Object,
     state::{Mode, Register},
 };
-use collections::HashMap;
 use editor::{ClipboardSelection, Editor, SelectionEffects};
-use gpui::Context;
-use gpui::Window;
+use gpui::{Context, Window};
 use language::Point;
 use settings::Settings;
+use std::{collections::HashMap, ops::Range, time::Duration};
 
 struct HighlightOnYank;
 

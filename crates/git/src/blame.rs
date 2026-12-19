@@ -4,7 +4,6 @@ use crate::{
     repository::{GitBinary, RepoPath},
 };
 use anyhow::{Context as _, Result};
-use collections::{HashMap, HashSet};
 use futures::AsyncWriteExt;
 use jiff::{
     Timestamp, ZonedDateTime,
@@ -12,7 +11,11 @@ use jiff::{
     tz::{Offset, TimeZone},
 };
 use serde::{Deserialize, Serialize};
-use std::{ops::Range, process::Stdio};
+use std::{
+    collections::{HashMap, HashSet},
+    ops::Range,
+    process::Stdio,
+};
 use text::Rope;
 
 #[derive(Debug, Clone, Default)]
@@ -27,7 +30,7 @@ impl Blame {
         let mut entries = parse_git_blame(&output)?;
         entries.sort_unstable_by_key(|a| a.range.start);
 
-        let mut unique_shas = HashSet::default();
+        let mut unique_shas = HashSet::<Oid>::default();
 
         for entry in entries.iter_mut() {
             unique_shas.insert(entry.sha);
@@ -210,7 +213,7 @@ impl BlameEntry {
 // More about `--incremental` output: https://mirrors.edge.kernel.org/pub/software/scm/git/docs/git-blame.html
 fn parse_git_blame(output: &str) -> Result<Vec<BlameEntry>> {
     let mut entries: Vec<BlameEntry> = Vec::new();
-    let mut index: HashMap<Oid, usize> = HashMap::default();
+    let mut index: HashMap<Oid, usize> = HashMap::new();
 
     let mut current_entry: Option<BlameEntry> = None;
 

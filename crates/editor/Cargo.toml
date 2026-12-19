@@ -26,7 +26,6 @@ assets.workspace = true
 async-io.workspace = true
 buffer_diff.workspace = true
 clock.workspace = true
-collections.workspace = true
 db.workspace = true
 file_icons.workspace = true
 fs.workspace = true

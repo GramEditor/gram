@@ -1,43 +1,42 @@
-use std::{
-    cell::{Ref, RefCell, RefMut},
-    ffi::c_void,
-    ptr::NonNull,
-    rc::Rc,
-    sync::Arc,
-};
-
-use collections::HashMap;
-use futures::channel::oneshot::Receiver;
-
-use raw_window_handle as rwh;
-use wayland_backend::client::ObjectId;
-use wayland_client::WEnum;
-use wayland_client::{Proxy, protocol::wl_surface};
-use wayland_protocols::ext::background_effect::v1::client::ext_background_effect_surface_v1;
-use wayland_protocols::wp::viewporter::client::wp_viewport;
-use wayland_protocols::xdg::decoration::zv1::client::zxdg_toplevel_decoration_v1;
-use wayland_protocols::xdg::shell::client::xdg_surface;
-use wayland_protocols::xdg::shell::client::xdg_toplevel::{self};
-use wayland_protocols::{
-    wp::fractional_scale::v1::client::wp_fractional_scale_v1, xdg::shell::client::xdg_toplevel::XdgToplevel,
-};
-use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_surface_v1;
-
 use crate::{
-    AnyWindowHandle, Bounds, Decorations, DevicePixels, Globals, GpuSpecs, Modifiers, Output, Pixels, PlatformDisplay,
-    PlatformInput, Point, PromptButton, PromptLevel, RequestFrameOptions, ResizeEdge, Size, Tiling,
+    AnyWindowHandle, Bounds, Capslock, Decorations, DevicePixels, Globals, GpuSpecs, Modifiers, Output, Pixels,
+    PlatformDisplay, PlatformInput, Point, PromptButton, PromptLevel, RequestFrameOptions, ResizeEdge, Size, Tiling,
     WaylandClientStatePtr, WindowAppearance, WindowBackgroundAppearance, WindowBounds, WindowControlArea,
-    WindowControls, WindowDecorations, WindowParams, layer_shell::LayerShellNotSupportedError, px, size,
-};
-use crate::{
-    Capslock,
+    WindowControls, WindowDecorations, WindowKind, WindowParams,
+    layer_shell::LayerShellNotSupportedError,
     platform::{
         PlatformAtlas, PlatformInputHandler, PlatformWindow,
         linux::wayland::{display::WaylandDisplay, serial::SerialKind},
         wgpu::{WgpuContext, WgpuRenderer, WgpuSurfaceConfig},
     },
+    px,
+    scene::Scene,
+    size,
 };
-use crate::{WindowKind, scene::Scene};
+use futures::channel::oneshot::Receiver;
+use raw_window_handle as rwh;
+use std::{
+    cell::{Ref, RefCell, RefMut},
+    collections::HashMap,
+    ffi::c_void,
+    ptr::NonNull,
+    rc::Rc,
+    sync::Arc,
+};
+use wayland_backend::client::ObjectId;
+use wayland_client::{Proxy, WEnum, protocol::wl_surface};
+use wayland_protocols::{
+    ext::background_effect::v1::client::ext_background_effect_surface_v1,
+    wp::{fractional_scale::v1::client::wp_fractional_scale_v1, viewporter::client::wp_viewport},
+    xdg::{
+        decoration::zv1::client::zxdg_toplevel_decoration_v1,
+        shell::client::{
+            xdg_surface,
+            xdg_toplevel::{self, XdgToplevel},
+        },
+    },
+};
+use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_surface_v1;
 
 #[derive(Default)]
 pub(crate) struct Callbacks {
@@ -321,7 +320,7 @@ impl WaylandWindowState {
             background_effects: None,
             viewport,
             globals,
-            outputs: HashMap::default(),
+            outputs: HashMap::new(),
             display: None,
             renderer,
             bounds: options.bounds,

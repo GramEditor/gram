@@ -1,10 +1,10 @@
 //! Module for managing breakpoints in a project.
 //!
 //! Breakpoints are separate from a session because they're not associated with any particular debug session. They can also be set up without a session running.
+use super::session::ThreadId;
+use crate::{ProjectPath, buffer_store::BufferStore, worktree_store::WorktreeStore};
 use anyhow::{Context as _, Result};
-pub use breakpoints_in_file::{BreakpointSessionState, BreakpointWithPosition};
 use breakpoints_in_file::{BreakpointsInFile, StatefulBreakpoint};
-use collections::{BTreeMap, HashMap};
 use dap::{StackFrameId, client::SessionId};
 use gpui::{App, AppContext, AsyncApp, Context, Entity, EventEmitter, Subscription, Task};
 use itertools::Itertools;
@@ -13,19 +13,22 @@ use rpc::{
     AnyProtoClient, TypedEnvelope,
     proto::{self},
 };
-use std::{hash::Hash, ops::Range, path::Path, sync::Arc};
+use std::{
+    collections::{BTreeMap, HashMap},
+    hash::Hash,
+    ops::Range,
+    path::Path,
+    sync::Arc,
+};
 use text::{Point, PointUtf16};
 use util::maybe;
 
-use crate::{ProjectPath, buffer_store::BufferStore, worktree_store::WorktreeStore};
-
-use super::session::ThreadId;
+pub use breakpoints_in_file::{BreakpointSessionState, BreakpointWithPosition};
 
 mod breakpoints_in_file {
-    use collections::HashMap;
-    use language::BufferEvent;
-
     use super::*;
+    use language::BufferEvent;
+    use std::collections::HashMap;
 
     #[derive(Clone, Debug, PartialEq, Eq)]
     pub struct BreakpointWithPosition {
@@ -489,9 +492,7 @@ impl BreakpointStore {
             self.breakpoints.remove(&abs_path);
         }
         if let BreakpointStoreMode::Remote(remote) = &self.mode {
-            let breakpoint = breakpoint
-                .bp
-                .to_proto(&abs_path, &breakpoint.position, &HashMap::default());
+            let breakpoint = breakpoint.bp.to_proto(&abs_path, &breakpoint.position, &HashMap::new());
             cx.background_spawn(remote.upstream_client.request(proto::ToggleBreakpoint {
                 project_id: remote.upstream_project_id,
                 path: abs_path.to_str().map(ToOwned::to_owned).unwrap(),

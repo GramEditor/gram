@@ -3,7 +3,6 @@ use anyhow::{Context as _, Result, bail};
 use async_compression::futures::bufread::GzipDecoder;
 use async_tar::Archive;
 use async_trait::async_trait;
-use collections::HashMap;
 use futures::StreamExt;
 use futures_lite::io::BufReader;
 use gpui::{App, AsyncApp, Task};
@@ -21,6 +20,7 @@ use serde_json::{Value, json};
 use settings::SettingsLocation;
 use std::{
     borrow::Cow,
+    collections::HashMap,
     env::consts,
     ffi::OsString,
     path::{Path, PathBuf},

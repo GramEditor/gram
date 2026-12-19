@@ -1,14 +1,12 @@
-use collections::HashSet;
+use crate::{Anchor, ExcerptId, ExcerptRange, ExpandExcerptDirection, MultiBuffer, build_excerpt_ranges};
 use gpui::{App, AppContext, Context, Entity};
 use itertools::Itertools;
 use language::{Buffer, LanguageBufferSnapshot};
 use paths::rel_path::RelPath;
 use rope::Point;
-use std::{mem, ops::Range, sync::Arc};
+use std::{collections::HashSet, mem, ops::Range, sync::Arc};
 use text::{Bias, BufferId, OffsetRangeExt, locator::Locator};
 use util::post_inc;
-
-use crate::{Anchor, ExcerptId, ExcerptRange, ExpandExcerptDirection, MultiBuffer, build_excerpt_ranges};
 
 #[derive(PartialEq, Eq, Ord, PartialOrd, Clone, Hash, Debug)]
 pub struct PathKey {
@@ -172,7 +170,7 @@ impl MultiBuffer {
                 continue;
             };
 
-            let ids_to_expand = HashSet::from_iter(ids);
+            let ids_to_expand = HashSet::<_>::from_iter(ids);
             let mut excerpt_id_ = None;
             let expanded_ranges = excerpt_ids.iter().filter_map(|excerpt_id| {
                 let excerpt = snapshot.excerpt(*excerpt_id)?;

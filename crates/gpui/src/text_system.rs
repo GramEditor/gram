@@ -1,43 +1,41 @@
-mod font_fallbacks;
-mod font_features;
-mod line;
-mod line_layout;
-mod line_wrapper;
-
-#[cfg(feature = "cosmic-text")]
-#[cfg(any(target_os = "macos", target_os = "linux", target_os = "freebsd"))]
-mod cosmic_text_system;
-
-#[cfg(feature = "cosmic-text")]
-#[cfg(any(target_os = "macos", target_os = "linux", target_os = "freebsd"))]
-pub use cosmic_text_system::*;
-
-pub use font_fallbacks::*;
-pub use font_features::*;
-pub use line::*;
-pub use line_layout::*;
-pub use line_wrapper::*;
-use schemars::JsonSchema;
-use serde::{Deserialize, Serialize};
-
 use crate::{
     Bounds, DevicePixels, Hsla, Pixels, PlatformTextSystem, Point, Result, SharedString, Size, StrikethroughStyle,
     TextRenderingMode, UnderlineStyle, px,
 };
 use anyhow::Context as _;
-use collections::FxHashMap;
 use core::fmt;
 use derive_more::{Add, Deref, FromStr, Sub};
 use itertools::Itertools;
 use parking_lot::{Mutex, RwLock, RwLockUpgradableReadGuard};
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
 use std::{
     borrow::Cow,
     cmp,
+    collections::HashMap,
     fmt::{Debug, Display, Formatter},
     hash::{Hash, Hasher},
     ops::{Deref, DerefMut, Range},
     sync::Arc,
 };
+
+#[cfg(feature = "cosmic-text")]
+#[cfg(any(target_os = "macos", target_os = "linux", target_os = "freebsd"))]
+mod cosmic_text_system;
+#[cfg(feature = "cosmic-text")]
+#[cfg(any(target_os = "macos", target_os = "linux", target_os = "freebsd"))]
+pub use cosmic_text_system::*;
+
+mod font_fallbacks;
+mod font_features;
+mod line;
+mod line_layout;
+mod line_wrapper;
+pub use font_fallbacks::*;
+pub use font_features::*;
+pub use line::*;
+pub use line_layout::*;
+pub use line_wrapper::*;
 
 /// An opaque identifier for a specific font.
 #[derive(Hash, PartialEq, Eq, Clone, Copy, Debug)]
@@ -56,10 +54,10 @@ pub const SUBPIXEL_VARIANTS_Y: u8 = 1;
 /// The GPUI text rendering sub system.
 pub struct TextSystem {
     platform_text_system: Arc<dyn PlatformTextSystem>,
-    font_ids_by_font: RwLock<FxHashMap<Font, CachedFont>>,
-    font_metrics: RwLock<FxHashMap<FontId, FontMetrics>>,
-    raster_bounds: RwLock<FxHashMap<RenderGlyphParams, Bounds<DevicePixels>>>,
-    wrapper_pool: Mutex<FxHashMap<FontIdWithSize, Vec<LineWrapper>>>,
+    font_ids_by_font: RwLock<HashMap<Font, CachedFont>>,
+    font_metrics: RwLock<HashMap<FontId, FontMetrics>>,
+    raster_bounds: RwLock<HashMap<RenderGlyphParams, Bounds<DevicePixels>>>,
+    wrapper_pool: Mutex<HashMap<FontIdWithSize, Vec<LineWrapper>>>,
     font_runs_pool: Mutex<Vec<Vec<FontRun>>>,
     fallback_font_stack: Vec<Font>,
 }

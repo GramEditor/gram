@@ -1,15 +1,7 @@
 //! Project-wide storage of the tasks available, capable of updating itself from the sources set.
 
-use std::{
-    borrow::Cow,
-    cmp::{self, Reverse},
-    collections::hash_map,
-    path::PathBuf,
-    sync::Arc,
-};
-
+use crate::{task_store::TaskSettingsLocation, worktree_store::WorktreeStore};
 use anyhow::Result;
-use collections::{HashMap, HashSet, VecDeque};
 use dap::DapRegistry;
 use gpui::{App, AppContext as _, Context, Entity, SharedString, Task, WeakEntity};
 use itertools::Itertools;
@@ -23,14 +15,19 @@ use paths::{
     rel_path::RelPath,
 };
 use settings::{InvalidSettingsError, parse_json_with_comments};
+use std::{
+    borrow::Cow,
+    cmp::{self, Reverse},
+    collections::{HashMap, HashSet, VecDeque, hash_map},
+    path::PathBuf,
+    sync::Arc,
+};
 use task::{
     DebugScenario, ResolvedTask, TaskContext, TaskId, TaskTemplate, TaskTemplates, TaskVariables, VariableName,
 };
 use text::{BufferId, Point, ToPoint};
 use util::{NumericPrefixWithSuffix, ResultExt as _, post_inc};
 use worktree::WorktreeId;
-
-use crate::{task_store::TaskSettingsLocation, worktree_store::WorktreeStore};
 
 #[derive(Clone, Debug, Default)]
 pub struct DebugScenarioContext {
@@ -118,8 +115,8 @@ impl<T: InventoryContents> InventoryFor<T> {
 impl<T> Default for InventoryFor<T> {
     fn default() -> Self {
         Self {
-            global: HashMap::default(),
-            worktree: HashMap::default(),
+            global: HashMap::new(),
+            worktree: HashMap::new(),
         }
     }
 }
@@ -430,7 +427,7 @@ impl Inventory {
                         false
                     }
                     hash_map::Entry::Vacant(v) => {
-                        v.insert(HashSet::from_iter(Some(resolved_task.id.clone())));
+                        v.insert(HashSet::<_>::from_iter(Some(resolved_task.id.clone())));
                         true
                     }
                 }
@@ -531,7 +528,7 @@ impl Inventory {
                             o.get_mut().insert(resolved_task.id.clone())
                         }
                         hash_map::Entry::Vacant(v) => {
-                            v.insert(HashSet::from_iter(Some(resolved_task.id.clone())));
+                            v.insert(HashSet::<_>::from_iter(Some(resolved_task.id.clone())));
                             true
                         }
                     }

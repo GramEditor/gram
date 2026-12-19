@@ -14,7 +14,6 @@ path = "src/terminal.rs"
 alacritty_terminal.workspace = true
 anyhow.workspace = true
 async-channel.workspace = true
-collections.workspace = true
 futures.workspace = true
 futures-lite.workspace = true
 gpui.workspace = true
@@ -46,7 +45,7 @@ util_macros.workspace = true
 windows.workspace = true
 
 [features]
-test-support = ["collections/test-support", "gpui/test-support", "settings/test-support"]
+test-support = ["gpui/test-support", "settings/test-support"]
 
 [lints]
 workspace = true

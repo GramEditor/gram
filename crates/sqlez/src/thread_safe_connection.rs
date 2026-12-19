@@ -1,8 +1,9 @@
+use crate::{connection::Connection, domain::Migrator, util::UnboundedSyncSender};
 use anyhow::Context as _;
-use collections::HashMap;
 use futures::{Future, FutureExt, channel::oneshot};
 use parking_lot::{Mutex, RwLock};
 use std::{
+    collections::HashMap,
     marker::PhantomData,
     ops::Deref,
     sync::{Arc, LazyLock},
@@ -10,8 +11,6 @@ use std::{
     time::Duration,
 };
 use thread_local::ThreadLocal;
-
-use crate::{connection::Connection, domain::Migrator, util::UnboundedSyncSender};
 
 const MIGRATION_RETRIES: usize = 10;
 const CONNECTION_INITIALIZE_RETRIES: usize = 50;

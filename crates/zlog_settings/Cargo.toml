@@ -12,7 +12,6 @@ path = "src/zlog_settings.rs"
 test = false
 
 [dependencies]
-collections.workspace = true
 gpui.workspace = true
 settings.workspace = true
 zlog.workspace = true

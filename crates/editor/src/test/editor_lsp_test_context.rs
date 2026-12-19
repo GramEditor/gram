@@ -1,17 +1,6 @@
-use std::{
-    borrow::Cow,
-    ops::{Deref, DerefMut, Range},
-    path::Path,
-    sync::Arc,
-};
-
-use anyhow::Result;
-use language::{markdown_lang, rust_lang};
-use multi_buffer::MultiBufferOffset;
-use serde_json::json;
-
+use super::editor_test_context::{AssertionContextManager, EditorTestContext};
 use crate::{Editor, ToPoint};
-use collections::HashSet;
+use anyhow::Result;
 use futures::Future;
 use futures_lite::stream::StreamExt;
 use gpui::{Context, Entity, Focusable as _, VisualTestContext, Window};
@@ -19,11 +8,19 @@ use indoc::indoc;
 use language::{
     BlockCommentConfig, FakeLspAdapter, Language, LanguageConfig, LanguageMatcher, LanguageQueries, point_to_lsp,
 };
+use language::{markdown_lang, rust_lang};
 use lsp::{notification, request};
+use multi_buffer::MultiBufferOffset;
 use project::Project;
+use serde_json::json;
+use std::{
+    borrow::Cow,
+    collections::HashSet,
+    ops::{Deref, DerefMut, Range},
+    path::Path,
+    sync::Arc,
+};
 use workspace::{AppState, Workspace, WorkspaceHandle};
-
-use super::editor_test_context::{AssertionContextManager, EditorTestContext};
 
 pub struct EditorLspTestContext {
     pub cx: EditorTestContext,

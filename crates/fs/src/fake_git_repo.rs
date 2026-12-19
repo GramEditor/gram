@@ -1,7 +1,6 @@
 use crate::{FakeFs, FakeFsEntry, Fs};
 use anyhow::{Context as _, Result, bail};
 use async_channel::Sender;
-use collections::{HashMap, HashSet};
 use futures::future::{self, BoxFuture, join_all};
 use futures_lite::future::FutureExt as _;
 use git::{
@@ -22,6 +21,7 @@ use parking_lot::Mutex;
 use paths::{PathStyle, rel_path::RelPath};
 use rope::Rope;
 use std::{
+    collections::{HashMap, HashSet},
     path::PathBuf,
     sync::{Arc, LazyLock},
 };
@@ -69,10 +69,10 @@ impl FakeGitRepositoryState {
             current_branch_name: Default::default(),
             branches: Default::default(),
             simulated_index_write_error_message: Default::default(),
-            refs: HashMap::from_iter([("HEAD".into(), "abc".into())]),
+            refs: HashMap::<_, _>::from_iter([("HEAD".into(), "abc".into())]),
             merge_base_contents: Default::default(),
             oids: Default::default(),
-            remotes: HashMap::default(),
+            remotes: HashMap::new(),
             graph_commits: Vec::new(),
         }
     }
@@ -149,7 +149,7 @@ impl GitRepository for FakeGitRepository {
     }
 
     fn diff_tree(&self, _request: DiffTreeType) -> BoxFuture<'_, Result<TreeDiff>> {
-        let mut entries = HashMap::default();
+        let mut entries = HashMap::new();
         self.with_state_async(false, |state| {
             for (path, content) in &state.head_contents {
                 let status = if let Some((oid, original)) =

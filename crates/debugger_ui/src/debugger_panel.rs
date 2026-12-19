@@ -11,7 +11,6 @@ use crate::{
 };
 use anyhow::{Context as _, Result, anyhow};
 use app_actions::ToggleFocus;
-use collections::IndexMap;
 use dap::{
     DapRegistry, StartDebuggingRequestArguments, adapters::DebugAdapterName, client::SessionId,
     debugger_settings::DebuggerSettings,
@@ -21,6 +20,7 @@ use gpui::{
     Action, App, AsyncWindowContext, ClipboardItem, Context, Corner, DismissEvent, Entity, EntityId, EventEmitter,
     FocusHandle, Focusable, MouseButton, MouseDownEvent, Point, Subscription, Task, WeakEntity, anchored, deferred,
 };
+use indexmap::IndexMap;
 use itertools::Itertools;
 use language::Buffer;
 use paths::rel_path::RelPath;

@@ -7,7 +7,6 @@ use crate::{
     EditorStyle, GutterDimensions,
     display_map::{dimensions::RowDelta, wrap_map::WrapRow},
 };
-use collections::{Bound, HashMap, HashSet};
 use gpui::{AnyElement, App, EntityId, Pixels, Window};
 use language::{Patch, Point};
 use multi_buffer::{
@@ -18,6 +17,7 @@ use parking_lot::Mutex;
 use std::{
     cell::RefCell,
     cmp::{self, Ordering},
+    collections::{Bound, HashMap, HashSet},
     fmt::Debug,
     ops::{Deref, DerefMut, Not, Range, RangeBounds, RangeInclusive},
     sync::{
@@ -489,8 +489,8 @@ impl BlockMap {
             next_block_id: AtomicUsize::new(0),
             custom_blocks: Vec::new(),
             custom_blocks_by_id: TreeMap::default(),
-            folded_buffers: HashSet::default(),
-            buffers_with_disabled_headers: HashSet::default(),
+            folded_buffers: HashSet::new(),
+            buffers_with_disabled_headers: HashSet::new(),
             transforms: RefCell::new(transforms),
             wrap_snapshot: RefCell::new(wrap_snapshot.clone()),
             buffer_header_height,
@@ -1173,7 +1173,7 @@ impl BlockMapWriter<'_> {
         inclusive: bool,
     ) {
         let wrap_snapshot = self.0.wrap_snapshot.borrow();
-        let mut blocks_to_remove = HashSet::default();
+        let mut blocks_to_remove = HashSet::new();
         for range in ranges {
             for block in self.blocks_intersecting_buffer_range(range, inclusive) {
                 if matches!(block.placement, BlockPlacement::Replace(_)) {
@@ -2194,7 +2194,7 @@ mod tests {
 
             let mut block_map_writer = block_map.write(wraps_snapshot.clone(), Default::default());
 
-            let mut new_heights = HashMap::default();
+            let mut new_heights = HashMap::new();
             new_heights.insert(block_ids[0], 2);
             block_map_writer.resize(new_heights);
             let snapshot = block_map.read(wraps_snapshot.clone(), Default::default());
@@ -2204,7 +2204,7 @@ mod tests {
         {
             let mut block_map_writer = block_map.write(wraps_snapshot.clone(), Default::default());
 
-            let mut new_heights = HashMap::default();
+            let mut new_heights = HashMap::new();
             new_heights.insert(block_ids[0], 1);
             block_map_writer.resize(new_heights);
 
@@ -2215,7 +2215,7 @@ mod tests {
         {
             let mut block_map_writer = block_map.write(wraps_snapshot.clone(), Default::default());
 
-            let mut new_heights = HashMap::default();
+            let mut new_heights = HashMap::new();
             new_heights.insert(block_ids[0], 0);
             block_map_writer.resize(new_heights);
 
@@ -2226,7 +2226,7 @@ mod tests {
         {
             let mut block_map_writer = block_map.write(wraps_snapshot.clone(), Default::default());
 
-            let mut new_heights = HashMap::default();
+            let mut new_heights = HashMap::new();
             new_heights.insert(block_ids[0], 3);
             block_map_writer.resize(new_heights);
 
@@ -2237,7 +2237,7 @@ mod tests {
         {
             let mut block_map_writer = block_map.write(wraps_snapshot.clone(), Default::default());
 
-            let mut new_heights = HashMap::default();
+            let mut new_heights = HashMap::new();
             new_heights.insert(block_ids[0], 3);
             block_map_writer.resize(new_heights);
 
@@ -2407,7 +2407,7 @@ mod tests {
 
         // Removing the replace block shows all the hidden blocks again.
         let mut writer = block_map.write(wraps_snapshot.clone(), Default::default());
-        writer.remove(HashSet::from_iter([replace_block_id]));
+        writer.remove(HashSet::<_>::from_iter([replace_block_id]));
         let blocks_snapshot = block_map.read(wraps_snapshot, Default::default());
         assert_eq!(
             blocks_snapshot.text(),
@@ -3078,7 +3078,7 @@ mod tests {
             let mut expected_buffer_rows = Vec::new();
             let mut expected_text = String::new();
             let mut expected_block_positions = Vec::new();
-            let mut expected_replaced_buffer_rows = HashSet::default();
+            let mut expected_replaced_buffer_rows = HashSet::new();
             let input_text = wraps_snapshot.text();
 
             // Loop over the input lines, creating (N - 1) empty lines for

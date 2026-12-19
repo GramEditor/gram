@@ -11,12 +11,12 @@ path = "src/settings.rs"
 
 [dependencies]
 anyhow.workspace = true
-collections.workspace = true
 derive_more.workspace = true
 ec4rs.workspace = true
 fs.workspace = true
 futures.workspace = true
 gpui.workspace = true
+indexmap.workspace = true
 inventory.workspace = true
 log.workspace = true
 migrator.workspace = true

@@ -1,8 +1,9 @@
-use rand::RngExt;
-use std::fmt::Debug;
-
 use clock::ReplicaId;
-use collections::{BTreeMap, HashSet};
+use rand::RngExt;
+use std::{
+    collections::{BTreeMap, HashSet},
+    fmt::Debug,
+};
 
 pub struct Network<T: Clone, R: rand::Rng> {
     inboxes: BTreeMap<ReplicaId, Vec<Envelope<T>>>,
@@ -19,7 +20,7 @@ impl<T: Clone, R: rand::Rng> Network<T, R> {
     pub fn new(rng: R) -> Self {
         Network {
             inboxes: BTreeMap::default(),
-            disconnected_peers: HashSet::default(),
+            disconnected_peers: HashSet::new(),
             rng,
         }
     }

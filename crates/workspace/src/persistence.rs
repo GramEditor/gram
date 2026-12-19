@@ -1,12 +1,9 @@
-pub mod model;
-
 use crate::{
     WorkspaceId,
     path_list::{PathList, SerializedPathList},
     persistence::model::RemoteConnectionKind,
 };
 use anyhow::{Context as _, Result, bail};
-use collections::{HashMap, IndexSet};
 use db::{
     kvp::KEY_VALUE_STORE,
     query,
@@ -14,10 +11,13 @@ use db::{
     sqlez_macros::sql,
 };
 use gpui::{Axis, Bounds, Task, WindowBounds, WindowId, point, size};
+use indexmap::IndexSet;
 use language::{LanguageName, Toolchain, ToolchainScope};
 use paths::rel_path::RelPath;
-use project::WorktreeId;
-use project::debugger::breakpoint_store::{BreakpointState, SourceBreakpoint};
+use project::{
+    WorktreeId,
+    debugger::breakpoint_store::{BreakpointState, SourceBreakpoint},
+};
 use remote::{DockerConnectionOptions, RemoteConnectionOptions, SshConnectionOptions, WslConnectionOptions};
 use serde::{Deserialize, Serialize};
 use sqlez::{
@@ -27,22 +27,20 @@ use sqlez::{
 };
 use std::{
     borrow::Cow,
-    collections::BTreeMap,
+    collections::{BTreeMap, HashMap},
     path::{Path, PathBuf},
     str::FromStr,
     sync::Arc,
 };
-
 use ui::{App, SharedString, px};
 use util::{ResultExt, maybe};
 use uuid::Uuid;
 
+pub mod model;
 use model::{
-    GroupId, ItemId, PaneId, RemoteConnectionId, SerializedItem, SerializedPane, SerializedPaneGroup,
-    SerializedWorkspace,
+    DockStructure, GroupId, ItemId, PaneId, RemoteConnectionId, SerializedItem, SerializedPane, SerializedPaneGroup,
+    SerializedWorkspace, SerializedWorkspaceLocation,
 };
-
-use self::model::{DockStructure, SerializedWorkspaceLocation};
 
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub(crate) struct SerializedAxis(pub(crate) gpui::Axis);
@@ -1883,7 +1881,7 @@ mod tests {
             docks: Default::default(),
             centered_layout: false,
             breakpoints: {
-                let mut map = collections::BTreeMap::default();
+                let mut map = BTreeMap::default();
                 map.insert(
                     Arc::from(path),
                     vec![
@@ -2014,7 +2012,7 @@ mod tests {
             docks: Default::default(),
             centered_layout: false,
             breakpoints: {
-                let mut map = collections::BTreeMap::default();
+                let mut map = BTreeMap::default();
                 map.insert(
                     Arc::from(singular_path),
                     vec![SourceBreakpoint {
@@ -2055,7 +2053,7 @@ mod tests {
             display: Default::default(),
             docks: Default::default(),
             centered_layout: false,
-            breakpoints: collections::BTreeMap::default(),
+            breakpoints: BTreeMap::default(),
             session_id: None,
             window_id: None,
             user_toolchains: Default::default(),

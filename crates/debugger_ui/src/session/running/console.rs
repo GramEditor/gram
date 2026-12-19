@@ -4,7 +4,6 @@ use super::{
 };
 use alacritty_terminal::vte::ansi;
 use anyhow::Result;
-use collections::HashMap;
 use dap::{CompletionItem, CompletionItemType, OutputEvent};
 use editor::{
     Bias, Editor, EditorElement, EditorMode, EditorStyle, ExcerptId, MultiBufferOffset, SizingBehavior,
@@ -24,8 +23,7 @@ use project::{
     search_history::{SearchHistory, SearchHistoryCursor},
 };
 use settings::Settings;
-use std::fmt::Write;
-use std::{ops::Range, rc::Rc};
+use std::{collections::HashMap, fmt::Write, ops::Range, rc::Rc};
 use theme::{Theme, ThemeSettings};
 use ui::{ContextMenu, Divider, PopoverMenu, SplitButton, Tooltip, prelude::*};
 use util::ResultExt;
@@ -565,7 +563,7 @@ impl ConsoleQueryBarCompletionProvider {
         cx: &mut Context<Editor>,
     ) -> Task<Result<Vec<CompletionResponse>>> {
         let (variables, string_matches) = console.update(cx, |console, cx| {
-            let mut variables = HashMap::default();
+            let mut variables = HashMap::new();
             let mut string_matches = Vec::default();
 
             for variable in console

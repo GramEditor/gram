@@ -1,10 +1,10 @@
 use crate::{PlatformDispatcher, RunnableVariant, TaskLabel};
 use backtrace::Backtrace;
-use collections::{HashMap, HashSet, VecDeque};
 use parking::Unparker;
 use parking_lot::Mutex;
 use rand::prelude::*;
 use std::{
+    collections::{HashMap, HashSet, VecDeque},
     future::Future,
     ops::RangeInclusive,
     pin::Pin,
@@ -45,7 +45,7 @@ impl TestDispatcher {
     pub fn new(random: StdRng) -> Self {
         let state = TestDispatcherState {
             random,
-            foreground: HashMap::default(),
+            foreground: HashMap::new(),
             background: Vec::new(),
             deprioritized_background: Vec::new(),
             delayed: Vec::new(),

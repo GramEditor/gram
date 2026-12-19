@@ -1,3 +1,6 @@
+use indexmap::IndexMap;
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+
 /// Trait for recursively merging settings structures.
 ///
 /// When Gram starts it loads settings from `default.jsonc` to initialize
@@ -87,7 +90,7 @@ impl<T: MergeFrom> MergeFrom for Box<T> {
 }
 
 // Implementations for collections that extend/merge their contents
-impl<K, V> MergeFrom for collections::HashMap<K, V>
+impl<K, V> MergeFrom for HashMap<K, V>
 where
     K: Clone + std::hash::Hash + Eq,
     V: Clone + MergeFrom,
@@ -103,7 +106,7 @@ where
     }
 }
 
-impl<K, V> MergeFrom for collections::BTreeMap<K, V>
+impl<K, V> MergeFrom for BTreeMap<K, V>
 where
     K: Clone + std::hash::Hash + Eq + Ord,
     V: Clone + MergeFrom,
@@ -119,7 +122,7 @@ where
     }
 }
 
-impl<K, V> MergeFrom for collections::IndexMap<K, V>
+impl<K, V> MergeFrom for IndexMap<K, V>
 where
     K: std::hash::Hash + Eq + Clone,
     // Q: ?Sized + std::hash::Hash + collections::Equivalent<K> + Eq,
@@ -136,7 +139,7 @@ where
     }
 }
 
-impl<T> MergeFrom for collections::BTreeSet<T>
+impl<T> MergeFrom for BTreeSet<T>
 where
     T: Clone + Ord,
 {
@@ -147,7 +150,7 @@ where
     }
 }
 
-impl<T> MergeFrom for collections::HashSet<T>
+impl<T> MergeFrom for HashSet<T>
 where
     T: Clone + std::hash::Hash + Eq,
 {

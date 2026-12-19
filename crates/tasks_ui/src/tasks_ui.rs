@@ -1,13 +1,11 @@
-use collections::HashMap;
 use editor::Editor;
 use gpui::{App, AppContext as _, Context, Entity, Task, Window};
 use project::{Location, TaskContexts, TaskSourceKind, Worktree};
-use std::{path::Path, sync::Arc};
+use std::{collections::HashMap, path::Path, sync::Arc};
 use task::{RevealTarget, TaskContext, TaskId, TaskTemplate, TaskVariables, VariableName};
 use workspace::Workspace;
 
 mod modal;
-
 pub use modal::{Rerun, ShowAttachModal, Spawn, TaskOverrides, TasksModal};
 
 pub fn init(cx: &mut App) {
@@ -330,7 +328,7 @@ fn worktree_context(worktree_abs_path: &Path) -> TaskContext {
     TaskContext {
         cwd: Some(worktree_abs_path.to_path_buf()),
         task_variables,
-        project_env: HashMap::default(),
+        project_env: HashMap::new(),
     }
 }
 
@@ -457,7 +455,7 @@ mod tests {
                     (VariableName::Row, "1".into()),
                     (VariableName::Column, "1".into()),
                 ]),
-                project_env: HashMap::default(),
+                project_env: HashMap::new(),
             }
         );
 
@@ -489,7 +487,7 @@ mod tests {
                     (VariableName::SelectedText, "is_i".into()),
                     (VariableName::Symbol, "this_is_a_rust_file".into()),
                 ]),
-                project_env: HashMap::default(),
+                project_env: HashMap::new(),
             }
         );
 
@@ -517,7 +515,7 @@ mod tests {
                     (VariableName::Column, "1".into()),
                     (VariableName::Symbol, "this_is_a_test".into()),
                 ]),
-                project_env: HashMap::default(),
+                project_env: HashMap::new(),
             }
         );
     }

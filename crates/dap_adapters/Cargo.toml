@@ -15,7 +15,6 @@ anyhow.workspace = true
 async-fs.workspace = true
 async-lock.workspace = true
 async-trait.workspace = true
-collections.workspace = true
 command.workspace = true
 dap.workspace = true
 dotenvy.workspace = true

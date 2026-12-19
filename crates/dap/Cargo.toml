@@ -21,7 +21,6 @@ async-pipe = { workspace = true, optional = true }
 async-process.workspace = true
 async-tar.workspace = true
 async-trait.workspace = true
-collections.workspace = true
 command.workspace = true
 dap-types.workspace = true
 fs.workspace = true

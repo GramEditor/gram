@@ -1,12 +1,10 @@
-use collections::HashMap;
+use crate::Editor;
 use gpui::{AppContext, Context, Window};
 use itertools::Itertools;
 use multi_buffer::MultiBufferOffset;
-use std::{ops::Range, time::Duration};
+use std::{collections::HashMap, ops::Range, time::Duration};
 use text::{AnchorRangeExt, BufferId, ToPoint};
 use util::ResultExt;
-
-use crate::Editor;
 
 #[derive(Clone, Default)]
 pub(super) struct LinkedEditingRanges(

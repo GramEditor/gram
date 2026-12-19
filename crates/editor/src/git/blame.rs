@@ -1,7 +1,5 @@
 use crate::Editor;
 use anyhow::{Context as _, Result};
-use collections::HashMap;
-
 use git::{
     GitHostingProviderRegistry, Oid,
     blame::{Blame, BlameEntry},
@@ -22,7 +20,7 @@ use project::{
         RepositoryEvent::{BranchChanged, MergeHeadsChanged, StatusesChanged},
     },
 };
-use std::{sync::Arc, time::Duration};
+use std::{collections::HashMap, sync::Arc, time::Duration};
 use sum_tree::SumTree;
 use text::BufferId;
 use workspace::Workspace;
@@ -237,7 +235,7 @@ impl GitBlame {
         let mut this = Self {
             project,
             multi_buffer: multi_buffer.downgrade(),
-            buffers: HashMap::default(),
+            buffers: HashMap::new(),
             user_triggered,
             focused,
             changed_while_blurred: false,

@@ -5,17 +5,14 @@ use crate::{
 };
 use crate::{Empty, Window};
 use anyhow::Result;
-use collections::FxHashSet;
 use refineable::Refineable;
-use std::mem;
-use std::rc::Rc;
-use std::{any::TypeId, fmt, ops::Range};
+use std::{any::TypeId, collections::HashSet, fmt, mem, ops::Range, rc::Rc};
 
 struct AnyViewState {
     prepaint_range: Range<PrepaintStateIndex>,
     paint_range: Range<PaintIndex>,
     cache_key: ViewCacheKey,
-    accessed_entities: FxHashSet<EntityId>,
+    accessed_entities: HashSet<EntityId>,
 }
 
 #[derive(Default)]

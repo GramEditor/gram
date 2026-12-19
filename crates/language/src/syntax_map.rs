@@ -1,14 +1,10 @@
-#[cfg(test)]
-mod syntax_map_tests;
-
 use crate::{Grammar, InjectionConfig, Language, LanguageId, LanguageRegistry, QUERY_CURSORS, with_parser};
-use collections::HashMap;
 use futures::FutureExt;
 use gpui::SharedString;
 use std::{
     borrow::Cow,
     cmp::{self, Ordering, Reverse},
-    collections::BinaryHeap,
+    collections::{BinaryHeap, HashMap},
     fmt, iter,
     ops::{ControlFlow, Deref, DerefMut, Range},
     sync::{Arc, LazyLock},
@@ -20,6 +16,9 @@ use text::{Anchor, BufferSnapshot, OffsetRangeExt, Point, Rope, ToOffset, ToPoin
 use tree_sitter::{
     Node, Query, QueryCapture, QueryCaptures, QueryCursor, QueryMatch, QueryMatches, QueryPredicateArg, Tree,
 };
+
+#[cfg(test)]
+mod syntax_map_tests;
 
 pub const MAX_BYTES_TO_QUERY: usize = 16 * 1024;
 
@@ -518,7 +517,7 @@ impl SyntaxSnapshot {
 
         let mut changed_regions = ChangeRegionSet::default();
         let mut queue = BinaryHeap::new();
-        let mut combined_injection_ranges = HashMap::default();
+        let mut combined_injection_ranges = HashMap::new();
         queue.push(ParseStep {
             depth: 0,
             language: ParseStepLanguage::Loaded {

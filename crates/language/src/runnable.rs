@@ -1,12 +1,9 @@
-use std::{cmp::Reverse, iter, ops::Range, sync::Arc};
-
-use collections::HashMap;
+use crate::{Language, LanguageBufferSnapshot, Runnable, RunnableCapture, RunnableConfig};
+use std::{cmp::Reverse, collections::HashMap, iter, ops::Range, sync::Arc};
 use task::RunnableTag;
 use text::BufferId;
 use tree_sitter::QueryCapture;
 use util::RangeExt;
-
-use crate::{Language, LanguageBufferSnapshot, Runnable, RunnableCapture, RunnableConfig};
 
 pub struct RunnableRange {
     pub buffer_id: BufferId,

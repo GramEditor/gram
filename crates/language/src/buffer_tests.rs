@@ -1,33 +1,29 @@
 use super::*;
 use crate::Buffer;
 use clock::ReplicaId;
-use collections::BTreeMap;
-use futures::FutureExt as _;
-use gpui::{App, AppContext as _, BorrowAppContext, Entity};
-use gpui::{HighlightStyle, TestAppContext};
+use gpui::{App, AppContext as _, BorrowAppContext, Entity, HighlightStyle, TestAppContext};
 use indoc::indoc;
 use paths::rel_path::unix_rel_path;
 use pretty_assertions::assert_eq;
 use proto::deserialize_operation;
 use rand::prelude::*;
 use regex::RegexBuilder;
-use settings::SettingsStore;
-use settings::{AllLanguageSettingsContent, LanguageSettingsContent};
-use std::collections::BTreeSet;
+use settings::{AllLanguageSettingsContent, LanguageSettingsContent, SettingsStore};
 use std::{
+    collections::{BTreeMap, BTreeSet},
     env,
     ops::Range,
     sync::LazyLock,
     time::{Duration, Instant},
 };
 use syntax_map::TreeSitterOptions;
-use text::network::Network;
-use text::{BufferId, LineEnding};
-use text::{Point, ToPoint};
+use text::{BufferId, LineEnding, Point, ToPoint, network::Network};
 use theme::ActiveTheme;
 use unindent::Unindent as _;
-use util::test::marked_text_offsets;
-use util::{RandomCharIter, assert_set_eq, post_inc, test::marked_text_ranges};
+use util::{
+    RandomCharIter, assert_set_eq, post_inc,
+    test::{marked_text_offsets, marked_text_ranges},
+};
 
 pub static TRAILING_WHITESPACE_REGEX: LazyLock<regex::Regex> = LazyLock::new(|| {
     RegexBuilder::new(r"[ \t]+$")

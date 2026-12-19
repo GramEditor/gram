@@ -18,7 +18,6 @@ assets.workspace = true
 async-channel.workspace = true
 bitflags.workspace = true
 clock.workspace = true
-collections.workspace = true
 editor.workspace = true
 fs.workspace = true
 futures.workspace = true

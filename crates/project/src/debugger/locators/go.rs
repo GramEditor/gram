@@ -1,9 +1,9 @@
 use anyhow::Result;
 use async_trait::async_trait;
-use collections::HashMap;
 use dap::{DapLocator, DebugRequest, adapters::DebugAdapterName};
 use gpui::SharedString;
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use task::{DebugScenario, SpawnInTerminal, TaskTemplate};
 
 pub(crate) struct GoLocator;
@@ -327,7 +327,7 @@ mod tests {
                 "--verbose".to_string(),
             ],
             env: {
-                let mut env = HashMap::default();
+                let mut env = HashMap::new();
                 env.insert("GO_ENV".to_string(), "production".to_string());
                 env
             },
@@ -356,7 +356,7 @@ mod tests {
                     "--verbose".to_string(),
                 ],
                 env: {
-                    let mut env = HashMap::default();
+                    let mut env = HashMap::new();
                     env.insert("GO_ENV".to_string(), "production".to_string());
                     env
                 },
@@ -396,7 +396,7 @@ mod tests {
                 program: ".".to_string(),
                 build_flags: vec!["-tags".to_string(), "integration,unit".to_string(),],
                 args: vec!["-test.run".to_string(), "Foo".to_string(), "-test.v".to_string()],
-                env: HashMap::default(),
+                env: HashMap::new(),
                 cwd: None,
             }
         );

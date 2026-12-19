@@ -1,13 +1,10 @@
-use std::{cmp::Ordering, ops::Range, time::Duration};
-
-use collections::HashSet;
+use crate::{DisplaySnapshot, Editor};
 use gpui::{App, AppContext as _, Context, Task, Window};
 use language::language_settings::language_settings;
 use multi_buffer::{IndentGuide, MultiBufferRow, ToPoint};
+use std::{cmp::Ordering, collections::HashSet, ops::Range, time::Duration};
 use text::{LineIndent, Point};
 use util::ResultExt;
-
-use crate::{DisplaySnapshot, Editor};
 
 struct ActiveIndentedRange {
     row_range: Range<MultiBufferRow>,
@@ -122,7 +119,7 @@ impl Editor {
             indent_guide.indent_level() == active_indent_range.indent.len(indent_guide.tab_size)
         });
 
-        let mut matches = HashSet::default();
+        let mut matches = HashSet::new();
         for (i, indent) in candidates {
             // Find matches that are either an exact match, partially on screen, or inside the enclosing indent
             if active_indent_range.row_range.start <= indent.end_row

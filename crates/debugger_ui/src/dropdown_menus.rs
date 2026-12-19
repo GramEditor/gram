@@ -1,15 +1,12 @@
-use std::rc::Rc;
-
-use collections::HashMap;
-use gpui::{Corner, Entity, WeakEntity};
-use project::debugger::session::{ThreadId, ThreadStatus};
-use ui::{CommonAnimationExt, ContextMenu, DropdownMenu, DropdownStyle, Indicator, prelude::*};
-use util::{maybe, truncate_and_trailoff};
-
 use crate::{
     debugger_panel::DebugPanel,
     session::{DebugSession, running::RunningState},
 };
+use gpui::{Corner, Entity, WeakEntity};
+use project::debugger::session::{ThreadId, ThreadStatus};
+use std::{collections::HashMap, rc::Rc};
+use ui::{CommonAnimationExt, ContextMenu, DropdownMenu, DropdownStyle, Indicator, prelude::*};
+use util::{maybe, truncate_and_trailoff};
 
 struct SessionListEntry {
     ancestors: Vec<Entity<DebugSession>>,
@@ -151,7 +148,7 @@ impl DebugPanel {
             trigger,
             ContextMenu::build(window, cx, move |mut this, _, cx| {
                 let context_menu = cx.weak_entity();
-                let mut session_depths = HashMap::default();
+                let mut session_depths = HashMap::new();
                 for session_entry in session_entries {
                     let session_id = session_entry.leaf.read(cx).session_id(cx);
                     let parent_depth = session_entry

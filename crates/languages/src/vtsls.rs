@@ -1,6 +1,5 @@
 use anyhow::Result;
 use async_trait::async_trait;
-use collections::HashMap;
 use gpui::AsyncApp;
 use language::{LanguageName, LspAdapter, LspAdapterDelegate, LspInstaller, PromptResponseContext, Toolchain};
 use lsp::{CodeActionKind, LanguageServerBinary, LanguageServerName, Uri};
@@ -8,10 +7,10 @@ use node_runtime::{NodeRuntime, VersionStrategy};
 use project::{Fs, lsp_store::language_server_settings};
 use regex::Regex;
 use semver::Version;
-use serde_json::Value;
-use serde_json::json;
+use serde_json::{Value, json};
 use settings::update_settings_file;
 use std::{
+    collections::HashMap,
     ffi::OsString,
     path::{Path, PathBuf},
     sync::{Arc, LazyLock},
@@ -292,7 +291,7 @@ impl LspAdapter for VtslsLspAdapter {
     }
 
     fn language_ids(&self) -> HashMap<LanguageName, String> {
-        HashMap::from_iter([
+        HashMap::<_, _>::from_iter([
             (LanguageName::new_static("TypeScript"), "typescript".into()),
             (LanguageName::new_static("JavaScript"), "javascript".into()),
             (LanguageName::new_static("TSX"), "typescriptreact".into()),

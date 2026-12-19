@@ -66,9 +66,37 @@
 //! [`Edit<S>`]: text::Edit
 //! [`Chunk`]: language::Chunk
 
+use crate::{EditorStyle, RowExt, hover_links::InlayHighlight, inlays::Inlay, movement::TextLayoutDetails};
+use block_map::{BlockRow, BlockSnapshot};
+use fold_map::FoldSnapshot;
+use gpui::{App, Context, Entity, Font, HighlightStyle, LineLayout, Pixels, UnderlineStyle};
+use inlay_map::InlaySnapshot;
+use language::{Point, Subscription as BufferSubscription, language_settings::language_settings};
+use multi_buffer::{
+    Anchor, AnchorRangeExt, MultiBuffer, MultiBufferOffset, MultiBufferOffsetUtf16, MultiBufferPoint, MultiBufferRow,
+    MultiBufferSnapshot, RowInfo, ToOffset, ToPoint,
+};
+use project::{InlayId, project_settings::DiagnosticSeverity};
+use serde::Deserialize;
+use std::{
+    any::TypeId,
+    borrow::Cow,
+    collections::{HashMap, HashSet},
+    fmt::Debug,
+    iter,
+    num::NonZeroU32,
+    ops::{Add, Range, Sub},
+    sync::Arc,
+};
+use sum_tree::{Bias, TreeMap};
+use tab_map::TabSnapshot;
+use text::{BufferId, LineIndent};
+use ui::{SharedString, px};
+use unicode_segmentation::UnicodeSegmentation;
+use wrap_map::{WrapMap, WrapSnapshot};
+
 #[macro_use]
 mod dimensions;
-
 mod block_map;
 mod crease_map;
 mod custom_highlights;
@@ -87,38 +115,6 @@ pub use crease_map::*;
 pub use fold_map::{ChunkRenderer, ChunkRendererContext, ChunkRendererId, Fold, FoldId, FoldPlaceholder, FoldPoint};
 pub use inlay_map::{InlayOffset, InlayPoint};
 pub use invisibles::{is_invisible, replacement};
-
-use collections::{HashMap, HashSet};
-use gpui::{App, Context, Entity, Font, HighlightStyle, LineLayout, Pixels, UnderlineStyle};
-use language::{Point, Subscription as BufferSubscription, language_settings::language_settings};
-use multi_buffer::{
-    Anchor, AnchorRangeExt, MultiBuffer, MultiBufferOffset, MultiBufferOffsetUtf16, MultiBufferPoint, MultiBufferRow,
-    MultiBufferSnapshot, RowInfo, ToOffset, ToPoint,
-};
-use project::InlayId;
-use project::project_settings::DiagnosticSeverity;
-use serde::Deserialize;
-use sum_tree::{Bias, TreeMap};
-use text::{BufferId, LineIndent};
-use ui::{SharedString, px};
-use unicode_segmentation::UnicodeSegmentation;
-
-use std::{
-    any::TypeId,
-    borrow::Cow,
-    fmt::Debug,
-    iter,
-    num::NonZeroU32,
-    ops::{Add, Range, Sub},
-    sync::Arc,
-};
-
-use crate::{EditorStyle, RowExt, hover_links::InlayHighlight, inlays::Inlay, movement::TextLayoutDetails};
-use block_map::{BlockRow, BlockSnapshot};
-use fold_map::FoldSnapshot;
-use inlay_map::InlaySnapshot;
-use tab_map::TabSnapshot;
-use wrap_map::{WrapMap, WrapSnapshot};
 
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum FoldStatus {

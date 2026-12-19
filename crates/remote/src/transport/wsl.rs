@@ -4,26 +4,27 @@ use crate::{
     transport::{parse_platform, parse_shell},
 };
 use anyhow::{Context, Result, anyhow, bail};
-#[cfg(debug_assertions)]
-use async_fs;
 use async_process;
 use async_trait::async_trait;
-use collections::HashMap;
 use futures::channel::mpsc::{Sender, UnboundedReceiver, UnboundedSender};
 use gpui::{App, AppContext as _, AsyncApp, SemanticVersion, Task};
 use paths::{PathStyle, locations::remote_wsl_server_dir_relative, rel_path::RelPath, remote_path::RemotePathBuf};
 use release_channel::{AppVersion, ReleaseChannel};
 use rpc::proto::Envelope;
 use shell::ShellKind;
-#[cfg(debug_assertions)]
-use std::time::Instant;
 use std::{
+    collections::HashMap,
     ffi::OsStr,
     fmt::Write as _,
     path::{Path, PathBuf},
     process::Stdio,
     sync::Arc,
 };
+
+#[cfg(debug_assertions)]
+use async_fs;
+#[cfg(debug_assertions)]
+use std::time::Instant;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Deserialize, schemars::JsonSchema)]
 pub struct WslConnectionOptions {
@@ -435,7 +436,7 @@ impl RemoteConnection for WslRemoteConnection {
         Ok(CommandTemplate {
             program: "wsl.exe".to_string(),
             args: wsl_args,
-            env: HashMap::default(),
+            env: HashMap::new(),
         })
     }
 

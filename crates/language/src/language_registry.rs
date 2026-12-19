@@ -4,9 +4,6 @@ use crate::{
     with_parser,
 };
 use anyhow::{Context as _, Result, anyhow};
-use collections::{FxHashMap, HashMap, HashSet, hash_map};
-use settings::{AllLanguageSettingsContent, LanguageSettingsContent};
-
 use futures::{
     Future,
     channel::{mpsc, oneshot},
@@ -18,9 +15,11 @@ use parking_lot::{Mutex, RwLock};
 use postage::watch;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
+use settings::{AllLanguageSettingsContent, LanguageSettingsContent};
 use std::{
     borrow::{Borrow, Cow},
     cell::LazyCell,
+    collections::{HashMap, HashSet, hash_map},
     ffi::OsStr,
     ops::Not,
     path::{Path, PathBuf},
@@ -269,7 +268,7 @@ impl LanguageRegistry {
                 loading_languages: Default::default(),
                 lsp_adapters: Default::default(),
                 all_lsp_adapters: Default::default(),
-                available_lsp_adapters: HashMap::default(),
+                available_lsp_adapters: HashMap::new(),
                 subscription: watch::channel(),
                 theme: Default::default(),
                 version: 0,
@@ -701,7 +700,7 @@ impl LanguageRegistry {
         self: &Arc<Self>,
         path: &Path,
         content: Option<&Rope>,
-        user_file_types: Option<&FxHashMap<Arc<str>, (GlobSet, Vec<String>)>>,
+        user_file_types: Option<&HashMap<Arc<str>, (GlobSet, Vec<String>)>>,
     ) -> Option<AvailableLanguage> {
         let filename = path.file_name().and_then(|filename| filename.to_str());
         // `Path.extension()` returns None for files with a leading '.'

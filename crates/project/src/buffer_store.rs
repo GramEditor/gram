@@ -4,20 +4,23 @@ use crate::{
     worktree_store::{WorktreeStore, WorktreeStoreEvent},
 };
 use anyhow::{Context as _, Result, anyhow};
-use collections::{HashMap, HashSet, hash_map};
 use futures::{Future, FutureExt as _, channel::oneshot, future::Shared};
 use gpui::{App, AppContext as _, AsyncApp, Context, Entity, EventEmitter, Subscription, Task, WeakEntity};
 use language::{
     Buffer, BufferEvent, Capability, DiskState, File as _, Language, Operation,
     proto::{deserialize_line_ending, deserialize_version, serialize_line_ending, serialize_version, split_operations},
 };
+use paths::rel_path::RelPath;
 use rpc::{
     AnyProtoClient, ErrorCode, ErrorExt as _, TypedEnvelope,
     proto::{self},
 };
-
-use paths::rel_path::RelPath;
-use std::{io, sync::Arc, time::Instant};
+use std::{
+    collections::{HashMap, HashSet, hash_map},
+    io,
+    sync::Arc,
+    time::Instant,
+};
 use text::{BufferId, ReplicaId};
 use util::{ResultExt as _, debug_panic, maybe};
 use worktree::{File, FileType, PathChange, ProjectEntryId, Worktree, WorktreeId};
@@ -1267,7 +1270,7 @@ impl BufferStore {
     ) -> Result<proto::ReloadBuffersResponse> {
         let sender_id = envelope.original_sender_id().unwrap_or_default();
         let reload = this.update(&mut cx, |this, cx| {
-            let mut buffers = HashSet::default();
+            let mut buffers = HashSet::new();
             for buffer_id in &envelope.payload.buffer_ids {
                 let buffer_id = BufferId::new(*buffer_id)?;
                 buffers.insert(this.get_existing(buffer_id)?);

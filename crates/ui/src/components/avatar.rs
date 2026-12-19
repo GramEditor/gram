@@ -1,9 +1,6 @@
-use std::hash::{Hash, Hasher};
-
 use crate::prelude::*;
-
-use collections::FxHasher;
 use gpui::{Hsla, ImageSource, IntoElement, Styled, img};
+use std::hash::{DefaultHasher, Hash, Hasher};
 
 pub struct AvatarStyle {
     pub accent_foreground: Option<Hsla>,
@@ -14,7 +11,7 @@ pub struct AvatarStyle {
 impl AvatarStyle {
     /// Generate a "unique" avatar based on an identity string (usually an email address).
     pub fn new(identity: &str) -> Self {
-        let mut hasher = FxHasher::default();
+        let mut hasher = DefaultHasher::default();
         identity.hash(&mut hasher);
         let id = hasher.finish();
         Self {

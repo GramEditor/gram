@@ -3,9 +3,12 @@ use crate::{
     Window, size,
     util::{ceil_to_device_pixel, round_half_toward_zero, round_stroke_to_device_pixel, round_to_device_pixel},
 };
-use collections::{FxHashMap, FxHashSet};
 use slotmap::{DefaultKey, KeyData, SecondaryMap};
-use std::{fmt::Debug, ops::Range};
+use std::{
+    collections::{HashMap, HashSet},
+    fmt::Debug,
+    ops::Range,
+};
 use taffy::{
     TaffyTree, TraversePartialTree as _, compute_leaf_layout,
     geometry::{Point as TaffyPoint, Rect as TaffyRect, Size as TaffySize},
@@ -21,10 +24,10 @@ pub struct TaffyLayoutEngine {
     taffy: TaffyTree,
     contexts: SecondaryMap<DefaultKey, NodeContext>,
     cache: LayoutCache,
-    absolute_layout_bounds: FxHashMap<LayoutId, Bounds<Pixels>>,
+    absolute_layout_bounds: HashMap<LayoutId, Bounds<Pixels>>,
     // Unrounded absolute border-box top-left per-node coordinate in device pixels.
-    absolute_outer_origins: FxHashMap<LayoutId, Point<f32>>,
-    computed_layouts: FxHashSet<LayoutId>,
+    absolute_outer_origins: HashMap<LayoutId, Point<f32>>,
+    computed_layouts: HashSet<LayoutId>,
     layout_bounds_scratch_space: Vec<LayoutId>,
 }
 
@@ -51,7 +54,7 @@ struct CachedNode {
 
 #[derive(Default)]
 struct LayoutCache {
-    scopes: FxHashMap<PathHash, LayoutScope>,
+    scopes: HashMap<PathHash, LayoutScope>,
     nodes: SecondaryMap<DefaultKey, CachedNode>,
     /// Nodes no element requested last frame, detached from the tree. A request that
     /// misses reuses one before allocating, and those still unused at the end of this
@@ -74,9 +77,9 @@ impl TaffyLayoutEngine {
             taffy,
             contexts: SecondaryMap::new(),
             cache: LayoutCache::default(),
-            absolute_layout_bounds: FxHashMap::default(),
-            absolute_outer_origins: FxHashMap::default(),
-            computed_layouts: FxHashSet::default(),
+            absolute_layout_bounds: HashMap::new(),
+            absolute_outer_origins: HashMap::new(),
+            computed_layouts: HashSet::new(),
             layout_bounds_scratch_space: Vec::new(),
         }
     }

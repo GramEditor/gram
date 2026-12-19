@@ -6,22 +6,18 @@ use crate::{
         SEARCH_DEBOUNCE_MS, SearchDrag, SearchMatch,
     },
 };
-pub use app_actions::docs_search::Toggle;
 use assets::Docs;
 use async_channel::unbounded;
 use clock::ReplicaId;
-use collections::{HashMap, HashSet};
 use editor::{Editor, EditorEvent, EditorMode, EditorSettings, RowHighlightOptions};
 use fs;
 use futures::StreamExt;
-use gpui::AssetSource;
 use gpui::{
-    Action, App, AsyncApp, Context, DismissEvent, DragMoveEvent, Entity, EventEmitter, FocusHandle, Focusable, Global,
-    HighlightStyle, KeyContext, ParentElement, Render, Styled, StyledText, Subscription, Task, Window, actions, px,
-    relative,
+    Action, App, AssetSource, AsyncApp, Context, DismissEvent, DragMoveEvent, Entity, EventEmitter, FocusHandle,
+    Focusable, Global, HighlightStyle, KeyContext, ParentElement, Render, Styled, StyledText, Subscription, Task,
+    Window, actions, px, relative,
 };
-use language::{Buffer, language_settings::SoftWrap};
-use language::{Capability, DiskState, LocalFile};
+use language::{Buffer, Capability, DiskState, LocalFile, language_settings::SoftWrap};
 use menu;
 use multi_buffer::{ExcerptRange, MultiBuffer};
 use paths::{PathStyle, path_matcher::PathMatcher, rel_path::RelPath};
@@ -30,22 +26,23 @@ use project::{
     Project, ProjectPath, SearchResults,
     search::{SearchQuery, SearchResult},
 };
-use settings::Settings;
+use settings::{Settings, WorktreeId};
 use std::{
     cell::RefCell,
+    collections::{HashMap, HashSet},
     ops::Range,
     path::{Path, PathBuf},
     pin::pin,
     sync::Arc,
     time::Duration,
 };
-use text::BufferId;
-use text::{Anchor, Point};
+use text::{Anchor, BufferId, Point};
 use theme::ActiveTheme;
 use ui::{Divider, IconButton, IconName, ListItem, ListItemSpacing, Tooltip, prelude::*};
 use util::ResultExt;
 use workspace::{ModalView, Workspace};
-use worktree::WorktreeId;
+
+pub use app_actions::docs_search::Toggle;
 
 actions!(docs_search, [ToggleFilters]);
 
@@ -204,7 +201,7 @@ impl DocsSearch {
                             if let Some(m) = delegate.matches.get(delegate.selected_index) {
                                 let buffer = m.buffer.clone();
                                 let project = delegate.project.clone();
-                                let mut buffers = HashSet::default();
+                                let mut buffers = HashSet::new();
                                 buffers.insert(buffer);
                                 project
                                     .update(cx, |p, cx| p.save_buffers(buffers, cx))
@@ -524,7 +521,7 @@ impl DocsSearchDelegate {
             search_options: SearchOptions::from_settings(&EditorSettings::get_global(cx).search),
             search_in_progress: false,
             pending_initial_query: RefCell::new(initial_query),
-            panels_with_errors: HashMap::default(),
+            panels_with_errors: HashMap::new(),
         }
     }
 

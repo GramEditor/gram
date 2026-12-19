@@ -1,14 +1,14 @@
-use collections::IndexMap;
+use super::GramSyntaxToken;
+use crate::{
+    ThemeMetadata,
+    vscode::{VsCodeTheme, VsCodeTokenScope},
+};
+use indexmap::IndexMap;
 use strum::IntoEnumIterator;
 use theme::{
     FontStyleContent, FontWeightContent, HighlightStyleContent, StatusColorsContent, ThemeColorsContent, ThemeContent,
     ThemeStyleContent, WindowBackgroundContent,
 };
-
-use crate::ThemeMetadata;
-use crate::vscode::{VsCodeTheme, VsCodeTokenScope};
-
-use super::GramSyntaxToken;
 
 pub(crate) fn try_parse_font_weight(font_style: &str) -> Option<FontWeightContent> {
     match font_style {

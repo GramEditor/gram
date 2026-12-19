@@ -1,5 +1,4 @@
 use alacritty_terminal::vte::ansi::{CursorShape as AlacCursorShape, CursorStyle as AlacCursorStyle};
-use collections::HashMap;
 use gpui::{FontFallbacks, FontFeatures, FontWeight, Pixels, px};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -8,6 +7,7 @@ use settings::{
     VenvSettings, WorkingDirectory, merge_from::MergeFrom,
 };
 use shell::Shell;
+use std::collections::HashMap;
 use theme::FontFamilyName;
 
 pub use settings::AlternateScroll;

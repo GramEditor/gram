@@ -1,7 +1,6 @@
 use crate::{LanguageServerRegistryProxy, LspAccess};
 use anyhow::{Context as _, Result};
 use async_trait::async_trait;
-use collections::{HashMap, HashSet};
 use extension::{Extension, ExtensionLanguageServerProxy, WorktreeDelegate};
 use futures::{FutureExt, future::join_all, lock::OwnedMutexGuard};
 use gpui::{App, AppContext, AsyncApp, Task};
@@ -16,6 +15,7 @@ use paths::rel_path::RelPath;
 use serde::Serialize;
 use serde_json::Value;
 use std::{
+    collections::{HashMap, HashSet},
     ops::Range,
     path::{Path, PathBuf},
     sync::Arc,
@@ -78,7 +78,7 @@ impl ExtensionLanguageServerProxy for LanguageServerRegistryProxy {
             LspAccess::ViaLspStore(lsp_store) => lsp_store.update(cx, |lsp_store, cx| {
                 let stop_task = lsp_store.stop_language_servers_for_buffers(
                     Vec::new(),
-                    HashSet::from_iter([LanguageServerSelector::Name(language_server_name.clone())]),
+                    HashSet::<_>::from_iter([LanguageServerSelector::Name(language_server_name.clone())]),
                     cx,
                 );
                 tasks.push(stop_task);
@@ -89,7 +89,7 @@ impl ExtensionLanguageServerProxy for LanguageServerRegistryProxy {
                         lsp_store.update(cx, |lsp_store, cx| {
                             let stop_task = lsp_store.stop_language_servers_for_buffers(
                                 Vec::new(),
-                                HashSet::from_iter([LanguageServerSelector::Name(language_server_name.clone())]),
+                                HashSet::<_>::from_iter([LanguageServerSelector::Name(language_server_name.clone())]),
                                 cx,
                             );
                             tasks.push(stop_task);

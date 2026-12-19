@@ -4,7 +4,6 @@ use cli::{
     CliRequest, CliResponse, IpcHandshake,
     ipc::{self, IpcSender},
 };
-use collections::HashMap;
 use db::kvp::KEY_VALUE_STORE;
 use editor::Editor;
 use fs::Fs;
@@ -25,6 +24,7 @@ use recent_projects::{SshSettings, open_remote_project};
 use remote::{RemoteConnectionOptions, WslConnectionOptions};
 use settings::Settings;
 use std::{
+    collections::HashMap,
     path::{Path, PathBuf},
     sync::Arc,
     thread,
@@ -307,7 +307,7 @@ pub async fn open_paths_with_positions(
     open_options: workspace::OpenOptions,
     cx: &mut AsyncApp,
 ) -> Result<(WindowHandle<Workspace>, Vec<Option<Result<Box<dyn ItemHandle>>>>)> {
-    let mut caret_positions = HashMap::default();
+    let mut caret_positions = HashMap::new();
 
     let paths = path_positions
         .iter()
@@ -436,7 +436,7 @@ async fn open_workspaces(
     responses: &IpcSender<CliResponse>,
     wait: bool,
     app_state: Arc<AppState>,
-    env: Option<collections::HashMap<String, String>>,
+    env: Option<HashMap<String, String>>,
     activation_token: Option<String>,
     cx: &mut AsyncApp,
 ) -> Result<()> {

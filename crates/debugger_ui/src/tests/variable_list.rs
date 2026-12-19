@@ -1,15 +1,9 @@
-use std::sync::{
-    Arc,
-    atomic::{AtomicBool, Ordering},
-};
-
 use crate::{
     DebugPanel,
     persistence::DebuggerPaneItem,
     session::running::variable_list::{AddWatch, CollapseSelectedEntry, ExpandSelectedEntry, RemoveWatch},
     tests::{active_debug_session_panel, init_test, init_test_workspace, start_debug_session},
 };
-use collections::HashMap;
 use dap::{
     Scope, StackFrame, Variable,
     requests::{Evaluate, Initialize, Launch, Scopes, StackTrace, Variables},
@@ -18,6 +12,13 @@ use gpui::{BackgroundExecutor, TestAppContext, VisualTestContext};
 use menu::{SelectFirst, SelectNext, SelectPrevious};
 use project::{FakeFs, Project};
 use serde_json::json;
+use std::{
+    collections::HashMap,
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
+};
 use ui::SharedString;
 use unindent::Unindent as _;
 use util::path;
@@ -339,7 +340,7 @@ async fn test_fetch_variables_for_multiple_scopes(executor: BackgroundExecutor, 
         }
     });
 
-    let mut variables = HashMap::default();
+    let mut variables = HashMap::new();
     variables.insert(
         2,
         vec![

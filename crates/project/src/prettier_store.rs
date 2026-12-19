@@ -1,12 +1,5 @@
-use std::{
-    ops::ControlFlow,
-    path::{Path, PathBuf},
-    sync::Arc,
-    time::Duration,
-};
-
+use crate::{File, PathChange, ProjectEntryId, Worktree, lsp_store::WorktreeId, worktree_store::WorktreeStore};
 use anyhow::{Context as _, Result, anyhow};
-use collections::{HashMap, HashSet};
 use fs::Fs;
 use futures::{
     FutureExt,
@@ -23,9 +16,14 @@ use lsp::{LanguageServer, LanguageServerId, LanguageServerName};
 use node_runtime::NodeRuntime;
 use paths::{locations::default_prettier_dir, rel_path::RelPath};
 use prettier::Prettier;
+use std::{
+    collections::{HashMap, HashSet},
+    ops::ControlFlow,
+    path::{Path, PathBuf},
+    sync::Arc,
+    time::Duration,
+};
 use util::{ResultExt, TryFutureExt};
-
-use crate::{File, PathChange, ProjectEntryId, Worktree, lsp_store::WorktreeId, worktree_store::WorktreeStore};
 
 pub struct PrettierStore {
     node: NodeRuntime,
@@ -63,9 +61,9 @@ impl PrettierStore {
             languages,
             worktree_store,
             default_prettier: DefaultPrettier::default(),
-            prettiers_per_worktree: HashMap::default(),
-            prettier_ignores_per_worktree: HashMap::default(),
-            prettier_instances: HashMap::default(),
+            prettiers_per_worktree: HashMap::new(),
+            prettier_ignores_per_worktree: HashMap::new(),
+            prettier_instances: HashMap::new(),
         }
     }
 
@@ -618,14 +616,14 @@ impl PrettierStore {
         language_formatters_to_check: Vec<(Option<WorktreeId>, LanguageSettings)>,
         cx: &mut Context<Self>,
     ) {
-        let mut prettier_plugins_by_worktree = HashMap::default();
+        let mut prettier_plugins_by_worktree = HashMap::<Option<WorktreeId>, HashSet<String>>::default();
         for (worktree, language_settings) in language_formatters_to_check {
             if language_settings.prettier.allowed
                 && let Some(plugins) = prettier_plugins_for_language(&language_settings)
             {
                 prettier_plugins_by_worktree
                     .entry(worktree)
-                    .or_insert_with(HashSet::default)
+                    .or_insert_with(HashSet::new)
                     .extend(plugins.iter().cloned());
             }
         }
@@ -738,9 +736,9 @@ impl Default for DefaultPrettier {
             prettier: PrettierInstallation::NotInstalled {
                 attempts: 0,
                 installation_task: None,
-                not_installed_plugins: HashSet::default(),
+                not_installed_plugins: HashSet::new(),
             },
-            installed_plugins: HashSet::default(),
+            installed_plugins: HashSet::new(),
         }
     }
 }

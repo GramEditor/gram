@@ -1,14 +1,11 @@
-use anyhow::anyhow;
-use collections::HashMap;
-use gpui::{Context, Entity, Window};
-use multi_buffer::{BufferOffset, MultiBuffer, ToOffset};
-use std::ops::Range;
-use util::ResultExt as _;
-
-use language::{JsxTagAutoCloseConfig, LanguageBufferSnapshot, Node};
-use text::{Anchor, OffsetRangeExt as _};
-
 use crate::{Editor, SelectionEffects};
+use anyhow::anyhow;
+use gpui::{Context, Entity, Window};
+use language::{JsxTagAutoCloseConfig, LanguageBufferSnapshot, Node};
+use multi_buffer::{BufferOffset, MultiBuffer, ToOffset};
+use std::{collections::HashMap, ops::Range};
+use text::{Anchor, OffsetRangeExt as _};
+use util::ResultExt as _;
 
 pub struct JsxTagCompletionState {
     edit_index: usize,
@@ -479,7 +476,7 @@ pub(crate) fn handle_from(
             let multi_buffer_snapshot = this.read_with(cx, |this, cx| this.buffer.read(cx).snapshot(cx)).ok()?;
 
             let mut base_selections = Vec::new();
-            let mut buffer_selection_map = HashMap::default();
+            let mut buffer_selection_map = HashMap::new();
 
             {
                 let selections = this

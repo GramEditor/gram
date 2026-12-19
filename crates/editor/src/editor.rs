@@ -80,7 +80,6 @@ use code_context_menus::{
     AvailableCodeAction, CodeActionContents, CodeActionsItem, CodeActionsMenu, CodeContextMenu, CompletionsMenu,
     ContextMenuOrigin,
 };
-use collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use display_map::*;
 use editor_settings::{GoToDefinitionFallback, Minimap as MinimapSettings};
 use element::{LineWithInvisibles, PositionMap};
@@ -163,7 +162,7 @@ use std::{
     borrow::Cow,
     cell::{OnceCell, RefCell},
     cmp::{self, Ordering, Reverse},
-    collections::hash_map,
+    collections::{BTreeMap, HashMap, HashSet, VecDeque, hash_map},
     iter::{self, Peekable},
     mem,
     num::NonZeroU32,
@@ -2074,11 +2073,11 @@ impl Editor {
             show_breakpoints: None,
             show_wrap_guides: None,
             show_indent_guides,
-            buffers_with_disabled_indent_guides: HashSet::default(),
+            buffers_with_disabled_indent_guides: HashSet::new(),
             highlight_order: 0,
-            highlighted_rows: HashMap::default(),
-            background_highlights: HashMap::default(),
-            gutter_highlights: HashMap::default(),
+            highlighted_rows: HashMap::new(),
+            background_highlights: HashMap::new(),
+            gutter_highlights: HashMap::new(),
             scrollbar_marker_state: ScrollbarMarkerState::default(),
             active_indent_guides_state: ActiveIndentGuidesState::default(),
             nav_history: None,
@@ -2193,8 +2192,8 @@ impl Editor {
             breadcrumb_header: None,
             focused_block: None,
             next_scroll_position: NextScrollCursorCenterTopBottom::default(),
-            addons: HashMap::default(),
-            registered_buffers: HashMap::default(),
+            addons: HashMap::new(),
+            registered_buffers: HashMap::new(),
             _scroll_cursor_center_top_bottom_task: Task::ready(()),
             selection_mark_mode: false,
             toggle_fold_multiple_buffers: Task::ready(()),
@@ -2212,8 +2211,8 @@ impl Editor {
             folding_newlines: Task::ready(()),
             lookup_key: None,
             select_next_is_case_sensitive: None,
-            applicable_language_settings: HashMap::default(),
-            fetched_tree_sitter_chunks: HashMap::default(),
+            applicable_language_settings: HashMap::new(),
+            fetched_tree_sitter_chunks: HashMap::new(),
             number_deleted_lines: false,
         };
 
@@ -6629,7 +6628,7 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> HashMap<DisplayRow, (Anchor, Breakpoint, Option<BreakpointSessionState>)> {
-        let mut breakpoint_display_points = HashMap::default();
+        let mut breakpoint_display_points = HashMap::new();
 
         let Some(breakpoint_store) = self.breakpoint_store.clone() else {
             return breakpoint_display_points;
@@ -8138,7 +8137,7 @@ impl Editor {
         cx: &mut Context<Self>,
     ) {
         self.manipulate_immutable_lines(window, cx, |lines| {
-            let mut seen = HashSet::default();
+            let mut seen = HashSet::new();
             lines.retain(|line| seen.insert(line.to_lowercase()));
         })
     }
@@ -8150,7 +8149,7 @@ impl Editor {
         cx: &mut Context<Self>,
     ) {
         self.manipulate_immutable_lines(window, cx, |lines| {
-            let mut seen = HashSet::default();
+            let mut seen = HashSet::new();
             lines.retain(|line| seen.insert(*line));
         })
     }
@@ -8237,7 +8236,7 @@ impl Editor {
 
     pub fn restore_file(&mut self, _: &::git::RestoreFile, window: &mut Window, cx: &mut Context<Self>) {
         self.hide_mouse_cursor(HideMouseCursorOrigin::TypingAction, cx);
-        let mut buffer_ids = HashSet::default();
+        let mut buffer_ids = HashSet::new();
         let snapshot = self.buffer().read(cx).snapshot(cx);
         for selection in self.selections.all::<MultiBufferOffset>(&self.display_snapshot(cx)) {
             buffer_ids.extend(snapshot.buffer_ids_for_range(selection.range()))
@@ -8282,7 +8281,7 @@ impl Editor {
             });
             return;
         }
-        let mut revert_changes = HashMap::default();
+        let mut revert_changes = HashMap::new();
         let chunk_by = self
             .snapshot(window, cx)
             .hunks_for_ranges(ranges)
@@ -11620,7 +11619,7 @@ impl Editor {
         }
 
         // the groups we will extend.
-        let mut edge_group_by_selection_id = HashMap::default();
+        let mut edge_group_by_selection_id = HashMap::<_, _>::default();
 
         for group in state.groups.iter_mut() {
             debug_assert!(!group.selection_ids.is_empty());
@@ -13023,7 +13022,7 @@ impl Editor {
                             .into_iter()
                             .filter_map(move |(location, task)| Some((kind.clone(), location?, task)))
                     })
-                    .fold(HashMap::default(), |mut acc, (kind, location, task)| {
+                    .fold(HashMap::<_, _>::default(), |mut acc, (kind, location, task)| {
                         let buffer = location.target.buffer;
                         let buffer_snapshot = buffer.read(cx).snapshot();
                         let offset =
@@ -13050,7 +13049,7 @@ impl Editor {
                                     templates: Vec::new(),
                                     offset,
                                     column: task_buffer_range.start.column,
-                                    extra_variables: HashMap::default(),
+                                    extra_variables: HashMap::new(),
                                     context_range,
                                 })
                                 .templates
@@ -14909,7 +14908,7 @@ impl Editor {
             FormatTarget::Ranges(selection_ranges) => {
                 let multi_buffer = buffer.read(cx);
                 let snapshot = multi_buffer.read(cx);
-                let mut buffers = HashSet::default();
+                let mut buffers = HashSet::new();
                 let mut buffer_id_to_ranges: BTreeMap<BufferId, Vec<Range<text::Anchor>>> = BTreeMap::new();
                 for selection_range in selection_ranges {
                     for (buffer, buffer_range, _) in
@@ -15033,7 +15032,7 @@ impl Editor {
                 project.update(cx, |project, cx| {
                     project.restart_language_servers_for_buffers(
                         multi_buffer.all_buffers().into_iter().collect(),
-                        HashSet::default(),
+                        HashSet::new(),
                         cx,
                     );
                 });
@@ -15047,7 +15046,7 @@ impl Editor {
                 project.update(cx, |project, cx| {
                     project.stop_language_servers_for_buffers(
                         multi_buffer.all_buffers().into_iter().collect(),
-                        HashSet::default(),
+                        HashSet::new(),
                         cx,
                     );
                 });
@@ -15066,9 +15065,7 @@ impl Editor {
         let buffers = workspace
             .active_item(cx)
             .and_then(|item| item.act_as::<Editor>(cx))
-            .map_or(HashSet::default(), |editor| {
-                editor.read(cx).buffer.read(cx).all_buffers()
-            });
+            .map_or(HashSet::new(), |editor| editor.read(cx).buffer.read(cx).all_buffers());
         project.update(cx, |project, cx| {
             project.cancel_language_server_work_for_buffers(buffers, cx);
         });
@@ -15339,8 +15336,8 @@ impl Editor {
         }
         let project = self.project()?.downgrade();
 
-        let mut edited_buffer_ids = HashSet::default();
-        let mut edited_worktree_ids = HashSet::default();
+        let mut edited_buffer_ids = HashSet::new();
+        let mut edited_worktree_ids = HashSet::new();
         let edited_buffers = match buffer_id {
             Some(buffer_id) => {
                 let buffer = self.buffer().read(cx).buffer(buffer_id)?;
@@ -15374,7 +15371,7 @@ impl Editor {
             return None;
         }
 
-        let mut already_used_buffers = HashSet::default();
+        let mut already_used_buffers = HashSet::new();
         let related_open_buffers = self
             .workspace
             .as_ref()
@@ -16103,7 +16100,7 @@ impl Editor {
             return;
         }
 
-        let mut buffers_affected = HashSet::default();
+        let mut buffers_affected = HashSet::new();
         let multi_buffer = self.buffer().read(cx);
         for range in ranges {
             if let Some((_, buffer, _)) = multi_buffer.excerpt_containing(range.start.clone(), cx) {
@@ -16261,7 +16258,7 @@ impl Editor {
             .collect();
         drop(snapshot);
 
-        let mut buffers = HashSet::default();
+        let mut buffers = HashSet::new();
         for buffer_id in buffer_ids {
             if let Some(buffer_entity) = multibuffer.buffer(buffer_id) {
                 let buffer = buffer_entity.read(cx);
@@ -16446,7 +16443,7 @@ impl Editor {
                 .into_iter()
                 .map(|selection| selection.range()),
         );
-        let mut ranges_by_buffer = HashMap::default();
+        let mut ranges_by_buffer = HashMap::<_, _>::default();
         self.transact(window, cx, |editor, _window, cx| {
             for hunk in hunks {
                 if let Some(buffer) = editor.buffer.read(cx).buffer(hunk.buffer_id) {
@@ -17564,7 +17561,7 @@ impl Editor {
     /// Allows to ignore certain kinds of highlights.
     pub fn highlighted_display_rows(&self, window: &mut Window, cx: &mut App) -> BTreeMap<DisplayRow, LineHighlight> {
         let snapshot = self.snapshot(window, cx);
-        let mut used_highlight_orders = HashMap::default();
+        let mut used_highlight_orders = HashMap::<_, _>::default();
         self.highlighted_rows
             .values()
             .flat_map(|highlighted_rows| highlighted_rows.iter())
@@ -18047,7 +18044,7 @@ impl Editor {
                 .context("refreshing debugger inlays")
                 .log_err()?;
 
-            let mut buffer_inline_values: HashMap<BufferId, Vec<InlayHint>> = HashMap::default();
+            let mut buffer_inline_values: HashMap<BufferId, Vec<InlayHint>> = HashMap::new();
 
             for (buffer_id, inline_value) in inline_values
                 .into_iter()
@@ -18253,14 +18250,14 @@ impl Editor {
 
     fn fetch_applicable_language_settings(&self, cx: &App) -> HashMap<Option<LanguageName>, LanguageSettings> {
         if !self.mode.is_full() {
-            return HashMap::default();
+            return HashMap::new();
         }
 
         self.buffer()
             .read(cx)
             .all_buffers()
             .into_iter()
-            .fold(HashMap::default(), |mut acc, buffer| {
+            .fold(HashMap::new(), |mut acc, buffer| {
                 let buffer = buffer.read(cx);
                 let language = buffer.language().map(|language| language.name());
                 if let hash_map::Entry::Vacant(v) = acc.entry(language.clone()) {
@@ -18408,7 +18405,7 @@ impl Editor {
             return;
         }
 
-        let mut new_selections_by_buffer = HashMap::default();
+        let mut new_selections_by_buffer = HashMap::<_, _>::default();
         match &jump_data {
             Some(JumpData::MultiBufferPoint {
                 excerpt_id,
@@ -20587,7 +20584,7 @@ fn ending_row(next_selection: &Selection<Point>, display_map: &DisplaySnapshot) 
 impl EditorSnapshot {
     pub fn hunks_for_ranges(&self, ranges: impl IntoIterator<Item = Range<Point>>) -> Vec<MultiBufferDiffHunk> {
         let mut hunks = Vec::new();
-        let mut processed_buffer_rows: HashMap<BufferId, HashSet<Range<text::Anchor>>> = HashMap::default();
+        let mut processed_buffer_rows: HashMap<BufferId, HashSet<Range<text::Anchor>>> = HashMap::new();
         for query_range in ranges {
             let query_rows = MultiBufferRow(query_range.start.row)..MultiBufferRow(query_range.end.row + 1);
             for hunk in self

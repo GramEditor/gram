@@ -1,6 +1,5 @@
 use crate::{branch_picker, git_panel::show_error_toast};
 use anyhow::Context as _;
-use collections::HashSet;
 use editor::Editor;
 use fuzzy::StringMatchCandidate;
 use git::repository::Branch;
@@ -13,7 +12,7 @@ use locale_format::time::{TimestampDisplayFormat, format_zoned_datetime};
 use picker::{Picker, PickerDelegate, PickerEditorPosition};
 use project::{git_store::Repository, project_settings::ProjectSettings};
 use settings::Settings;
-use std::sync::Arc;
+use std::{collections::HashSet, sync::Arc};
 use ui::{
     Divider, HighlightedLabel, Indicator, KeyBinding, ListHeader, ListItem, ListItemSpacing, Tooltip, prelude::*,
 };

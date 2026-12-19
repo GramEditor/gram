@@ -1,5 +1,4 @@
 use anyhow::{Context as _, Result};
-use collections::{BTreeMap, HashMap, btree_map, hash_map};
 use ec4rs::{ConfigParser, PropertiesSource, Section};
 use fs::Fs;
 use futures::{
@@ -17,6 +16,7 @@ use serde_json::Value;
 use std::{
     any::{Any, TypeId, type_name},
     cell::RefCell,
+    collections::{BTreeMap, HashMap, btree_map, hash_map},
     fmt::Debug,
     ops::Range,
     path::PathBuf,

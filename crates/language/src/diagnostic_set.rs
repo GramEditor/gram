@@ -1,10 +1,10 @@
 use crate::{Diagnostic, range_to_lsp};
 use anyhow::Result;
-use collections::HashMap;
 use lsp::LanguageServerId;
 use serde::Serialize;
 use std::{
     cmp::{Ordering, Reverse},
+    collections::HashMap,
     iter,
     ops::Range,
 };
@@ -240,7 +240,7 @@ impl DiagnosticSet {
         output: &mut Vec<(LanguageServerId, DiagnosticGroup<'a, Anchor>)>,
         buffer: &text::BufferSnapshot,
     ) {
-        let mut groups = HashMap::default();
+        let mut groups = HashMap::<usize, Vec<DiagnosticEntryRef<'a, Anchor>>>::default();
         for entry in self.diagnostics.iter() {
             groups
                 .entry(entry.diagnostic.group_id)

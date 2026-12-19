@@ -11,7 +11,6 @@ use crate::{
 use anyhow::{Context as _, Result, anyhow};
 use askpass::EncryptedPassword;
 use async_trait::async_trait;
-use collections::HashMap;
 use futures::{
     Future, FutureExt as _, StreamExt as _,
     channel::{
@@ -33,7 +32,7 @@ use rpc::{
     proto::{self, Envelope, EnvelopedMessage, PeerId, RequestMessage, build_typed_envelope},
 };
 use std::{
-    collections::VecDeque,
+    collections::{HashMap, VecDeque},
     fmt,
     ops::ControlFlow,
     path::PathBuf,
@@ -1450,7 +1449,6 @@ mod fake {
     use anyhow::Result;
     use askpass::EncryptedPassword;
     use async_trait::async_trait;
-    use collections::HashMap;
     use futures::{
         FutureExt, SinkExt, StreamExt,
         channel::{
@@ -1462,7 +1460,7 @@ mod fake {
     use gpui::{App, AppContext as _, AsyncApp, Task, TestAppContext};
     use paths::{PathStyle, remote_path::RemotePathBuf};
     use rpc::proto::Envelope;
-    use std::{path::PathBuf, sync::Arc};
+    use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
     pub(super) struct FakeRemoteConnection {
         pub(super) connection_options: RemoteConnectionOptions,

@@ -7,16 +7,13 @@
 //! and example groups, as well as the distributed slice mechanism for
 //! registering components.
 
-mod component_layout;
-
-use std::sync::LazyLock;
-
-pub use component_layout::*;
-
-use collections::HashMap;
 use gpui::{AnyElement, App, SharedString, Window};
 use parking_lot::RwLock;
+use std::{collections::HashMap, sync::LazyLock};
 use strum::{Display, EnumString};
+
+mod component_layout;
+pub use component_layout::*;
 
 pub fn components() -> ComponentRegistry {
     COMPONENT_DATA.read().clone()

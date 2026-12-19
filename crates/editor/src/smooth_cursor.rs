@@ -1,7 +1,9 @@
 use crate::{DisplayPoint, editor_settings::SmoothCursorSettings};
-use collections::HashMap;
 use gpui::{Bounds, Size, smooth::SmoothAnimation};
-use std::time::{Duration, Instant};
+use std::{
+    collections::HashMap,
+    time::{Duration, Instant},
+};
 use ui::{Pixels, px};
 
 const EPSILON: f64 = 0.001;

@@ -1,9 +1,5 @@
-use std::{
-    any::{Any, TypeId},
-    sync::Arc,
-};
-
-use collections::HashMap;
+use crate::session::running::stack_frame_list::{StackFrameList, StackFrameListEvent};
+use anyhow::Result;
 use dap::StackFrameId;
 use editor::{
     Anchor, Bias, DebugStackFrameLine, Editor, EditorEvent, ExcerptId, ExcerptRange, MultiBuffer, RowHighlightOptions,
@@ -15,6 +11,11 @@ use gpui::{
 };
 use language::{Capability, LanguageBufferSnapshot, Point, Selection, SelectionGoal, TreeSitterOptions};
 use project::{Project, ProjectPath};
+use std::{
+    any::{Any, TypeId},
+    collections::HashMap,
+    sync::Arc,
+};
 use ui::{ActiveTheme as _, Context, ParentElement as _, Styled as _, div};
 use util::ResultExt as _;
 use workspace::{
@@ -22,9 +23,6 @@ use workspace::{
     item::{BreadcrumbText, ItemEvent, SaveOptions},
     searchable::SearchableItemHandle,
 };
-
-use crate::session::running::stack_frame_list::{StackFrameList, StackFrameListEvent};
-use anyhow::Result;
 
 pub(crate) struct StackTraceView {
     editor: Entity<Editor>,
@@ -34,7 +32,7 @@ pub(crate) struct StackTraceView {
     stack_frame_list: Entity<StackFrameList>,
     selected_stack_frame_id: Option<StackFrameId>,
     highlights: Vec<(StackFrameId, Anchor)>,
-    excerpt_for_frames: collections::HashMap<ExcerptId, StackFrameId>,
+    excerpt_for_frames: HashMap<ExcerptId, StackFrameId>,
     refresh_task: Option<Task<Result<()>>>,
     _subscription: Option<Subscription>,
 }
@@ -126,7 +124,7 @@ impl StackTraceView {
             multibuffer,
             workspace,
             project,
-            excerpt_for_frames: HashMap::default(),
+            excerpt_for_frames: HashMap::new(),
             highlights: Vec::default(),
             stack_frame_list,
             selected_stack_frame_id: None,

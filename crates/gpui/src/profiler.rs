@@ -1,14 +1,12 @@
+use serde::{Deserialize, Serialize};
 use std::{
     cell::LazyCell,
     collections::VecDeque,
-    hash::{Hash, Hasher},
-    sync::Arc,
+    hash::{DefaultHasher, Hash, Hasher},
+    sync::{Arc, Mutex},
     thread::ThreadId,
     time::Instant,
 };
-
-use collections::FxHasher;
-use serde::{Deserialize, Serialize};
 
 #[doc(hidden)]
 #[derive(Debug, Copy, Clone)]
@@ -32,7 +30,7 @@ impl ThreadTaskTimings {
             .iter()
             .filter_map(|t| t.timings.upgrade().map(|timings| (t.thread_id, timings)))
             .map(|(thread_id, timings)| {
-                let timings = timings.lock();
+                let timings = timings.lock().unwrap();
                 let thread_name = timings.thread_name.clone();
                 let timings = &timings.timings;
 
@@ -132,7 +130,7 @@ impl<'a> SerializedThreadTaskTimings<'a> {
     pub fn convert(anchor: Instant, timings: ThreadTaskTimings) -> SerializedThreadTaskTimings<'static> {
         let serialized_timings = SerializedTaskTiming::convert(anchor, &timings.timings);
 
-        let mut hasher = FxHasher::default();
+        let mut hasher = DefaultHasher::default();
         timings.thread_id.hash(&mut hasher);
         let thread_id = hasher.finish();
 
@@ -150,14 +148,14 @@ impl<'a> SerializedThreadTaskTimings<'a> {
 pub(crate) const MAX_TASK_TIMINGS: usize = (16 * 1024 * 1024) / core::mem::size_of::<TaskTiming>();
 
 type TaskTimings = VecDeque<TaskTiming>;
-type GuardedTaskTimings = spin::Mutex<ThreadTimings>;
+type GuardedTaskTimings = Mutex<ThreadTimings>;
 
 pub(crate) struct GlobalThreadTimings {
     pub thread_id: ThreadId,
     pub timings: std::sync::Weak<GuardedTaskTimings>,
 }
 
-pub(crate) static GLOBAL_THREAD_TIMINGS: spin::Mutex<Vec<GlobalThreadTimings>> = spin::Mutex::new(Vec::new());
+pub(crate) static GLOBAL_THREAD_TIMINGS: Mutex<Vec<GlobalThreadTimings>> = Mutex::new(Vec::new());
 
 thread_local! {
     pub(crate) static THREAD_TIMINGS: LazyCell<Arc<GuardedTaskTimings>> = LazyCell::new(|| {
@@ -165,7 +163,7 @@ thread_local! {
         let thread_name = current_thread.name();
         let thread_id = current_thread.id();
         let timings = ThreadTimings::new(thread_name.map(|e| e.to_string()), thread_id);
-        let timings = Arc::new(spin::Mutex::new(timings));
+        let timings = Arc::new(Mutex::new(timings));
 
         {
             let timings = Arc::downgrade(&timings);
@@ -173,7 +171,8 @@ thread_local! {
                 thread_id: std::thread::current().id(),
                 timings,
             };
-            GLOBAL_THREAD_TIMINGS.lock().push(global_timings);
+
+            GLOBAL_THREAD_TIMINGS.lock().unwrap().push(global_timings);
         }
 
         timings
@@ -198,7 +197,7 @@ impl ThreadTimings {
 
 impl Drop for ThreadTimings {
     fn drop(&mut self) {
-        let mut thread_timings = GLOBAL_THREAD_TIMINGS.lock();
+        let mut thread_timings = GLOBAL_THREAD_TIMINGS.lock().unwrap();
 
         let Some((index, _)) = thread_timings
             .iter()

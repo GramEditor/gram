@@ -1,8 +1,7 @@
-use collections::HashMap;
-
 use editor::EditorSettings;
 use gpui::App;
 use settings::{RegisterSetting, Settings};
+use std::collections::HashMap;
 
 #[derive(Debug, Default, RegisterSetting)]
 pub struct JupyterSettings {

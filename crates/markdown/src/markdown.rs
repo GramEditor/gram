@@ -1,44 +1,37 @@
-pub mod parser;
-mod path_range;
-pub mod style;
-
+use crate::{parser::CodeBlockKind, style::MarkdownStyle};
 use base64::Engine as _;
 use futures::FutureExt as _;
-use gpui::HitboxBehavior;
-use language::LanguageName;
-use log::Level;
-pub use path_range::{LineCol, PathWithRange};
-use ui::Checkbox;
-use ui::CopyButton;
-
-use std::borrow::Cow;
-use std::iter;
-use std::mem;
-use std::ops::Range;
-use std::path::Path;
-use std::rc::Rc;
-use std::sync::Arc;
-use std::time::Duration;
-
-use collections::{HashMap, HashSet};
 use gpui::{
     AnyElement, App, BorderStyle, Bounds, ClipboardItem, CursorStyle, DispatchPhase, Edges, Entity, FocusHandle,
-    Focusable, FontStyle, FontWeight, GlobalElementId, Hitbox, Hsla, Image, ImageFormat, KeyContext, Length,
-    MouseButton, MouseDownEvent, MouseEvent, MouseMoveEvent, MouseUpEvent, Point, ScrollHandle, Stateful,
+    Focusable, FontStyle, FontWeight, GlobalElementId, Hitbox, HitboxBehavior, Hsla, Image, ImageFormat, KeyContext,
+    Length, MouseButton, MouseDownEvent, MouseEvent, MouseMoveEvent, MouseUpEvent, Point, ScrollHandle, Stateful,
     StrikethroughStyle, StyleRefinement, StyledText, Task, TextLayout, TextRun, TextStyle, TextStyleRefinement,
     actions, img, point, quad,
 };
-use language::{Language, LanguageRegistry, Rope};
-use parser::CodeBlockMetadata;
-use parser::{MarkdownEvent, MarkdownTag, MarkdownTagEnd, parse_links_only, parse_markdown};
+use language::{Language, LanguageName, LanguageRegistry, Rope};
+use log::Level;
+use parser::{CodeBlockMetadata, MarkdownEvent, MarkdownTag, MarkdownTagEnd, parse_links_only, parse_markdown};
 use pulldown_cmark::Alignment;
+use std::{
+    borrow::Cow,
+    collections::{HashMap, HashSet},
+    iter, mem,
+    ops::Range,
+    path::Path,
+    rc::Rc,
+    sync::Arc,
+    time::Duration,
+};
 use sum_tree::TreeMap;
 use theme::SyntaxTheme;
-use ui::{ScrollAxes, Scrollbars, WithScrollbar, prelude::*};
+use ui::{Checkbox, CopyButton, ScrollAxes, Scrollbars, WithScrollbar, prelude::*};
 use util::ResultExt;
 
-use crate::parser::CodeBlockKind;
-use crate::style::MarkdownStyle;
+pub use path_range::{LineCol, PathWithRange};
+
+pub mod parser;
+mod path_range;
+pub mod style;
 
 /// A callback function that can be used to customize the style of links based on the destination URL.
 /// If the callback returns `None`, the default link style will be used.
@@ -129,8 +122,8 @@ impl Markdown {
             options: Options {
                 parse_links_only: false,
             },
-            copied_code_blocks: HashSet::default(),
-            code_block_scroll_handles: HashMap::default(),
+            copied_code_blocks: HashSet::new(),
+            code_block_scroll_handles: HashMap::new(),
             context_menu_selected_text: None,
         };
         this.parse(cx);
@@ -152,8 +145,8 @@ impl Markdown {
             language_registry: None,
             fallback_code_block_language: None,
             options: Options { parse_links_only: true },
-            copied_code_blocks: HashSet::default(),
-            code_block_scroll_handles: HashMap::default(),
+            copied_code_blocks: HashSet::new(),
+            code_block_scroll_handles: HashMap::new(),
             context_menu_selected_text: None,
         };
         this.parse(cx);
@@ -297,7 +290,7 @@ impl Markdown {
             }
 
             let (events, language_names, paths) = parse_markdown(&source);
-            let mut images_by_source_offset = HashMap::default();
+            let mut images_by_source_offset = HashMap::new();
             let mut languages_by_name = TreeMap::default();
             let mut languages_by_path = TreeMap::default();
             if let Some(registry) = language_registry.as_ref() {
@@ -788,7 +781,7 @@ impl Element for MarkdownElement {
         } else {
             0
         };
-        let mut code_block_ids = HashSet::default();
+        let mut code_block_ids = HashSet::new();
 
         let mut current_img_block_range: Option<Range<usize>> = None;
         for (index, (range, event)) in parsed_markdown.events.iter().enumerate() {

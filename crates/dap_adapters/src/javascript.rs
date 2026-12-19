@@ -1,14 +1,12 @@
+use crate::*;
 use anyhow::Context as _;
-use collections::HashMap;
 use dap::{StartDebuggingRequestArguments, adapters::DebugTaskDefinition, settings::DapSettings};
 use gpui::AsyncApp;
 use serde_json::Value;
 use shell::ShellKind;
-use std::{path::PathBuf, sync::OnceLock};
+use std::{collections::HashMap, path::PathBuf, sync::OnceLock};
 use task::DebugRequest;
 use util::{ResultExt, maybe};
-
-use crate::*;
 
 #[derive(Debug, Default)]
 pub(crate) struct JsDebugAdapter {

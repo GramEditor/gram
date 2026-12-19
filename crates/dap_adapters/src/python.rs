@@ -2,24 +2,21 @@ use crate::*;
 use anyhow::{Context as _, bail};
 use async_fs::File;
 use async_lock::OnceCell;
-use collections::HashMap;
 use command::new_async_command;
-use dap::settings::DapSettings;
-use dap::{DebugRequest, StartDebuggingRequestArguments, adapters::DebugTaskDefinition};
+use dap::{DebugRequest, StartDebuggingRequestArguments, adapters::DebugTaskDefinition, settings::DapSettings};
 use fs::RemoveOptions;
 use futures::{StreamExt, TryStreamExt};
 use futures_lite::io::AsyncReadExt;
-use gpui::http_client::AsyncBody;
-use gpui::{AsyncApp, SharedString};
+use gpui::{AsyncApp, SharedString, http_client::AsyncBody};
 use language::{LanguageName, Toolchain};
 use paths::{PathStyle, locations::debug_adapters_dir, rel_path::RelPath};
 use serde_json::Value;
-use std::ffi::OsString;
-use std::net::Ipv4Addr;
-use std::str::FromStr;
 use std::{
-    ffi::OsStr,
+    collections::HashMap,
+    ffi::{OsStr, OsString},
+    net::Ipv4Addr,
     path::{Path, PathBuf},
+    str::FromStr,
 };
 use util::ResultExt;
 

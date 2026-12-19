@@ -3,7 +3,6 @@ use app_actions::{
     project_panel::{Toggle, ToggleFocus},
     workspace::OpenWithSystem,
 };
-use collections::{BTreeSet, HashMap, hash_map};
 use command_palette_hooks::CommandPaletteFilter;
 use db::kvp::KEY_VALUE_STORE;
 use editor::{
@@ -49,7 +48,7 @@ use std::{
     any::TypeId,
     cell::OnceCell,
     cmp,
-    collections::HashSet,
+    collections::{BTreeSet, HashMap, HashSet, hash_map},
     ops::Range,
     path::{Path, PathBuf},
     sync::Arc,
@@ -3160,7 +3159,7 @@ impl ProjectPanel {
         let entries_by_worktree: HashMap<WorktreeId, Vec<SelectedEntry>> = entries
             .into_iter()
             .filter(|entry| !project.entry_is_worktree_root(entry.entry_id, cx))
-            .fold(HashMap::default(), |mut map, entry| {
+            .fold(HashMap::new(), |mut map, entry| {
                 map.entry(entry.worktree_id).or_default().push(entry);
                 map
             });
