@@ -47,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hide docks when workspace is empty (launchpad / welcome screen)
 - Use system-locale-aware formatting for dates and times (via jiff) (#799) by @zdivelbiss
 - Improve rendering of pixel art (#847) by @Emilinya
+- Use WiX 3 to build .msi installers for Windows (#822) by @andrewchon
 
 ### Fixed
 
