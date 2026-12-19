@@ -78,12 +78,20 @@ impl<T: Future> FutureExt for T {
     }
 }
 
-#[pin_project::pin_project]
 pub struct WithTimeout<T> {
-    #[pin]
     future: T,
-    #[pin]
     timer: Task<()>,
+}
+
+impl<T> WithTimeout<T> {
+    fn project(self: Pin<&mut Self>) -> (Pin<&mut T>, Pin<&mut Task<()>>) {
+        // SAFETY: `future` and `timer` are contained within the parent type,
+        // which also makes them pinned
+        unsafe {
+            let Self { future, timer } = self.get_unchecked_mut();
+            (Pin::new_unchecked(future), Pin::new_unchecked(timer))
+        }
+    }
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -95,11 +103,11 @@ impl<T: Future> Future for WithTimeout<T> {
     type Output = Result<T::Output, Timeout>;
 
     fn poll(self: Pin<&mut Self>, cx: &mut task::Context) -> task::Poll<Self::Output> {
-        let this = self.project();
+        let (future, timer) = self.project();
 
-        if let task::Poll::Ready(output) = this.future.poll(cx) {
+        if let task::Poll::Ready(output) = future.poll(cx) {
             task::Poll::Ready(Ok(output))
-        } else if this.timer.poll(cx).is_ready() {
+        } else if timer.poll(cx).is_ready() {
             task::Poll::Ready(Err(Timeout))
         } else {
             task::Poll::Pending

@@ -270,7 +270,6 @@ pet-fs = { git = "https://github.com/microsoft/python-environment-tools", rev = 
 pet-poetry = { git = "https://github.com/microsoft/python-environment-tools", rev = "a99cf642bb8564a8e2d3587ea69a45c9355e7f55" }
 pet-reporter = { git = "https://github.com/microsoft/python-environment-tools", rev = "a99cf642bb8564a8e2d3587ea69a45c9355e7f55" }
 pet-virtualenv = { git = "https://github.com/microsoft/python-environment-tools", rev = "a99cf642bb8564a8e2d3587ea69a45c9355e7f55" }
-pin-project = "1.2.0"
 plist = "1.10.5"
 postage = { version = "0.5.0", features = ["blocking", "futures-traits", "logging"] }
 postcard = { version = "1.2.0", default-features = false, features = ["use-std"] }

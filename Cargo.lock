@@ -3500,7 +3500,6 @@ dependencies = [
  "parking",
  "parking_lot",
  "paths",
- "pin-project",
  "postage",
  "profiling",
  "rand 0.10.5",
