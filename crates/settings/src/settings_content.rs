@@ -562,6 +562,7 @@ pub struct JournalSettingsContent {
     pub hour_format: Option<HourFormat>,
 }
 
+// TODO: Update this code to use `locale_format::time` formatting once hour cycle support is added.
 #[derive(Clone, Debug, Default, Serialize, Deserialize, JsonSchema, MergeFrom, PartialEq)]
 #[serde(rename_all = "snake_case")]
 pub enum HourFormat {

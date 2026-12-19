@@ -104,8 +104,7 @@ fn save_hang_trace(main_thread_id: ThreadId, background_executor: &gpui::Backgro
         })
         .collect::<Vec<_>>();
 
-    let trace_path =
-        paths::locations::hang_traces_dir().join(format!("hang-{}.miniprof", hang_time.strftime("%Y-%m-%d_%H-%M-%S")));
+    let trace_path = paths::locations::hang_traces_dir().join(format!("hang-{}.miniprof", hang_time));
 
     let Some(timings) = serde_json::to_string(&thread_timings)
         .context("hang timings serialization")

@@ -111,6 +111,7 @@ pub fn submit(mut record: Record) {
         _ = writeln!(
             &mut stdout,
             "{} {ANSI_BOLD}{}{}{ANSI_RESET} {} {}",
+            // TODO (locale_format): Replace `strftime` usage with an appropriate and locale-aware `TimestampDisplayFormat` when one is added.
             ZonedDateTime::now().strftime("%Y-%m-%dT%H:%M:%S%:z"),
             LEVEL_ANSI_COLORS[record.level as usize],
             LEVEL_OUTPUT_STRINGS[record.level as usize],
@@ -127,6 +128,7 @@ pub fn submit(mut record: Record) {
         _ = writeln!(
             &mut stdout,
             "{} {ANSI_BOLD}{}{}{ANSI_RESET} {} {}",
+            // TODO (locale_format): Replace `strftime` usage with an appropriate and locale-aware `TimestampDisplayFormat` when one is added.
             ZonedDateTime::now().strftime("%Y-%m-%dT%H:%M:%S%:z"),
             LEVEL_ANSI_COLORS[record.level as usize],
             LEVEL_OUTPUT_STRINGS[record.level as usize],
