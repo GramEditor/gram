@@ -79,6 +79,7 @@ jobs:
           if-no-files-found: error
 
   release-windows:
+    name: Release Windows
     runs-on: windows-latest
     env:
       RUSTC_WRAPPER: ""
