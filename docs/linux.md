@@ -139,6 +139,12 @@ sudo zypper install gram
 > RPM package signing is currently non-functional. To install Gram, set
 > `gpgcheck=0` in `/etc/yum.repos.d/rpm.repo`.
 
+### secureblue
+
+```zsh
+brew install --cask gram
+```
+
 ### Solus
 
 ```bash

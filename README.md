@@ -125,11 +125,12 @@ Linux installation instructions can be found at
 BSDs installation instructions can be found at
 [docs/freebsd.md](https://gram-editor.com/docs/freebsd).
 
-### macOS (Homebrew)
+### macOS
 
-On Mac OS, Gram can be installed using [Homebrew](https://brew.sh):
+On Mac OS and secureblue, Gram can be installed using
+[Homebrew](https://brew.sh):
 
-```bash
+```zsh
 brew install --cask gram
 ```
 
