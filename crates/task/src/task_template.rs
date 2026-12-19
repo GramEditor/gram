@@ -7,7 +7,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
-    collections::{HashMap, HashSet},
+    collections::{BTreeMap, HashMap, HashSet},
     path::PathBuf,
 };
 use util::{
@@ -171,7 +171,7 @@ impl TaskTemplate {
                 }
                 (key_string, value.as_str())
             })
-            .collect::<HashMap<_, _>>();
+            .collect::<BTreeMap<_, _>>();
         let truncated_variables = truncate_variables(&task_variables);
         let cwd = match self.cwd.as_deref() {
             Some(cwd) => {
@@ -295,7 +295,7 @@ impl TaskTemplate {
 
 const MAX_DISPLAY_VARIABLE_LENGTH: usize = 15;
 
-fn truncate_variables(task_variables: &HashMap<String, &str>) -> HashMap<String, String> {
+fn truncate_variables(task_variables: &BTreeMap<String, &str>) -> BTreeMap<String, String> {
     task_variables
         .iter()
         .map(|(key, value)| {
@@ -328,7 +328,7 @@ pub fn substitute_variables_in_str(template_str: &str, context: &TaskContext) ->
             }
             (key_string, value.as_str())
         })
-        .collect::<HashMap<_, _>>();
+        .collect();
     substitute_all_template_variables_in_str(
         template_str,
         &task_variables,
@@ -338,7 +338,7 @@ pub fn substitute_variables_in_str(template_str: &str, context: &TaskContext) ->
 }
 fn substitute_all_template_variables_in_str<A: AsRef<str>>(
     template_str: &str,
-    task_variables: &HashMap<String, A>,
+    task_variables: &BTreeMap<String, A>,
     variable_names: &HashMap<String, VariableName>,
     substituted_variables: &mut HashSet<VariableName>,
 ) -> Option<String> {
@@ -376,7 +376,7 @@ fn substitute_all_template_variables_in_str<A: AsRef<str>>(
 
 fn substitute_all_template_variables_in_vec(
     template_strs: &[String],
-    task_variables: &HashMap<String, &str>,
+    task_variables: &BTreeMap<String, &str>,
     variable_names: &HashMap<String, VariableName>,
     substituted_variables: &mut HashSet<VariableName>,
 ) -> Option<Vec<String>> {
@@ -406,7 +406,7 @@ pub fn substitute_variables_in_map(
             }
             (key_string, value.as_str())
         })
-        .collect::<HashMap<_, _>>();
+        .collect();
     substitute_all_template_variables_in_map(
         keys_and_values,
         &task_variables,
@@ -416,7 +416,7 @@ pub fn substitute_variables_in_map(
 }
 fn substitute_all_template_variables_in_map(
     keys_and_values: &HashMap<String, String>,
-    task_variables: &HashMap<String, &str>,
+    task_variables: &BTreeMap<String, &str>,
     variable_names: &HashMap<String, VariableName>,
     substituted_variables: &mut HashSet<VariableName>,
 ) -> Option<HashMap<String, String>> {
@@ -595,12 +595,13 @@ mod tests {
 
         let mut first_resolved_id = None;
         for i in 0..15 {
+            let task_variables = TaskVariables::from_iter(all_variables.clone());
             let resolved_task = task_with_all_variables
                 .resolve_task(
                     TEST_ID_BASE,
                     &TaskContext {
                         cwd: None,
-                        task_variables: TaskVariables::from_iter(all_variables.clone()),
+                        task_variables,
                         project_env: HashMap::new(),
                     },
                 )

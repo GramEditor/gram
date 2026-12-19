@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use shell::Shell;
 use std::{
     borrow::Cow,
-    collections::{HashMap, HashSet},
+    collections::{BTreeMap, HashMap, HashSet},
     path::PathBuf,
     str::FromStr,
 };
@@ -141,7 +141,7 @@ impl ResolvedTask {
 /// Name of the variable must be a valid shell variable identifier, which generally means that it is
 /// a word  consisting only  of alphanumeric characters and underscores,
 /// and beginning with an alphabetic character or an  underscore.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, PartialOrd, Ord)]
 pub enum VariableName {
     /// An absolute path of the currently opened file.
     File,
@@ -246,7 +246,7 @@ impl std::fmt::Display for VariableName {
 
 /// Container for predefined environment variables that describe state of Gram at the time the task was spawned.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
-pub struct TaskVariables(HashMap<VariableName, String>);
+pub struct TaskVariables(BTreeMap<VariableName, String>);
 
 impl TaskVariables {
     /// Inserts another variable into the container, overwriting the existing one if it already exists — in this case, the old value is returned.
@@ -280,14 +280,14 @@ impl TaskVariables {
 
 impl FromIterator<(VariableName, String)> for TaskVariables {
     fn from_iter<T: IntoIterator<Item = (VariableName, String)>>(iter: T) -> Self {
-        Self(HashMap::<_, _>::from_iter(iter))
+        Self(BTreeMap::<_, _>::from_iter(iter))
     }
 }
 
 impl IntoIterator for TaskVariables {
     type Item = (VariableName, String);
 
-    type IntoIter = std::collections::hash_map::IntoIter<VariableName, String>;
+    type IntoIter = std::collections::btree_map::IntoIter<VariableName, String>;
 
     fn into_iter(self) -> Self::IntoIter {
         self.0.into_iter()
