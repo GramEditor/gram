@@ -42,6 +42,9 @@ derive_refineable = { path = "crates/refineable/derive_refineable" }
 diagnostics = { path = "crates/diagnostics" }
 docs = { path = "crates/docs" }
 editor = { path = "crates/editor" }
+embed = { path = "crates/embed" }
+embed_macros = { path = "crates/embed_macros" }
+embed_utils = { path = "crates/embed_utils" }
 encoding_selector = { path = "crates/encoding_selector" }
 extension = { path = "crates/extension" }
 extension_host = { path = "crates/extension_host" }
@@ -284,7 +287,6 @@ rayon = "1.12.0"
 regex = "1.13.2"
 resvg = { version = "0.47.0", default-features = false, features = ["text"] }
 rsa = "0.9.10"  # TODO: 0.10.0 require changes.
-rust-embed = { version = "8.14.0", features = ["debug-embed", "deterministic-timestamps", "include-exclude"] }
 rustls = { version = "0.23.48", default-features = false, features = ["logging", "ring", "std", "tls12"] }
 rustls-platform-verifier = "0.7.1"
 schemars = { version = "1.2.3", features = ["derive", "indexmap2", "smol_str03", "std"] }
@@ -297,7 +299,6 @@ sha2 = "0.10.9"
 shellexpand = "3.1.2"
 shlex = "2.0.1"
 slotmap = "1.1.1"
-
 sqlformat = "0.2.6"
 streaming-iterator = "0.1.9"
 strsim = "0.11.1"
@@ -362,6 +363,7 @@ usvg = { version = "0.47.0", default-features = false, features = ["fontdb", "te
 uuid = { version = "1.29.3", features = ["serde", "std", "v4", "v5", "v7"] }
 vscode_theme = "0.2.0"
 waker-fn = "1.2.0"
+walkdir = "2.5.1"
 # TODO: 0.264.0 require changes.
 wasm-encoder = "0.254.2"
 wasmparser = "0.254.2"

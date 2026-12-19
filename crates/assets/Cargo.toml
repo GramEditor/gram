@@ -13,8 +13,8 @@ test = false
 
 [dependencies]
 anyhow.workspace = true
+embed.workspace = true
 gpui.workspace = true
-rust-embed.workspace = true
 
 [lints]
 workspace = true

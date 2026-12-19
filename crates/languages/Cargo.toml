@@ -17,6 +17,7 @@ async-lock.workspace = true
 async-tar.workspace = true
 async-trait.workspace = true
 codebook-tree-sitter-typst = { workspace = true, optional = true }
+embed.workspace = true
 futures.workspace = true
 futures-lite.workspace = true
 globset.workspace = true
@@ -39,7 +40,6 @@ pet-reporter.workspace = true
 pet-virtualenv.workspace = true
 project.workspace = true
 regex.workspace = true
-rust-embed.workspace = true
 semver.workspace = true
 serde.workspace = true
 serde_json.workspace = true

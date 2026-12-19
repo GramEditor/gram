@@ -1,0 +1,26 @@
+[package]
+name = "embed_macros"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+repository.workspace = true
+license = "GPL-3.0-or-later"
+
+[lints]
+workspace = true
+
+[lib]
+doctest = false
+path = "src/embed_macros.rs"
+test = false
+proc-macro = true
+
+[features]
+default = []
+
+[dependencies]
+embed_utils.workspace = true
+proc-macro2.workspace = true
+quote.workspace = true
+syn.workspace = true
+walkdir.workspace = true

@@ -1,0 +1,22 @@
+[package]
+name = "embed"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+repository.workspace = true
+license = "GPL-3.0-or-later"
+
+[lints]
+workspace = true
+
+[lib]
+doctest = false
+path = "src/embed.rs"
+test = false
+
+[features]
+default = []
+
+[dependencies]
+embed_macros.workspace = true
+embed_utils.workspace = true

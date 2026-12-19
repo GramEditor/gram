@@ -1,10 +1,11 @@
-// This crate was essentially pulled out verbatim from main `gram` crate to avoid having to run RustEmbed macro whenever gram has to be rebuilt. It saves a second or two on an incremental build.
+// This crate was essentially pulled out verbatim from main `gram` crate to avoid having to run AssetEmbed macro
+// whenever gram has to be rebuilt. It saves a second or two on an incremental build.
 
 use anyhow::Context as _;
+use embed::AssetEmbed;
 use gpui::{App, AssetSource, Result, SharedString};
-use rust_embed::RustEmbed;
 
-#[derive(RustEmbed)]
+#[derive(AssetEmbed)]
 #[folder = "../../assets"]
 #[include = "fonts/**/*"]
 #[include = "icons/**/*"]
@@ -57,7 +58,7 @@ impl Assets {
     }
 }
 
-#[derive(RustEmbed)]
+#[derive(AssetEmbed)]
 #[folder = "../../docs"]
 #[include = "*.md"]
 #[exclude = "*.DS_Store"]
@@ -77,7 +78,7 @@ impl AssetSource for Docs {
     }
 }
 
-pub fn lookup_docs(path: &str) -> Option<rust_embed::EmbeddedFile> {
+pub fn lookup_docs(path: &str) -> Option<embed::EmbeddedFile> {
     if let Some(docs) = Docs::get(path) {
         Some(docs)
     } else {

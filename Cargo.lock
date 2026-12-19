@@ -315,8 +315,8 @@ name = "assets"
 version = "3.7.0"
 dependencies = [
  "anyhow",
+ "embed",
  "gpui",
- "rust-embed",
 ]
 
 [[package]]
@@ -1543,7 +1543,7 @@ dependencies = [
  "rustc-hash 2.1.4",
  "serde",
  "serde_derive",
- "sha2 0.10.9",
+ "sha2",
  "smallvec",
  "target-lexicon",
  "wasmtime-internal-core",
@@ -2369,6 +2369,34 @@ name = "either"
 version = "1.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
+
+[[package]]
+name = "embed"
+version = "3.7.0"
+dependencies = [
+ "embed_macros",
+ "embed_utils",
+]
+
+[[package]]
+name = "embed_macros"
+version = "3.7.0"
+dependencies = [
+ "embed_utils",
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+ "walkdir",
+]
+
+[[package]]
+name = "embed_utils"
+version = "3.7.0"
+dependencies = [
+ "globset",
+ "sha2",
+ "walkdir",
+]
 
 [[package]]
 name = "embedded-io"
@@ -3843,7 +3871,7 @@ dependencies = [
  "parking_lot",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2",
  "tempfile",
  "tokio-util",
  "url",
@@ -5061,6 +5089,7 @@ dependencies = [
  "async-trait",
  "codebook-tree-sitter-typst",
  "command",
+ "embed",
  "futures",
  "futures-lite 2.7.0",
  "globset",
@@ -5084,7 +5113,6 @@ dependencies = [
  "pet-virtualenv",
  "project",
  "regex",
- "rust-embed",
  "semver",
  "serde",
  "serde_json",
@@ -5582,16 +5610,6 @@ name = "mime"
 version = "0.3.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d5848f5a9e8117cf94f2f90faac24a87ff81600ff8628c1e3deaab572e76bfa1"
-
-[[package]]
-name = "mime_guess"
-version = "2.0.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f7c44f8e672c00fe5308fa235f821cb4198414e1c77935c1ab6948d3fd78550e"
-dependencies = [
- "mime",
- "unicase",
-]
 
 [[package]]
 name = "minidump-common"
@@ -6868,7 +6886,7 @@ dependencies = [
  "regex",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2",
  "toml 0.8.23",
 ]
 
@@ -6904,7 +6922,7 @@ dependencies = [
  "regex",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2",
 ]
 
 [[package]]
@@ -7459,7 +7477,7 @@ dependencies = [
  "serde",
  "serde_json",
  "settings",
- "sha2 0.10.9",
+ "sha2",
  "shell",
  "shellexpand",
  "snippet",
@@ -8297,7 +8315,7 @@ dependencies = [
  "proto",
  "rand 0.10.5",
  "rsa",
- "sha2 0.10.9",
+ "sha2",
 ]
 
 [[package]]
@@ -8318,42 +8336,6 @@ dependencies = [
  "spki",
  "subtle",
  "zeroize",
-]
-
-[[package]]
-name = "rust-embed"
-version = "8.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e98f580cf7a2863aeb6827800283f52cbe6fb3f3bb7c1843783f903c16dcb8ad"
-dependencies = [
- "rust-embed-impl",
- "rust-embed-utils",
- "walkdir",
-]
-
-[[package]]
-name = "rust-embed-impl"
-version = "8.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a93e2f69cf224a6c7df7509aa5ba4a23f56828ee41b040e92ac8762371eb9ba7"
-dependencies = [
- "mime_guess",
- "proc-macro2",
- "quote",
- "rust-embed-utils",
- "syn 2.0.119",
- "walkdir",
-]
-
-[[package]]
-name = "rust-embed-utils"
-version = "8.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "915e33dccbe7deb2b8a342dc4c517503fe85e0230ddbae40a4fb0220493dad9b"
-dependencies = [
- "globset",
- "sha2 0.11.3",
- "walkdir",
 ]
 
 [[package]]
@@ -8865,6 +8847,7 @@ dependencies = [
  "anyhow",
  "derive_more",
  "ec4rs",
+ "embed",
  "fs",
  "futures",
  "gpui",
@@ -8875,7 +8858,6 @@ dependencies = [
  "migrator",
  "paths",
  "release_channel",
- "rust-embed",
  "schemars",
  "serde",
  "serde_json",
@@ -8988,17 +8970,6 @@ dependencies = [
  "cfg-if",
  "cpufeatures 0.2.17",
  "digest 0.10.7",
-]
-
-[[package]]
-name = "sha2"
-version = "0.11.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "820083d430c52864bf834423fc988cbcf61685d6f9d22a765a64e3f6cfe3521c"
-dependencies = [
- "cfg-if",
- "cpufeatures 0.3.2",
- "digest 0.11.3",
 ]
 
 [[package]]
@@ -9650,7 +9621,7 @@ dependencies = [
  "serde",
  "serde_json",
  "serde_json_lenient",
- "sha2 0.10.9",
+ "sha2",
  "shell",
  "shellexpand",
  "util",
@@ -11000,13 +10971,13 @@ dependencies = [
  "async-fs",
  "async-io",
  "async_zip",
+ "embed",
  "futures",
  "itertools 0.14.0",
  "log",
  "nix 0.32.0",
  "rand 0.10.5",
  "regex",
- "rust-embed",
  "schemars",
  "serde_json",
  "serde_json_lenient",
@@ -11431,7 +11402,7 @@ dependencies = [
  "semver",
  "serde",
  "serde_derive",
- "sha2 0.10.9",
+ "sha2",
  "smallvec",
  "target-lexicon",
  "wasm-encoder 0.254.2",

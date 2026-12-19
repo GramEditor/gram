@@ -18,8 +18,8 @@ pub mod private {
     pub use inventory;
 }
 
+use embed::AssetEmbed;
 use gpui::{App, Global};
-use rust_embed::RustEmbed;
 use std::{borrow::Cow, fmt, str};
 use util::asset_str;
 
@@ -79,7 +79,7 @@ impl fmt::Display for WorktreeId {
     }
 }
 
-#[derive(RustEmbed)]
+#[derive(AssetEmbed)]
 #[folder = "../../assets"]
 #[include = "settings/*"]
 #[include = "keymaps/*"]

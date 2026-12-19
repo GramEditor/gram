@@ -1,11 +1,11 @@
 use anyhow::Context as _;
+use embed::AssetEmbed;
 use futures_lite::stream::StreamExt;
 use gpui::{App, SharedString, UpdateGlobal};
 use node_runtime::NodeRuntime;
 use project::Fs;
 use python::PyprojectTomlManifestProvider;
 use rust::CargoManifestProvider;
-use rust_embed::RustEmbed;
 use settings::SettingsStore;
 use std::{str, sync::Arc};
 use util::asset_str;
@@ -48,7 +48,7 @@ mod zig;
 
 pub(crate) use package_json::{PackageJson, PackageJsonData};
 
-#[derive(RustEmbed)]
+#[derive(AssetEmbed)]
 #[folder = "src/"]
 #[exclude = "*.rs"]
 struct LanguageDir;

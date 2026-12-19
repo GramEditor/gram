@@ -1,0 +1,23 @@
+[package]
+name = "embed_utils"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+repository.workspace = true
+license = "GPL-3.0-or-later"
+
+[lints]
+workspace = true
+
+[lib]
+doctest = false
+path = "src/embed_utils.rs"
+test = false
+
+[features]
+default = []
+
+[dependencies]
+globset.workspace = true
+sha2.workspace = true
+walkdir.workspace = true
