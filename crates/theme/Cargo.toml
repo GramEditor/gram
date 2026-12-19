@@ -6,6 +6,10 @@ repository.workspace = true
 license = "GPL-3.0-or-later"
 publish.workspace = true
 
+[features]
+default = []
+test-support = ["fs/test-support", "gpui/test-support", "settings/test-support"]
+
 [lib]
 doctest = false
 path = "src/theme.rs"
@@ -34,10 +38,6 @@ uuid.workspace = true
 fs = { workspace = true, features = ["test-support"] }
 gpui = { workspace = true, features = ["test-support"] }
 settings = { workspace = true, features = ["test-support"] }
-
-[features]
-default = []
-test-support = ["fs/test-support", "gpui/test-support", "settings/test-support"]
 
 [lints]
 workspace = true

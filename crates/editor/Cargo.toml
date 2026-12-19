@@ -6,6 +6,23 @@ repository.workspace = true
 license = "GPL-3.0-or-later"
 publish.workspace = true
 
+[features]
+test-support = [
+  "gpui/test-support",
+  "language/test-support",
+  "multi_buffer/test-support",
+  "project/test-support",
+  "text/test-support",
+  "theme/test-support",
+  "tree-sitter-c",
+  "tree-sitter-html",
+  "tree-sitter-rust",
+  "tree-sitter-typescript",
+  "unindent",
+  "util/test-support",
+  "workspace/test-support"
+]
+
 [lib]
 doctest = false
 path = "src/editor.rs"
@@ -102,23 +119,6 @@ unindent.workspace = true
 util = { workspace = true, features = ["test-support"] }
 workspace = { workspace = true, features = ["test-support"] }
 zlog.workspace = true
-
-[features]
-test-support = [
-  "gpui/test-support",
-  "language/test-support",
-  "multi_buffer/test-support",
-  "project/test-support",
-  "text/test-support",
-  "theme/test-support",
-  "tree-sitter-c",
-  "tree-sitter-html",
-  "tree-sitter-rust",
-  "tree-sitter-typescript",
-  "unindent",
-  "util/test-support",
-  "workspace/test-support",
-]
 
 [lints]
 workspace = true

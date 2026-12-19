@@ -6,6 +6,10 @@ repository.workspace = true
 license = "GPL-3.0-or-later"
 publish.workspace = true
 
+[features]
+default = []
+test-support = ["gpui/test-support", "project/test-support", "util/test-support", "workspace/test-support"]
+
 [lib]
 doctest = false
 path = "src/title_bar.rs"
@@ -36,15 +40,6 @@ workspace = { workspace = true, features = ["test-support"] }
 
 [target."cfg(windows)".dependencies]
 windows.workspace = true
-
-[features]
-default = []
-test-support = [
-  "gpui/test-support",
-  "project/test-support",
-  "util/test-support",
-  "workspace/test-support",
-]
 
 [lints]
 workspace = true

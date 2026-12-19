@@ -6,6 +6,45 @@ repository.workspace = true
 license = "GPL-3.0-or-later"
 publish.workspace = true
 
+[features]
+load-grammars = [
+  "codebook-tree-sitter-typst",
+  "tree-sitter",
+  "tree-sitter-bash",
+  "tree-sitter-c",
+  "tree-sitter-cpp",
+  "tree-sitter-css",
+  "tree-sitter-diff",
+  "tree-sitter-erlang",
+  "tree-sitter-git-rebase",
+  "tree-sitter-gitcommit",
+  "tree-sitter-gleam",
+  "tree-sitter-go",
+  "tree-sitter-go-mod",
+  "tree-sitter-gowork",
+  "tree-sitter-hcl",
+  "tree-sitter-html",
+  "tree-sitter-ini",
+  "tree-sitter-jsdoc",
+  "tree-sitter-json",
+  "tree-sitter-lua",
+  "tree-sitter-md",
+  "tree-sitter-nix",
+  "tree-sitter-odin",
+  "tree-sitter-python",
+  "tree-sitter-regex",
+  "tree-sitter-roto",
+  "tree-sitter-rust",
+  "tree-sitter-scheme",
+  "tree-sitter-sql",
+  "tree-sitter-toml",
+  "tree-sitter-typescript",
+  "tree-sitter-xml",
+  "tree-sitter-yaml",
+  "tree-sitter-zig"
+]
+test-support = ["load-grammars"]
+
 [lib]
 doctest = false
 
@@ -17,6 +56,7 @@ async-lock.workspace = true
 async-tar.workspace = true
 async-trait.workspace = true
 codebook-tree-sitter-typst = { workspace = true, optional = true }
+command.workspace = true
 futures.workspace = true
 futures-lite.workspace = true
 globset.workspace = true
@@ -30,6 +70,7 @@ log.workspace = true
 lsp.workspace = true
 node_runtime.workspace = true
 parking_lot.workspace = true
+paths.workspace = true
 pet.workspace = true
 pet-conda.workspace = true
 pet-core.workspace = true
@@ -45,10 +86,12 @@ serde.workspace = true
 serde_json.workspace = true
 serde_json_lenient.workspace = true
 settings.workspace = true
+shell.workspace = true
 snippet.workspace = true
 task.workspace = true
 terminal.workspace = true
 theme.workspace = true
+tokio-util.workspace = true
 toml.workspace = true
 tree-sitter = { workspace = true, optional = true }
 tree-sitter-bash = { workspace = true, optional = true }
@@ -83,12 +126,8 @@ tree-sitter-typescript = { workspace = true, optional = true }
 tree-sitter-xml = { workspace = true, optional = true }
 tree-sitter-yaml = { workspace = true, optional = true }
 tree-sitter-zig = { workspace = true, optional = true }
-tokio-util.workspace = true
 url.workspace = true
 util.workspace = true
-paths.workspace = true
-command.workspace = true
-shell.workspace = true
 
 [dev-dependencies]
 codebook-tree-sitter-typst.workspace = true
@@ -115,45 +154,6 @@ tree-sitter-typescript.workspace = true
 tree-sitter-xml.workspace = true
 tree-sitter-zig.workspace = true
 unindent.workspace = true
-
-[features]
-load-grammars = [
-	"codebook-tree-sitter-typst",
-	"tree-sitter",
-	"tree-sitter-bash",
-	"tree-sitter-c",
-	"tree-sitter-cpp",
-	"tree-sitter-css",
-	"tree-sitter-diff",
-	"tree-sitter-erlang",
-	"tree-sitter-git-rebase",
-	"tree-sitter-gitcommit",
-	"tree-sitter-gleam",
-	"tree-sitter-go",
-	"tree-sitter-go-mod",
-	"tree-sitter-gowork",
-	"tree-sitter-hcl",
-	"tree-sitter-html",
-	"tree-sitter-ini",
-	"tree-sitter-jsdoc",
-	"tree-sitter-json",
-	"tree-sitter-lua",
-	"tree-sitter-md",
-	"tree-sitter-nix",
-	"tree-sitter-odin",
-	"tree-sitter-python",
-	"tree-sitter-regex",
-	"tree-sitter-roto",
-	"tree-sitter-rust",
-	"tree-sitter-scheme",
-	"tree-sitter-sql",
-	"tree-sitter-toml",
-	"tree-sitter-typescript",
-	"tree-sitter-xml",
-	"tree-sitter-yaml",
-	"tree-sitter-zig",
-]
-test-support = ["load-grammars"]
 
 [lints]
 workspace = true

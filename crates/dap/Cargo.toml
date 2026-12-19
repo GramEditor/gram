@@ -6,6 +6,9 @@ repository.workspace = true
 license = "GPL-3.0-or-later"
 publish.workspace = true
 
+[features]
+test-support = ["async-pipe", "gpui/test-support", "settings/test-support", "task/test-support", "util/test-support"]
+
 [lib]
 doctest = false
 path = "src/dap.rs"
@@ -54,15 +57,6 @@ zlog.workspace = true
 
 [target."cfg(not(windows))".dependencies]
 libc.workspace = true
-
-[features]
-test-support = [
-  "async-pipe",
-  "gpui/test-support",
-  "settings/test-support",
-  "task/test-support",
-  "util/test-support",
-]
 
 [lints]
 workspace = true

@@ -227,7 +227,7 @@ ipc-channel = "0.19.0"
 itertools = "0.14.0"  # TODO: 0.15.0 require changes.
 # If performance of datetime or timezone operations becomes problematic, we can enable
 # the `perf-inline` feature at the cost of increased compile times.
-jiff = { version = "1.0.2", default-features = false, features = ["std", "tz-fat", "tz-system", "tzdb-bundle-platform", "tzdb-zoneinfo", "serde"] }
+jiff = { version = "1.0.2", default-features = false, features = ["serde", "std", "tz-fat", "tz-system", "tzdb-bundle-platform", "tzdb-zoneinfo"] }
 jiff-icu = "1.0.0"
 jupyter-protocol = "2.0.4"
 jupyter-websocket-client = "2.0.0"
@@ -244,10 +244,10 @@ lyon = { version = "1.0.19", features = ["extra"] }
 mach2 = "0.8.1"
 mimalloc = "0.1.52"
 minidumper = "0.10.1"  # TODO: 0.11.0 require changes.
+mp4parse = "0.17.0"
 nbformat = "3.0.0"
 nix = "0.32.0"
 notify = { git = "https://codeberg.org/GramEditor/notify", rev = "0e9c262dbee55f8419ff8b94d51b24fc0de4d12d" }
-mp4parse = "0.17.0"
 num-traits = "0.2.19"
 objc2 = "0.6.5"
 objc2-app-kit = "0.3.2"
@@ -307,7 +307,7 @@ strsim = "0.11.1"
 strum = { version = "0.28.0", features = ["derive", "std"] }
 swash = "0.2.10"
 syn = { version = "2.0.119", features = ["clone-impls", "derive", "extra-traits", "full", "parsing", "printing", "proc-macro", "visit-mut"] }
-sysinfo = "0.38.4" # TODO: 0.40.5 require changes.
+sysinfo = "0.38.4"  # TODO: 0.40.5 require changes.
 taffy = "0.16.1"
 tempfile = "3.27.0"
 tendril = "0.5.1"

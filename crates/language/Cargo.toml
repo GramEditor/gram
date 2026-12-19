@@ -6,6 +6,9 @@ repository.workspace = true
 license = "GPL-3.0-or-later"
 publish.workspace = true
 
+[features]
+test-support = ["lsp/test-support", "rand", "settings/test-support", "text/test-support", "tree-sitter-md", "tree-sitter-python", "tree-sitter-rust", "tree-sitter-typescript", "util/test-support"]
+
 [lib]
 doctest = false
 path = "src/language.rs"
@@ -81,19 +84,6 @@ tree-sitter-typescript.workspace = true
 unindent.workspace = true
 util = { workspace = true, features = ["test-support"] }
 zlog.workspace = true
-
-[features]
-test-support = [
-  "lsp/test-support",
-  "rand",
-  "settings/test-support",
-  "text/test-support",
-  "tree-sitter-md",
-  "tree-sitter-python",
-  "tree-sitter-rust",
-  "tree-sitter-typescript",
-  "util/test-support",
-]
 
 [lints]
 workspace = true

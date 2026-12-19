@@ -7,6 +7,9 @@ repository.workspace = true
 license = "Apache-2.0"
 publish = false
 
+[features]
+test-support = ["rand", "util_macros"]
+
 [lib]
 doctest = true
 path = "src/util.rs"
@@ -36,9 +39,6 @@ util_macros.workspace = true
 
 [target."cfg(unix)".dependencies]
 nix = { workspace = true, features = ["resource", "user"] }
-
-[features]
-test-support = ["rand", "util_macros"]
 
 [lints]
 workspace = true

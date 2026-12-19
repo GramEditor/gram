@@ -6,6 +6,9 @@ repository.workspace = true
 license = "GPL-3.0-or-later"
 publish.workspace = true
 
+[features]
+test-support = ["dap/test-support", "gpui/test-support", "task/test-support", "util/test-support"]
+
 [lib]
 doctest = false
 path = "src/dap_adapters.rs"
@@ -40,14 +43,6 @@ node_runtime.workspace = true
 settings = { workspace = true, features = ["test-support"] }
 task = { workspace = true, features = ["test-support"] }
 util = { workspace = true, features = ["test-support"] }
-
-[features]
-test-support = [
-  "dap/test-support",
-  "gpui/test-support",
-  "task/test-support",
-  "util/test-support",
-]
 
 [lints]
 workspace = true
