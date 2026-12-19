@@ -22,7 +22,7 @@ use rand::{Rng, RngExt as _, rngs::StdRng, seq::IteratorRandom as _};
 use serde_json::json;
 use settings::SettingsStore;
 use std::{
-    collections::{HashMap, HashSet},
+    collections::{BTreeMap, HashSet},
     env,
     path::{Path, PathBuf},
     str::FromStr,
@@ -668,7 +668,7 @@ async fn test_random_diagnostics_blocks(cx: &mut TestAppContext, mut rng: StdRng
     let mut next_filename = 0;
     let mut language_server_ids = vec![LanguageServerId(0)];
     let mut updated_language_servers = HashSet::new();
-    let mut current_diagnostics: HashMap<(PathBuf, LanguageServerId), Vec<lsp::Diagnostic>> = Default::default();
+    let mut current_diagnostics = BTreeMap::<(PathBuf, LanguageServerId), Vec<lsp::Diagnostic>>::new();
 
     for _ in 0..operations {
         match rng.random_range(0..100) {
@@ -787,7 +787,7 @@ async fn test_random_diagnostics_blocks(cx: &mut TestAppContext, mut rng: StdRng
     }
 
     if next_ref_line.is_some() || skipped_block {
-        pretty_assertions::assert_eq!(mutated_excerpts, reference_excerpts);
+        std::assert_eq!(mutated_excerpts, reference_excerpts);
     }
 }
 
