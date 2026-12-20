@@ -3,9 +3,6 @@ use anyhow::{Context as _, Result};
 use serde::Deserialize;
 use std::{collections::HashMap, path::Path};
 
-#[cfg(windows)]
-use paths::PathExt as _;
-
 fn parse_env_map_from_noisy_output(output: &str) -> Result<HashMap<String, String>> {
     for (position, _) in output.match_indices('{') {
         let candidate = &output[position..];
