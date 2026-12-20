@@ -1109,7 +1109,7 @@ impl Window {
                 // Throttle frame rate based on conditions:
                 // - Thermal pressure (Critical): cap to ~15fps
                 // - Thermal pressure (Serious): cap to ~30fps
-                // - Inactive window (not focused): cap to ~30fps
+                // - Inactive window (not focused): cap to ~60fps
                 // - Thermal pressure (Fair): cap to ~60fps
                 let min_frame_interval = if !request_frame_options.force_render
                     && !request_frame_options.require_presentation
@@ -1118,9 +1118,9 @@ impl Window {
                     None
                 } else if matches!(thermal_state, ThermalState::Critical) {
                     Some(Duration::from_micros(66666))
-                } else if !active.get() || matches!(thermal_state, ThermalState::Serious) {
+                } else if matches!(thermal_state, ThermalState::Serious) {
                     Some(Duration::from_micros(33333))
-                } else if matches!(thermal_state, ThermalState::Fair) {
+                } else if !active.get() || matches!(thermal_state, ThermalState::Fair) {
                     Some(Duration::from_micros(16667))
                 } else {
                     None
