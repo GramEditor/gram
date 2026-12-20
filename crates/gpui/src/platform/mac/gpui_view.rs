@@ -279,6 +279,11 @@ define_class!(
             self.handle_view_event(event)
         }
 
+        #[unsafe(method(magnifyWithEvent:))]
+        fn handle_magnify(&self, event: &NSEvent) {
+            self.handle_view_event(event)
+        }
+
         #[unsafe(method_id(makeBackingLayer))]
         fn make_backing_layer(&self) -> Retained<CALayer> {
             let backing_layer = CAMetalLayer::new();

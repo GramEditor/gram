@@ -5,9 +5,9 @@ use objc2_core_graphics::CGKeyCode;
 use objc2_foundation::NSUInteger;
 
 use crate::{
-    Capslock, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, ModifiersChangedEvent, MouseButton, MouseDownEvent,
-    MouseExitEvent, MouseMoveEvent, MousePressureEvent, MouseUpEvent, NavigationDirection, Pixels, PlatformInput,
-    PressureStage, ScrollDelta, ScrollWheelEvent, TouchPhase,
+    Capslock, KeyDownEvent, KeyUpEvent, Keystroke, MagnifyEvent, Modifiers, ModifiersChangedEvent, MouseButton,
+    MouseDownEvent, MouseExitEvent, MouseMoveEvent, MousePressureEvent, MouseUpEvent, NavigationDirection, Pixels,
+    PlatformInput, PressureStage, ScrollDelta, ScrollWheelEvent, TouchPhase,
     platform::mac::{
         LMGetKbdType, TISCopyCurrentKeyboardLayoutInputSource, TISGetInputSourceProperty, UCKeyTranslate,
         kTISPropertyUnicodeKeyLayoutData,
@@ -304,6 +304,24 @@ impl PlatformInput {
 
                     pressed_button: None,
                     modifiers: read_modifiers(native_event),
+                })
+            }),
+            NSEventType::Magnify => window_height.map(|window_height| {
+                let phase = match native_event.phase() {
+                    NSEventPhase::MayBegin | NSEventPhase::Began => TouchPhase::Started,
+                    NSEventPhase::Ended => TouchPhase::Ended,
+                    _ => TouchPhase::Moved,
+                };
+                let position = point(
+                    px(native_event.locationInWindow().x as f32),
+                    window_height - px(native_event.locationInWindow().y as f32),
+                );
+                let magnification = native_event.magnification();
+
+                Self::Magnify(MagnifyEvent {
+                    position,
+                    magnification,
+                    touch_phase: phase,
                 })
             }),
             _ => None,
