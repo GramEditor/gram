@@ -1133,7 +1133,7 @@ fn open_about(cx: &mut App) {
                                     window.remove_window();
                                 }))
                                 .child(
-                                    Button::new("ok", "Ok")
+                                    Button::new("ok", "OK")
                                         .full_width()
                                         .style(ButtonStyle::OutlinedGhost)
                                         .toggle_state(ok_is_focused)

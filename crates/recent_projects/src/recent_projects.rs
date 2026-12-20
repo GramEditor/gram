@@ -77,7 +77,7 @@ pub fn init(cx: &mut App) {
                     "#};
 
                     let _ = cx
-                        .prompt(gpui::PromptLevel::Critical, "Invalid path", Some(message), &["Ok"])
+                        .prompt(gpui::PromptLevel::Critical, "Invalid path", Some(message), &["OK"])
                         .await;
                     return;
                 }
@@ -182,7 +182,7 @@ pub fn init(cx: &mut App) {
                                 gpui::PromptLevel::Critical,
                                 "Failed to start Dev Container",
                                 Some(&format!("{:?}", e)),
-                                &["Ok"],
+                                &["OK"],
                             )
                             .await
                             .ok();
@@ -208,7 +208,7 @@ pub fn init(cx: &mut App) {
                         gpui::PromptLevel::Critical,
                         "Failed to connect",
                         Some(&e.to_string()),
-                        &["Ok"],
+                        &["OK"],
                     )
                     .await
                     .ok();

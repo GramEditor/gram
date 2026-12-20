@@ -1275,7 +1275,7 @@ impl RemoteServerProjects {
                             gpui::PromptLevel::Critical,
                             "Failed to connect",
                             Some(&e.to_string()),
-                            &["Ok"],
+                            &["OK"],
                         )
                         .await
                         .ok();
@@ -1506,7 +1506,7 @@ impl RemoteServerProjects {
                     gpui::PromptLevel::Critical,
                     "Failed to connect",
                     Some(&e.to_string()),
-                    &["Ok"],
+                    &["OK"],
                 )
                 .await
                 .ok();
