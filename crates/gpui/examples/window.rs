@@ -170,7 +170,7 @@ impl Render for WindowDemo {
                 window.resize(size(content_size.height, content_size.width));
             }))
             .child(button("Prompt", |window, cx| {
-                let answer = window.prompt(PromptLevel::Info, "Are you sure?", None, &["Ok", "Cancel"], cx);
+                let answer = window.prompt(PromptLevel::Info, "Are you sure?", None, &["OK", "Cancel"], cx);
 
                 cx.spawn(async move |_| {
                     if answer.await.unwrap() == 0 {

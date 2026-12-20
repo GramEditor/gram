@@ -1125,7 +1125,7 @@ where
                 if let Ok(prompt) = cx.update(|window, cx| {
                     let display = format!("{err:#}");
                     let detail = f(err, window, cx).unwrap_or(display);
-                    window.prompt(PromptLevel::Critical, &msg, Some(&detail), &["Ok"], cx)
+                    window.prompt(PromptLevel::Critical, &msg, Some(&detail), &["OK"], cx)
                 }) {
                     prompt.await.ok();
                 }

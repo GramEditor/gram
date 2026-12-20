@@ -17,7 +17,7 @@ impl AlertModal {
             id: id.into(),
             children: vec![],
             title: title.into(),
-            primary_action: "Ok".into(),
+            primary_action: "OK".into(),
             dismiss_label: "Cancel".into(),
         }
     }
