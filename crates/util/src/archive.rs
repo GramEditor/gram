@@ -5,8 +5,10 @@ use async_zip::{
     ZipEntryBuilder,
     base::{read, write::ZipFileWriter},
 };
+use futures::{AsyncRead, AsyncWriteExt, io::BufReader};
+
 #[cfg(not(windows))]
-use futures::{AsyncRead, AsyncSeek, AsyncWriteExt, io::BufReader};
+use futures::AsyncSeek;
 
 #[cfg(windows)]
 #[allow(deprecated)]

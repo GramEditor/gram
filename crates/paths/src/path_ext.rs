@@ -31,9 +31,16 @@ pub trait PathExt {
                 }
 
                 windows => {
-                    let bytes = bytemuck::try_cast_slice::<&[u8], &[u16]>(bytes.as_ref())
-                        .with_context(|| format!("Invalid WTF-8 sequence: {bytes:x?}"));
-
+                    let cast_result = bytemuck::checked::try_cast_slice(bytes.as_ref());
+                    if cast_result.is_err() {
+                        anyhow::bail!("string contains non-zero bytes");
+                    }
+                    let bytes: &[std::num::NonZero<u8>] = cast_result.unwrap();
+                    let cast_result = bytemuck::checked::try_cast_slice(bytes);
+                    if cast_result.is_err() {
+                        anyhow::bail!("Invalid WTF-8 sequence: {bytes:x?}");
+                    }
+                    let bytes: &[u16] = cast_result.unwrap();
                     std::os::windows::ffi::OsStringExt::from_wide(bytes)
                 }
             }
