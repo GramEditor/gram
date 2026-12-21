@@ -8,9 +8,9 @@ use editor::{EditorSettings, items::entry_git_aware_label_color};
 use file_icons::FileIcons;
 use gpui::{
     AnyElement, App, Bounds, Context, DispatchPhase, Element, ElementId, Entity, EventEmitter, FocusHandle, Focusable,
-    GlobalElementId, InspectorElementId, InteractiveElement, IntoElement, LayoutId, MouseButton, MouseDownEvent,
-    MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Point, Render, ScrollDelta, ScrollWheelEvent, Style, Styled,
-    Task, WeakEntity, Window, actions, canvas, div, img, opaque_grey, point, px, size,
+    GlobalElementId, InspectorElementId, InteractiveElement, IntoElement, LayoutId, MagnifyEvent, MouseButton,
+    MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Point, Render, ScrollDelta, ScrollWheelEvent,
+    Style, Styled, Task, WeakEntity, Window, actions, canvas, div, img, opaque_grey, point, px, size,
 };
 use language::File as _;
 use paths::PathExt;
@@ -186,6 +186,11 @@ impl ImageView {
             self.pan_offset += delta;
             cx.notify();
         }
+    }
+
+    fn handle_magnify(&mut self, event: &MagnifyEvent, _window: &mut Window, cx: &mut Context<Self>) {
+        let magnification = 1.0 + event.magnification;
+        self.set_zoom(self.zoom_level * magnification as f32, Some(event.position), cx);
     }
 
     fn handle_mouse_down(&mut self, event: &MouseDownEvent, _window: &mut Window, cx: &mut Context<Self>) {
@@ -646,6 +651,7 @@ impl Render for ImageView {
                         gpui::CursorStyle::OpenHand
                     })
                     .on_scroll_wheel(cx.listener(Self::handle_scroll_wheel))
+                    .on_magnify(cx.listener(Self::handle_magnify))
                     .on_mouse_down(MouseButton::Left, cx.listener(Self::handle_mouse_down))
                     .on_mouse_down(MouseButton::Middle, cx.listener(Self::handle_mouse_down))
                     .on_mouse_up(MouseButton::Left, cx.listener(Self::handle_mouse_up))

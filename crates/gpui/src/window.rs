@@ -3916,7 +3916,7 @@ impl Window {
                     PlatformInput::FileDrop(FileDropEvent::Exited)
                 }
             },
-            PlatformInput::KeyDown(_) | PlatformInput::KeyUp(_) => event,
+            PlatformInput::KeyDown(_) | PlatformInput::KeyUp(_) | PlatformInput::Magnify(_) => event,
         };
 
         if let Some(any_mouse_event) = event.mouse_event() {
