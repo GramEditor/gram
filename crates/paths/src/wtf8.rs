@@ -241,10 +241,9 @@ fn futf_classify<'a>(buf: &'a [u8], idx: usize) -> Option<Codepoint<'a>> {
                             let avail = buf.len() - start;
                             if avail >= n {
                                 let bytes = unsafe_slice(buf, start, n);
-                                if checked < n
-                                    && !all_cont(unsafe_slice(bytes, checked, n - checked)) {
-                                        return None;
-                                    }
+                                if checked < n && !all_cont(unsafe_slice(bytes, checked, n - checked)) {
+                                    return None;
+                                }
                                 let meaning = decode(bytes)?;
                                 return Some(Codepoint {
                                     bytes,
