@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.8.0] - 2026-12-21
+
 ### Added
 
 - Add Helix `z c` keymap to `ScrollCursorCenter` (zed#58660)
