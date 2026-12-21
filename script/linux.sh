@@ -47,7 +47,6 @@ if [[ -n $apt ]]; then
 		libsqlite3-dev
 		musl-tools
 		musl-dev
-		nasm
 		build-essential
 	)
 	if (grep -qP 'PRETTY_NAME="(Debian|Raspbian).+13' /etc/os-release); then
@@ -90,7 +89,6 @@ if [[ -n $dnf ]] || [[ -n $yum ]]; then
 		sqlite-devel
 		jq
 		git
-		nasm
 		tar
 		zlib-ng-compat-static
 	)
@@ -157,7 +155,6 @@ if [[ -n $zyp ]]; then
 		libxkbcommon-x11-devel
 		make
 		mold
-		nasm
 		openssl-devel
 		sqlite3-devel
 		tar
@@ -185,7 +182,6 @@ if [[ -n $pacman ]]; then
 		openssl
 		pkgconf
 		mold
-		nasm
 		sqlite
 		jq
 		git
@@ -215,7 +211,6 @@ if [[ -n $xbps ]]; then
 		wayland-devel
 		vulkan-loader
 		mold
-		nasm
 		sqlite-devel
 	)
 	$maysudo "$xbps" -Syu "${deps[@]}"
@@ -232,7 +227,6 @@ if [[ -n $emerge ]]; then
 		app-misc/jq
 		dev-build/cmake
 		dev-db/sqlite
-		dev-lang/nasm
 		dev-libs/glib
 		dev-libs/openssl
 		dev-libs/wayland
