@@ -1,6 +1,7 @@
 use dap::{adapters::DebugAdapterName, registry::DapRegistry, settings::DapSettings};
 use editor::EditorEvent;
 use gpui::{EventEmitter, FocusHandle, Focusable, Global, ScrollHandle, actions};
+use itertools::Itertools;
 use language::{BinaryStatus, LanguageRegistry};
 use lsp::LanguageServerName;
 use project::{
@@ -526,38 +527,41 @@ impl LspConfigView {
         let global_state = cx.global::<LspConfigState>();
         let project_settings = ProjectSettings::get_global(cx);
         let binary_statuses = &global_state.binary_statuses;
-        binary_statuses.iter().map(|(server_name, (status, _message))| {
-            let border_color = cx.theme().colors().border;
-            let element_background = cx.theme().colors().element_background;
-            let server_name = server_name.clone();
+        binary_statuses
+            .iter()
+            .sorted_by_cached_key(|(name, _status)| name.0.clone())
+            .map(|(server_name, (status, _message))| {
+                let border_color = cx.theme().colors().border;
+                let element_background = cx.theme().colors().element_background;
+                let server_name = server_name.clone();
 
-            let settings = project_settings
-                .lsp
-                .get(&server_name)
-                .and_then(|lsp| lsp.binary.clone())
-                .unwrap_or_default();
-            let (status_text, status_color) = Self::get_status_info(status);
-            let error_message = if let BinaryStatus::Failed { error } = &status {
-                Some(error.clone())
-            } else {
-                None
-            };
+                let settings = project_settings
+                    .lsp
+                    .get(&server_name)
+                    .and_then(|lsp| lsp.binary.clone())
+                    .unwrap_or_default();
+                let (status_text, status_color) = Self::get_status_info(status);
+                let error_message = if let BinaryStatus::Failed { error } = &status {
+                    Some(error.clone())
+                } else {
+                    None
+                };
 
-            v_flex()
-                .p_3()
-                .gap_2()
-                .border_1()
-                .border_color(border_color)
-                .rounded_md()
-                .bg(element_background)
-                .child(self.render_server_header(server_name.0.clone(), IconName::Bot, status_text, status_color))
-                .child(
-                    v_flex()
-                        .gap_2()
-                        .child(self.render_lsp_settings(&server_name, &settings, cx)),
-                )
-                .child(Self::render_error_message(&error_message))
-        })
+                v_flex()
+                    .p_3()
+                    .gap_2()
+                    .border_1()
+                    .border_color(border_color)
+                    .rounded_md()
+                    .bg(element_background)
+                    .child(self.render_server_header(server_name.0.clone(), IconName::Bot, status_text, status_color))
+                    .child(
+                        v_flex()
+                            .gap_2()
+                            .child(self.render_lsp_settings(&server_name, &settings, cx)),
+                    )
+                    .child(Self::render_error_message(&error_message))
+            })
     }
 
     fn render_all_dap_settings(
@@ -713,6 +717,7 @@ impl Render for LspConfigView {
                         .unwrap_or(DapSettings::default()),
                 )
             })
+            .sorted_by_cached_key(|(name, _settings)| name.0.clone())
             .collect();
 
         v_flex()
