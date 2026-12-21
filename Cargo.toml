@@ -281,7 +281,7 @@ profiling = "1.0.18"
 pulldown-cmark = { version = "0.13.6", default-features = false }
 quote = "1.0.47"
 rand = "0.10.4"
-rav1d = { git = "https://github.com/memorysafety/rav1d", rev = "2e7216c20ac2a75de204d6c8d7268b75a45959b4" }
+rav1d = { git = "https://github.com/memorysafety/rav1d", rev = "2e7216c20ac2a75de204d6c8d7268b75a45959b4", default-features = false, features = ["bitdepth_8", "bitdepth_16"] }
 raw-window-handle = "0.6.2"
 rayon = "1.12.0"
 regex = "1.13.2"
