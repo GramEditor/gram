@@ -24,29 +24,21 @@ pub trait PathExt {
         Self: From<OsString>,
     {
         let path_os_string = {
-            cfg_select! {
-                unix => {
-                    let bytes = bytes.as_ref().to_owned();
-                    std::os::unix::ffi::OsStringExt::from_vec(bytes)
-                }
-
-                windows => {
-                    let cast_result = bytemuck::checked::try_cast_slice(bytes.as_ref());
-                    if cast_result.is_err() {
-                        anyhow::bail!("string contains non-zero bytes");
-                    }
-                    let bytes: &[std::num::NonZero<u8>] = cast_result.unwrap();
-                    let cast_result = bytemuck::checked::try_cast_slice(bytes);
-                    if cast_result.is_err() {
-                        anyhow::bail!("Invalid WTF-8 sequence: {bytes:x?}");
-                    }
-                    let bytes: &[u16] = cast_result.unwrap();
-                    std::os::windows::ffi::OsStringExt::from_wide(bytes)
+            use crate::wtf8::validate;
+            use std::ffi::OsStr;
+            let bytes = bytes.as_ref();
+            if !validate(bytes) {
+                if cfg!(windows) {
+                    anyhow::bail!("Invalid WTF-8: {bytes:x?}");
+                } else {
+                    anyhow::bail!("Invalid UTF-8: {bytes:x?}");
                 }
             }
+            // Safety: bytes are valid UTF-8/WTF-8 sequence.
+            unsafe { OsStr::from_encoded_bytes_unchecked(bytes) }
         };
 
-        Ok(Self::from(path_os_string))
+        Ok(Self::from(path_os_string.into()))
     }
 
     /// Converts a local path to one that can be used inside of WSL.

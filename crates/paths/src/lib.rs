@@ -15,6 +15,7 @@ pub mod rel_path;
 pub mod remote_path;
 pub mod sanitized_path;
 pub mod wsl_path;
+mod wtf8;
 
 mod path_ext;
 pub use path_ext::PathExt;
