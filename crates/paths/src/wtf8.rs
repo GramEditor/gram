@@ -116,9 +116,9 @@ impl Byte {
     fn classify(x: u8) -> Option<Byte> {
         match x & 0xC0 {
             0xC0 => match x {
-                x if x & 0b11111_000 == 0b11110_000 => Some(Byte::Start(4)),
+                x if x & 0b1111_1000 == 0b1111_0000 => Some(Byte::Start(4)),
                 x if x & 0b1111_0000 == 0b1110_0000 => Some(Byte::Start(3)),
-                x if x & 0b111_00000 == 0b110_00000 => Some(Byte::Start(2)),
+                x if x & 0b1110_0000 == 0b1100_0000 => Some(Byte::Start(2)),
                 _ => None,
             },
             0x80 => Some(Byte::Cont),
