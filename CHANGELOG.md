@@ -11,102 +11,112 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Support creating Pull Requests on Codeberg (zed#66182)
 - Add Helix `z c` keymap to `ScrollCursorCenter` (zed#58660)
-- Add run and test tasks for Zig
+- Add Helix keybindings for search and pane switching (zed#51434)
+- Add `ctrl+wheel` accessibility zoom support (#802) (#825) by @atheni
+- Add `pane::GoToOlderTag` (bound to `ctrl-t`) to vim mode (zed#46002)
+- Add actions to open terminal in vertical/horizontal split
 - Add debugger session history feature (zed#44298)
+- Add documentation note about secureblue Linux by @koru
+- Add git blame toggle to gutter context menu (zed#59460)
+- Add run and test tasks for Zig
+- Add support for JPEG XL (jxl) images (#816) by @Emilinya
+- Add support for avif using rav1d, and respect exif orientation (#832) by @xmort and @Emilinya
+- Add tree-sitter grammar for INI file support (#647) (#823) by @cpforbes
+- Allow to open the keymap.json with a keybinding (zed#45987)
+- Cache resolved fonts (zed#65852)
+- Detect thermal state and reduce frame rate if critical (zed#45638)
 - Initial support for Dev Containers (zed#44442)
 - Make title bar pickers render nearby the trigger when mouse-triggered (zed#45361)
-- Allow to open the keymap.json with a keybinding (zed#45987)
-- Add Helix keybindings for search and pane switching (zed#51434)
-- Add git blame toggle to gutter context menu (zed#59460)
-- Add support for JPEG XL (jxl) images (#816) by @Emilinya
-- Add tree-sitter grammar for INI file support (#647) (#823) by @cpforbes
-- Add `pane::GoToOlderTag` (bound to `ctrl-t`) to vim mode (zed#46002)
-- Add `ctrl+wheel` accessibility zoom support (#802) (#825) by @atheni
-- Detect thermal state and reduce frame rate if critical (zed#45638)
-- Throttle framerate for unfocused windows (zed#52970)
-- Add actions to open terminal in vertical/horizontal split
-- Add support for avif using rav1d, and respect exif orientation (#832) by @xmort and @Emilinya
-- Support BGR subpixel layout (zed#55174)
 - Prewarm cosmic text font match caches (zed#63158)
-- Cache resolved fonts (zed#65852)
+- Support BGR subpixel layout (zed#55174)
+- Support creating Pull Requests on Codeberg (zed#66182)
+- Throttle framerate for unfocused windows (zed#52970)
+- Zoom images with pinch to zoom on MacOS (#862) by @Emilinya
 
 ### Removed
 
+- Remove vendor-specific driver version queries (zed#67404) (#837) by @ognevny
 - Removed mermaid diagram support
 - Revert use of font cache (#827)
-- Remove vendor-specific driver version queries (zed#67404) (#837) by @ognevny
 
 ### Changed
 
-- Swap q/Q in Helix mode to match Helix macro semantics (zed#57622)
-- Make `g i` and `g a` match Helix semantics in Helix mode (zed#57621)
-- Unfold folded sections when jumping to location (zed#65217)
+- Capitalize "OK" consistently (#861) by @kramo
 - Display scope in the Settings UI breadcrumbs (zed#57437)
 - Hide docks when workspace is empty (launchpad / welcome screen)
-- Use system-locale-aware formatting for dates and times (via jiff) (#799) by @zdivelbiss
 - Improve rendering of pixel art (#847) by @Emilinya
+- Make `g i` and `g a` match Helix semantics in Helix mode (zed#57621)
+- Swap q/Q in Helix mode to match Helix macro semantics (zed#57622)
+- Switch to using zip instead of gzip for minidump
+- Unfold folded sections when jumping to location (zed#65217)
 - Use WiX 3 to build .msi installers for Windows (#822) by @andrewchon
+- Use system-locale-aware formatting for dates and times (#799) (#851) by @zdivelbiss and @liftyrskinnyfists
 
 ### Fixed
 
-- Fix wsl interop detection failing on some setups (zed#49708)
-- Fix streamed request bodies being truncated (zed#60314)
+- Add keepalive to reqwest connections (#857)
 - Allow Prettier to read the .editorconfig files of the project when formatting (zed#59149)
-- git_ui: Fix tree view next selection out of bounds (zed#49283)
-- Fix panic in minimap selection rendering (zed#49692)
-- Prevent panic when attempting to resolve a breakpoint anchor against the wrong buffer (zed#49893)
-- Fix a panic when git askpass triggers during commit (zed#50057)
-- Fix crash in Editor::rotate_selections using cursors on nonconsecutive lines (zed#63937)
-- Fix crash: vim paste panics on editor-copied entire-line selections (zed#49134)
-- Prevent overwriting window bounds when window is not active (zed#60950)
-- Fix missing LSP metadata after restart (zed#55162)
-- Do not run `git stash list` on every file save (zed#59042)
-- Fix autoindent in Zig (#719)
-- Fix cmd.exe quoting when capturing Windows environment (#800) by @DaZhi-the-Revelator
-- Fix more VSCode keybinds on Windows (zed#44684)
-- Fix hover state getting stuck when rapidly hovering over elements (zed#45437)
-- Set override_redirect for PopUps (zed#42224)
-- Fix hover styles not being applied during layout (zed#43324)
-- Reset mouse scroll state on FocusOut to prevent large jumps (zed#43841)
-- Fix title bar spacing when building on the macOS Tahoe SDK (zed#45351)
-- Small tab group performance improvements (zed#41885)
-- Fix pane re-entrancy panic when splitting terminal tabs (zed#45231)
-- Respect RevealStrategy::NoFocus and Never focus settings (zed#45180)
-- Fix utf8 slicing panic in `truncate_line` (zed#46914)
-- Fix inverted char boundary check causing invalid offsets (zed#47112)
-- Fix Vim visual-block hang at wrapped EOF (zed#66118)
-- Fix infinite loop when inferring outline body range (zed#58536)
-- Fix "Add Folder to Project" menu hidden on remote projects (zed#47283)
-- Fix vim/helix's replace action to use grapheme count, not bytes (zed#51776)
-- Set sqlite pragmas for better performance
-- Fix incorrect transparency blending when using transparent windows (zed#65571)
-- docs: Updated nixd configuration example (#814) by @Yo3-Y
-- Fix terminal freeze after non zero exit (zed#52520) (#819) by @stickerfield
-- Improve error messages when trying to connect to a Windows remote (zed#45084)
-- Fix weird UI scaling while resizing the window on Mac OS (#812)
-- Fix the merging of adjacent selection edits (zed#45363)
-- Fix preview pane navigation bug (zed#52871)
-- Fix closed pane items not reopening due to stale preview state (zed#45286)
-- Fix window background blur for macos27 (#826) by @ognevny
-- Fix crash when closing active item mid-update (zed#61336)
-- Fix go to line in multibuffers (zed#57700)
-- Fix "cannot seek backward" crash in summaries_for_anchors (zed#49047)
-- Fix panic in `text_layout_details` pre layout (zed#55816)
-- Fix outline filtering always selecting last match (zed#50594)
-- Fix panic due to stale outline hover selection (zed#55674)
-- Limit number of saved hang traces to 3 (zed#47674)
-- Fix memory leak when restarting a language server (zed#58866)
 - Avoid blocking main thread during git stage/unstage (zed#47806)
-- Stop reading the clipboard on every frame (zed#56075)
-- Fix a panic when opening the settings UI (zed#50488)
-- Fix incorrect json_path for hover_popover_delay
-- Fix Settings UI minimum window width (zed#60786)
-- Fix reversed HLSL linear/sRGB transfer functions (zed#57543)
-- Fix eslint failing with ERROR_INVALID_NAME on Windows (#831) by @andrewchon
 - Detect color glyphs from font tables (zed#67539)
+- Do not run `git stash list` on every file save (zed#59042)
+- Fix "Add Folder to Project" menu hidden on remote projects (zed#47283)
+- Fix "cannot seek backward" crash in summaries_for_anchors (zed#49047)
+- Fix Settings UI minimum window width (zed#60786)
+- Fix Vim visual-block hang at wrapped EOF (zed#66118)
+- Fix a panic when git askpass triggers during commit (zed#50057)
+- Fix a panic when opening the settings UI (zed#50488)
+- Fix autoindent in Zig (#719)
+- Fix background window freezes on wayland (zed#53597)
+- Fix closed pane items not reopening due to stale preview state (zed#45286)
+- Fix cmd.exe quoting when capturing Windows environment (#800) by @DaZhi-the-Revelator
+- Fix commands in `development/debugging-crashes.md` by @koru
+- Fix crash in Editor::rotate_selections using cursors on nonconsecutive lines (zed#63937)
+- Fix crash when closing active item mid-update (zed#61336)
+- Fix crash: vim paste panics on editor-copied entire-line selections (zed#49134)
+- Fix eslint failing with ERROR_INVALID_NAME on Windows (#831) by @andrewchon
+- Fix go to line in multibuffers (zed#57700)
+- Fix hover state getting stuck when rapidly hovering over elements (zed#45437)
+- Fix hover styles not being applied during layout (zed#43324)
+- Fix incorrect json_path for hover_popover_delay
+- Fix incorrect transparency blending when using transparent windows (zed#65571)
+- Fix infinite loop when inferring outline body range (zed#58536)
+- Fix inverted char boundary check causing invalid offsets (zed#47112)
+- Fix memory leak when restarting a language server (zed#58866)
+- Fix missing LSP metadata after restart (zed#55162)
+- Fix missing `doas` for Chimera Linux in `linux.md` by @koru
+- Fix more VSCode keybinds on Windows (zed#44684)
+- Fix outline filtering always selecting last match (zed#50594)
+- Fix pane re-entrancy panic when splitting terminal tabs (zed#45231)
+- Fix panic due to stale outline hover selection (zed#55674)
+- Fix panic in `text_layout_details` pre layout (zed#55816)
+- Fix panic in minimap selection rendering (zed#49692)
+- Fix preview pane navigation bug (zed#52871)
+- Fix reversed HLSL linear/sRGB transfer functions (zed#57543)
+- Fix streamed request bodies being truncated (zed#60314)
+- Fix terminal freeze after non zero exit (zed#52520) (#819) by @stickerfield
+- Fix the merging of adjacent selection edits (zed#45363)
+- Fix title bar spacing when building on the macOS Tahoe SDK (zed#45351)
+- Fix typo in `docs/languages/ini.md` and add missing entries in `docs/SUMMARY.md` by @koru
+- Fix utf8 slicing panic in `truncate_line` (zed#46914)
+- Fix vim/helix's replace action to use grapheme count, not bytes (zed#51776)
+- Fix weird UI scaling while resizing the window on Mac OS (#812)
+- Fix window background blur for macos27 (#826) by @ognevny
+- Fix wsl interop detection failing on some setups (zed#49708)
+- Improve error messages when trying to connect to a Windows remote (zed#45084)
+- Limit number of saved hang traces to 3 (zed#47674)
+- Prevent overwriting window bounds when window is not active (zed#60950)
+- Prevent panic when attempting to resolve a breakpoint anchor against the wrong buffer (zed#49893)
+- Redirect users to `docs/troubleshooting.md` instead of `docs/development/` page by @koru
+- Reset mouse scroll state on FocusOut to prevent large jumps (zed#43841)
+- Respect RevealStrategy::NoFocus and Never focus settings (zed#45180)
+- Set override_redirect for PopUps (zed#42224)
+- Set sqlite pragmas for better performance
+- Small tab group performance improvements (zed#41885)
 - Snap recomputed padding to the device pixel grid before clamping scroll (zed#62296)
+- Stop reading the clipboard on every frame (zed#56075)
+- docs: Updated nixd configuration example (#814) by @Yo3-Y
+- git_ui: Fix tree view next selection out of bounds (zed#49283)
 
 ## [3.7.0] - 2026-12-01
 
