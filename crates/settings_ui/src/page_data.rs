@@ -5698,6 +5698,20 @@ pub(crate) fn settings_data(cx: &App) -> Vec<SettingsPage> {
                     metadata: None,
                     files: USER,
                 }),
+                SettingsPageItem::SettingItem(SettingItem {
+                    title: "Git Diff View",
+                    description: "Control the diff view shown by the editor.",
+                    aliases: None,
+                    field: Box::new(SettingField {
+                        json_path: Some("git.diff_view"),
+                        pick: |settings_content| settings_content.git.as_ref()?.diff_view.as_ref(),
+                        write: |settings_content, value| {
+                            settings_content.git.get_or_insert_default().diff_view = value;
+                        },
+                    }),
+                    metadata: None,
+                    files: USER,
+                }),
                 SettingsPageItem::SectionHeader("Git Gutter"),
                 SettingsPageItem::SettingItem(SettingItem {
                     title: "Visibility",

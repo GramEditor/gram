@@ -88,6 +88,22 @@ For example, to enable the view by default, add this to `settings.json`:
 Stage or unstage each hunk as well as a whole file by hitting the buttons on the
 tab bar or their corresponding keybindings.
 
+### Git Diff View Modes
+
+`git.diff_view` is used to control the view used when opening commits in the
+git panel. `multi_buffer` is the default and shows all files in one continuous
+view with collapsable buffers, `single_buffer` shows the git diffs for a single 
+file at a time.
+
+For example, to enable the single file view, add this to `settings.json`:
+
+```json
+{
+  "git": {
+    "diff_view": "single_file"
+  }
+}
+
 ## Fetch, push, and pull
 
 Fetch, push, or pull from the Git repository in Gram via the buttons available
