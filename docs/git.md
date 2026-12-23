@@ -103,6 +103,7 @@ For example, to enable the single file view, add this to `settings.json`:
     "diff_view": "single_file"
   }
 }
+```
 
 ## Fetch, push, and pull
 
