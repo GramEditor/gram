@@ -646,9 +646,9 @@ impl ProjectPanel {
 
             cx.subscribe_in(&project, window, |this, project, event, window, cx| match event {
                 project::Event::ActiveEntryChanged(Some(entry_id)) => {
-                    if ProjectPanelSettings::get_global(cx).auto_reveal_entries {
-                        this.reveal_entry(project.clone(), *entry_id, true, window, cx).ok();
-                    }
+                    let reveal = ProjectPanelSettings::get_global(cx).auto_reveal_entries;
+                    this.select_entry(project.clone(), *entry_id, true, reveal, window, cx)
+                        .ok();
                 }
                 project::Event::ActiveEntryChanged(None) => {
                     let is_active_item_file_diff_view = this
@@ -663,7 +663,7 @@ impl ProjectPanel {
                 }
                 project::Event::RevealInProjectPanel(entry_id) => {
                     if let Some(()) = this
-                        .reveal_entry(project.clone(), *entry_id, false, window, cx)
+                        .select_entry(project.clone(), *entry_id, false, true, window, cx)
                         .log_err()
                     {
                         cx.emit(PanelEvent::Activate);
@@ -5016,11 +5016,12 @@ impl ProjectPanel {
         dispatch_context
     }
 
-    fn reveal_entry(
+    fn select_entry(
         &mut self,
         project: Entity<Project>,
         entry_id: ProjectEntryId,
         skip_ignored: bool,
+        reveal: bool,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Result<()> {
@@ -5047,10 +5048,12 @@ impl ProjectPanel {
         }
 
         let worktree_id = worktree.id();
-        self.expand_entry(worktree_id, entry_id, cx);
-        self.update_visible_entries(Some((worktree_id, entry_id)), false, true, window, cx);
         self.marked_entries.clear();
         self.marked_entries.push(SelectedEntry { worktree_id, entry_id });
+        if reveal {
+            self.expand_entry(worktree_id, entry_id, cx);
+            self.update_visible_entries(Some((worktree_id, entry_id)), false, true, window, cx);
+        }
         cx.notify();
         Ok(())
     }
