@@ -5829,7 +5829,7 @@ fn decode_byte_full(
     }
 }
 
-#[derive(PartialEq)]
+#[derive(Debug, PartialEq, Eq)]
 enum ByteContent {
     Utf16Le,
     Utf16Be,
@@ -5861,7 +5861,8 @@ fn analyze_byte_content(bytes: &[u8]) -> ByteContent {
             } else {
                 odd_null_count += 1;
             }
-            non_text_like_count += 1;
+            // We intentionally don't increment non_text_like_count here
+            // since, for UTF16, null bytes are a common part of text.
             continue;
         }
 
@@ -5877,28 +5878,29 @@ fn analyze_byte_content(bytes: &[u8]) -> ByteContent {
             non_text_like_count += 1;
         }
     }
-
     let total_null_count = even_null_count + odd_null_count;
 
-    // If there are no NUL bytes at all, this is overwhelmingly likely to be text.
     if total_null_count == 0 {
-        return ByteContent::Unknown;
-    }
-
-    if total_null_count >= limit / 16 {
-        if even_null_count > odd_null_count * 4 {
-            return ByteContent::Utf16Be;
-        }
-        if odd_null_count > even_null_count * 4 {
-            return ByteContent::Utf16Le;
-        }
-        return ByteContent::Binary;
-    }
-
-    if non_text_like_count * 100 < limit * 8 {
+        // If there are no NUL bytes at all, this is overwhelmingly likely to be text.
         ByteContent::Unknown
-    } else {
+    } else if non_text_like_count * 100 >= limit * 8 {
+        // If ≥8% of characters are non-text-like, this is likely to be binary.
         ByteContent::Binary
+    } else if total_null_count * 16 >= limit {
+        // If ≥6.25% of characters are null, this is probably UTF16.
+        if even_null_count > odd_null_count * 4 {
+            ByteContent::Utf16Be
+        } else if odd_null_count > even_null_count * 4 {
+            ByteContent::Utf16Le
+        } else {
+            // There are about as many even nulls as odd, so
+            // this is probably not UTF16 after all.
+            ByteContent::Binary
+        }
+    } else {
+        // There are few nulls and the characters are
+        // mostly text-like, this is most likely text.
+        ByteContent::Unknown
     }
 }
 
