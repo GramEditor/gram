@@ -3232,20 +3232,20 @@ impl Window {
                 self.next_frame.scene.insert_primitive(SubpixelSprite {
                     order: 0,
                     pad: 0,
+                    tile,
                     bounds,
                     content_mask,
                     color: color.opacity(element_opacity),
-                    tile,
                     transformation: TransformationMatrix::unit(),
                 });
             } else {
                 self.next_frame.scene.insert_primitive(MonochromeSprite {
                     order: 0,
                     pad: 0,
+                    tile,
                     bounds,
                     content_mask,
                     color: color.opacity(element_opacity),
-                    tile,
                     transformation: TransformationMatrix::unit(),
                 });
             }
@@ -3320,11 +3320,11 @@ impl Window {
             self.next_frame.scene.insert_primitive(PolychromeSprite {
                 order: 0,
                 pad: 0,
+                tile,
                 grayscale: false.into(),
                 bounds,
                 corner_radii: Default::default(),
                 content_mask,
-                tile,
                 opacity,
             });
         }
@@ -3432,11 +3432,11 @@ impl Window {
         self.next_frame.scene.insert_primitive(PolychromeSprite {
             order: 0,
             pad: 0,
+            tile,
             grayscale: grayscale.into(),
             bounds,
             content_mask,
             corner_radii,
-            tile,
             opacity,
         });
         Ok(())
