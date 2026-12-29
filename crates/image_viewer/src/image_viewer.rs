@@ -49,7 +49,7 @@ const MIN_ZOOM: f32 = 0.01;
 const MAX_ZOOM: f32 = 200.0;
 const ZOOM_STEP: f32 = 1.1;
 const SCROLL_LINE_MULTIPLIER: f32 = 20.0;
-const BASE_SQUARE_SIZE: f32 = 48.0;
+const BASE_SQUARE_SIZE: Pixels = Pixels::new(48.0);
 
 pub struct ImageView {
     image_item: Entity<ImageItem>,
@@ -225,6 +225,63 @@ impl ImageContentElement {
     fn new(image_view: Entity<ImageView>) -> Self {
         Self { image_view }
     }
+
+    /// Draw a checkerboard background behind the drawn image.
+    fn draw_background(
+        container_bounds: Bounds<Pixels>,
+        image_bounds: Bounds<Pixels>,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        let container_origin = container_bounds.origin;
+        let container_size = container_bounds.size;
+        let image_origin = image_bounds.origin;
+        let image_size = image_bounds.size;
+
+        /// Get `(min, max)` for the line segment with the given index.
+        ///
+        /// Returns `None` if the line segment is not contained within the image.
+        #[inline]
+        fn get_limits(
+            container_origin: Pixels,
+            image_origin: Pixels,
+            image_size: Pixels,
+            index: i32,
+        ) -> Option<(Pixels, Pixels)> {
+            let origin = container_origin + Pixels::from(index as f32) * BASE_SQUARE_SIZE;
+            let min = origin.max(image_origin);
+            let max = (origin + BASE_SQUARE_SIZE).min(image_origin + image_size);
+            if max <= min { None } else { Some((min, max)) }
+        }
+
+        // Get the number of columns and squares needed to cover the entire container.
+        // This does not change when the image is moved or zoomed, so the background is fixed.
+        // `get_limits` ensures we only draw the squares that are contained within the image.
+        let cols = (container_size.width / BASE_SQUARE_SIZE).ceil() as i32 + 1;
+        let rows = (container_size.height / BASE_SQUARE_SIZE).ceil() as i32 + 1;
+        for row in 0..rows {
+            let Some((top, bottom)) = get_limits(container_origin.y, image_origin.y, image_size.height, row) else {
+                continue;
+            };
+
+            for col in 0..cols {
+                // Only draw every other square
+                if (row + col) % 2 == 0 {
+                    continue;
+                }
+
+                let Some((left, right)) = get_limits(container_origin.x, image_origin.x, image_size.width, col) else {
+                    continue;
+                };
+
+                let rect = Bounds::new(point(left, top), size(right - left, bottom - top));
+                window.paint_quad(gpui::fill(rect, opaque_grey(0.6, 1.0)));
+            }
+        }
+
+        let border_color = cx.theme().colors().border;
+        window.paint_quad(gpui::outline(image_bounds, border_color, gpui::BorderStyle::default()));
+    }
 }
 
 impl IntoElement for ImageContentElement {
@@ -281,7 +338,6 @@ impl Element for ImageContentElement {
 
         let zoom_level = image_view.zoom_level;
         let pan_offset = image_view.pan_offset;
-        let border_color = cx.theme().colors().border;
 
         let is_dragging = image_view.is_dragging();
 
@@ -325,46 +381,7 @@ impl Element for ImageContentElement {
                     .child(
                         canvas(
                             |_, _, _| {},
-                            move |bounds, _, window, _cx| {
-                                let bounds_x: f32 = bounds.origin.x.into();
-                                let bounds_y: f32 = bounds.origin.y.into();
-                                let bounds_width: f32 = bounds.size.width.into();
-                                let bounds_height: f32 = bounds.size.height.into();
-
-                                let cols = (bounds_width / BASE_SQUARE_SIZE).ceil() as i32 + 1;
-                                let rows = (bounds_height / BASE_SQUARE_SIZE).ceil() as i32 + 1;
-                                for row in (-rows / 2)..(rows / 2) {
-                                    for col in (-cols / 2)..(cols / 2) {
-                                        if (row + col) % 2 == 0 {
-                                            continue;
-                                        }
-
-                                        let x = bounds_width / 2.0 + col as f32 * BASE_SQUARE_SIZE;
-                                        let y = bounds_height / 2.0 + row as f32 * BASE_SQUARE_SIZE;
-                                        let left = x.max(0.0);
-                                        let top = y.max(0.0);
-                                        let bottom = (y + BASE_SQUARE_SIZE).min(bounds_height);
-                                        let right = (x + BASE_SQUARE_SIZE).min(bounds_width);
-
-                                        if right - left > 0.0 && bottom - top > 0.0 {
-                                            let rect = Bounds::new(
-                                                point(px(left + bounds_x), px(top + bounds_y)),
-                                                size(px(right - left), px(bottom - top)),
-                                            );
-                                            window.paint_quad(gpui::fill(rect, opaque_grey(0.6, 1.0)));
-                                        }
-                                    }
-                                }
-                                let border_rect = Bounds::new(
-                                    point(px(bounds_x), px(bounds_y)),
-                                    size(px(bounds_width), px(bounds_height)),
-                                );
-                                window.paint_quad(gpui::outline(
-                                    border_rect,
-                                    border_color,
-                                    gpui::BorderStyle::default(),
-                                ));
-                            },
+                            move |image_bounds, _, window, cx| Self::draw_background(bounds, image_bounds, window, cx),
                         )
                         .size_full()
                         .absolute()
