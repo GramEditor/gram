@@ -19,7 +19,7 @@ use crate::{
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum MotionKind {
+pub enum MotionKind {
     Linewise,
     Exclusive,
     Inclusive,

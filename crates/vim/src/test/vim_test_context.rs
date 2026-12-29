@@ -126,10 +126,6 @@ impl VimTestContext {
                     toolbar.add_item(project_search_bar, window, cx);
                 })
             });
-            workspace.status_bar().update(cx, |status_bar, cx| {
-                let vim_mode_indicator = cx.new(|cx| ModeIndicator::new(window, cx));
-                status_bar.add_right_item(vim_mode_indicator, window, cx);
-            });
         });
 
         Self { cx }

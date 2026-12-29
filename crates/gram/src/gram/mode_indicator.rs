@@ -1,9 +1,8 @@
 use gpui::{Context, Element, Entity, FontWeight, Render, Subscription, WeakEntity, Window, div};
 use settings::Settings;
 use ui::{Tooltip, text_for_keystrokes};
+use vim::{Vim, VimEvent, VimGlobals};
 use workspace::{StatusBarSettings, StatusItemView, item::ItemHandle, ui::prelude::*};
-
-use crate::{Vim, VimEvent, VimGlobals};
 
 /// The ModeIndicator displays the current mode in the status bar.
 pub struct ModeIndicator {
@@ -95,14 +94,14 @@ impl Render for ModeIndicator {
         let system_transparent = gpui::hsla(0.0, 0.0, 0.0, 0.0);
         let vim_mode_text = colors.vim_mode_text;
         let bg_color = match mode {
-            crate::state::Mode::Normal => colors.vim_normal_background,
-            crate::state::Mode::Insert => colors.vim_insert_background,
-            crate::state::Mode::Replace => colors.vim_replace_background,
-            crate::state::Mode::Visual => colors.vim_visual_background,
-            crate::state::Mode::VisualLine => colors.vim_visual_line_background,
-            crate::state::Mode::VisualBlock => colors.vim_visual_block_background,
-            crate::state::Mode::HelixNormal => colors.vim_helix_normal_background,
-            crate::state::Mode::HelixSelect => colors.vim_helix_select_background,
+            vim::Mode::Normal => colors.vim_normal_background,
+            vim::Mode::Insert => colors.vim_insert_background,
+            vim::Mode::Replace => colors.vim_replace_background,
+            vim::Mode::Visual => colors.vim_visual_background,
+            vim::Mode::VisualLine => colors.vim_visual_line_background,
+            vim::Mode::VisualBlock => colors.vim_visual_block_background,
+            vim::Mode::HelixNormal => colors.vim_helix_normal_background,
+            vim::Mode::HelixSelect => colors.vim_helix_select_background,
         };
 
         let (label, mode): (SharedString, Option<SharedString>) = if let Some(label) = status_label {

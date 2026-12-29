@@ -44,9 +44,6 @@ mod visual;
 mod insert;
 use insert::{NormalBefore, TemporaryNormal};
 
-mod mode_indicator;
-pub use mode_indicator::ModeIndicator;
-
 mod motion;
 use motion::Motion;
 
@@ -57,9 +54,9 @@ mod object;
 use object::Object;
 
 mod state;
-use state::{
-    HelixJumpBehaviour, HelixJumpLabel, Mode, Operator, RecordedSelection, ReplayableAction, SearchState, VimGlobals,
-};
+use state::{HelixJumpBehaviour, HelixJumpLabel, Operator, RecordedSelection, ReplayableAction, SearchState};
+
+pub use state::{Mode, VimGlobals};
 
 mod surrounds;
 use surrounds::SurroundsType;
@@ -487,14 +484,14 @@ impl editor::Addon for VimAddon {
 }
 
 /// The state pertaining to Vim mode.
-pub(crate) struct Vim {
-    pub(crate) mode: Mode,
+pub struct Vim {
+    pub mode: Mode,
     pub last_mode: Mode,
     pub temp_mode: bool,
     pub status_label: Option<SharedString>,
     pub exit_temporary_mode: bool,
 
-    operator_stack: Vec<Operator>,
+    pub operator_stack: Vec<Operator>,
     pub(crate) replacements: Vec<(Range<editor::Anchor>, String)>,
 
     pub(crate) stored_visual_mode: Option<(Mode, Vec<bool>)>,
@@ -505,7 +502,7 @@ pub(crate) struct Vim {
     pub(crate) undo_last_line_tx: Option<TransactionId>,
     extended_pending_selection_id: Option<usize>,
 
-    selected_register: Option<char>,
+    pub selected_register: Option<char>,
     pub search: SearchState,
 
     helix_jump_ui: Option<HelixJumpUi>,
@@ -533,7 +530,7 @@ struct HelixJumpUi {
     block_ids: Vec<CustomBlockId>,
 }
 
-enum VimEvent {
+pub enum VimEvent {
     Focused,
 }
 impl EventEmitter<VimEvent> for Vim {}

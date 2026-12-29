@@ -68,6 +68,7 @@ use workspace::{
 
 pub mod component_preview;
 mod migrate;
+mod mode_indicator;
 mod quick_action_bar;
 
 #[cfg(target_os = "windows")]
@@ -78,6 +79,8 @@ pub use app_menus::*;
 
 mod open_listener;
 pub use open_listener::*;
+
+use crate::gram::mode_indicator::ModeIndicator;
 
 actions!(
     gram,
@@ -386,7 +389,7 @@ pub fn initialize_workspace(app_state: Arc<AppState>, cx: &mut App) {
         let active_buffer_encoding = cx.new(|_| encoding_selector::ActiveBufferEncoding::new(workspace));
         let active_buffer_language = cx.new(|_| language_selector::ActiveBufferLanguage::new(workspace));
         let active_toolchain_language = cx.new(|cx| toolchain_selector::ActiveToolchain::new(workspace, window, cx));
-        let vim_mode_indicator = cx.new(|cx| vim::ModeIndicator::new(window, cx));
+        let vim_mode_indicator = cx.new(|cx| ModeIndicator::new(window, cx));
         let image_info = cx.new(|_cx| ImageInfo::new(workspace));
 
         let lsp_button_menu_handle = PopoverMenuHandle::default();
