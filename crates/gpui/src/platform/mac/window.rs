@@ -104,8 +104,9 @@ pub trait GpuiWindowShared {
         let window_state = self.state();
         let mut lock = window_state.as_ref().lock();
 
-        if is_macos_version_at_least(15, 3, 0) && lock.transparent_titlebar {
-            lock.native_window.setTitlebarAppearsTransparent(false);
+        if is_macos_version_at_least(15, 3, 0) {
+            lock.native_window
+                .setTitlebarAppearsTransparent(lock.transparent_titlebar);
         }
     }
 
