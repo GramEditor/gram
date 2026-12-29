@@ -2590,6 +2590,14 @@ impl std::ops::Rem for Pixels {
     }
 }
 
+impl Mul<Pixels> for Pixels {
+    type Output = Self;
+
+    fn mul(self, rhs: Pixels) -> Self {
+        Self(self.0 * rhs.0)
+    }
+}
+
 impl Mul<f32> for Pixels {
     type Output = Self;
 
@@ -2619,6 +2627,12 @@ impl Mul<Pixels> for usize {
 
     fn mul(self, rhs: Pixels) -> Pixels {
         rhs * self
+    }
+}
+
+impl MulAssign<Pixels> for Pixels {
+    fn mul_assign(&mut self, rhs: Pixels) {
+        self.0 *= rhs.0;
     }
 }
 
@@ -2671,6 +2685,11 @@ impl Pixels {
     pub const MAX: Pixels = Pixels(f32::MAX);
     /// The minimum value that can be represented by `Pixels`.
     pub const MIN: Pixels = Pixels(f32::MIN);
+
+    /// Construct `Pixels` from the given number of pixels.
+    pub const fn new(pixels: f32) -> Self {
+        Self(pixels)
+    }
 
     /// Floors the `Pixels` value to the nearest whole number.
     ///
