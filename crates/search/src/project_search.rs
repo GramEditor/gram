@@ -416,6 +416,7 @@ impl Render for ProjectSearchView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         if self.has_matches() {
             div()
+                .key_context("ProjectSearchView")
                 .flex_1()
                 .size_full()
                 .track_focus(&self.focus_handle(cx))
@@ -455,11 +456,12 @@ impl Render for ProjectSearchView {
 
             h_flex()
                 .size_full()
+                .key_context("ProjectSearchView")
+                .track_focus(&self.focus_handle(cx))
                 .items_center()
                 .justify_center()
                 .overflow_hidden()
                 .bg(cx.theme().colors().editor_background)
-                .track_focus(&self.focus_handle(cx))
                 .child(
                     v_flex()
                         .id("project-search-landing-page")
@@ -1602,7 +1604,7 @@ impl ProjectSearchBar {
     fn focus_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(search_view) = self.active_project_search.as_ref() {
             search_view.update(cx, |search_view, cx| {
-                search_view.query_editor.focus_handle(cx).focus(window, cx);
+                search_view.focus_query_editor(window, cx);
             });
         }
     }
