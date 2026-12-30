@@ -14,6 +14,8 @@
 //!
 //! Still, the goal of this module is to not have passwords laying around nilly-willy in memory.
 //! We do not claim that it is fool-proof.
+use std::str::FromStr;
+
 use anyhow::Result;
 use zeroize::Zeroize;
 
@@ -51,6 +53,14 @@ impl TryFrom<&str> for EncryptedPassword {
             }
             _ => Ok(Self(String::from(password).into(), len)),
         }
+    }
+}
+
+impl FromStr for EncryptedPassword {
+    type Err = anyhow::Error;
+
+    fn from_str(password: &str) -> Result<EncryptedPassword, Self::Err> {
+        Self::try_from(password)
     }
 }
 

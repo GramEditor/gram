@@ -4061,12 +4061,9 @@ fn provide_inline_values(
                 }
             }
             language::DebuggerTextObject::Scope => {
-                while scopes.last().map_or_else(
-                    || false,
-                    |scope: &Range<usize>| {
-                        !(scope.contains(&capture_range.start) && scope.contains(&capture_range.end))
-                    },
-                ) {
+                while scopes.last().is_some_and(|scope: &Range<usize>| {
+                    !(scope.contains(&capture_range.start) && scope.contains(&capture_range.end))
+                }) {
                     scopes.pop();
                 }
                 scopes.push(capture_range);

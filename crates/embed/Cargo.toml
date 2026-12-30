@@ -10,7 +10,6 @@ license = "GPL-3.0-or-later"
 workspace = true
 
 [lib]
-doctest = false
 path = "src/embed.rs"
 test = false
 

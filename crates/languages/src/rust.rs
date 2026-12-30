@@ -26,6 +26,7 @@ use std::{
     ops::Range,
     path::{Path, PathBuf},
     process::Stdio,
+    str::FromStr,
     sync::{Arc, LazyLock},
 };
 use task::{TaskTemplate, TaskTemplates, TaskVariables, VariableName};
@@ -987,6 +988,14 @@ impl TryFrom<&str> for TargetKind {
         }
     }
 }
+
+impl FromStr for TargetKind {
+    type Err = ();
+    fn from_str(value: &str) -> Result<Self, ()> {
+        TargetKind::try_from(value)
+    }
+}
+
 /// Which package and binary target are we in?
 #[derive(Debug, PartialEq)]
 struct TargetInfo {

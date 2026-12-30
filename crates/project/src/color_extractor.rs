@@ -109,7 +109,7 @@ fn parse_component(value: &str, max: f32) -> Option<f32> {
 }
 
 fn from_hex(hex: &str) -> Option<Hsla> {
-    Rgba::try_from(hex).map(Hsla::from).ok()
+    hex.parse::<Rgba>().map(Hsla::from).ok()
 }
 
 fn from_rgb(r: &str, g: &str, b: &str, a: Option<&str>) -> Option<Hsla> {

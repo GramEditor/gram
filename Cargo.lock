@@ -2386,7 +2386,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.119",
- "walkdir",
 ]
 
 [[package]]
@@ -6601,7 +6600,6 @@ name = "paths"
 version = "3.8.2"
 dependencies = [
  "anyhow",
- "bytemuck",
  "dirs 7.0.0",
  "dunce",
  "globset",

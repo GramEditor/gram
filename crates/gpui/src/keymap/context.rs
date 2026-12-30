@@ -1,6 +1,6 @@
 use crate::SharedString;
 use anyhow::{Context as _, Result};
-use std::fmt;
+use std::{fmt, str::FromStr};
 
 /// A datastructure for resolving whether an action should be dispatched
 /// at this point in the element tree. Contains a set of identifiers
@@ -18,10 +18,18 @@ pub struct ContextEntry {
     pub value: Option<SharedString>,
 }
 
-impl<'a> TryFrom<&'a str> for KeyContext {
+impl TryFrom<&'_ str> for KeyContext {
     type Error = anyhow::Error;
 
-    fn try_from(value: &'a str) -> Result<Self> {
+    fn try_from(value: &'_ str) -> Result<Self, Self::Error> {
+        Self::parse(value)
+    }
+}
+
+impl FromStr for KeyContext {
+    type Err = anyhow::Error;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::parse(value)
     }
 }
@@ -605,18 +613,18 @@ mod tests {
     fn test_child_operator() {
         let predicate = KeyBindingContextPredicate::parse("parent > child").unwrap();
 
-        let parent_context = KeyContext::try_from("parent").unwrap();
-        let child_context = KeyContext::try_from("child").unwrap();
+        let parent_context = "parent".parse::<KeyContext>().unwrap();
+        let child_context = "child".parse::<KeyContext>().unwrap();
 
         let contexts = vec![parent_context.clone(), child_context.clone()];
         assert!(predicate.eval(&contexts));
 
-        let grandparent_context = KeyContext::try_from("grandparent").unwrap();
+        let grandparent_context = "grandparent".parse::<KeyContext>().unwrap();
 
         let contexts = vec![grandparent_context, parent_context.clone(), child_context.clone()];
         assert!(predicate.eval(&contexts));
 
-        let other_context = KeyContext::try_from("other").unwrap();
+        let other_context = "other".parse::<KeyContext>().unwrap();
 
         let contexts = vec![other_context.clone(), child_context.clone()];
         assert!(!predicate.eval(&contexts));
@@ -636,10 +644,10 @@ mod tests {
     #[test]
     fn test_not_operator() {
         let not_predicate = KeyBindingContextPredicate::parse("!editor").unwrap();
-        let editor_context = KeyContext::try_from("editor").unwrap();
-        let workspace_context = KeyContext::try_from("workspace").unwrap();
-        let parent_context = KeyContext::try_from("parent").unwrap();
-        let child_context = KeyContext::try_from("child").unwrap();
+        let editor_context = "editor".parse::<KeyContext>().unwrap();
+        let workspace_context = "workspace".parse::<KeyContext>().unwrap();
+        let parent_context = "parent".parse::<KeyContext>().unwrap();
+        let child_context = "child".parse::<KeyContext>().unwrap();
 
         assert!(not_predicate.eval(slice::from_ref(&workspace_context)));
         assert!(!not_predicate.eval(slice::from_ref(&editor_context)));
@@ -674,9 +682,9 @@ mod tests {
         assert!(!double_not.eval(slice::from_ref(&workspace_context)));
 
         // Test complex descendant cases
-        let workspace_context = KeyContext::try_from("Workspace").unwrap();
-        let pane_context = KeyContext::try_from("Pane").unwrap();
-        let editor_context = KeyContext::try_from("Editor").unwrap();
+        let workspace_context = "Workspace".parse::<KeyContext>().unwrap();
+        let pane_context = "Pane".parse::<KeyContext>().unwrap();
+        let editor_context = "Editor".parse::<KeyContext>().unwrap();
 
         // Workspace > Pane > Editor
         let workspace_pane_editor = vec![workspace_context.clone(), pane_context.clone(), editor_context.clone()];

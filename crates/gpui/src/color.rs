@@ -4,7 +4,7 @@ use serde::{
     Deserialize, Deserializer, Serialize, Serializer,
     de::{self, Visitor},
 };
-use std::borrow::Cow;
+use std::{borrow::Cow, str::FromStr};
 use std::{
     fmt::{self, Display, Formatter},
     hash::{Hash, Hasher},
@@ -91,7 +91,7 @@ impl Visitor<'_> for RgbaVisitor {
     }
 
     fn visit_str<E: de::Error>(self, value: &str) -> Result<Rgba, E> {
-        Rgba::try_from(value).map_err(E::custom)
+        value.parse().map_err(E::custom)
     }
 }
 
@@ -159,10 +159,10 @@ impl From<Hsla> for Rgba {
     }
 }
 
-impl TryFrom<&'_ str> for Rgba {
-    type Error = anyhow::Error;
+impl FromStr for Rgba {
+    type Err = anyhow::Error;
 
-    fn try_from(value: &'_ str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         const RGB: usize = "rgb".len();
         const RGBA: usize = "rgba".len();
         const RRGGBB: usize = "rrggbb".len();

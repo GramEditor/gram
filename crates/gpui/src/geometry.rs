@@ -10,6 +10,7 @@ use schemars::{JsonSchema, json_schema};
 use serde::{Deserialize, Deserializer, Serialize, Serializer, de};
 use std::borrow::Cow;
 use std::ops::Range;
+use std::str::FromStr;
 use std::{
     cmp::{self, PartialOrd},
     fmt::{self, Display},
@@ -2678,6 +2679,14 @@ impl TryFrom<&'_ str> for Pixels {
     }
 }
 
+impl FromStr for Pixels {
+    type Err = anyhow::Error;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Self::try_from(value)
+    }
+}
+
 impl Pixels {
     /// Represents zero pixels.
     pub const ZERO: Pixels = Pixels(0.0);
@@ -3171,6 +3180,14 @@ impl TryFrom<&'_ str> for Rems {
     }
 }
 
+impl FromStr for Rems {
+    type Err = anyhow::Error;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Self::try_from(value)
+    }
+}
+
 /// Represents an absolute length in pixels or rems.
 ///
 /// `AbsoluteLength` can be either a fixed number of pixels, which is an absolute measurement not
@@ -3289,6 +3306,14 @@ impl TryFrom<&'_ str> for AbsoluteLength {
                 "invalid AbsoluteLength '{value}', expected {EXPECTED_ABSOLUTE_LENGTH}"
             ))
         }
+    }
+}
+
+impl FromStr for AbsoluteLength {
+    type Err = anyhow::Error;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Self::try_from(value)
     }
 }
 
@@ -3423,6 +3448,14 @@ impl TryFrom<&'_ str> for DefiniteLength {
     }
 }
 
+impl FromStr for DefiniteLength {
+    type Err = anyhow::Error;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Self::try_from(value)
+    }
+}
+
 impl JsonSchema for DefiniteLength {
     fn schema_name() -> Cow<'static, str> {
         "DefiniteLength".into()
@@ -3526,6 +3559,14 @@ impl TryFrom<&'_ str> for Length {
         } else {
             Err(anyhow!("invalid Length '{value}', expected {EXPECTED_LENGTH}"))
         }
+    }
+}
+
+impl FromStr for Length {
+    type Err = anyhow::Error;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Self::try_from(value)
     }
 }
 

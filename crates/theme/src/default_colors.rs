@@ -339,7 +339,7 @@ impl TryFrom<StaticColorScaleSet> for ColorScaleSet {
         fn to_color_scale(scale: StaticColorScale) -> anyhow::Result<ColorScale> {
             scale
                 .into_iter()
-                .map(|color| Rgba::try_from(color).map(Hsla::from))
+                .map(|color| color.parse::<Rgba>().map(Hsla::from))
                 .collect::<Result<Vec<_>, _>>()
                 .map(ColorScale::from_iter)
         }
