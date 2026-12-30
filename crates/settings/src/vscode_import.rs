@@ -261,6 +261,7 @@ impl VsCodeSettings {
             scroll_beyond_last_line: None,
             scroll_sensitivity: self.read_f32("editor.mouseWheelScrollSensitivity"),
             smooth_scroll: self.smooth_scroll_content(),
+            scroll_to_zoom: None,
             scrollbar: self.scrollbar_content(),
             search: self.search_content(),
             search_wrap: None,

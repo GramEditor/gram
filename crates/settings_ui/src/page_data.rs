@@ -1461,6 +1461,22 @@ pub(crate) fn settings_data(cx: &App) -> Vec<SettingsPage> {
                         metadata: None,
                         files: USER,
                     }),
+                    SettingsPageItem::SettingItem(SettingItem {
+                        title: "Scroll to Zoom",
+                        description: "Hold control and scroll the mouse wheel or touchpad to zoom the text.",
+                        aliases: None,
+                        field: Box::new(SettingField {
+                            json_path: Some("scroll_to_zoom"),
+                            pick: |settings_content| {
+                                settings_content.editor.scroll_to_zoom.as_ref()
+                            },
+                            write: |settings_content, value| {
+                                settings_content.editor.scroll_to_zoom = value;
+                            },
+                        }),
+                        metadata: None,
+                        files: USER,
+                    }),
 
                     SettingsPageItem::SectionHeader("Signature Help"),
                     SettingsPageItem::SettingItem(SettingItem {
