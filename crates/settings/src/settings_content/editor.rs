@@ -99,6 +99,10 @@ pub struct EditorSettingsContent {
     ///
     /// Default: sticky scroll is disabled
     pub sticky_scroll: Option<StickyScrollContent>,
+    /// Scroll to zoom when holding control.
+    ///
+    /// Default: Scroll to zoom is disabled
+    pub scroll_to_zoom: Option<bool>,
     /// Whether the line numbers on editors gutter are relative or not.
     /// When "enabled" shows relative number of buffer lines, when "wrapped" shows
     /// relative number of display lines.

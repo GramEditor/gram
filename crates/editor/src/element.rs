@@ -6969,9 +6969,11 @@ impl EditorElement {
             // Use a minimum fast_scroll_sensitivity for same reason above
             let fast_scroll_sensitivity = EditorSettings::get_global(cx).fast_scroll_sensitivity.max(0.01);
 
+            let scroll_to_zoom = EditorSettings::get_global(cx).scroll_to_zoom;
+
             move |event: &ScrollWheelEvent, phase, window, cx| {
                 // Scale UI if control is held on scrollwheel
-                if event.modifiers.control {
+                if event.modifiers.control && scroll_to_zoom {
                     let should_zoom = editor.update(cx, |editor, _| editor.accumulate_scroll_zoom(event.delta));
                     match should_zoom {
                         v if v > 0 => {

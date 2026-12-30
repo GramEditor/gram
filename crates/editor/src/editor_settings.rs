@@ -36,6 +36,7 @@ pub struct EditorSettings {
     pub fast_scroll_sensitivity: f32,
     pub smooth_scroll: SmoothScroll,
     pub sticky_scroll: StickyScroll,
+    pub scroll_to_zoom: bool,
     pub relative_line_numbers: RelativeLineNumbers,
     pub seed_search_query_from_cursor: SeedQuerySetting,
     pub use_smartcase_search: bool,
@@ -283,6 +284,7 @@ impl Settings for EditorSettings {
             sticky_scroll: StickyScroll {
                 enabled: sticky_scroll.enabled.unwrap(),
             },
+            scroll_to_zoom: editor.scroll_to_zoom.unwrap(),
             relative_line_numbers: editor.relative_line_numbers.unwrap(),
             seed_search_query_from_cursor: editor.seed_search_query_from_cursor.unwrap(),
             use_smartcase_search: editor.use_smartcase_search.unwrap(),
