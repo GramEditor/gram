@@ -94,7 +94,7 @@ use gpui::{
     Action, AnyElement, App, AppContext, AsyncWindowContext, Background, Bounds, ClickEvent, ClipboardEntry,
     ClipboardItem, Context, DispatchPhase, Entity, EntityInputHandler, EventEmitter, FocusHandle, FocusOutEvent,
     Focusable, FontId, FontWeight, FutureExt as _, Global, HighlightStyle, Hsla, KeyContext, Modifiers, MouseButton,
-    MouseDownEvent, MouseMoveEvent, PaintQuad, ParentElement, Pixels, PressureStage, Render, ScrollHandle,
+    MouseDownEvent, MouseMoveEvent, PaintQuad, ParentElement, Pixels, PressureStage, Render, ScrollDelta, ScrollHandle,
     SharedString, Size, Styled, Subscription, Task, TextRun, TextStyle, TextStyleRefinement, UTF16Selection,
     UnderlineStyle, UniformListScrollHandle, WeakEntity, WeakFocusHandle, Window, div, point,
     prelude::*,
@@ -970,6 +970,7 @@ pub struct Editor {
     last_bounds: Option<Bounds<Pixels>>,
     last_position_map: Option<Rc<PositionMap>>,
     expect_bounds_change: Option<Bounds<Pixels>>,
+    accumulated_scroll_zoom: f32,
     _scroll_cursor_center_top_bottom_task: Task<()>,
     post_scroll_update: Task<()>,
 
@@ -2128,6 +2129,7 @@ impl Editor {
             last_bounds: None,
             last_position_map: None,
             expect_bounds_change: None,
+            accumulated_scroll_zoom: f32::default(),
             gutter_dimensions: GutterDimensions::default(),
             style: None,
             show_cursor_names: false,
@@ -10442,6 +10444,40 @@ impl Editor {
     pub(crate) fn set_scroll_animation(&mut self, animation: SmoothAnimation, local: bool) {
         self.scroll_manager.animation = Some(animation);
         self.scroll_manager.local = local;
+    }
+
+    /// Accumulate scroll wheel delta and emit zooms
+    pub fn accumulate_scroll_zoom(&mut self, delta: ScrollDelta) -> i32 {
+        const DELTA: f32 = 20.0;
+        match delta {
+            gpui::ScrollDelta::Pixels(pixels) => {
+                if (pixels.x.to_f64() + pixels.y.to_f64()).abs() > f64::EPSILON {
+                    self.accumulated_scroll_zoom += (pixels.x.to_f64() + pixels.y.to_f64()) as f32;
+                }
+            }
+
+            gpui::ScrollDelta::Lines(lines) => {
+                if lines.x.abs() > f32::EPSILON {
+                    self.accumulated_scroll_zoom += lines.x * DELTA;
+                }
+                if lines.y.abs() > f32::EPSILON {
+                    self.accumulated_scroll_zoom += lines.y * DELTA;
+                }
+            }
+        };
+
+        let acc = self.accumulated_scroll_zoom;
+        if acc.abs() > DELTA {
+            let dir = acc.signum() as i32;
+            self.accumulated_scroll_zoom += acc.signum() * -DELTA;
+            dir
+        } else {
+            0
+        }
+    }
+
+    pub fn clear_scroll_zoom(&mut self) {
+        self.accumulated_scroll_zoom = 0.0_f32;
     }
 
     pub fn finalize_last_transaction(&mut self, cx: &mut Context<Self>) {

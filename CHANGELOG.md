@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Improve ctrl+scroll to zoom on touchpads (#891) (#896)
+
 ## [3.8.2] - 2026-12-29
 
 ### Fixed
