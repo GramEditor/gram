@@ -6970,31 +6970,22 @@ impl EditorElement {
             let fast_scroll_sensitivity = EditorSettings::get_global(cx).fast_scroll_sensitivity.max(0.01);
 
             move |event: &ScrollWheelEvent, phase, window, cx| {
-                // Scale UI if control is held on scrollwheel
-                if event.modifiers.control {
-                    match event.delta {
-                        gpui::ScrollDelta::Pixels(pixels) => {
-                            if (pixels.x + pixels.y) > Pixels::from(0.0) {
-                                window.dispatch_action(IncreaseUiFontSize { persist: true }.boxed_clone(), cx);
-                                window.dispatch_action(IncreaseBufferFontSize { persist: true }.boxed_clone(), cx);
-                            } else {
-                                window.dispatch_action(DecreaseUiFontSize { persist: true }.boxed_clone(), cx);
-                                window.dispatch_action(DecreaseBufferFontSize { persist: true }.boxed_clone(), cx);
-                            }
+                // Scale UI if control/cmd is held on scrollwheel
+                if event.modifiers.platform {
+                    let should_zoom = editor.update(cx, |editor, _| editor.accumulate_scroll_zoom(event.delta));
+                    match should_zoom {
+                        v if v > 0 => {
+                            window.dispatch_action(IncreaseUiFontSize { persist: false }.boxed_clone(), cx);
+                            window.dispatch_action(IncreaseBufferFontSize { persist: false }.boxed_clone(), cx);
                             return;
                         }
-
-                        gpui::ScrollDelta::Lines(lines) => {
-                            if (lines.x + lines.y) > 0.0 {
-                                window.dispatch_action(IncreaseUiFontSize { persist: true }.boxed_clone(), cx);
-                                window.dispatch_action(IncreaseBufferFontSize { persist: true }.boxed_clone(), cx);
-                            } else {
-                                window.dispatch_action(DecreaseUiFontSize { persist: true }.boxed_clone(), cx);
-                                window.dispatch_action(DecreaseBufferFontSize { persist: true }.boxed_clone(), cx);
-                            }
+                        v if v < 0 => {
+                            window.dispatch_action(DecreaseUiFontSize { persist: false }.boxed_clone(), cx);
+                            window.dispatch_action(DecreaseBufferFontSize { persist: false }.boxed_clone(), cx);
                             return;
                         }
-                    };
+                        _ => {}
+                    }
                 }
 
                 let scroll_sensitivity = {
@@ -9048,6 +9039,7 @@ impl Element for EditorElement {
                             None
                         };
                     self.editor.update(cx, |editor, _| {
+                        editor.clear_scroll_zoom();
                         editor
                             .scroll_manager
                             .set_sticky_header_line_count(sticky_headers.as_ref().map_or(0, |h| h.lines.len()));
