@@ -28,7 +28,7 @@ use std::{
 };
 use sum_tree::MapSeekTarget;
 use thiserror::Error;
-use util::ResultExt;
+use util::{ResultExt, bytes::ByteContent};
 use uuid::Uuid;
 
 pub use askpass::{AskPassDelegate, AskPassResult, AskPassSession};
@@ -506,13 +506,6 @@ impl CommitDetails {
     pub fn short_sha(&self) -> SharedString {
         self.sha[..SHORT_SHA_LENGTH].to_string().into()
     }
-}
-
-/// Detects if content is binary by checking for NUL bytes in the first 8000 bytes.
-/// This matches git's binary detection heuristic.
-pub fn is_binary_content(content: &[u8]) -> bool {
-    let check_len = content.len().min(8000);
-    content[..check_len].contains(&0)
 }
 
 #[derive(Debug, Clone, Hash, PartialEq, Eq)]
@@ -1250,7 +1243,7 @@ impl GitRepository for RealGitRepository {
 
                 let mut old_text = None;
                 let mut new_text = None;
-                let mut is_binary = is_binary_content(&text_bytes);
+                let mut is_binary = ByteContent::analyze(&text_bytes).is_binary();
                 let text = if is_binary {
                     String::new()
                 } else {
@@ -1268,7 +1261,7 @@ impl GitRepository for RealGitRepository {
                         let mut parent_bytes = vec![0; len];
                         stdout.read_exact(&mut parent_bytes).await?;
                         stdout.read_exact(&mut newline).await?;
-                        is_binary = is_binary || is_binary_content(&parent_bytes);
+                        is_binary = is_binary || ByteContent::analyze(&parent_bytes).is_binary();
                         if is_binary {
                             old_text = Some(String::new());
                             new_text = Some(String::new());

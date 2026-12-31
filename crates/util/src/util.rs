@@ -1,5 +1,6 @@
 pub mod arc_cow;
 pub mod archive;
+pub mod bytes;
 pub mod fs;
 pub mod is_executable;
 pub mod markdown;

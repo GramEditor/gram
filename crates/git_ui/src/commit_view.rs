@@ -9,7 +9,7 @@ use editor::{
 };
 use git::{
     BuildCommitPermalinkParams, GitHostingProviderRegistry, GitRemote, ParsedGitRemote, parse_git_remote_url,
-    repository::{CommitDetails, CommitDiff, RepoPath, is_binary_content},
+    repository::{CommitDetails, CommitDiff, RepoPath},
     status::{FileStatus, StatusCode, TrackedStatus},
 };
 use gpui::{
@@ -33,7 +33,7 @@ use std::{
 };
 use theme::ActiveTheme;
 use ui::{ButtonLike, Chip, DiffStat, Tooltip, prelude::*};
-use util::{ResultExt, truncate_and_trailoff};
+use util::{ResultExt, bytes::ByteContent, truncate_and_trailoff};
 use workspace::{
     Item, ItemHandle, ItemNavHistory, ToolbarItemEvent, ToolbarItemLocation, ToolbarItemView, Workspace,
     item::{BreadcrumbText, ItemEvent, TabContentParams, TabTooltipContent},
@@ -298,10 +298,10 @@ impl CommitView {
                 let raw_old_text = file.old_text;
 
                 let is_binary = file.is_binary
-                    || is_binary_content(raw_new_text.as_bytes())
+                    || ByteContent::analyze(raw_new_text.as_bytes()).is_binary()
                     || raw_old_text
                         .as_ref()
-                        .is_some_and(|text| is_binary_content(text.as_bytes()));
+                        .is_some_and(|text| ByteContent::analyze(text.as_bytes()).is_binary());
 
                 let new_text = if is_binary {
                     "(binary file not shown)".to_string()
