@@ -266,24 +266,30 @@ impl BackgroundExecutor {
         }
         let deadline = timeout.map(|timeout| Instant::now() + timeout);
 
-        let parker = parking::Parker::new();
-        let unparker = parker.unparker();
+        let thread_handle = std::thread::current();
         let waker = waker_fn(move || {
-            unparker.unpark();
+            thread_handle.unpark();
         });
         let mut cx = std::task::Context::from_waker(&waker);
 
+        let mut deadline_passed = false;
         loop {
             match future.as_mut().poll(&mut cx) {
                 Poll::Ready(result) => return Ok(result),
+
+                // If our deadline has passed in the previous iteration and the future is still pending, return an error.
+                Poll::Pending if deadline_passed => return Err(future),
+
                 Poll::Pending => {
-                    let timeout = deadline.map(|deadline| deadline.saturating_duration_since(Instant::now()));
-                    if let Some(timeout) = timeout {
-                        if !parker.park_timeout(timeout) && deadline.is_some_and(|deadline| deadline < Instant::now()) {
-                            return Err(future);
+                    if let Some(timeout) = deadline.map(|deadline| deadline.saturating_duration_since(Instant::now())) {
+                        std::thread::park_timeout(timeout);
+
+                        // If the deadline has passed, then set the toggle so we can perform a final check in the next iteration.
+                        if deadline.is_some_and(|deadline| deadline < Instant::now()) {
+                            deadline_passed = true;
                         }
                     } else {
-                        parker.park();
+                        std::thread::park();
                     }
                 }
             }
@@ -300,8 +306,6 @@ impl BackgroundExecutor {
     ) -> Result<Fut::Output, impl Future<Output = Fut::Output> + use<Fut>> {
         use std::sync::atomic::AtomicBool;
 
-        use parking::Parker;
-
         let mut future = Box::pin(future);
         if timeout == Some(Duration::ZERO) {
             return Err(future);
@@ -316,16 +320,15 @@ impl BackgroundExecutor {
             usize::MAX
         };
 
-        let parker = Parker::new();
-        let unparker = parker.unparker();
+        let thread_handle = std::thread::current();
 
         let awoken = Arc::new(AtomicBool::new(false));
         let waker = waker_fn({
             let awoken = awoken.clone();
-            let unparker = unparker.clone();
+            let thread_handle = thread_handle.clone();
             move || {
                 awoken.store(true, Ordering::SeqCst);
-                unparker.unpark();
+                thread_handle.unpark();
             }
         });
         let mut cx = std::task::Context::from_waker(&waker);
@@ -344,6 +347,7 @@ impl BackgroundExecutor {
                     if max_ticks == 0 {
                         return Err(future);
                     }
+
                     max_ticks -= 1;
 
                     if !dispatcher.tick(background_only) {
@@ -355,18 +359,23 @@ impl BackgroundExecutor {
                             if dispatcher.advance_clock_to_next_delayed() {
                                 continue;
                             }
+
                             let mut backtrace_message = String::new();
                             let mut waiting_message = String::new();
+
                             if let Some(backtrace) = dispatcher.waiting_backtrace() {
                                 backtrace_message = format!("\nbacktrace of waiting future:\n{:?}", backtrace);
                             }
+
                             if let Some(waiting_hint) = dispatcher.waiting_hint() {
                                 waiting_message = format!("\n  waiting on: {}\n", waiting_hint);
                             }
+
                             panic!("parked with nothing left to run{waiting_message}{backtrace_message}",)
                         }
-                        dispatcher.push_unparker(unparker.clone());
-                        parker.park_timeout(Duration::from_millis(1));
+
+                        dispatcher.push_parked_thread_handle(thread_handle.clone());
+                        std::thread::park_timeout(Duration::from_millis(1));
                         if Instant::now() > test_should_end_by {
                             panic!("test timed out after {duration:?} with allow_parking")
                         }

@@ -1,6 +1,5 @@
 use crate::{PlatformDispatcher, RunnableVariant, TaskLabel};
 use backtrace::Backtrace;
-use parking::Unparker;
 use parking_lot::Mutex;
 use rand::prelude::*;
 use std::{
@@ -10,6 +9,7 @@ use std::{
     pin::Pin,
     sync::Arc,
     task::{Context, Poll},
+    thread::Thread,
     time::{Duration, Instant},
 };
 use util::post_inc;
@@ -38,7 +38,7 @@ struct TestDispatcherState {
     waiting_backtrace: Option<Backtrace>,
     deprioritized_task_labels: HashSet<TaskLabel>,
     block_on_ticks: RangeInclusive<usize>,
-    unparkers: Vec<Unparker>,
+    parked_thread_handles: Vec<Thread>,
 }
 
 impl TestDispatcher {
@@ -58,7 +58,7 @@ impl TestDispatcher {
             waiting_backtrace: None,
             deprioritized_task_labels: Default::default(),
             block_on_ticks: 0..=1000,
-            unparkers: Default::default(),
+            parked_thread_handles: Default::default(),
         };
 
         TestDispatcher {
@@ -239,12 +239,18 @@ impl TestDispatcher {
     }
 
     pub fn unpark_all(&self) {
-        self.state.lock().unparkers.retain(|parker| parker.unpark());
+        let mut state = self.state.lock();
+
+        state
+            .parked_thread_handles
+            .iter()
+            .for_each(|thread_handle| thread_handle.unpark());
+        state.parked_thread_handles.clear();
     }
 
-    pub fn push_unparker(&self, unparker: Unparker) {
+    pub fn push_parked_thread_handle(&self, parked_thread_handle: Thread) {
         let mut state = self.state.lock();
-        state.unparkers.push(unparker);
+        state.parked_thread_handles.push(parked_thread_handle);
     }
 }
 

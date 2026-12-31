@@ -114,7 +114,6 @@ jxl-image-rs-integration.workspace = true
 libc.workspace = true
 log.workspace = true
 lyon.workspace = true
-parking.workspace = true
 parking_lot.workspace = true
 postage.workspace = true
 profiling.workspace = true
