@@ -43,6 +43,7 @@
   - [Building Gram for Linux (Flatpak)](./development/flatpak.md)
   - [Building Gram for FreeBSD](./development/freebsd.md)
   - [Development: Glossary](./development/glossary.md)
+  - [Investigating hangs](./development/hangs.md)
   - [Building Gram for Linux](./development/linux.md)
   - [Building Gram for macOS](./development/macos.md)
   - [GPUI: Ownership and data flow](./development/ownership-and-data-flow.md)

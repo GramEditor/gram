@@ -60,10 +60,11 @@ background and motivation behind this fork, read the
   - [Linux](./development/linux.md)
   - [Windows](./development/windows.md)
   - [FreeBSD](./development/freebsd.md)
-  - [Using Debuggers](./development/debuggers.md)
   - [Glossary](./development/glossary.md)
+- [Using Debuggers](./development/debuggers.md)
 - [Debugging Crashes](./development/debugging-crashes.md)
 - [Chasing Bloat](./development/bloat.md)
+- [Investigating hangs](./development/hangs.md)
 - [Ownership and Data flow](./development/ownership-and-data-flow.md)
 
 ## Configuration
