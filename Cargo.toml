@@ -482,73 +482,19 @@ ignored-paths = ["crates/extension_api/wit/since*/settings.rs"]
 ignored = ["async-io"]
 
 [profile.dev]
-opt-level = 1
+# Instruct rustc to only pack line table info; drastically reduces compile time and disk usage.
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+# Disable debug info for dependencies (errors in dependencies may be debugged with the `debug` profile).
+debug = "none"
+
+[profile.debug]
 debug = "full"
-incremental = true
-codegen-units = 16
 
-[profile.dev.package]
-derive_refineable = { opt-level = 3 }
-
-# proc-macros start
-gpui_macros = { opt-level = 3 }
-proc-macro2 = { opt-level = 3 }
-quote = { opt-level = 3 }
-serde_derive = { opt-level = 3 }
-settings_macros = { opt-level = 3 }
-sqlez_macros = { opt-level = 3, codegen-units = 1 }
-syn = { opt-level = 3 }
-ui_macros = { opt-level = 3 }
-util_macros = { opt-level = 3 }
-# proc-macros end
-
-cranelift-codegen = { opt-level = 3 }
-cranelift-codegen-meta = { opt-level = 3 }
-cranelift-codegen-shared = { opt-level = 3 }
-harfrust = { opt-level = 3 }
-minidumper = { opt-level = 3 }
-resvg = { opt-level = 3 }
-serde_json = { opt-level = 3 }
-skrifa = { opt-level = 3 }
-taffy = { opt-level = 3 }
-tree-sitter = { opt-level = 3 }
-wasmtime = { opt-level = 3 }
-wasmtime-environ = { opt-level = 3 }
-wasmtime-internal-cranelift = { opt-level = 3 }
-wgpu = { opt-level = 3 }
-
-# Build single-source-file crates with cg=1 as it helps make `cargo build` of a whole workspace a bit faster
-activity_indicator = { codegen-units = 1 }
-app_actions = { codegen-units = 1 }
-assets = { codegen-units = 1 }
-breadcrumbs = { codegen-units = 1 }
-command_palette = { codegen-units = 1 }
-command_palette_hooks = { codegen-units = 1 }
-extension_cli = { codegen-units = 1 }
-file_icons = { codegen-units = 1 }
-image_viewer = { codegen-units = 1 }
-install_cli = { codegen-units = 1 }
-journal = { codegen-units = 1 }
-json_schema_store = { codegen-units = 1 }
-menu = { codegen-units = 1 }
-notifications = { codegen-units = 1 }
-outline = { codegen-units = 1 }
-paths = { codegen-units = 1 }
-prettier = { codegen-units = 1 }
-project_symbols = { codegen-units = 1 }
-refineable = { codegen-units = 1 }
-release_channel = { codegen-units = 1 }
-reqwest_client = { codegen-units = 1 }
-session = { codegen-units = 1 }
-snippet = { codegen-units = 1 }
-snippets_ui = { codegen-units = 1 }
-theme_selector = { codegen-units = 1 }
-ui_input = { codegen-units = 1 }
-
-[profile.dev.build-override]
-debug = true
-split-debuginfo = "unpacked"
-codegen-units = 8
+# `editor` has some specific tests that are extremely slow without some level of optimization.
+[profile.test.package.editor]
+opt-level = 1
 
 [profile.release]
 opt-level = 3
