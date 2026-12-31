@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix invisible text when using subpixel rendering (#892) (#873) by @herald
 - Keep the titlebar as it was before entering fullscreen (#882) by @Yo3-Y
 - Make image background stable when zooming offset from the center (#895) by @Emilinya
+- Fix the hang trace file name including full time zone (#899) by @zdivelbiss
 
 ## [3.8.1] - 2026-12-21
 
