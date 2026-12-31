@@ -55,6 +55,11 @@ pub enum Mode {
     VisualBlock,
     HelixNormal,
     HelixSelect,
+    /// Vim is never in this mode, but the mode indicator uses it
+    /// when a terminal has focus.
+    Terminal,
+    /// Same, used when the focused terminal is in Vi mode.
+    TerminalNormal,
 }
 
 impl Display for Mode {
@@ -68,16 +73,18 @@ impl Display for Mode {
             Mode::VisualBlock => write!(f, "VISUAL BLOCK"),
             Mode::HelixNormal => write!(f, "NORMAL"),
             Mode::HelixSelect => write!(f, "SELECT"),
+            Mode::Terminal => write!(f, "TERMINAL"),
+            Mode::TerminalNormal => write!(f, "TERMINAL NORMAL"),
         }
     }
 }
 
 impl Mode {
     pub fn is_visual(&self) -> bool {
-        match self {
-            Self::Visual | Self::VisualLine | Self::VisualBlock | Self::HelixSelect => true,
-            Self::Normal | Self::Insert | Self::Replace | Self::HelixNormal => false,
-        }
+        matches!(
+            self,
+            Self::Visual | Self::VisualLine | Self::VisualBlock | Self::HelixSelect
+        )
     }
 }
 

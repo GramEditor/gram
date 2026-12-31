@@ -1197,7 +1197,7 @@ impl Vim {
     pub fn cursor_shape(&self, cx: &mut App) -> CursorShape {
         let cursor_shape = VimSettings::get_global(cx).cursor_shape;
         match self.mode {
-            Mode::Normal => {
+            Mode::Normal | Mode::TerminalNormal => {
                 if let Some(operator) = self.operator_stack.last() {
                     match operator {
                         // Vim jump labels are transient navigation, so keep the
@@ -1225,7 +1225,7 @@ impl Vim {
             Mode::Visual | Mode::VisualLine | Mode::VisualBlock | Mode::HelixSelect => {
                 cursor_shape.visual.unwrap_or(CursorShape::Block)
             }
-            Mode::Insert => cursor_shape.insert.unwrap_or({
+            Mode::Insert | Mode::Terminal => cursor_shape.insert.unwrap_or({
                 let editor_settings = EditorSettings::get_global(cx);
                 editor_settings.cursor_shape.unwrap_or_default()
             }),
@@ -1234,7 +1234,7 @@ impl Vim {
 
     pub fn editor_input_enabled(&self) -> bool {
         match self.mode {
-            Mode::Insert => {
+            Mode::Insert | Mode::Terminal => {
                 if let Some(operator) = self.operator_stack.last() {
                     !operator.is_waiting(self.mode)
                 } else {
@@ -1247,7 +1247,8 @@ impl Vim {
             | Mode::Visual
             | Mode::VisualLine
             | Mode::VisualBlock
-            | Mode::HelixSelect => false,
+            | Mode::HelixSelect
+            | Mode::TerminalNormal => false,
         }
     }
 
@@ -1263,8 +1264,9 @@ impl Vim {
             | Mode::VisualBlock
             | Mode::Replace
             | Mode::HelixNormal
-            | Mode::HelixSelect => false,
-            Mode::Normal => true,
+            | Mode::HelixSelect
+            | Mode::Terminal => false,
+            Mode::Normal | Mode::TerminalNormal => true,
         }
     }
 
@@ -1276,6 +1278,8 @@ impl Vim {
             Mode::Replace => "replace",
             Mode::HelixNormal => "helix_normal",
             Mode::HelixSelect => "helix_select",
+            Mode::Terminal => "terminal",
+            Mode::TerminalNormal => "terminal_vi_mode",
         }
         .to_string();
 
@@ -1758,7 +1762,7 @@ impl Vim {
                 });
                 self.switch_mode(Mode::Normal, true, window, cx)
             }
-            Mode::Normal => {
+            Mode::Normal | Mode::TerminalNormal => {
                 self.update_editor(cx, |_, editor, cx| {
                     editor.change_selections(SelectionEffects::no_scroll(), window, cx, |s| {
                         s.move_with(&mut |map, selection| {
@@ -1767,7 +1771,7 @@ impl Vim {
                     })
                 });
             }
-            Mode::Insert | Mode::Replace | Mode::HelixNormal => {}
+            Mode::Insert | Mode::Replace | Mode::HelixNormal | Mode::Terminal => {}
         }
     }
 

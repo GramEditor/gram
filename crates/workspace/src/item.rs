@@ -107,6 +107,12 @@ pub enum ItemEvent {
     Edit,
 }
 
+#[derive(Clone, Copy, Eq, PartialEq, Hash, Debug)]
+pub enum TerminalEvent {
+    Focused,
+    ToggleViMode(bool),
+}
+
 // TODO: Combine this with existing HighlightedText struct?
 pub struct BreadcrumbText {
     pub text: String,

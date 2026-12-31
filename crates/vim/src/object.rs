@@ -414,11 +414,13 @@ impl Vim {
         let count = Self::take_count(cx);
 
         match self.mode {
-            Mode::Normal | Mode::HelixNormal => self.normal_object(object, count, opening, window, cx),
+            Mode::Normal | Mode::HelixNormal | Mode::TerminalNormal => {
+                self.normal_object(object, count, opening, window, cx)
+            }
             Mode::Visual | Mode::VisualLine | Mode::VisualBlock | Mode::HelixSelect => {
                 self.visual_object(object, count, window, cx)
             }
-            Mode::Insert | Mode::Replace => {
+            Mode::Insert | Mode::Replace | Mode::Terminal => {
                 // Shouldn't execute a text object in insert mode. Ignoring
             }
         }

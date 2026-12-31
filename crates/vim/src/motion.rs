@@ -687,7 +687,7 @@ impl Vim {
                         return;
                     }
                 }
-                Mode::HelixNormal | Mode::HelixSelect => {}
+                Mode::HelixNormal | Mode::HelixSelect | Mode::Terminal | Mode::TerminalNormal => {}
             }
         }
 
@@ -708,7 +708,7 @@ impl Vim {
         let active_operator = self.active_operator();
         let mut waiting_operator: Option<Operator> = None;
         match self.mode {
-            Mode::Normal | Mode::Replace | Mode::Insert => {
+            Mode::Normal | Mode::Replace | Mode::Insert | Mode::Terminal | Mode::TerminalNormal => {
                 if active_operator == Some(Operator::AddSurrounds { target: None }) {
                     waiting_operator = Some(Operator::AddSurrounds {
                         target: Some(SurroundsType::Motion(motion)),

@@ -119,6 +119,7 @@ pub enum Event {
     NewNavigationTarget(Option<MaybeNavigationTarget>),
     Open(MaybeNavigationTarget),
     OpenWithSystem(MaybeNavigationTarget),
+    ToggleViMode(bool),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -1141,6 +1142,7 @@ impl Terminal {
                 trace!("Toggling vi mode");
                 self.vi_mode_enabled = !self.vi_mode_enabled;
                 term.toggle_vi_mode();
+                cx.emit(Event::ToggleViMode(self.vi_mode_enabled));
             }
             InternalEvent::ViMotion(motion) => {
                 trace!("Performing vi motion: motion={motion:?}");

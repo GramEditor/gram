@@ -41,7 +41,7 @@ use util::ResultExt;
 use workspace::{
     CloseActiveItem, NewCenterTerminal, NewTerminal, NewTerminalSplitHorizontal, NewTerminalSplitVertical,
     ToolbarItemLocation, Workspace, WorkspaceId, delete_unloaded_items,
-    item::{BreadcrumbText, Item, ItemEvent, SerializableItem, TabContentParams, TabTooltipContent},
+    item::{BreadcrumbText, Item, ItemEvent, SerializableItem, TabContentParams, TabTooltipContent, TerminalEvent},
     register_serializable_item,
     searchable::{Direction, SearchEvent, SearchOptions, SearchableItem, SearchableItemHandle},
 };
@@ -182,6 +182,7 @@ struct HoverTarget {
 impl EventEmitter<Event> for TerminalView {}
 impl EventEmitter<ItemEvent> for TerminalView {}
 impl EventEmitter<SearchEvent> for TerminalView {}
+impl EventEmitter<TerminalEvent> for TerminalView {}
 
 impl Focusable for TerminalView {
     fn focus_handle(&self, _cx: &App) -> FocusHandle {
@@ -995,6 +996,7 @@ fn subscribe_for_terminal_events(
                     window.invalidate_character_coordinates();
                     cx.emit(SearchEvent::ActiveMatchChanged)
                 }
+                Event::ToggleViMode(enabled) => cx.emit(TerminalEvent::ToggleViMode(*enabled)),
             }
         });
     vec![terminal_subscription, terminal_events_subscription]
@@ -1077,6 +1079,7 @@ impl TerminalView {
         }
 
         window.invalidate_character_coordinates();
+        cx.emit(TerminalEvent::Focused);
         cx.notify();
     }
 

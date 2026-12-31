@@ -1,12 +1,18 @@
-use gpui::{Context, Element, Entity, FontWeight, Render, Subscription, WeakEntity, Window, div};
+use gpui::{Context, Element, Entity, Focusable, FontWeight, Render, Subscription, WeakEntity, Window, div};
 use settings::Settings;
+use terminal_view::TerminalView;
 use ui::{Tooltip, text_for_keystrokes};
 use vim::{Vim, VimEvent, VimGlobals};
-use workspace::{StatusBarSettings, StatusItemView, item::ItemHandle, ui::prelude::*};
+use workspace::{
+    StatusBarSettings, StatusItemView,
+    item::{ItemHandle, TerminalEvent},
+    ui::prelude::*,
+};
 
 /// The ModeIndicator displays the current mode in the status bar.
 pub struct ModeIndicator {
     vim: Option<WeakEntity<Vim>>,
+    terminal: Option<WeakEntity<TerminalView>>,
     pending_keys: Option<String>,
     vim_subscription: Option<Subscription>,
 }
@@ -42,8 +48,31 @@ impl ModeIndicator {
         })
         .detach();
 
+        let handle = cx.entity();
+        let window_handle = window.window_handle();
+        cx.observe_new::<TerminalView>(move |_, window, cx| {
+            let Some(window) = window else {
+                return;
+            };
+            if window.window_handle() != window_handle {
+                return;
+            }
+            let terminal_view = cx.entity();
+            handle.update(cx, |_, cx| {
+                cx.subscribe(&terminal_view, |this, terminal_view, event, cx| match event {
+                    TerminalEvent::Focused | TerminalEvent::ToggleViMode(_) => {
+                        this.terminal = Some(terminal_view.downgrade());
+                        cx.notify()
+                    }
+                })
+                .detach()
+            })
+        })
+        .detach();
+
         Self {
             vim: None,
+            terminal: None,
             pending_keys: None,
             vim_subscription: None,
         }
@@ -77,17 +106,30 @@ impl ModeIndicator {
 }
 
 impl Render for ModeIndicator {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let icon_size = StatusBarSettings::get_global(cx).icon_size;
         let vim = self.vim();
         let Some(vim) = vim else {
             return div().hidden().into_any_element();
         };
 
+        let terminal = self.terminal.as_ref().and_then(|t| t.upgrade());
+
         let vim_readable = vim.read(cx);
         let status_label = vim_readable.status_label.clone();
         let temp_mode = vim_readable.temp_mode;
-        let mode = vim_readable.mode;
+        let mode = match terminal {
+            Some(term) => {
+                let focused = term.read(cx).focus_handle(cx).is_focused(window);
+                let vi_mode = term.read(cx).entity().read(cx).vi_mode_enabled();
+                match (focused, vi_mode) {
+                    (true, true) => vim::Mode::TerminalNormal,
+                    (true, false) => vim::Mode::Terminal,
+                    _ => vim_readable.mode,
+                }
+            }
+            None => vim_readable.mode,
+        };
 
         let theme = cx.theme();
         let colors = theme.colors();
@@ -102,6 +144,8 @@ impl Render for ModeIndicator {
             vim::Mode::VisualBlock => colors.vim_visual_block_background,
             vim::Mode::HelixNormal => colors.vim_helix_normal_background,
             vim::Mode::HelixSelect => colors.vim_helix_select_background,
+            vim::Mode::Terminal => colors.vim_insert_background,
+            vim::Mode::TerminalNormal => colors.vim_normal_background,
         };
 
         let (label, mode): (SharedString, Option<SharedString>) = if let Some(label) = status_label {

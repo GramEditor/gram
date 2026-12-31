@@ -63,7 +63,7 @@ impl StatusItemView for LineEndingIndicator {
         } else {
             self.line_ending = None;
             self._observe_active_editor = None;
+            cx.notify();
         }
-        cx.notify();
     }
 }
