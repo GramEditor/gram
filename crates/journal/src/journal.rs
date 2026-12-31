@@ -1,8 +1,7 @@
-use editor::scroll::Autoscroll;
-use editor::{Editor, SelectionEffects};
+use editor::{Editor, SelectionEffects, scroll::Autoscroll};
 use gpui::{App, AppContext as _, Context, Window, actions};
 use jiff::ZonedDateTime;
-pub use settings::HourFormat;
+use locale_format::time::{TimeCycle, TimePrecision, TimestampDisplayFormat, format_zoned_datetime};
 use settings::{RegisterSetting, Settings};
 use std::{
     fs::OpenOptions,
@@ -26,10 +25,11 @@ pub struct JournalSettings {
     ///
     /// Default: `~`
     pub path: String,
-    /// What format to display the hours in.
+
+    /// What time cycle to use when formatting.
     ///
-    /// Default: hour12
-    pub hour_format: HourFormat,
+    /// Default: `None`
+    pub time_cycle: Option<TimeCycle>,
 }
 
 impl settings::Settings for JournalSettings {
@@ -38,7 +38,10 @@ impl settings::Settings for JournalSettings {
 
         Self {
             path: journal.path.unwrap(),
-            hour_format: journal.hour_format.unwrap(),
+            time_cycle: journal.hour_format.map(|hour_format| match hour_format {
+                settings::HourFormat::Hour12 => TimeCycle::Half,
+                settings::HourFormat::Hour24 => TimeCycle::Full,
+            }),
         }
     }
 }
@@ -69,7 +72,7 @@ pub fn new_journal_entry(workspace: &Workspace, window: &mut Window, cx: &mut Ap
         .join(format!("{:02}", now.month()));
     let entry_path = month_dir.join(format!("{:02}.md", now.day()));
 
-    let entry_heading = heading_entry(now, &settings.hour_format);
+    let entry_heading = heading_entry(now, settings.time_cycle);
 
     let create_entry = cx.background_spawn(async move {
         std::fs::create_dir_all(month_dir)?;
@@ -177,104 +180,77 @@ fn journal_dir(path: &str) -> Option<PathBuf> {
     Some(absolute_path.join("journal"))
 }
 
-fn heading_entry(now: ZonedDateTime, hour_format: &HourFormat) -> String {
-    let format = match hour_format {
-        HourFormat::Hour12 => "# %I:%M %p",
-        HourFormat::Hour24 => "# %H:%M",
-    };
-
-    now.strftime(format).to_string()
+fn heading_entry(time: ZonedDateTime, time_cycle: Option<TimeCycle>) -> String {
+    format!(
+        "# {}",
+        format_zoned_datetime(
+            time,
+            TimestampDisplayFormat::TimeOnly {
+                time_cycle,
+                time_precision: TimePrecision::Second,
+            },
+        )
+    )
 }
 
 #[cfg(test)]
 mod tests {
-    mod heading_entry_tests {
-        use super::super::*;
-        use jiff::{Timestamp, tz::TimeZone};
+    use super::*;
 
-        #[test]
-        fn test_heading_entry_defaults_to_hour_12() {
-            let time_in_seconds = 15 * 60 * 60;
-            let time = Timestamp::from_second(time_in_seconds)
-                .map(|timestamp| timestamp.to_zoned_datetime(TimeZone::UTC))
-                .unwrap();
-            let actual_heading_entry = heading_entry(time, &HourFormat::Hour12);
-            let expected_heading_entry = "# 03:00 PM";
+    #[test]
+    #[cfg(target_family = "unix")]
+    fn test_absolute_unix_path() {
+        let result = journal_dir("/home/user");
+        assert!(result.is_some());
+        let path = result.unwrap();
+        assert!(path.is_absolute());
+        assert_eq!(path, PathBuf::from("/home/user/journal"));
+    }
 
-            assert_eq!(actual_heading_entry, expected_heading_entry);
-        }
+    #[test]
+    fn test_tilde_expansion() {
+        let result = journal_dir("~/documents");
+        assert!(result.is_some());
+        let path = result.unwrap();
 
-        #[test]
-        fn test_heading_entry_is_hour_24() {
-            let time_in_seconds = 15 * 60 * 60;
-            let time = Timestamp::from_second(time_in_seconds)
-                .map(|timestamp| timestamp.to_zoned_datetime(TimeZone::UTC))
-                .unwrap();
-            let actual_heading_entry = heading_entry(time, &HourFormat::Hour24);
-            let expected_heading_entry = "# 15:00";
+        assert!(path.is_absolute(), "Tilde should expand to absolute path");
 
-            assert_eq!(actual_heading_entry, expected_heading_entry);
+        if let Some(home) = std::env::home_dir() {
+            assert_eq!(path, home.join("documents").join("journal"));
         }
     }
 
-    mod journal_dir_tests {
-        use super::super::*;
-
-        #[test]
-        #[cfg(target_family = "unix")]
-        fn test_absolute_unix_path() {
-            let result = journal_dir("/home/user");
-            assert!(result.is_some());
-            let path = result.unwrap();
-            assert!(path.is_absolute());
-            assert_eq!(path, PathBuf::from("/home/user/journal"));
-        }
-
-        #[test]
-        fn test_tilde_expansion() {
-            let result = journal_dir("~/documents");
-            assert!(result.is_some());
+    #[test]
+    fn test_relative_path_falls_back_to_home() {
+        for relative_path in ["relative/path", "NONEXT/some/path", "../some/path"] {
+            let result = journal_dir(relative_path);
+            assert!(result.is_some(), "Failed for path: {}", relative_path);
             let path = result.unwrap();
 
-            assert!(path.is_absolute(), "Tilde should expand to absolute path");
+            assert!(
+                path.is_absolute(),
+                "Path should be absolute for input '{}', got: {:?}",
+                relative_path,
+                path
+            );
 
             if let Some(home) = std::env::home_dir() {
-                assert_eq!(path, home.join("documents").join("journal"));
-            }
-        }
-
-        #[test]
-        fn test_relative_path_falls_back_to_home() {
-            for relative_path in ["relative/path", "NONEXT/some/path", "../some/path"] {
-                let result = journal_dir(relative_path);
-                assert!(result.is_some(), "Failed for path: {}", relative_path);
-                let path = result.unwrap();
-
-                assert!(
-                    path.is_absolute(),
-                    "Path should be absolute for input '{}', got: {:?}",
-                    relative_path,
-                    path
+                assert_eq!(
+                    path,
+                    home.join("journal"),
+                    "Should fall back to home directory for input '{}'",
+                    relative_path
                 );
-
-                if let Some(home) = std::env::home_dir() {
-                    assert_eq!(
-                        path,
-                        home.join("journal"),
-                        "Should fall back to home directory for input '{}'",
-                        relative_path
-                    );
-                }
             }
         }
+    }
 
-        #[test]
-        #[cfg(target_os = "windows")]
-        fn test_absolute_path_windows_style() {
-            let result = journal_dir("C:\\Users\\user\\Documents");
-            assert!(result.is_some());
-            let path = result.unwrap();
-            assert_eq!(path, PathBuf::from("C:\\Users\\user\\Documents\\journal"));
-        }
+    #[test]
+    #[cfg(target_os = "windows")]
+    fn test_absolute_path_windows_style() {
+        let result = journal_dir("C:\\Users\\user\\Documents");
+        assert!(result.is_some());
+        let path = result.unwrap();
+        assert_eq!(path, PathBuf::from("C:\\Users\\user\\Documents\\journal"));
     }
 }

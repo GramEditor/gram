@@ -4704,6 +4704,7 @@ dependencies = [
  "editor",
  "gpui",
  "jiff",
+ "locale_format",
  "log",
  "settings",
  "shellexpand",
@@ -5296,6 +5297,7 @@ dependencies = [
  "icu_time",
  "jiff",
  "jiff-icu",
+ "serde",
 ]
 
 [[package]]

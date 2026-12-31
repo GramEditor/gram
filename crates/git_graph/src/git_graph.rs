@@ -699,8 +699,13 @@ impl GitGraph {
                 if let CommitDataState::Loaded(data) = data {
                     subject = data.subject.clone();
                     author_name = data.author_name.clone();
-                    formatted_datetime =
-                        format_zoned_datetime(data.committed_at.clone(), TimestampDisplayFormat::DateTimeMedium);
+                    formatted_datetime = format_zoned_datetime(
+                        data.committed_at.clone(),
+                        TimestampDisplayFormat::DateTimeMedium {
+                            time_cycle: None,
+                            time_precision: Default::default(),
+                        },
+                    );
                 } else {
                     subject = "Loading...".into();
                     author_name = "".into();

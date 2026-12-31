@@ -557,6 +557,8 @@ pub struct JournalSettingsContent {
     ///
     /// Default: `~`
     pub path: Option<String>,
+
+    // TODO: Update this code to use `locale_format::time::TimeCycle` once the settings have been simplified.
     /// What format to display the hours in.
     ///
     /// Default: hour12
