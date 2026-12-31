@@ -9,10 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Show terminal modes in vim mode indicator
+
 ### Fixed
 
 - Improve ctrl+scroll to zoom on touchpads (#891) (#896)
 - Make ctrl+scroll to zoom an optional feature (default disabled) (#891) (#896)
+- Fix missing ProjectSearchView key context
 
 ## [3.8.2] - 2026-12-29
 
