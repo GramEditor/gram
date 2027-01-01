@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Show terminal modes in vim mode indicator
+- Add single file view for git diffs (#879) by @joshm998
 
 ### Fixed
 
