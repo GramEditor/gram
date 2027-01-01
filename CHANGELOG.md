@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Improve ctrl+scroll to zoom on touchpads (#891) (#896)
 - Make ctrl+scroll to zoom an optional feature (default disabled) (#891) (#896)
+- Improve detection of binary files (#886) by @Emilinya
+- Fix incorrect height of number fields (zed#67865)
 
 ## [3.8.2] - 2026-12-29
 
