@@ -135,7 +135,10 @@ impl ProjectDiff {
         window: &mut Window,
         cx: &mut Context<Workspace>,
     ) {
-        let diff_view = ProjectSettings::get_global(cx).git.diff_view;
+        let diff_view = match entry {
+            Some(_) => ProjectSettings::get_global(cx).git.diff_view,
+            None => GitDiffView::MultiBuffer,
+        };
         let path = entry.as_ref().map(|entry| entry.repo_path.as_ref().clone());
 
         let path_key = path.map(|p| PathKey {
@@ -165,11 +168,7 @@ impl ProjectDiff {
         } else {
             let workspace_handle = cx.entity();
             let project_diff = if diff_view == GitDiffView::SingleFile && let Some(pk) = path_key {
-                cx.new(|cx| {
-                    let mut this = Self::new(workspace.project().clone(), workspace_handle, window, cx);
-                    this.selected_path = Some(pk);
-                    this
-                })
+                cx.new(|cx| Self::new_single_file_buffer(workspace.project().clone(), workspace_handle, window, cx, pk))
             } else {
                 cx.new(|cx| Self::new(workspace.project().clone(), workspace_handle, window, cx))
             };
@@ -207,7 +206,7 @@ impl ProjectDiff {
             let branch_diff = cx.new_window_entity(|window, cx| {
                 branch_diff::BranchDiff::new(DiffBase::Merge { base_ref: main_branch }, project.clone(), window, cx)
             })?;
-            cx.new_window_entity(|window, cx| Self::new_impl(branch_diff, project, workspace, window, cx))
+            cx.new_window_entity(|window, cx| Self::new_impl(branch_diff, project, workspace, window, cx, None))
         })
     }
 
@@ -218,7 +217,18 @@ impl ProjectDiff {
         cx: &mut Context<Self>,
     ) -> Self {
         let branch_diff = cx.new(|cx| branch_diff::BranchDiff::new(DiffBase::Head, project.clone(), window, cx));
-        Self::new_impl(branch_diff, project, workspace, window, cx)
+        Self::new_impl(branch_diff, project, workspace, window, cx, None)
+    }
+
+    fn new_single_file_buffer(
+        project: Entity<Project>,
+        workspace: Entity<Workspace>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        selected_path: PathKey,
+    ) -> Self {
+        let branch_diff = cx.new(|cx| branch_diff::BranchDiff::new(DiffBase::Head, project.clone(), window, cx));
+        Self::new_impl(branch_diff, project, workspace, window, cx, Some(selected_path))
     }
 
     fn new_impl(
@@ -227,10 +237,11 @@ impl ProjectDiff {
         workspace: Entity<Workspace>,
         window: &mut Window,
         cx: &mut Context<Self>,
+        selected_path: Option<PathKey>,
     ) -> Self {
         let focus_handle = cx.focus_handle();
         let multibuffer = cx.new(|cx| {
-            let mut multibuffer = if ProjectSettings::get_global(cx).git.diff_view == GitDiffView::SingleFile {
+            let mut multibuffer = if selected_path.is_some() {
                 MultiBuffer::without_headers(Capability::ReadWrite)
             } else {
                 MultiBuffer::new(Capability::ReadWrite)
@@ -313,7 +324,7 @@ impl ProjectDiff {
             multibuffer,
             buffer_diff_subscriptions: Default::default(),
             pending_scroll: None,
-            selected_path: None,
+            selected_path,
             _task: task,
             _subscription: branch_diff_subscription,
         }
@@ -837,11 +848,10 @@ impl Item for ProjectDiff {
 impl Render for ProjectDiff {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let is_empty = self.multibuffer.read(cx).is_empty();
-        let is_single_file_view = ProjectSettings::get_global(cx).git.diff_view == GitDiffView::SingleFile;
 
         div()
             .track_focus(&self.focus_handle)
-            .when(is_single_file_view, |el| {
+            .when(self.selected_path.is_none(), |el| {
                 el.capture_action(cx.listener(|this, _: &CloseActiveItem, window, cx| {
                     let Some(workspace) = this.workspace.upgrade() else {
                         return;
@@ -927,7 +937,7 @@ impl SerializableItem for ProjectDiff {
             let diff = cx.update(|window, cx| {
                 let branch_diff = cx.new(|cx| branch_diff::BranchDiff::new(diff_base, project.clone(), window, cx));
                 let workspace = workspace.upgrade().context("workspace gone")?;
-                anyhow::Ok(cx.new(|cx| ProjectDiff::new_impl(branch_diff, project, workspace, window, cx)))
+                anyhow::Ok(cx.new(|cx| ProjectDiff::new_impl(branch_diff, project, workspace, window, cx, None)))
             })??;
 
             Ok(diff)
@@ -1118,7 +1128,6 @@ impl Render for ProjectDiffToolbar {
         };
         let focus_handle = project_diff.focus_handle(cx);
         let button_states = project_diff.read(cx).button_states(cx);
-        let is_single_file_view = ProjectSettings::get_global(cx).git.diff_view == GitDiffView::SingleFile;
 
         h_group_xl()
             .my_neg_1()
@@ -1204,8 +1213,8 @@ impl Render for ProjectDiffToolbar {
                             .on_click(cx.listener(|this, _, window, cx| this.dispatch_action(&GoToHunk, window, cx))),
                     ),
             )
-            .when(!is_single_file_view, |el| el.child(vertical_divider()))
-            .when(!is_single_file_view, |el| {
+            .when(project_diff.read(cx).selected_path.is_none(), |el| el.child(vertical_divider()))
+            .when(project_diff.read(cx).selected_path.is_none(), |el| {
                 el.child(
                     h_group_sm()
                         .when(button_states.unstage_all && !button_states.stage_all, |el| {
