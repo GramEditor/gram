@@ -1,13 +1,13 @@
-use std::{ops::Range, sync::Arc};
-
+use crate::repository::RepoPath;
 use async_trait::async_trait;
 use derive_more::{Deref, DerefMut};
 use gpui::{App, Global, SharedString};
 use itertools::Itertools;
-use parking_lot::RwLock;
+use std::{
+    ops::Range,
+    sync::{Arc, RwLock},
+};
 use url::Url;
-
-use crate::repository::RepoPath;
 
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub struct PullRequest {
@@ -153,7 +153,7 @@ impl GitHostingProviderRegistry {
 
     /// Returns the list of all [`GitHostingProvider`]s in the registry.
     pub fn list_hosting_providers(&self) -> Vec<Arc<dyn GitHostingProvider + Send + Sync + 'static>> {
-        let state = self.state.read();
+        let state = self.state.read().unwrap();
         state
             .default_providers
             .iter()
@@ -166,14 +166,14 @@ impl GitHostingProviderRegistry {
         &self,
         providers: impl IntoIterator<Item = Arc<dyn GitHostingProvider + Send + Sync + 'static>>,
     ) {
-        let mut state = self.state.write();
+        let mut state = self.state.write().unwrap();
         state.setting_providers.clear();
         state.setting_providers.extend(providers);
     }
 
     /// Adds the provided [`GitHostingProvider`] to the registry.
     pub fn register_hosting_provider(&self, provider: Arc<dyn GitHostingProvider + Send + Sync + 'static>) {
-        self.state.write().default_providers.push(provider);
+        self.state.write().unwrap().default_providers.push(provider);
     }
 }
 

@@ -1,12 +1,11 @@
 use crate::{connection::Connection, domain::Migrator, util::UnboundedSyncSender};
 use anyhow::Context as _;
 use futures::{Future, FutureExt, channel::oneshot};
-use parking_lot::RwLock;
 use std::{
     collections::HashMap,
     marker::PhantomData,
     ops::Deref,
-    sync::{Arc, LazyLock, Mutex},
+    sync::{Arc, LazyLock, Mutex, RwLock},
     thread,
     time::Duration,
 };
@@ -119,8 +118,8 @@ impl<M: Migrator> ThreadSafeConnectionBuilder<M> {
 
 impl ThreadSafeConnection {
     fn initialize_queues(&self, write_queue_constructor: Option<WriteQueueConstructor>) -> bool {
-        if !QUEUES.read().contains_key(&self.uri) {
-            let mut queues = QUEUES.write();
+        if !QUEUES.read().unwrap().contains_key(&self.uri) {
+            let mut queues = QUEUES.write().unwrap();
             if !queues.contains_key(&self.uri) {
                 let mut write_queue_constructor = write_queue_constructor.unwrap_or_else(background_thread_queue);
                 queues.insert(self.uri.clone(), write_queue_constructor());
@@ -161,7 +160,7 @@ impl ThreadSafeConnection {
         callback: impl 'static + Send + FnOnce(&Connection) -> T,
     ) -> impl Future<Output = T> {
         // Check and invalidate queue and maybe recreate queue
-        let queues = QUEUES.read();
+        let queues = QUEUES.read().unwrap();
         let write_channel = queues
             .get(&self.uri)
             .expect("Queues are inserted when build is called. This should always succeed");

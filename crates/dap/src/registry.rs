@@ -3,10 +3,9 @@ use anyhow::Result;
 use async_trait::async_trait;
 use gpui::{App, Global, SharedString};
 use language::LanguageName;
-use parking_lot::RwLock;
 use std::{
     collections::{BTreeMap, HashMap},
-    sync::Arc,
+    sync::{Arc, RwLock},
 };
 use task::{AdapterSchema, AdapterSchemas, DebugRequest, DebugScenario, SpawnInTerminal, TaskTemplate};
 
@@ -43,19 +42,19 @@ impl DapRegistry {
 
     pub fn add_adapter(&self, adapter: Arc<dyn DebugAdapter>) {
         let name = adapter.name();
-        let _previous_value = self.0.write().adapters.insert(name, adapter);
+        let _previous_value = self.0.write().unwrap().adapters.insert(name, adapter);
     }
 
     pub fn add_locator(&self, locator: Arc<dyn DapLocator>) {
-        self.0.write().locators.insert(locator.name(), locator);
+        self.0.write().unwrap().locators.insert(locator.name(), locator);
     }
 
     pub fn remove_adapter(&self, name: &str) {
-        self.0.write().adapters.remove(name);
+        self.0.write().unwrap().adapters.remove(name);
     }
 
     pub fn remove_locator(&self, locator: &str) {
-        self.0.write().locators.remove(locator);
+        self.0.write().unwrap().locators.remove(locator);
     }
 
     pub fn adapter_language(&self, adapter_name: &str) -> Option<LanguageName> {
@@ -66,7 +65,7 @@ impl DapRegistry {
     pub fn adapters_schema(&self) -> task::AdapterSchemas {
         let mut schemas = vec![];
 
-        let adapters = &self.0.read().adapters;
+        let adapters = &self.0.read().unwrap().adapters;
 
         for (name, adapter) in adapters.iter() {
             schemas.push(AdapterSchema {
@@ -79,14 +78,14 @@ impl DapRegistry {
     }
 
     pub fn locators(&self) -> HashMap<SharedString, Arc<dyn DapLocator>> {
-        self.0.read().locators.clone()
+        self.0.read().unwrap().locators.clone()
     }
 
     pub fn adapter(&self, name: &str) -> Option<Arc<dyn DebugAdapter>> {
-        self.0.read().adapters.get(name).cloned()
+        self.0.read().unwrap().adapters.get(name).cloned()
     }
 
     pub fn enumerate_adapters<B: FromIterator<DebugAdapterName>>(&self) -> B {
-        self.0.read().adapters.keys().cloned().collect()
+        self.0.read().unwrap().adapters.keys().cloned().collect()
     }
 }

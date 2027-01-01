@@ -7,8 +7,12 @@ use derive_more::{Deref, DerefMut};
 use fs::Fs;
 use futures::StreamExt;
 use gpui::{App, AssetSource, Global, SharedString};
-use parking_lot::RwLock;
-use std::{collections::HashMap, fmt::Debug, path::Path, sync::Arc};
+use std::{
+    collections::HashMap,
+    fmt::Debug,
+    path::Path,
+    sync::{Arc, RwLock},
+};
 use thiserror::Error;
 use util::ResultExt;
 
@@ -97,6 +101,7 @@ impl ThemeRegistry {
         registry
             .state
             .write()
+            .unwrap()
             .icon_themes
             .insert(default_icon_theme.name.clone(), default_icon_theme);
 
@@ -105,12 +110,12 @@ impl ThemeRegistry {
 
     /// Returns whether the extensions have been loaded.
     pub fn extensions_loaded(&self) -> bool {
-        self.state.read().extensions_loaded
+        self.state.read().unwrap().extensions_loaded
     }
 
     /// Sets the flag indicating that the extensions have loaded.
     pub fn set_extensions_loaded(&self) {
-        self.state.write().extensions_loaded = true;
+        self.state.write().unwrap().extensions_loaded = true;
     }
 
     fn insert_theme_families(&self, families: impl IntoIterator<Item = ThemeFamily>) {
@@ -120,7 +125,7 @@ impl ThemeRegistry {
     }
 
     fn insert_themes(&self, themes: impl IntoIterator<Item = Theme>) {
-        let mut state = self.state.write();
+        let mut state = self.state.write().unwrap();
         for theme in themes.into_iter() {
             state.themes.insert(theme.name.clone(), Arc::new(theme));
         }
@@ -139,18 +144,19 @@ impl ThemeRegistry {
     pub fn remove_user_themes(&self, themes_to_remove: &[SharedString]) {
         self.state
             .write()
+            .unwrap()
             .themes
             .retain(|name, _| !themes_to_remove.contains(name))
     }
 
     /// Removes all themes from the registry.
     pub fn clear(&self) {
-        self.state.write().themes.clear();
+        self.state.write().unwrap().themes.clear();
     }
 
     /// Returns the names of all themes in the registry.
     pub fn list_names(&self) -> Vec<SharedString> {
-        let mut names = self.state.read().themes.keys().cloned().collect::<Vec<_>>();
+        let mut names = self.state.read().unwrap().themes.keys().cloned().collect::<Vec<_>>();
         names.sort();
         names
     }
@@ -159,6 +165,7 @@ impl ThemeRegistry {
     pub fn list(&self) -> Vec<ThemeMeta> {
         self.state
             .read()
+            .unwrap()
             .themes
             .values()
             .map(|theme| ThemeMeta {
@@ -172,6 +179,7 @@ impl ThemeRegistry {
     pub fn get(&self, name: &str) -> Result<Arc<Theme>, ThemeNotFoundError> {
         self.state
             .read()
+            .unwrap()
             .themes
             .get(name)
             .ok_or_else(|| ThemeNotFoundError(name.to_string().into()))
@@ -244,6 +252,7 @@ impl ThemeRegistry {
     pub fn list_icon_themes(&self) -> Vec<ThemeMeta> {
         self.state
             .read()
+            .unwrap()
             .icon_themes
             .values()
             .map(|theme| ThemeMeta {
@@ -257,6 +266,7 @@ impl ThemeRegistry {
     pub fn get_icon_theme(&self, name: &str) -> Result<Arc<IconTheme>, IconThemeNotFoundError> {
         self.state
             .read()
+            .unwrap()
             .icon_themes
             .get(name)
             .ok_or_else(|| IconThemeNotFoundError(name.to_string().into()))
@@ -267,6 +277,7 @@ impl ThemeRegistry {
     pub fn remove_icon_themes(&self, icon_themes_to_remove: &[SharedString]) {
         self.state
             .write()
+            .unwrap()
             .icon_themes
             .retain(|name, _| !icon_themes_to_remove.contains(name))
     }
@@ -283,7 +294,7 @@ impl ThemeRegistry {
 
         let default_icon_theme = default_icon_theme();
 
-        let mut state = self.state.write();
+        let mut state = self.state.write().unwrap();
         for icon_theme in icon_theme_family.themes {
             let mut file_stems = default_icon_theme.file_stems.clone();
             file_stems.extend(icon_theme.file_stems);

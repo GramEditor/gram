@@ -27,7 +27,6 @@ use itertools::{
     FoldWhile::{Continue, Done},
     Itertools,
 };
-use parking_lot::RwLock;
 use raw_window_handle::{HandleError, HasDisplayHandle, HasWindowHandle};
 use refineable::Refineable;
 use slotmap::SlotMap;
@@ -44,7 +43,7 @@ use std::{
     ops::{DerefMut, Range},
     rc::Rc,
     sync::{
-        Arc, Weak,
+        Arc, RwLock, Weak,
         atomic::{AtomicUsize, Ordering::SeqCst},
     },
     time::{Duration, Instant},
@@ -279,7 +278,7 @@ impl std::fmt::Debug for FocusHandle {
 
 impl FocusHandle {
     pub(crate) fn new(handles: &Arc<FocusMap>) -> Self {
-        let id = handles.write().insert(FocusRef {
+        let id = handles.write().unwrap().insert(FocusRef {
             ref_count: AtomicUsize::new(1),
             tab_index: 0,
             tab_stop: false,
@@ -294,7 +293,7 @@ impl FocusHandle {
     }
 
     pub(crate) fn for_id(id: FocusId, handles: &Arc<FocusMap>) -> Option<Self> {
-        let lock = handles.read();
+        let lock = handles.read().unwrap();
         let focus = lock.get(id)?;
         if atomic_incr_if_not_zero(&focus.ref_count) == 0 {
             return None;
@@ -310,7 +309,7 @@ impl FocusHandle {
     /// Sets the tab index of the element associated with this handle.
     pub fn tab_index(mut self, index: isize) -> Self {
         self.tab_index = index;
-        if let Some(focus) = self.handles.write().get_mut(self.id) {
+        if let Some(focus) = self.handles.write().unwrap().get_mut(self.id) {
             focus.tab_index = index;
         }
         self
@@ -321,7 +320,7 @@ impl FocusHandle {
     /// When `false`, the element will not be included in the tab order.
     pub fn tab_stop(mut self, tab_stop: bool) -> Self {
         self.tab_stop = tab_stop;
-        if let Some(focus) = self.handles.write().get_mut(self.id) {
+        if let Some(focus) = self.handles.write().unwrap().get_mut(self.id) {
             focus.tab_stop = tab_stop;
         }
         self
@@ -386,7 +385,13 @@ impl Eq for FocusHandle {}
 
 impl Drop for FocusHandle {
     fn drop(&mut self) {
-        self.handles.read().get(self.id).unwrap().ref_count.fetch_sub(1, SeqCst);
+        self.handles
+            .read()
+            .unwrap()
+            .get(self.id)
+            .unwrap()
+            .ref_count
+            .fetch_sub(1, SeqCst);
     }
 }
 

@@ -1,8 +1,8 @@
-use std::sync::Arc;
-use std::time::Instant;
-
 use gpui::{App, Global, ReadGlobal, SharedString};
-use parking_lot::RwLock;
+use std::{
+    sync::{Arc, RwLock},
+    time::Instant,
+};
 
 #[derive(Default)]
 struct FontFamilyCacheState {
@@ -37,11 +37,11 @@ impl FontFamilyCache {
 
     /// Returns the list of font families.
     pub fn list_font_families(&self, cx: &App) -> Vec<SharedString> {
-        if self.state.read().loaded_at.is_some() {
-            return self.state.read().font_families.clone();
+        if self.state.read().unwrap().loaded_at.is_some() {
+            return self.state.read().unwrap().font_families.clone();
         }
 
-        let mut lock = self.state.write();
+        let mut lock = self.state.write().unwrap();
         lock.font_families = cx
             .text_system()
             .all_font_names()
@@ -57,13 +57,14 @@ impl FontFamilyCache {
     pub fn try_list_font_families(&self) -> Option<Vec<SharedString>> {
         self.state
             .try_read()
+            .ok()
             .filter(|state| state.loaded_at.is_some())
             .map(|state| state.font_families.clone())
     }
 
     /// Prefetch all font names in the background
     pub async fn prefetch(&self, cx: &gpui::AsyncApp) {
-        if self.state.try_read().is_none_or(|state| state.loaded_at.is_some()) {
+        if self.state.try_read().is_ok_and(|state| state.loaded_at.is_some()) {
             return;
         }
 
@@ -77,7 +78,7 @@ impl FontFamilyCache {
             .spawn(async move {
                 // We take this lock in the background executor to ensure that synchronous calls to `list_font_families` are blocked while we are prefetching,
                 // while not blocking the main thread and risking deadlocks
-                let mut lock = state.write();
+                let mut lock = state.write().unwrap();
                 let all_font_names = text_system
                     .all_font_names()
                     .into_iter()

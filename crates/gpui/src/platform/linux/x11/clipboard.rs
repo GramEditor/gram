@@ -18,20 +18,19 @@
 // https://tronche.com/gui/x/icccm/sec-2.html#s-2.6
 // https://freedesktop.org/wiki/ClipboardManager/
 
+use crate::{ClipboardItem, Image, ImageFormat, hash};
 use std::{
     borrow::Cow,
     cell::RefCell,
     collections::{HashMap, hash_map::Entry},
     sync::{
-        Arc, Condvar, Mutex, MutexGuard,
+        Arc, Condvar, Mutex, MutexGuard, RwLock,
         atomic::{AtomicBool, Ordering},
     },
     thread::JoinHandle,
     thread_local,
     time::{Duration, Instant},
 };
-
-use parking_lot::RwLock;
 use strum::IntoEnumIterator;
 use x11rb::{
     COPY_DEPTH_FROM_PARENT, COPY_FROM_PARENT, NONE,
@@ -46,8 +45,6 @@ use x11rb::{
     rust_connection::RustConnection,
     wrapper::ConnectionExt as _,
 };
-
-use crate::{ClipboardItem, Image, ImageFormat, hash};
 
 type Result<T, E = Error> = std::result::Result<T, E>;
 
@@ -245,7 +242,7 @@ impl Inner {
 
         // Just setting the data, and the `serve_requests` will take care of the rest.
         let selection = self.selection_of(selection);
-        let mut data_guard = selection.data.write();
+        let mut data_guard = selection.data.write().unwrap();
         *data_guard = Some(data);
 
         // Lock the mutex to both ensure that no wakers of `data_changed` can wake us between
@@ -286,7 +283,7 @@ impl Inner {
     fn read(&self, formats: &[Atom], selection: ClipboardKind) -> Result<ClipboardData> {
         // if we are the current owner, we can get the current clipboard ourselves
         if self.is_owner(selection)? {
-            let data_list = self.selection_of(selection).data.read();
+            let data_list = self.selection_of(selection).data.read().unwrap();
             if let Some(data) = data_list
                 .as_ref()
                 .and_then(|data_list| data_list.iter().find(|data| formats.contains(&data.format)))
@@ -654,7 +651,7 @@ impl Inner {
             let mut targets = Vec::with_capacity(10);
             targets.push(self.atoms.TARGETS);
             targets.push(self.atoms.SAVE_TARGETS);
-            let data_list = self.selection_of(selection).data.read();
+            let data_list = self.selection_of(selection).data.read().unwrap();
             if let Some(data_list) = data_list.as_ref() {
                 for data in data_list {
                     targets.push(data.format);
@@ -680,7 +677,7 @@ impl Inner {
             success = true;
         } else {
             log::trace!("Handling request for (probably) the clipboard contents.");
-            let data = self.selection_of(selection).data.read();
+            let data = self.selection_of(selection).data.read().unwrap();
             if let Some(data_list) = &*data {
                 success = match data_list.iter().find(|d| d.format == event.target) {
                     Some(data) => {
@@ -741,7 +738,13 @@ impl Inner {
             // We are not owning the clipboard, nothing to do.
             return Ok(());
         }
-        if self.selection_of(ClipboardKind::Clipboard).data.read().is_none() {
+        if self
+            .selection_of(ClipboardKind::Clipboard)
+            .data
+            .read()
+            .unwrap()
+            .is_none()
+        {
             // If we don't have any data, there's nothing to do.
             return Ok(());
         }
@@ -823,7 +826,7 @@ fn serve_requests(context: Arc<Inner>) -> Result<(), Box<dyn std::error::Error>>
 
                 if let Some(selection) = context.kind_of(event.selection) {
                     let selection = context.selection_of(selection);
-                    let mut data_guard = selection.data.write();
+                    let mut data_guard = selection.data.write().unwrap();
                     *data_guard = None;
 
                     // It is important that this mutex is locked at the time of calling

@@ -1,10 +1,8 @@
-use std::sync::Arc;
-
 use anyhow::{Result, bail};
 use dap::settings::DapSettings;
 use extension::{ExtensionCapability, ExtensionManifest};
 use lsp::LanguageServerBinaryOptions;
-use parking_lot::RwLock;
+use std::sync::{Arc, RwLock};
 use url::Url;
 
 #[derive(Default, Debug, Clone)]
@@ -61,12 +59,12 @@ impl CapabilityGranter {
     }
 
     pub fn set_binary_options(&self, binary_options: &BinaryOptions) {
-        let mut w = self.binary_options.write();
+        let mut w = self.binary_options.write().unwrap();
         *w = binary_options.clone();
     }
 
     pub fn grant_exec(&self, desired_command: &str, desired_args: &[impl AsRef<str> + std::fmt::Debug]) -> Result<()> {
-        if !self.binary_options.read().allow_path_lookup {
+        if !self.binary_options.read().unwrap().allow_path_lookup {
             bail!("path lookup not allowed for {desired_command} {desired_args:?}");
         }
 
@@ -94,10 +92,10 @@ impl CapabilityGranter {
     }
 
     pub fn grant_download_file(&self, desired_url: &Url) -> Result<()> {
-        if !self.binary_options.read().allow_binary_download {
+        if !self.binary_options.read().unwrap().allow_binary_download {
             bail!("binary download not allowed for {desired_url}");
         }
-        if !self.binary_options.read().enable_auto_updates {
+        if !self.binary_options.read().unwrap().enable_auto_updates {
             bail!("auto updates not allowed for {desired_url}");
         }
 
@@ -114,10 +112,10 @@ impl CapabilityGranter {
     }
 
     pub fn grant_npm_install_package(&self, package_name: &str) -> Result<()> {
-        if !self.binary_options.read().allow_binary_download {
+        if !self.binary_options.read().unwrap().allow_binary_download {
             bail!("binary download not allowed for {package_name}");
         }
-        if !self.binary_options.read().enable_auto_updates {
+        if !self.binary_options.read().unwrap().enable_auto_updates {
             bail!("auto updates not allowed for {package_name}");
         }
 

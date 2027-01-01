@@ -9,7 +9,6 @@ use futures::{
 use futures_lite::io::{AsyncBufReadExt, AsyncWriteExt as _, BufReader};
 use gpui::{App, AppContext as _, AsyncApp, BackgroundExecutor, SharedString, Task};
 use notification::DidChangeWorkspaceFolders;
-use parking_lot::RwLock;
 use postage::{barrier, prelude::Stream};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
@@ -24,7 +23,7 @@ use std::{
     pin::Pin,
     process::Stdio,
     sync::{
-        Arc, Mutex, Weak,
+        Arc, Mutex, RwLock, Weak,
         atomic::{AtomicI32, Ordering::SeqCst},
     },
     task::Poll,
@@ -1172,7 +1171,7 @@ impl LanguageServer {
 
     /// Get the reported capabilities of the running language server.
     pub fn capabilities(&self) -> ServerCapabilities {
-        self.capabilities.read().clone()
+        self.capabilities.read().unwrap().clone()
     }
 
     /// Get the reported capabilities of the running language server and
@@ -1185,7 +1184,7 @@ impl LanguageServer {
     }
 
     pub fn update_capabilities(&self, update: impl FnOnce(&mut ServerCapabilities)) {
-        update(self.capabilities.write().deref_mut());
+        update(self.capabilities.write().unwrap().deref_mut());
     }
 
     pub fn configuration(&self) -> &Value {

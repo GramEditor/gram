@@ -3,12 +3,12 @@ use buffer_diff::{DiffHunkStatus, DiffHunkStatusKind};
 use gpui::{App, TestAppContext};
 use indoc::indoc;
 use language::{Buffer, Rope};
-use parking_lot::RwLock;
 use paths::rel_path::{RelPath, unix_rel_path};
 use rand::prelude::*;
 use settings::SettingsStore;
 use std::{
     env,
+    sync::RwLock,
     time::{Duration, Instant},
 };
 use util::{RandomCharIter, test::sample_text};
@@ -124,7 +124,7 @@ fn test_excerpt_boundaries_and_clipping(cx: &mut App) {
         let events = events.clone();
         cx.subscribe(&multibuffer, move |_, _, event, _| {
             if let Event::Edited { .. } = event {
-                events.write().push(event.clone())
+                events.write().unwrap().push(event.clone())
             }
         })
         .detach();
@@ -168,7 +168,7 @@ fn test_excerpt_boundaries_and_clipping(cx: &mut App) {
 
     // Adding excerpts emits an edited event.
     assert_eq!(
-        events.read().as_slice(),
+        events.read().unwrap().as_slice(),
         &[
             Event::Edited { edited_buffer: None },
             Event::Edited { edited_buffer: None },
@@ -647,7 +647,7 @@ fn test_excerpt_events(cx: &mut App) {
             } => follower.insert_excerpts_with_ids_after(predecessor, buffer, excerpts, cx),
             Event::ExcerptsRemoved { ids, .. } => follower.remove_excerpts(ids, cx),
             Event::Edited { .. } => {
-                *follower_edit_event_count.write() += 1;
+                *follower_edit_event_count.write().unwrap() += 1;
             }
             _ => {}
         })
@@ -671,7 +671,7 @@ fn test_excerpt_events(cx: &mut App) {
         leader_multibuffer.read(cx).snapshot(cx).text(),
         follower_multibuffer.read(cx).snapshot(cx).text(),
     );
-    assert_eq!(*follower_edit_event_count.read(), 2);
+    assert_eq!(*follower_edit_event_count.read().unwrap(), 2);
 
     leader_multibuffer.update(cx, |leader, cx| {
         let excerpt_ids = leader.excerpt_ids();
@@ -681,7 +681,7 @@ fn test_excerpt_events(cx: &mut App) {
         leader_multibuffer.read(cx).snapshot(cx).text(),
         follower_multibuffer.read(cx).snapshot(cx).text(),
     );
-    assert_eq!(*follower_edit_event_count.read(), 3);
+    assert_eq!(*follower_edit_event_count.read().unwrap(), 3);
 
     // Removing an empty set of excerpts is a noop.
     leader_multibuffer.update(cx, |leader, cx| {
@@ -691,7 +691,7 @@ fn test_excerpt_events(cx: &mut App) {
         leader_multibuffer.read(cx).snapshot(cx).text(),
         follower_multibuffer.read(cx).snapshot(cx).text(),
     );
-    assert_eq!(*follower_edit_event_count.read(), 3);
+    assert_eq!(*follower_edit_event_count.read().unwrap(), 3);
 
     // Adding an empty set of excerpts is a noop.
     leader_multibuffer.update(cx, |leader, cx| {
@@ -701,7 +701,7 @@ fn test_excerpt_events(cx: &mut App) {
         leader_multibuffer.read(cx).snapshot(cx).text(),
         follower_multibuffer.read(cx).snapshot(cx).text(),
     );
-    assert_eq!(*follower_edit_event_count.read(), 3);
+    assert_eq!(*follower_edit_event_count.read().unwrap(), 3);
 
     leader_multibuffer.update(cx, |leader, cx| {
         leader.clear(cx);
@@ -710,7 +710,7 @@ fn test_excerpt_events(cx: &mut App) {
         leader_multibuffer.read(cx).snapshot(cx).text(),
         follower_multibuffer.read(cx).snapshot(cx).text(),
     );
-    assert_eq!(*follower_edit_event_count.read(), 4);
+    assert_eq!(*follower_edit_event_count.read().unwrap(), 4);
 }
 
 #[gpui::test]

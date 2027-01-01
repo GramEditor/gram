@@ -13,7 +13,6 @@ use gpui::{
 use itertools::Itertools;
 use language::{Buffer, LanguageBufferSnapshot, LanguageRegistry};
 use multi_buffer::{Anchor, ExcerptRange, MultiBufferOffset, MultiBufferRow};
-use parking_lot::RwLock;
 use project::{FakeFs, Project};
 use std::{
     any::TypeId,
@@ -21,7 +20,7 @@ use std::{
     ops::{Deref, DerefMut, Range},
     path::Path,
     sync::{
-        Arc,
+        Arc, RwLock,
         atomic::{AtomicUsize, Ordering},
     },
 };
@@ -742,7 +741,7 @@ impl AssertionContextManager {
 
     pub fn add_context(&self, context: String) -> ContextHandle {
         let id = self.id.fetch_add(1, Ordering::Relaxed);
-        let mut contexts = self.contexts.write();
+        let mut contexts = self.contexts.write().unwrap();
         contexts.insert(id, context);
         ContextHandle {
             id,
@@ -751,7 +750,7 @@ impl AssertionContextManager {
     }
 
     pub fn context(&self) -> String {
-        let contexts = self.contexts.read();
+        let contexts = self.contexts.read().unwrap();
         format!("\n{}\n", contexts.values().join("\n"))
     }
 }
@@ -766,7 +765,7 @@ pub struct ContextHandle {
 
 impl Drop for ContextHandle {
     fn drop(&mut self) {
-        let mut contexts = self.manager.contexts.write();
+        let mut contexts = self.manager.contexts.write().unwrap();
         contexts.remove(&self.id);
     }
 }

@@ -1,8 +1,11 @@
 use crate::{Snippet, SnippetKind, file_stem_to_key};
 use anyhow::Result;
 use gpui::{App, Global, ReadGlobal, UpdateGlobal};
-use parking_lot::RwLock;
-use std::{collections::HashMap, path::Path, sync::Arc};
+use std::{
+    collections::HashMap,
+    path::Path,
+    sync::{Arc, RwLock},
+};
 
 struct GlobalSnippetRegistry(Arc<SnippetRegistry>);
 
@@ -39,12 +42,12 @@ impl SnippetRegistry {
             .file_stem()
             .and_then(|stem| stem.to_str().and_then(file_stem_to_key));
         let snippets = crate::file_to_snippets(snippets_in_file, file_path);
-        self.snippets.write().insert(kind, snippets);
+        self.snippets.write().unwrap().insert(kind, snippets);
 
         Ok(())
     }
 
     pub fn get_snippets(&self, kind: &SnippetKind) -> Vec<Arc<Snippet>> {
-        self.snippets.read().get(kind).cloned().unwrap_or_default()
+        self.snippets.read().unwrap().get(kind).cloned().unwrap_or_default()
     }
 }
