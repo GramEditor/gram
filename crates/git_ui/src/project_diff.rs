@@ -146,7 +146,9 @@ impl ProjectDiff {
             path: p.to_arc(),
         });
 
-        let existing = if diff_view == GitDiffView::SingleFile && let Some(pk) = &path_key {
+        let existing = if diff_view == GitDiffView::SingleFile
+            && let Some(pk) = &path_key
+        {
             workspace.items_of_type::<Self>(cx).find(|item| {
                 let item = item.read(cx);
                 matches!(item.diff_base(cx), DiffBase::Head) && item.selected_path.as_ref() == Some(pk)
@@ -167,7 +169,9 @@ impl ProjectDiff {
             existing
         } else {
             let workspace_handle = cx.entity();
-            let project_diff = if diff_view == GitDiffView::SingleFile && let Some(pk) = path_key {
+            let project_diff = if diff_view == GitDiffView::SingleFile
+                && let Some(pk) = path_key
+            {
                 cx.new(|cx| Self::new_single_file_buffer(workspace.project().clone(), workspace_handle, window, cx, pk))
             } else {
                 cx.new(|cx| Self::new(workspace.project().clone(), workspace_handle, window, cx))
@@ -1213,7 +1217,9 @@ impl Render for ProjectDiffToolbar {
                             .on_click(cx.listener(|this, _, window, cx| this.dispatch_action(&GoToHunk, window, cx))),
                     ),
             )
-            .when(project_diff.read(cx).selected_path.is_none(), |el| el.child(vertical_divider()))
+            .when(project_diff.read(cx).selected_path.is_none(), |el| {
+                el.child(vertical_divider())
+            })
             .when(project_diff.read(cx).selected_path.is_none(), |el| {
                 el.child(
                     h_group_sm()
