@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix missing ProjectSearchView key context
 - Always change selection in project panel when changing files (#885) by @xmort
 - Improve detection of binary files (#886) by @Emilinya
+- Fix incorrect height of number fields (zed#67865)
 
 ## [3.8.2] - 2026-12-29
 
