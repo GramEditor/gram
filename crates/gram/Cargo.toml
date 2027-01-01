@@ -158,7 +158,6 @@ notifications.workspace = true
 onboarding.workspace = true
 outline.workspace = true
 outline_panel.workspace = true
-parking_lot.workspace = true
 paths.workspace = true
 picker.workspace = true
 project.workspace = true
@@ -202,11 +201,11 @@ util.workspace = true
 uuid.workspace = true
 vim.workspace = true
 vim_mode_setting.workspace = true
-watch.workspace = true
 which_key.workspace = true
 workspace.workspace = true
 zlog.workspace = true
 zlog_settings.workspace = true
+tokio = { workspace = true, default-features = false, features = ["sync"] }
 
 [dev-dependencies]
 editor = { workspace = true, features = ["test-support"] }

@@ -32,7 +32,6 @@ log.workspace = true
 lru.workspace = true
 lsp.workspace = true
 node_runtime.workspace = true
-parking_lot.workspace = true
 paths.workspace = true
 project.workspace = true
 release_channel.workspace = true

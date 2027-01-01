@@ -48,6 +48,7 @@ use sum_tree::TreeMap;
 use task::RunnableTag;
 use text::{operation_queue::OperationQueue, *};
 use theme::{ActiveTheme as _, SyntaxTheme};
+use tokio::sync::watch;
 use util::{RangeExt, debug_panic, maybe};
 
 #[cfg(any(test, feature = "test-support"))]
@@ -148,7 +149,10 @@ impl TreeSitterData {
     fn clear(&mut self, snapshot: text::BufferSnapshot) {
         self.chunks = RowChunks::new(snapshot, MAX_ROWS_IN_A_CHUNK);
         self.brackets_by_chunks.get_mut().unwrap().clear();
-        self.brackets_by_chunks.get_mut().unwrap().resize(self.chunks.len(), None);
+        self.brackets_by_chunks
+            .get_mut()
+            .unwrap()
+            .resize(self.chunks.len(), None);
     }
 
     fn new(snapshot: text::BufferSnapshot) -> Self {

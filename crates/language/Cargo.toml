@@ -30,7 +30,6 @@ indexmap.workspace = true
 itertools.workspace = true
 log.workspace = true
 lsp.workspace = true
-parking_lot.workspace = true
 paths.workspace = true
 postage.workspace = true
 rand = { workspace = true, optional = true }
@@ -48,6 +47,7 @@ sum_tree.workspace = true
 task.workspace = true
 text.workspace = true
 theme.workspace = true
+tokio = { workspace = true, default-features = false, features = ["sync"] }
 tree-sitter.workspace = true
 tree-sitter-md = { workspace = true, optional = true }
 tree-sitter-python = { workspace = true, optional = true }
@@ -55,7 +55,6 @@ tree-sitter-rust = { workspace = true, optional = true }
 tree-sitter-typescript = { workspace = true, optional = true }
 unicase.workspace = true
 util.workspace = true
-watch.workspace = true
 zlog.workspace = true
 
 [dev-dependencies]

@@ -18,7 +18,6 @@ futures.workspace = true
 gpui.workspace = true
 log.workspace = true
 palette.workspace = true
-parking_lot.workspace = true
 refineable.workspace = true
 schemars.workspace = true
 serde.workspace = true

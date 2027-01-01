@@ -34,7 +34,6 @@ log.workspace = true
 markdown.workspace = true
 menu.workspace = true
 node_runtime.workspace = true
-parking_lot.workspace = true
 paths.workspace = true
 project.workspace = true
 proto.workspace = true

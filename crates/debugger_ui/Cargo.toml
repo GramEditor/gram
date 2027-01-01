@@ -33,7 +33,6 @@ language.workspace = true
 log.workspace = true
 menu.workspace = true
 notifications.workspace = true
-parking_lot.workspace = true
 paths.workspace = true
 picker.workspace = true
 project.workspace = true

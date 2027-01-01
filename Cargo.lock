@@ -1177,7 +1177,6 @@ dependencies = [
 name = "clock"
 version = "3.8.2"
 dependencies = [
- "parking_lot",
  "serde",
 ]
 
@@ -1295,7 +1294,6 @@ dependencies = [
  "documented",
  "gpui",
  "inventory",
- "parking_lot",
  "strum 0.28.0",
  "theme",
 ]
@@ -1823,7 +1821,6 @@ dependencies = [
  "libc",
  "log",
  "node_runtime",
- "parking_lot",
  "paths",
  "proto",
  "schemars",
@@ -1997,7 +1994,6 @@ dependencies = [
  "log",
  "menu",
  "notifications",
- "parking_lot",
  "paths",
  "picker",
  "project",
@@ -2326,7 +2322,6 @@ dependencies = [
  "menu",
  "multi_buffer",
  "ordered-float",
- "parking_lot",
  "paths",
  "project",
  "rand 0.10.5",
@@ -2575,7 +2570,6 @@ dependencies = [
  "language",
  "log",
  "lsp",
- "parking_lot",
  "paths",
  "semver",
  "serde",
@@ -2635,7 +2629,6 @@ dependencies = [
  "lru",
  "lsp",
  "node_runtime",
- "parking_lot",
  "paths",
  "project",
  "rand 0.10.5",
@@ -2964,7 +2957,6 @@ dependencies = [
  "libc",
  "log",
  "notify",
- "parking_lot",
  "paths",
  "proto",
  "rope",
@@ -3239,7 +3231,6 @@ dependencies = [
  "jiff",
  "log",
  "net",
- "parking_lot",
  "paths",
  "rand 0.10.5",
  "regex",
@@ -3337,10 +3328,10 @@ dependencies = [
  "settings",
  "strum 0.28.0",
  "theme",
+ "tokio",
  "ui",
  "unindent",
  "util",
- "watch",
  "workspace",
  "zeroize",
  "zlog",
@@ -3500,7 +3491,6 @@ dependencies = [
  "objc2-foundation",
  "objc2-quartz-core",
  "open",
- "parking_lot",
  "paths",
  "postage",
  "profiling",
@@ -3634,7 +3624,6 @@ dependencies = [
  "onboarding",
  "outline",
  "outline_panel",
- "parking_lot",
  "paths",
  "picker",
  "project",
@@ -3668,6 +3657,7 @@ dependencies = [
  "theme_extension",
  "theme_selector",
  "title_bar",
+ "tokio",
  "toolchain_selector",
  "ui",
  "ui_input",
@@ -3678,7 +3668,6 @@ dependencies = [
  "uuid",
  "vim",
  "vim_mode_setting",
- "watch",
  "which_key",
  "windows 0.61.3",
  "winresource",
@@ -3865,7 +3854,6 @@ dependencies = [
  "http",
  "http-body",
  "log",
- "parking_lot",
  "serde",
  "serde_json",
  "sha2",
@@ -4970,7 +4958,6 @@ dependencies = [
  "itertools 0.14.0",
  "log",
  "lsp",
- "parking_lot",
  "paths",
  "postage",
  "rand 0.10.5",
@@ -4988,6 +4975,7 @@ dependencies = [
  "task",
  "text",
  "theme",
+ "tokio",
  "toml 1.2.3+spec-1.1.0",
  "tree-sitter",
  "tree-sitter-elixir",
@@ -5003,7 +4991,6 @@ dependencies = [
  "unicase",
  "unindent",
  "util",
- "watch",
  "zlog",
 ]
 
@@ -5100,7 +5087,6 @@ dependencies = [
  "log",
  "lsp",
  "node_runtime",
- "parking_lot",
  "paths",
  "pet",
  "pet-conda",
@@ -5347,7 +5333,6 @@ dependencies = [
  "gpui",
  "log",
  "lsp-types",
- "parking_lot",
  "postage",
  "release_channel",
  "schemars",
@@ -5776,7 +5761,6 @@ dependencies = [
  "itertools 0.14.0",
  "language",
  "log",
- "parking_lot",
  "paths",
  "rand 0.10.5",
  "rope",
@@ -5941,7 +5925,6 @@ dependencies = [
  "tokio",
  "tokio-util",
  "util",
- "watch",
  "which",
 ]
 
@@ -7363,7 +7346,6 @@ dependencies = [
  "log",
  "lsp",
  "node_runtime",
- "parking_lot",
  "paths",
  "serde",
  "serde_json",
@@ -7461,7 +7443,6 @@ dependencies = [
  "lsp",
  "markdown",
  "node_runtime",
- "parking_lot",
  "paths",
  "postage",
  "prettier",
@@ -7490,7 +7471,6 @@ dependencies = [
  "url",
  "util",
  "uuid",
- "watch",
  "wax",
  "which",
  "worktree",
@@ -7512,7 +7492,7 @@ dependencies = [
  "node_runtime",
  "project",
  "settings",
- "watch",
+ "tokio",
 ]
 
 [[package]]
@@ -8085,7 +8065,6 @@ dependencies = [
  "futures-lite 2.7.0",
  "gpui",
  "log",
- "parking_lot",
  "paths",
  "postcard",
  "release_channel",
@@ -8160,9 +8139,9 @@ dependencies = [
  "task",
  "theme",
  "thiserror 2.0.21",
+ "tokio",
  "unindent",
  "util",
- "watch",
  "worktree",
  "zlog",
 ]
@@ -8309,7 +8288,6 @@ dependencies = [
  "base64 0.23.1",
  "futures",
  "gpui",
- "parking_lot",
  "proto",
  "rand 0.10.5",
  "rsa",
@@ -9148,7 +9126,6 @@ dependencies = [
  "gpui",
  "indoc",
  "log",
- "parking_lot",
  "paths",
  "schemars",
  "serde",
@@ -9223,7 +9200,6 @@ dependencies = [
  "indoc",
  "libsqlite3-sys",
  "log",
- "parking_lot",
  "paths",
  "sqlformat",
  "thread_local",
@@ -9613,7 +9589,6 @@ dependencies = [
  "gpui",
  "hex",
  "log",
- "parking_lot",
  "proto",
  "schemars",
  "serde",
@@ -9759,7 +9734,6 @@ dependencies = [
  "ctor",
  "gpui",
  "log",
- "parking_lot",
  "postage",
  "rand 0.10.5",
  "regex",
@@ -9780,7 +9754,6 @@ dependencies = [
  "gpui",
  "log",
  "palette",
- "parking_lot",
  "refineable",
  "schemars",
  "serde",
@@ -11589,15 +11562,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "watch"
-version = "3.8.2"
-dependencies = [
- "futures",
- "parking_lot",
- "tokio",
-]
-
-[[package]]
 name = "wax"
 version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -12671,7 +12635,6 @@ dependencies = [
  "markdown",
  "menu",
  "node_runtime",
- "parking_lot",
  "paths",
  "project",
  "proto",
@@ -12712,7 +12675,6 @@ dependencies = [
  "ignore",
  "language",
  "log",
- "parking_lot",
  "paths",
  "postage",
  "rand 0.10.5",

@@ -1,12 +1,11 @@
 use super::LineWrapper;
 use crate::{FontId, GlyphId, Pixels, PlatformTextSystem, Point, SharedString, Size, point, px};
-use parking_lot::{RwLock, RwLockUpgradableReadGuard};
 use std::{
     borrow::Borrow,
     collections::HashMap,
     hash::{Hash, Hasher},
     ops::Range,
-    sync::{Arc, Mutex},
+    sync::{Arc, Mutex, RwLock},
 };
 
 /// A laid out and styled line of text
@@ -382,7 +381,7 @@ impl LineLayoutCache {
     }
 
     pub fn layout_index(&self) -> LineLayoutIndex {
-        let frame = self.current_frame.read();
+        let frame = self.current_frame.read().unwrap();
         LineLayoutIndex {
             lines_index: frame.used_lines.len(),
             wrapped_lines_index: frame.used_wrapped_lines.len(),
@@ -391,7 +390,7 @@ impl LineLayoutCache {
 
     pub fn reuse_layouts(&self, range: Range<LineLayoutIndex>) {
         let mut previous_frame = &mut *self.previous_frame.lock().unwrap();
-        let mut current_frame = &mut *self.current_frame.write();
+        let mut current_frame = &mut *self.current_frame.write().unwrap();
 
         for key in &previous_frame.used_lines[range.start.lines_index..range.end.lines_index] {
             if let Some((key, line)) = previous_frame.lines.remove_entry(key) {
@@ -409,14 +408,14 @@ impl LineLayoutCache {
     }
 
     pub fn truncate_layouts(&self, index: LineLayoutIndex) {
-        let mut current_frame = &mut *self.current_frame.write();
+        let mut current_frame = &mut *self.current_frame.write().unwrap();
         current_frame.used_lines.truncate(index.lines_index);
         current_frame.used_wrapped_lines.truncate(index.wrapped_lines_index);
     }
 
     pub fn finish_frame(&self) {
         let mut prev_frame = self.previous_frame.lock().unwrap();
-        let mut curr_frame = self.current_frame.write();
+        let mut curr_frame = self.current_frame.write().unwrap();
         std::mem::swap(&mut *prev_frame, &mut *curr_frame);
         curr_frame.lines.clear();
         curr_frame.wrapped_lines.clear();
@@ -444,14 +443,13 @@ impl LineLayoutCache {
             force_width: None,
         } as &dyn AsCacheKeyRef;
 
-        let current_frame = self.current_frame.upgradable_read();
+        let mut current_frame = self.current_frame.write().unwrap();
         if let Some(layout) = current_frame.wrapped_lines.get(key) {
             return layout.clone();
         }
 
         let previous_frame_entry = self.previous_frame.lock().unwrap().wrapped_lines.remove_entry(key);
         if let Some((key, layout)) = previous_frame_entry {
-            let mut current_frame = RwLockUpgradableReadGuard::upgrade(current_frame);
             current_frame.wrapped_lines.insert(key.clone(), layout.clone());
             current_frame.used_wrapped_lines.push(key);
             layout
@@ -477,7 +475,7 @@ impl LineLayoutCache {
                 force_width: None,
             });
 
-            let mut current_frame = self.current_frame.write();
+            let mut current_frame = self.current_frame.write().unwrap();
             current_frame.wrapped_lines.insert(key.clone(), layout.clone());
             current_frame.used_wrapped_lines.push(key);
 
@@ -504,12 +502,11 @@ impl LineLayoutCache {
             force_width,
         } as &dyn AsCacheKeyRef;
 
-        let current_frame = self.current_frame.upgradable_read();
+        let mut current_frame = self.current_frame.write().unwrap();
         if let Some(layout) = current_frame.lines.get(key) {
             return layout.clone();
         }
 
-        let mut current_frame = RwLockUpgradableReadGuard::upgrade(current_frame);
         if let Some((key, layout)) = self.previous_frame.lock().unwrap().lines.remove_entry(key) {
             current_frame.lines.insert(key.clone(), layout.clone());
             current_frame.used_lines.push(key);

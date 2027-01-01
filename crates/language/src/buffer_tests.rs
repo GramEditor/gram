@@ -3214,7 +3214,8 @@ fn test_random_collaboration(cx: &mut App, mut rng: StdRng) {
                 } = event
                 {
                     network
-                        .lock().unwrap()
+                        .lock()
+                        .unwrap()
                         .broadcast(buffer.replica_id(), vec![proto::serialize_operation(operation)]);
                 }
             })
@@ -3329,7 +3330,8 @@ fn test_random_collaboration(cx: &mut App, mut rng: StdRng) {
                         } = event
                         {
                             network
-                                .lock().unwrap()
+                                .lock()
+                                .unwrap()
                                 .broadcast(buffer.replica_id(), vec![proto::serialize_operation(operation)]);
                         }
                     })
@@ -3344,7 +3346,8 @@ fn test_random_collaboration(cx: &mut App, mut rng: StdRng) {
                     let new_buffer = new_buffer.take().unwrap();
                     while network.lock().unwrap().has_unreceived(new_replica_id) {
                         let ops = network
-                            .lock().unwrap()
+                            .lock()
+                            .unwrap()
                             .receive(new_replica_id)
                             .into_iter()
                             .map(proto::deserialize_operation);
@@ -3373,7 +3376,8 @@ fn test_random_collaboration(cx: &mut App, mut rng: StdRng) {
             }
             _ if network.lock().unwrap().has_unreceived(replica_id) => {
                 let ops = network
-                    .lock().unwrap()
+                    .lock()
+                    .unwrap()
                     .receive(replica_id)
                     .into_iter()
                     .map(proto::deserialize_operation);

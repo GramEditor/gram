@@ -42,6 +42,7 @@ use std::{
     time::Instant,
 };
 use theme::{ActiveTheme, GlobalTheme, ThemeRegistry};
+use tokio::sync::watch;
 use util::ResultExt;
 use uuid::Uuid;
 use workspace::{
@@ -426,7 +427,7 @@ pub fn main() {
         let mut languages = LanguageRegistry::new(cx.background_executor().clone());
         languages.set_language_server_download_dir(paths::locations::languages_dir());
         let languages = Arc::new(languages);
-        let (mut tx, rx) = watch::channel(None);
+        let (tx, rx) = watch::channel(None);
         cx.observe_global::<SettingsStore>(move |cx| {
             let settings = &ProjectSettings::get_global(cx).node;
             let options = NodeBinaryOptions {

@@ -415,11 +415,20 @@ pub(crate) fn handle_from(
             buffer.read_with(cx, |buffer, _| (buffer.version(), buffer.parse_status()));
 
         cx.spawn_in(window, async move |this, cx| {
-            let Some(buffer_parse_status) = buffer_parse_status_rx.recv().await.ok() else {
+            let Ok(buffer_parse_status) = buffer_parse_status_rx
+                .changed()
+                .await
+                .map(|_| *buffer_parse_status_rx.borrow_and_update())
+            else {
                 return Some(());
             };
+
             if buffer_parse_status == language::ParseStatus::Parsing {
-                let Some(language::ParseStatus::Idle) = buffer_parse_status_rx.recv().await.ok() else {
+                let Ok(language::ParseStatus::Idle) = buffer_parse_status_rx
+                    .changed()
+                    .await
+                    .map(|_| *buffer_parse_status_rx.borrow())
+                else {
                     return Some(());
                 };
             }
