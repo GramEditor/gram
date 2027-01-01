@@ -1210,6 +1210,9 @@
     // Should the name or path be displayed first in the git view.
     // "path_style": "file_name_first" or "file_path_first"
     "path_style": "file_name_first",
+    // View used for displaying git diffs.
+    // "diff_view": "multi_buffer" or "single_file"
+    "diff_view": "multi_buffer"
   },
   // The list of custom Git hosting providers.
   "git_hosting_providers": [

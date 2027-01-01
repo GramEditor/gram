@@ -246,6 +246,11 @@ pub struct GitSettings {
     ///
     /// Default: file_name_first
     pub path_style: Option<GitPathStyle>,
+
+    /// View used for displaying git diffs.
+    ///
+    /// Default: multi_buffer
+    pub diff_view: Option<GitDiffView>,
 }
 
 #[derive(
@@ -362,6 +367,30 @@ pub enum GitPathStyle {
     FileNameFirst,
     /// Show full path first
     FilePathFirst,
+}
+
+#[with_fallible_options]
+#[derive(
+    Copy,
+    Clone,
+    Debug,
+    PartialEq,
+    Default,
+    Serialize,
+    Deserialize,
+    JsonSchema,
+    MergeFrom,
+    strum::VariantArray,
+    strum::VariantNames,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum GitDiffView {
+    /// Show a single file.
+    SingleFile,
+
+    /// Show multiple files.
+    #[default]
+    MultiBuffer,
 }
 
 #[with_fallible_options]

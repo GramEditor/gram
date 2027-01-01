@@ -31,7 +31,7 @@ use project::{
         Repository,
         branch_diff::{self, BranchDiffEvent, DiffBase},
     },
-    project_settings::ProjectSettings,
+    project_settings::{GitDiffView, ProjectSettings},
 };
 use settings::{Settings, SettingsStore};
 use std::{
@@ -43,8 +43,8 @@ use theme::ActiveTheme;
 use ui::{KeyBinding, Tooltip, prelude::*, vertical_divider};
 use util::ResultExt;
 use workspace::{
-    CloseActiveItem, ItemNavHistory, SerializableItem, ToolbarItemEvent, ToolbarItemLocation, ToolbarItemView,
-    Workspace,
+    CloseActiveItem, ItemNavHistory, SaveIntent, SerializableItem, ToolbarItemEvent, ToolbarItemLocation,
+    ToolbarItemView, Workspace,
     item::{BreadcrumbText, Item, ItemEvent, ItemHandle, SaveOptions, TabContentParams},
     notifications::NotifyTaskExt,
     searchable::SearchableItemHandle,
@@ -73,6 +73,7 @@ pub struct ProjectDiff {
     workspace: WeakEntity<Workspace>,
     focus_handle: FocusHandle,
     pending_scroll: Option<PathKey>,
+    selected_path: Option<PathKey>,
     _task: Task<Result<()>>,
     _subscription: Subscription,
 }
@@ -134,19 +135,43 @@ impl ProjectDiff {
         window: &mut Window,
         cx: &mut Context<Workspace>,
     ) {
-        let existing = workspace
-            .items_of_type::<Self>(cx)
-            .find(|item| matches!(item.read(cx).diff_base(cx), DiffBase::Head));
-        let project_diff = if let Some(existing) = existing {
-            existing.update(cx, |project_diff, cx| {
-                project_diff.move_to_beginning(window, cx);
-            });
+        let diff_view = match entry {
+            Some(_) => ProjectSettings::get_global(cx).git.diff_view,
+            None => GitDiffView::MultiBuffer,
+        };
+        let path = entry.as_ref().map(|entry| entry.repo_path.as_ref().clone());
 
+        let path_key = path.map(|p| PathKey {
+            sort_prefix: None,
+            path: p.to_arc(),
+        });
+
+        let existing = if diff_view == GitDiffView::SingleFile && let Some(pk) = &path_key {
+            workspace.items_of_type::<Self>(cx).find(|item| {
+                let item = item.read(cx);
+                matches!(item.diff_base(cx), DiffBase::Head) && item.selected_path.as_ref() == Some(pk)
+            })
+        } else {
+            workspace
+                .items_of_type::<Self>(cx)
+                .find(|item| matches!(item.read(cx).diff_base(cx), DiffBase::Head))
+        };
+
+        let project_diff = if let Some(existing) = existing {
+            if diff_view == GitDiffView::MultiBuffer {
+                existing.update(cx, |project_diff, cx| {
+                    project_diff.move_to_beginning(window, cx);
+                });
+            }
             workspace.activate_item(&existing, true, true, window, cx);
             existing
         } else {
             let workspace_handle = cx.entity();
-            let project_diff = cx.new(|cx| Self::new(workspace.project().clone(), workspace_handle, window, cx));
+            let project_diff = if diff_view == GitDiffView::SingleFile && let Some(pk) = path_key {
+                cx.new(|cx| Self::new_single_file_buffer(workspace.project().clone(), workspace_handle, window, cx, pk))
+            } else {
+                cx.new(|cx| Self::new(workspace.project().clone(), workspace_handle, window, cx))
+            };
             workspace.add_item_to_active_pane(Box::new(project_diff.clone()), None, true, window, cx);
             project_diff
         };
@@ -181,7 +206,7 @@ impl ProjectDiff {
             let branch_diff = cx.new_window_entity(|window, cx| {
                 branch_diff::BranchDiff::new(DiffBase::Merge { base_ref: main_branch }, project.clone(), window, cx)
             })?;
-            cx.new_window_entity(|window, cx| Self::new_impl(branch_diff, project, workspace, window, cx))
+            cx.new_window_entity(|window, cx| Self::new_impl(branch_diff, project, workspace, window, cx, None))
         })
     }
 
@@ -192,7 +217,18 @@ impl ProjectDiff {
         cx: &mut Context<Self>,
     ) -> Self {
         let branch_diff = cx.new(|cx| branch_diff::BranchDiff::new(DiffBase::Head, project.clone(), window, cx));
-        Self::new_impl(branch_diff, project, workspace, window, cx)
+        Self::new_impl(branch_diff, project, workspace, window, cx, None)
+    }
+
+    fn new_single_file_buffer(
+        project: Entity<Project>,
+        workspace: Entity<Workspace>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        selected_path: PathKey,
+    ) -> Self {
+        let branch_diff = cx.new(|cx| branch_diff::BranchDiff::new(DiffBase::Head, project.clone(), window, cx));
+        Self::new_impl(branch_diff, project, workspace, window, cx, Some(selected_path))
     }
 
     fn new_impl(
@@ -201,10 +237,15 @@ impl ProjectDiff {
         workspace: Entity<Workspace>,
         window: &mut Window,
         cx: &mut Context<Self>,
+        selected_path: Option<PathKey>,
     ) -> Self {
         let focus_handle = cx.focus_handle();
         let multibuffer = cx.new(|cx| {
-            let mut multibuffer = MultiBuffer::new(Capability::ReadWrite);
+            let mut multibuffer = if selected_path.is_some() {
+                MultiBuffer::without_headers(Capability::ReadWrite)
+            } else {
+                MultiBuffer::new(Capability::ReadWrite)
+            };
             multibuffer.set_all_diff_hunks_expanded(cx);
             multibuffer
         });
@@ -283,6 +324,7 @@ impl ProjectDiff {
             multibuffer,
             buffer_diff_subscriptions: Default::default(),
             pending_scroll: None,
+            selected_path,
             _task: task,
             _subscription: branch_diff_subscription,
         }
@@ -497,6 +539,10 @@ impl ProjectDiff {
                         selections.select_ranges([multi_buffer::Anchor::min()..multi_buffer::Anchor::min()])
                     });
                 }
+
+                if self.selected_path.is_some() {
+                    editor.disable_header_for_buffer(snapshot.text.remote_id(), cx);
+                }
                 if is_excerpt_newly_added
                     && (file_status.is_deleted()
                         || (file_status.is_untracked() && GitPanelSettings::get_global(cx).collapse_untracked_diff))
@@ -521,10 +567,14 @@ impl ProjectDiff {
     pub async fn refresh(this: WeakEntity<Self>, reason: RefreshReason, cx: &mut AsyncWindowContext) -> Result<()> {
         let mut path_keys = Vec::new();
         let buffers_to_load = this.update(cx, |this, cx| {
-            let (repo, buffers_to_load) = this.branch_diff.update(cx, |branch_diff, cx| {
+            let (repo, mut buffers_to_load) = this.branch_diff.update(cx, |branch_diff, cx| {
                 let load_buffers = branch_diff.load_buffers(cx);
                 (branch_diff.repo().cloned(), load_buffers)
             });
+
+            if let Some(selected_path) = &this.selected_path {
+                buffers_to_load.retain(|entry| *entry.repo_path.as_ref() == selected_path.path);
+            }
             let mut previous_paths = this.multibuffer.read(cx).paths().cloned().collect::<HashSet<_>>();
 
             if let Some(repo) = repo {
@@ -542,6 +592,9 @@ impl ProjectDiff {
             this.editor.update(cx, |editor, cx| {
                 for path in previous_paths {
                     if let Some(buffer) = this.multibuffer.read(cx).buffer_for_path(&path, cx) {
+                        if this.selected_path.is_some() && buffer.read(cx).is_dirty() {
+                            continue;
+                        }
                         let skip = match reason {
                             RefreshReason::DiffChanged | RefreshReason::EditorSaved => buffer.read(cx).is_dirty(),
                             RefreshReason::StatusesChanged => false,
@@ -660,6 +713,13 @@ impl Item for ProjectDiff {
     }
 
     fn tab_content_text(&self, _detail: usize, cx: &App) -> SharedString {
+        if let Some(name) = self
+            .selected_path
+            .as_ref()
+            .and_then(|selected_path| selected_path.path.file_name())
+        {
+            return name.to_string().into();
+        }
         match self.branch_diff.read(cx).diff_base() {
             DiffBase::Head => "Uncommitted Changes".into(),
             DiffBase::Merge { base_ref } => format!("Changes since {}", base_ref).into(),
@@ -791,6 +851,23 @@ impl Render for ProjectDiff {
 
         div()
             .track_focus(&self.focus_handle)
+            .when(self.selected_path.is_none(), |el| {
+                el.capture_action(cx.listener(|this, _: &CloseActiveItem, window, cx| {
+                    let Some(workspace) = this.workspace.upgrade() else {
+                        return;
+                    };
+                    let item_id = cx.entity_id();
+                    let Some(pane) = workspace.read(cx).pane_for(&cx.entity()) else {
+                        return;
+                    };
+
+                    cx.stop_propagation();
+                    pane.update(cx, |pane, cx| {
+                        pane.close_item_by_id(item_id, SaveIntent::Close, window, cx)
+                    })
+                    .detach_and_log_err(cx);
+                }))
+            })
             .key_context(if is_empty { "EmptyPane" } else { "GitDiff" })
             .bg(cx.theme().colors().editor_background)
             .flex()
@@ -860,7 +937,7 @@ impl SerializableItem for ProjectDiff {
             let diff = cx.update(|window, cx| {
                 let branch_diff = cx.new(|cx| branch_diff::BranchDiff::new(diff_base, project.clone(), window, cx));
                 let workspace = workspace.upgrade().context("workspace gone")?;
-                anyhow::Ok(cx.new(|cx| ProjectDiff::new_impl(branch_diff, project, workspace, window, cx)))
+                anyhow::Ok(cx.new(|cx| ProjectDiff::new_impl(branch_diff, project, workspace, window, cx, None)))
             })??;
 
             Ok(diff)
@@ -1136,44 +1213,46 @@ impl Render for ProjectDiffToolbar {
                             .on_click(cx.listener(|this, _, window, cx| this.dispatch_action(&GoToHunk, window, cx))),
                     ),
             )
-            .child(vertical_divider())
-            .child(
-                h_group_sm()
-                    .when(button_states.unstage_all && !button_states.stage_all, |el| {
-                        el.child(
-                            Button::new("unstage-all", "Unstage All")
-                                .tooltip(Tooltip::for_action_title_in(
-                                    "Unstage all changes",
-                                    &UnstageAll,
-                                    &focus_handle,
-                                ))
-                                .on_click(cx.listener(|this, _, window, cx| this.unstage_all(window, cx))),
-                        )
-                    })
-                    .when(!button_states.unstage_all || button_states.stage_all, |el| {
-                        el.child(
-                            // todo make it so that changing to say "Unstaged"
-                            // doesn't change the position.
-                            div().child(
-                                Button::new("stage-all", "Stage All")
-                                    .disabled(!button_states.stage_all)
+            .when(project_diff.read(cx).selected_path.is_none(), |el| el.child(vertical_divider()))
+            .when(project_diff.read(cx).selected_path.is_none(), |el| {
+                el.child(
+                    h_group_sm()
+                        .when(button_states.unstage_all && !button_states.stage_all, |el| {
+                            el.child(
+                                Button::new("unstage-all", "Unstage All")
                                     .tooltip(Tooltip::for_action_title_in(
-                                        "Stage all changes",
-                                        &StageAll,
+                                        "Unstage all changes",
+                                        &UnstageAll,
                                         &focus_handle,
                                     ))
-                                    .on_click(cx.listener(|this, _, window, cx| this.stage_all(window, cx))),
-                            ),
-                        )
-                    })
-                    .child(
-                        Button::new("commit", "Commit")
-                            .tooltip(Tooltip::for_action_title_in("Commit", &Commit, &focus_handle))
-                            .on_click(cx.listener(|this, _, window, cx| {
-                                this.dispatch_action(&Commit, window, cx);
-                            })),
-                    ),
-            )
+                                    .on_click(cx.listener(|this, _, window, cx| this.unstage_all(window, cx))),
+                            )
+                        })
+                        .when(!button_states.unstage_all || button_states.stage_all, |el| {
+                            el.child(
+                                // todo make it so that changing to say "Unstaged"
+                                // doesn't change the position.
+                                div().child(
+                                    Button::new("stage-all", "Stage All")
+                                        .disabled(!button_states.stage_all)
+                                        .tooltip(Tooltip::for_action_title_in(
+                                            "Stage all changes",
+                                            &StageAll,
+                                            &focus_handle,
+                                        ))
+                                        .on_click(cx.listener(|this, _, window, cx| this.stage_all(window, cx))),
+                                ),
+                            )
+                        })
+                        .child(
+                            Button::new("commit", "Commit")
+                                .tooltip(Tooltip::for_action_title_in("Commit", &Commit, &focus_handle))
+                                .on_click(cx.listener(|this, _, window, cx| {
+                                    this.dispatch_action(&Commit, window, cx);
+                                })),
+                        ),
+                )
+            })
     }
 }
 

@@ -442,6 +442,7 @@ impl SplittableEditor {
             (buffer, diff)
         });
         let secondary_multibuffer = cx.new(|cx| {
+            let show_headers = self.primary_multibuffer.read(cx).snapshot(cx).show_headers();
             let mut multibuffer = if let Some((buffer, diff)) = &singleton_source {
                 let base = diff
                     .as_ref()
@@ -452,8 +453,10 @@ impl SplittableEditor {
                     multibuffer.add_inverted_diff(diff.clone(), buffer.clone(), cx);
                 }
                 multibuffer
-            } else {
+            } else if show_headers {
                 MultiBuffer::new(Capability::ReadOnly)
+            } else {
+                MultiBuffer::without_headers(Capability::ReadOnly)
             };
             multibuffer.set_all_diff_hunks_expanded(cx);
             multibuffer

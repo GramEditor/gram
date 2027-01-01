@@ -259,6 +259,11 @@ pub struct GitSettings {
     ///
     /// Default: file_name_first
     pub path_style: GitPathStyle,
+
+    /// View used for displaying git diffs.
+    ///
+    /// Default: multi_buffer
+    pub diff_view: GitDiffView,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Default)]
@@ -268,11 +273,27 @@ pub enum GitPathStyle {
     FilePathFirst,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Default)]
+pub enum GitDiffView {
+    #[default]
+    MultiBuffer,
+    SingleFile,
+}
+
 impl From<settings::GitPathStyle> for GitPathStyle {
     fn from(style: settings::GitPathStyle) -> Self {
         match style {
             settings::GitPathStyle::FileNameFirst => GitPathStyle::FileNameFirst,
             settings::GitPathStyle::FilePathFirst => GitPathStyle::FilePathFirst,
+        }
+    }
+}
+
+impl From<settings::GitDiffView> for GitDiffView {
+    fn from(style: settings::GitDiffView) -> Self {
+        match style {
+            settings::GitDiffView::MultiBuffer => GitDiffView::MultiBuffer,
+            settings::GitDiffView::SingleFile => GitDiffView::SingleFile,
         }
     }
 }
@@ -428,6 +449,7 @@ impl Settings for ProjectSettings {
             hunk_style: git.hunk_style.unwrap(),
             split_diff: git.split_diff.unwrap_or(false),
             path_style: git.path_style.unwrap().into(),
+            diff_view: git.diff_view.unwrap().into(),
         };
         Self {
             lsp: project
