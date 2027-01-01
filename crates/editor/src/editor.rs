@@ -129,7 +129,6 @@ use markdown::Markdown;
 use mouse_context_menu::MouseContextMenu;
 use movement::TextLayoutDetails;
 use multi_buffer::{ExcerptInfo, ExpandExcerptDirection, MultiBufferDiffHunk, MultiBufferPoint, MultiBufferRow};
-use parking_lot::Mutex;
 use persistence::DB;
 use project::{
     BreakpointWithPosition, CodeAction, Completion, CompletionDisplayOptions, CompletionIntent, CompletionResponse,
@@ -169,7 +168,7 @@ use std::{
     ops::{Deref, DerefMut, Not, Range, RangeInclusive},
     path::PathBuf,
     rc::Rc,
-    sync::Arc,
+    sync::{Arc, Mutex},
     time::{Duration, Instant},
 };
 use task::{ResolvedTask, RunnableTag, TaskTemplate, TaskVariables};
@@ -8374,7 +8373,7 @@ impl Editor {
             placement: BlockPlacement::Above(anchor),
             height: Some(height),
             render: Arc::new(move |cx| {
-                *cloned_prompt.read(cx).editor_margins.lock() = *cx.margins;
+                *cloned_prompt.read(cx).editor_margins.lock().unwrap() = *cx.margins;
                 cloned_prompt.clone().into_any_element()
             }),
             priority: 0,
@@ -21802,7 +21801,7 @@ impl BreakpointPromptEditor {
 
 impl Render for BreakpointPromptEditor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let editor_margins = *self.editor_margins.lock();
+        let editor_margins = *self.editor_margins.lock().unwrap();
         let gutter_dimensions = editor_margins.gutter;
         h_flex()
             .key_context("Editor")

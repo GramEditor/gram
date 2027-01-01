@@ -157,10 +157,9 @@ mod tests {
         register_serializable_item,
     };
     use gpui::{App, TestAppContext};
-    use parking_lot::Mutex;
     use project::{FakeFs, Project, TaskSourceKind};
     use serde_json::json;
-    use std::sync::Arc;
+    use std::sync::{Arc, Mutex};
     use task::TaskTemplate;
 
     struct Fixture {
@@ -178,7 +177,7 @@ mod tests {
         });
         cx.executor().run_until_parked();
 
-        assert_eq!(*fixture.dirty_before_spawn.lock(), Some(false));
+        assert_eq!(*fixture.dirty_before_spawn.lock().unwrap(), Some(false));
         assert!(cx.read(|cx| !fixture.item.read(cx).is_dirty));
     }
 
@@ -193,7 +192,7 @@ mod tests {
         cx.executor().run_until_parked();
 
         // The active item (fixture.item) should be saved
-        assert_eq!(*fixture.dirty_before_spawn.lock(), Some(false));
+        assert_eq!(*fixture.dirty_before_spawn.lock().unwrap(), Some(false));
         assert!(cx.read(|cx| !fixture.item.read(cx).is_dirty));
         // The inactive item should not be saved
         assert!(cx.read(|cx| inactive.read(cx).is_dirty));
@@ -207,7 +206,7 @@ mod tests {
         });
         cx.executor().run_until_parked();
 
-        assert_eq!(*fixture.dirty_before_spawn.lock(), Some(true));
+        assert_eq!(*fixture.dirty_before_spawn.lock().unwrap(), Some(true));
         assert!(cx.read(|cx| fixture.item.read(cx).is_dirty));
     }
 
@@ -346,7 +345,7 @@ mod tests {
             _window: &mut ui::Window,
             cx: &mut App,
         ) -> Task<Option<Result<ExitStatus>>> {
-            *self.dirty_before_spawn.lock() = Some(cx.read_entity(&self.item, |e, _| e.is_dirty));
+            *self.dirty_before_spawn.lock().unwrap() = Some(cx.read_entity(&self.item, |e, _| e.is_dirty));
             Task::ready(Some(Ok(ExitStatus::default())))
         }
     }

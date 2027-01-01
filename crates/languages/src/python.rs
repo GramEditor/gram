@@ -16,7 +16,6 @@ use language::{
 };
 use lsp::{LanguageServerBinary, LanguageServerBinaryOptions, LanguageServerName, Uri};
 use node_runtime::{NodeRuntime, VersionStrategy};
-use parking_lot::Mutex;
 use paths::{PathStyle, rel_path::RelPath};
 use pet_core::{
     Configuration,
@@ -39,7 +38,7 @@ use std::{
     path::{Path, PathBuf},
     process::Stdio,
     str::FromStr,
-    sync::Arc,
+    sync::{Arc, Mutex},
 };
 use task::{TaskTemplate, TaskTemplates, VariableName};
 use terminal::terminal_settings::TerminalSettings;
@@ -1387,7 +1386,7 @@ impl pet_core::os_environment::Environment for EnvironmentApi<'_> {
     }
 
     fn get_know_global_search_locations(&self) -> Vec<PathBuf> {
-        if self.global_search_locations.lock().is_empty() {
+        if self.global_search_locations.lock().unwrap().is_empty() {
             let mut paths = std::env::split_paths(
                 &self
                     .get_env_var("PATH".to_string())
@@ -1405,9 +1404,9 @@ impl pet_core::os_environment::Environment for EnvironmentApi<'_> {
 
             let mut paths = paths.into_iter().filter(|p| p.exists()).collect::<Vec<PathBuf>>();
 
-            self.global_search_locations.lock().append(&mut paths);
+            self.global_search_locations.lock().unwrap().append(&mut paths);
         }
-        self.global_search_locations.lock().clone()
+        self.global_search_locations.lock().unwrap().clone()
     }
 }
 

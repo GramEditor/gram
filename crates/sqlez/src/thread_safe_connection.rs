@@ -1,12 +1,12 @@
 use crate::{connection::Connection, domain::Migrator, util::UnboundedSyncSender};
 use anyhow::Context as _;
 use futures::{Future, FutureExt, channel::oneshot};
-use parking_lot::{Mutex, RwLock};
+use parking_lot::RwLock;
 use std::{
     collections::HashMap,
     marker::PhantomData,
     ops::Deref,
-    sync::{Arc, LazyLock},
+    sync::{Arc, LazyLock, Mutex},
     thread,
     time::Duration,
 };
@@ -289,7 +289,7 @@ pub fn locking_queue() -> WriteQueueConstructor {
     Box::new(|| {
         let write_mutex = Mutex::new(());
         Box::new(move |queued_write| {
-            let _lock = write_mutex.lock();
+            let _lock = write_mutex.lock().unwrap();
             queued_write();
         })
     })

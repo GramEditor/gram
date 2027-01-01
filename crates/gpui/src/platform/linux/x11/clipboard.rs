@@ -23,7 +23,7 @@ use std::{
     cell::RefCell,
     collections::{HashMap, hash_map::Entry},
     sync::{
-        Arc,
+        Arc, Condvar, Mutex, MutexGuard,
         atomic::{AtomicBool, Ordering},
     },
     thread::JoinHandle,
@@ -31,7 +31,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use parking_lot::{Condvar, Mutex, MutexGuard, RwLock};
+use parking_lot::RwLock;
 use strum::IntoEnumIterator;
 use x11rb::{
     COPY_DEPTH_FROM_PARENT, COPY_FROM_PARENT, NONE,
@@ -51,7 +51,7 @@ use crate::{ClipboardItem, Image, ImageFormat, hash};
 
 type Result<T, E = Error> = std::result::Result<T, E>;
 
-static CLIPBOARD: Mutex<Option<GlobalClipboard>> = parking_lot::const_mutex(None);
+static CLIPBOARD: Mutex<Option<GlobalClipboard>> = Mutex::new(None);
 
 x11rb::atom_manager! {
     pub Atoms: AtomCookies {
@@ -251,7 +251,7 @@ impl Inner {
         // Lock the mutex to both ensure that no wakers of `data_changed` can wake us between
         // dropping the `data_guard` and calling `wait[_for]` and that we don't we wake other
         // threads in that position.
-        let mut guard = selection.mutex.lock();
+        let mut guard = selection.mutex.lock().unwrap();
 
         // Notify any existing waiting threads that we have changed the data in the selection.
         // It is important that the mutex is locked to prevent this notification getting lost.
@@ -261,11 +261,19 @@ impl Inner {
             WaitConfig::None => {}
             WaitConfig::Forever => {
                 drop(data_guard);
-                selection.data_changed.wait(&mut guard);
+
+                #[allow(unused_must_use)]
+                selection.data_changed.wait(guard);
             }
             WaitConfig::Until(deadline) => {
                 drop(data_guard);
-                selection.data_changed.wait_until(&mut guard, deadline);
+
+                let wait_duration = deadline
+                    .checked_duration_since(Instant::now())
+                    .unwrap_or(Duration::ZERO);
+
+                #[allow(unused_must_use)]
+                selection.data_changed.wait_timeout(guard, wait_duration).unwrap();
             }
         }
 
@@ -741,7 +749,7 @@ impl Inner {
         // It's important that we lock the state before sending the request
         // because we don't want the request server thread to lock the state
         // after the request but before we can lock it here.
-        let mut handover_state = self.handover_state.lock();
+        let mut handover_state = self.handover_state.lock().unwrap();
 
         log::trace!("Sending the data to the clipboard manager");
         self.server
@@ -761,7 +769,10 @@ impl Inner {
 
         // Note that we are using a parking_lot condvar here, which doesn't wake up
         // spuriously
-        let result = self.handover_cv.wait_for(&mut handover_state, max_handover_duration);
+        let (handover_state, result) = self
+            .handover_cv
+            .wait_timeout(handover_state, max_handover_duration)
+            .unwrap();
 
         if *handover_state == ManagerHandoverState::Finished {
             return Ok(());
@@ -820,7 +831,7 @@ fn serve_requests(context: Arc<Inner>) -> Result<(), Box<dyn std::error::Error>>
                     // thread has unlocked its `data_guard` and is just about to sleep.
                     // It is also important that the RwLock is kept write-locked for the same
                     // reason.
-                    let _guard = selection.mutex.lock();
+                    let _guard = selection.mutex.lock().unwrap();
                     selection.data_changed.notify_all();
                 }
             }
@@ -835,7 +846,7 @@ fn serve_requests(context: Arc<Inner>) -> Result<(), Box<dyn std::error::Error>>
 
                 // if we are in the progress of saving to the clipboard manager
                 // make sure we save that we have finished writing
-                let handover_state = context.handover_state.lock();
+                let handover_state = context.handover_state.lock().unwrap();
                 if *handover_state == ManagerHandoverState::InProgress {
                     // Only set written, when the actual contents were written,
                     // not just a response to what TARGETS we have.
@@ -861,7 +872,7 @@ fn serve_requests(context: Arc<Inner>) -> Result<(), Box<dyn std::error::Error>>
                     );
                     continue;
                 }
-                let handover_state = context.handover_state.lock();
+                let handover_state = context.handover_state.lock().unwrap();
                 if *handover_state == ManagerHandoverState::InProgress {
                     // Note that some clipboard managers send a selection notify
                     // before even sending a request for the actual contents.
@@ -894,7 +905,7 @@ pub(crate) struct Clipboard {
 
 impl Clipboard {
     pub(crate) fn new() -> Result<Self> {
-        let mut global_cb = CLIPBOARD.lock();
+        let mut global_cb = CLIPBOARD.lock().unwrap();
         if let Some(global_cb) = &*global_cb {
             return Ok(Self {
                 inner: Arc::clone(&global_cb.inner),
@@ -997,7 +1008,7 @@ impl Drop for Clipboard {
 
         // We start with locking the global guard to prevent race
         // conditions below.
-        let mut global_cb = CLIPBOARD.lock();
+        let mut global_cb = CLIPBOARD.lock().unwrap();
         if Arc::strong_count(&self.inner) == MIN_OWNERS {
             // If the are the only owners of the clipboard are ourselves and
             // the global object, then we should destroy the global object,

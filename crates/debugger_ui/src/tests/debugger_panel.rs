@@ -360,14 +360,14 @@ async fn test_handle_start_debugging_request(executor: BackgroundExecutor, cx: &
     let client = session.update(cx, |session, _| session.adapter_client().unwrap());
 
     let fake_config = json!({"one": "two"});
-    let launched_with = Arc::new(parking_lot::Mutex::new(None));
+    let launched_with = Arc::new(std::sync::Mutex::new(None));
 
     let _subscription = project::debugger::test::intercept_debug_sessions(cx, {
         let launched_with = launched_with.clone();
         move |client| {
             let launched_with = launched_with.clone();
             client.on_request::<dap::requests::Launch, _>(move |_, args| {
-                launched_with.lock().replace(args.raw);
+                launched_with.lock().unwrap().replace(args.raw);
                 Ok(())
             });
             client.on_request::<dap::requests::Attach, _>(|_, _| panic!("should not get attach request"));
@@ -429,7 +429,7 @@ async fn test_handle_start_debugging_request(executor: BackgroundExecutor, cx: &
         })
         .unwrap();
 
-    assert_eq!(&fake_config, launched_with.lock().as_ref().unwrap());
+    assert_eq!(&fake_config, launched_with.lock().unwrap().as_ref().unwrap());
 }
 
 // // covers that we always send a response back, if something when wrong,

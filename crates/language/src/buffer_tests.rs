@@ -409,14 +409,14 @@ fn test_edit_events(cx: &mut gpui::App) {
                 BufferEvent::Operation {
                     operation,
                     is_local: true,
-                } => buffer1_ops.lock().push(operation),
-                event => buffer_1_events.lock().push(event),
+                } => buffer1_ops.lock().unwrap().push(operation),
+                event => buffer_1_events.lock().unwrap().push(event),
             })
             .detach();
             let buffer_2_events = buffer_2_events.clone();
             cx.subscribe(&buffer2, move |_, _, event, _| match event.clone() {
                 BufferEvent::Operation { is_local: false, .. } => {}
-                event => buffer_2_events.lock().push(event),
+                event => buffer_2_events.lock().unwrap().push(event),
             })
             .detach();
 
@@ -443,10 +443,10 @@ fn test_edit_events(cx: &mut gpui::App) {
     // Incorporating a set of remote ops emits a single edited event,
     // followed by a dirty changed event.
     buffer2.update(cx, |buffer, cx| {
-        buffer.apply_ops(buffer1_ops.lock().drain(..), cx);
+        buffer.apply_ops(buffer1_ops.lock().unwrap().drain(..), cx);
     });
     assert_eq!(
-        mem::take(&mut *buffer_1_events.lock()),
+        mem::take(&mut *buffer_1_events.lock().unwrap()),
         vec![
             BufferEvent::Edited,
             BufferEvent::DirtyChanged,
@@ -455,7 +455,7 @@ fn test_edit_events(cx: &mut gpui::App) {
         ]
     );
     assert_eq!(
-        mem::take(&mut *buffer_2_events.lock()),
+        mem::take(&mut *buffer_2_events.lock().unwrap()),
         vec![BufferEvent::Edited, BufferEvent::DirtyChanged]
     );
 
@@ -467,14 +467,14 @@ fn test_edit_events(cx: &mut gpui::App) {
     // Incorporating the remote ops again emits a single edited event,
     // followed by a dirty changed event.
     buffer2.update(cx, |buffer, cx| {
-        buffer.apply_ops(buffer1_ops.lock().drain(..), cx);
+        buffer.apply_ops(buffer1_ops.lock().unwrap().drain(..), cx);
     });
     assert_eq!(
-        mem::take(&mut *buffer_1_events.lock()),
+        mem::take(&mut *buffer_1_events.lock().unwrap()),
         vec![BufferEvent::Edited, BufferEvent::DirtyChanged,]
     );
     assert_eq!(
-        mem::take(&mut *buffer_2_events.lock()),
+        mem::take(&mut *buffer_2_events.lock().unwrap()),
         vec![BufferEvent::Edited, BufferEvent::DirtyChanged]
     );
 }
@@ -3214,7 +3214,7 @@ fn test_random_collaboration(cx: &mut App, mut rng: StdRng) {
                 } = event
                 {
                     network
-                        .lock()
+                        .lock().unwrap()
                         .broadcast(buffer.replica_id(), vec![proto::serialize_operation(operation)]);
                 }
             })
@@ -3224,7 +3224,7 @@ fn test_random_collaboration(cx: &mut App, mut rng: StdRng) {
 
         buffers.push(buffer);
         replica_ids.push(ReplicaId::new(i as u16));
-        network.lock().add_peer(ReplicaId::new(i as u16));
+        network.lock().unwrap().add_peer(ReplicaId::new(i as u16));
         log::info!("Adding initial peer with replica id {:?}", replica_ids[i]);
     }
 
@@ -3329,22 +3329,22 @@ fn test_random_collaboration(cx: &mut App, mut rng: StdRng) {
                         } = event
                         {
                             network
-                                .lock()
+                                .lock().unwrap()
                                 .broadcast(buffer.replica_id(), vec![proto::serialize_operation(operation)]);
                         }
                     })
                     .detach();
                     new_buffer
                 }));
-                network.lock().replicate(replica_id, new_replica_id);
+                network.lock().unwrap().replicate(replica_id, new_replica_id);
 
                 if new_replica_id.as_u16() as usize == replica_ids.len() {
                     replica_ids.push(new_replica_id);
                 } else {
                     let new_buffer = new_buffer.take().unwrap();
-                    while network.lock().has_unreceived(new_replica_id) {
+                    while network.lock().unwrap().has_unreceived(new_replica_id) {
                         let ops = network
-                            .lock()
+                            .lock().unwrap()
                             .receive(new_replica_id)
                             .into_iter()
                             .map(proto::deserialize_operation);
@@ -3371,9 +3371,9 @@ fn test_random_collaboration(cx: &mut App, mut rng: StdRng) {
                 });
                 mutation_count -= 1;
             }
-            _ if network.lock().has_unreceived(replica_id) => {
+            _ if network.lock().unwrap().has_unreceived(replica_id) => {
                 let ops = network
-                    .lock()
+                    .lock().unwrap()
                     .receive(replica_id)
                     .into_iter()
                     .map(proto::deserialize_operation);
@@ -3398,7 +3398,7 @@ fn test_random_collaboration(cx: &mut App, mut rng: StdRng) {
             buffer.read(cx).check_invariants();
         }
 
-        if mutation_count == 0 && network.lock().is_idle() {
+        if mutation_count == 0 && network.lock().unwrap().is_idle() {
             break;
         }
     }

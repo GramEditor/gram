@@ -14,7 +14,6 @@ use gpui::{App, AsyncApp, Entity, SharedString};
 use http_client::HttpClient;
 use indexmap::IndexSet;
 use lsp::{CodeActionKind, InitializeParams, LanguageServerBinary, LanguageServerBinaryOptions, Uri};
-use parking_lot::Mutex;
 use paths::rel_path::RelPath;
 use regex::Regex;
 use schemars::{JsonSchema, SchemaGenerator, json_schema};
@@ -33,7 +32,7 @@ use std::{
     path::{Path, PathBuf},
     str,
     sync::{
-        Arc, LazyLock,
+        Arc, LazyLock, Mutex,
         atomic::{AtomicUsize, Ordering::SeqCst},
     },
 };
@@ -87,14 +86,14 @@ pub fn with_parser<F, R>(func: F) -> R
 where
     F: FnOnce(&mut Parser) -> R,
 {
-    let mut parser = PARSERS.lock().pop().unwrap_or_else(|| {
+    let mut parser = PARSERS.lock().unwrap().pop().unwrap_or_else(|| {
         let mut parser = Parser::new();
         parser.set_wasm_store(WasmStore::new(&WASM_ENGINE).unwrap()).unwrap();
         parser
     });
     parser.set_included_ranges(&[]).unwrap();
     let result = func(&mut parser);
-    PARSERS.lock().push(parser);
+    PARSERS.lock().unwrap().push(parser);
     result
 }
 
@@ -1927,7 +1926,7 @@ impl Language {
         if let Some(grammar) = self.grammar.as_ref()
             && let Some(highlights_config) = &grammar.highlights_config
         {
-            *grammar.highlight_map.lock() = HighlightMap::new(highlights_config.query.capture_names(), theme);
+            *grammar.highlight_map.lock().unwrap() = HighlightMap::new(highlights_config.query.capture_names(), theme);
         }
     }
 
@@ -2141,12 +2140,12 @@ impl Grammar {
     }
 
     pub fn highlight_map(&self) -> HighlightMap {
-        self.highlight_map.lock().clone()
+        self.highlight_map.lock().unwrap().clone()
     }
 
     pub fn highlight_id_for_name(&self, name: &str) -> Option<HighlightId> {
         let capture_id = self.highlights_config.as_ref()?.query.capture_index_for_name(name)?;
-        Some(self.highlight_map.lock().get(capture_id))
+        Some(self.highlight_map.lock().unwrap().get(capture_id))
     }
 
     pub fn debug_variables_config(&self) -> Option<&DebugVariablesConfig> {

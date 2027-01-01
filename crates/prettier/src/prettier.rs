@@ -296,7 +296,7 @@ impl Prettier {
             env: None,
         };
         let server = LanguageServer::new(
-            Arc::new(parking_lot::Mutex::new(None)),
+            Arc::new(std::sync::Mutex::new(None)),
             server_id,
             server_name,
             server_binary,

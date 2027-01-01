@@ -13,7 +13,6 @@ use multi_buffer::{
     Anchor, ExcerptId, ExcerptInfo, MultiBuffer, MultiBufferOffset, MultiBufferRow, MultiBufferSnapshot, RowInfo,
     ToOffset, ToPoint as _,
 };
-use parking_lot::Mutex;
 use std::{
     cell::RefCell,
     cmp::{self, Ordering},
@@ -21,7 +20,7 @@ use std::{
     fmt::Debug,
     ops::{Deref, DerefMut, Not, Range, RangeBounds, RangeInclusive},
     sync::{
-        Arc,
+        Arc, Mutex,
         atomic::{AtomicUsize, Ordering::SeqCst},
     },
 };
@@ -781,7 +780,7 @@ impl BlockMap {
     pub fn replace_blocks(&mut self, mut renderers: HashMap<CustomBlockId, RenderBlock>) {
         for block in &mut self.custom_blocks {
             if let Some(render) = renderers.remove(&block.id) {
-                *block.render.lock() = render;
+                *block.render.lock().unwrap() = render;
             }
         }
     }
@@ -1854,7 +1853,7 @@ impl DerefMut for BlockContext<'_, '_> {
 
 impl CustomBlock {
     pub fn render(&self, cx: &mut BlockContext) -> AnyElement {
-        self.render.lock()(cx)
+        self.render.lock().unwrap()(cx)
     }
 
     pub fn start(&self) -> Anchor {

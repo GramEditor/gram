@@ -6,7 +6,7 @@ use anyhow::Context as _;
 use core::fmt;
 use derive_more::{Add, Deref, FromStr, Sub};
 use itertools::Itertools;
-use parking_lot::{Mutex, RwLock, RwLockUpgradableReadGuard};
+use parking_lot::{RwLock, RwLockUpgradableReadGuard};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -16,7 +16,7 @@ use std::{
     fmt::{Debug, Display, Formatter},
     hash::{Hash, Hasher},
     ops::{Deref, DerefMut, Range},
-    sync::Arc,
+    sync::{Arc, Mutex},
 };
 
 #[cfg(feature = "cosmic-text")]
@@ -315,7 +315,7 @@ impl TextSystem {
 
     /// Returns a handle to a line wrapper, for the given font and font size.
     pub fn line_wrapper(self: &Arc<Self>, font: Font, font_size: Pixels) -> LineWrapperHandle {
-        let lock = &mut self.wrapper_pool.lock();
+        let lock = &mut self.wrapper_pool.lock().unwrap();
         let font_id = self.resolve_font(&font);
         let wrappers = lock.entry(FontIdWithSize { font_id, font_size }).or_default();
         let wrapper = wrappers
@@ -437,7 +437,7 @@ impl WindowTextSystem {
         line_clamp: Option<usize>,
     ) -> Vec<WrappedLine> {
         let mut runs = runs.iter().filter(|run| run.len > 0).cloned().peekable();
-        let mut font_runs = self.font_runs_pool.lock().pop().unwrap_or_default();
+        let mut font_runs = self.font_runs_pool.lock().unwrap().pop().unwrap_or_default();
 
         let mut lines = Vec::new();
         let mut max_wrap_lines = line_clamp;
@@ -543,7 +543,7 @@ impl WindowTextSystem {
             process_line(text, 0, end);
         }
 
-        self.font_runs_pool.lock().push(font_runs);
+        self.font_runs_pool.lock().unwrap().push(font_runs);
 
         lines
     }
@@ -564,7 +564,7 @@ impl WindowTextSystem {
         force_width: Option<Pixels>,
     ) -> Arc<LineLayout> {
         let mut last_run = None::<&TextRun>;
-        let mut font_runs = self.font_runs_pool.lock().pop().unwrap_or_default();
+        let mut font_runs = self.font_runs_pool.lock().unwrap().pop().unwrap_or_default();
         font_runs.clear();
 
         for run in runs.iter() {
@@ -596,7 +596,7 @@ impl WindowTextSystem {
             .line_layout_cache
             .layout_line(SharedString::new(text), font_size, &font_runs, force_width);
 
-        self.font_runs_pool.lock().push(font_runs);
+        self.font_runs_pool.lock().unwrap().push(font_runs);
 
         layout
     }
@@ -616,7 +616,7 @@ pub struct LineWrapperHandle {
 
 impl Drop for LineWrapperHandle {
     fn drop(&mut self) {
-        let mut state = self.text_system.wrapper_pool.lock();
+        let mut state = self.text_system.wrapper_pool.lock().unwrap();
         let wrapper = self.wrapper.take().unwrap();
         state
             .get_mut(&FontIdWithSize {

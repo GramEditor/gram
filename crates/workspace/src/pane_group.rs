@@ -8,12 +8,11 @@ use gpui::{
     Along, AnyView, AnyWeakView, Axis, Bounds, Entity, Hsla, IntoElement, Pixels, Point, StyleRefinement, WeakEntity,
     Window,
 };
-use parking_lot::Mutex;
 use project::Project;
 use schemars::JsonSchema;
 use serde::Deserialize;
 use settings::Settings;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use ui::prelude::*;
 
 pub const HANDLE_HITBOX_SIZE: f32 = 4.0;
@@ -438,7 +437,7 @@ impl PaneAxis {
 
     fn insert_pane(&mut self, idx: usize, new_pane: &Entity<Pane>) {
         self.members.insert(idx, Member::Pane(new_pane.clone()));
-        *self.flexes.lock() = vec![1.; self.members.len()];
+        *self.flexes.lock().unwrap() = vec![1.; self.members.len()];
     }
 
     fn find_pane_at_border(&self, direction: SplitDirection) -> Option<&Entity<Pane>> {
@@ -483,12 +482,12 @@ impl PaneAxis {
         if found_pane {
             if let Some(idx) = remove_member {
                 self.members.remove(idx);
-                *self.flexes.lock() = vec![1.; self.members.len()];
+                *self.flexes.lock().unwrap() = vec![1.; self.members.len()];
             }
 
             if self.members.len() == 1 {
                 let result = self.members.pop();
-                *self.flexes.lock() = vec![1.; self.members.len()];
+                *self.flexes.lock().unwrap() = vec![1.; self.members.len()];
                 Ok(result)
             } else {
                 Ok(None)
@@ -499,7 +498,7 @@ impl PaneAxis {
     }
 
     fn reset_pane_sizes(&self) {
-        *self.flexes.lock() = vec![1.; self.members.len()];
+        *self.flexes.lock().unwrap() = vec![1.; self.members.len()];
         for member in self.members.iter() {
             if let Member::Axis(axis) = member {
                 axis.reset_pane_sizes();
@@ -511,6 +510,7 @@ impl PaneAxis {
         let container_size = self
             .bounding_boxes
             .lock()
+            .unwrap()
             .iter()
             .filter_map(|e| *e)
             .reduce(|acc, e| acc.union(&e))
@@ -547,7 +547,7 @@ impl PaneAxis {
             Axis::Horizontal => px(HORIZONTAL_MIN_SIZE),
             Axis::Vertical => px(VERTICAL_MIN_SIZE),
         };
-        let mut flexes = self.flexes.lock();
+        let mut flexes = self.flexes.lock().unwrap();
 
         let ix = if found_pane {
             self.members
@@ -616,13 +616,13 @@ impl PaneAxis {
     }
 
     fn bounding_box_for_pane(&self, pane: &Entity<Pane>) -> Option<Bounds<Pixels>> {
-        debug_assert!(self.members.len() == self.bounding_boxes.lock().len());
+        debug_assert!(self.members.len() == self.bounding_boxes.lock().unwrap().len());
 
         for (idx, member) in self.members.iter().enumerate() {
             match member {
                 Member::Pane(found) => {
                     if pane == found {
-                        return self.bounding_boxes.lock()[idx];
+                        return self.bounding_boxes.lock().unwrap()[idx];
                     }
                 }
                 Member::Axis(axis) => {
@@ -636,9 +636,9 @@ impl PaneAxis {
     }
 
     fn pane_at_pixel_position(&self, coordinate: Point<Pixels>) -> Option<&Entity<Pane>> {
-        debug_assert!(self.members.len() == self.bounding_boxes.lock().len());
+        debug_assert!(self.members.len() == self.bounding_boxes.lock().unwrap().len());
 
-        let bounding_boxes = self.bounding_boxes.lock();
+        let bounding_boxes = self.bounding_boxes.lock().unwrap();
 
         for (idx, member) in self.members.iter().enumerate() {
             if let Some(coordinates) = bounding_boxes[idx]
@@ -661,7 +661,7 @@ impl PaneAxis {
         window: &mut Window,
         cx: &mut App,
     ) -> PaneRenderResult {
-        debug_assert!(self.members.len() == self.flexes.lock().len());
+        debug_assert!(self.members.len() == self.flexes.lock().unwrap().len());
         let mut active_pane_ix = None;
         let mut contains_active_pane = false;
         let mut is_leaf_pane = vec![false; self.members.len()];
@@ -784,17 +784,19 @@ impl SplitDirection {
 }
 
 mod element {
-    use std::mem;
-    use std::{cell::RefCell, iter, rc::Rc, sync::Arc};
-
     use gpui::{
         Along, AnyElement, App, Axis, BorderStyle, Bounds, Element, GlobalElementId, HitboxBehavior, IntoElement,
         MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Point, Size, Style, WeakEntity, Window,
         px, relative, size,
     };
     use gpui::{CursorStyle, Hitbox};
-    use parking_lot::Mutex;
     use settings::Settings;
+    use std::{
+        cell::RefCell,
+        iter, mem,
+        rc::Rc,
+        sync::{Arc, Mutex},
+    };
     use ui::prelude::*;
     use util::ResultExt;
 
@@ -882,7 +884,7 @@ mod element {
                 Axis::Horizontal => px(HORIZONTAL_MIN_SIZE),
                 Axis::Vertical => px(VERTICAL_MIN_SIZE),
             };
-            let mut flexes = flexes.lock();
+            let mut flexes = flexes.lock().unwrap();
             debug_assert!(flex_values_in_bounds(flexes.as_slice()));
 
             // Math to convert a flex value to a pixel value
@@ -1038,7 +1040,7 @@ mod element {
                     let state = state.unwrap_or_else(|| Rc::new(RefCell::new(None)));
                     (state.clone(), state)
                 });
-            let flexes = self.flexes.lock().clone();
+            let flexes = self.flexes.lock().unwrap().clone();
             let len = self.children.len();
             debug_assert!(flexes.len() == len);
             debug_assert!(flex_values_in_bounds(flexes.as_slice()));
@@ -1048,7 +1050,7 @@ mod element {
             let mut origin = bounds.origin;
             let space_per_flex = bounds.size.along(self.axis) / total_flex;
 
-            let mut bounding_boxes = self.bounding_boxes.lock();
+            let mut bounding_boxes = self.bounding_boxes.lock().unwrap();
             bounding_boxes.clear();
 
             let mut layout = PaneAxisLayout {
@@ -1178,7 +1180,7 @@ mod element {
                             if phase.bubble() && handle_hitbox.is_hovered(window) {
                                 dragged_handle.replace(Some(ix));
                                 if e.click_count >= 2 {
-                                    let mut borrow = flexes.lock();
+                                    let mut borrow = flexes.lock().unwrap();
                                     *borrow = vec![1.; borrow.len()];
                                     workspace
                                         .update(cx, |this, cx| this.serialize_workspace(window, cx))

@@ -666,7 +666,7 @@ impl VisualTestContext {
 
     /// Read the title off the window (set by `Window#set_window_title`)
     pub fn window_title(&mut self) -> Option<String> {
-        self.cx.test_window(self.window).0.lock().title.clone()
+        self.cx.test_window(self.window).0.lock().unwrap().title.clone()
     }
 
     /// Simulate a sequence of keystrokes `cx.simulate_keystrokes("cmd-p escape")`
@@ -818,6 +818,7 @@ impl VisualTestContext {
                     .unwrap()
                     .0
                     .lock()
+                    .unwrap()
                     .should_close_handler
                     .take()
             })

@@ -6,12 +6,16 @@ use anyhow::{Result, anyhow};
 use async_trait::async_trait;
 use futures::channel::mpsc::{Sender, UnboundedReceiver, UnboundedSender};
 use gpui::{App, AppContext, AsyncApp, Task};
-use parking_lot::Mutex;
 use paths::{PathStyle, rel_path::RelPath, remote_path::RemotePathBuf};
 use release_channel::{AppVersion, ReleaseChannel};
 use rpc::proto::Envelope;
 use semver::Version as SemanticVersion;
-use std::{collections::HashMap, path::PathBuf, process::Stdio, sync::Arc};
+use std::{
+    collections::HashMap,
+    path::PathBuf,
+    process::Stdio,
+    sync::{Arc, Mutex},
+};
 
 #[derive(Debug, Default, Clone, PartialEq, Eq, Hash)]
 pub struct DockerConnectionOptions {
@@ -186,7 +190,7 @@ impl DockerExecConnection {
     }
 
     fn kill_inner(&self) -> Result<()> {
-        if let Some(pid) = self.proxy_process.lock().take() {
+        if let Some(pid) = self.proxy_process.lock().unwrap().take() {
             if command::new_async_command("kill").arg(pid.to_string()).spawn().is_ok() {
                 Ok(())
             } else {
@@ -261,7 +265,7 @@ impl RemoteConnection for DockerExecConnection {
             return Task::ready(Err(anyhow::anyhow!("Failed to start remote server process")));
         };
 
-        let mut proxy_process = self.proxy_process.lock();
+        let mut proxy_process = self.proxy_process.lock().unwrap();
         *proxy_process = Some(child.id());
 
         super::handle_rpc_messages_over_child_process_stdio(child, incoming_tx, outgoing_rx, connection_activity_tx, cx)
@@ -293,7 +297,7 @@ impl RemoteConnection for DockerExecConnection {
     }
 
     fn has_been_killed(&self) -> bool {
-        self.proxy_process.lock().is_none()
+        self.proxy_process.lock().unwrap().is_none()
     }
 
     fn build_command(

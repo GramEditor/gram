@@ -5,13 +5,14 @@ use gpui::{
     FocusHandle, Focusable, PromptLevel, Render, ScrollHandle, Task, TextStyleRefinement, UnderlineStyle, svg,
 };
 use markdown::{Markdown, MarkdownElement, style::MarkdownStyle};
-use parking_lot::Mutex;
 use settings::Settings;
+use std::{
+    any::TypeId,
+    ops::Deref,
+    sync::{Arc, LazyLock, Mutex},
+    time::Duration,
+};
 use theme::ThemeSettings;
-
-use std::ops::Deref;
-use std::sync::{Arc, LazyLock};
-use std::{any::TypeId, time::Duration};
 use ui::{CopyButton, Tooltip, prelude::*};
 use util::ResultExt;
 
@@ -199,6 +200,7 @@ impl Workspace {
         // Allow absence of the global so that tests don't need to initialize it.
         let app_notifications = GLOBAL_APP_NOTIFICATIONS
             .lock()
+            .unwrap()
             .app_notifications
             .iter()
             .cloned()
@@ -976,6 +978,7 @@ pub fn show_app_notification<V: Notification + 'static>(
         // Store the notification so that new workspaces also receive it.
         GLOBAL_APP_NOTIFICATIONS
             .lock()
+            .unwrap()
             .insert(id.clone(), build_notification.clone());
 
         for window in cx.windows() {
@@ -995,7 +998,7 @@ pub fn dismiss_app_notification(id: &NotificationId, cx: &mut App) {
     let id = id.clone();
     // Defer notification dismissal so that windows on the stack can be returned to GPUI
     cx.defer(move |cx| {
-        GLOBAL_APP_NOTIFICATIONS.lock().remove(&id);
+        GLOBAL_APP_NOTIFICATIONS.lock().unwrap().remove(&id);
         for window in cx.windows() {
             if let Some(workspace_window) = window.downcast::<Workspace>() {
                 let id = id.clone();

@@ -21,7 +21,6 @@ clap.workspace = true
 clap_complete.workspace = true
 command.workspace = true
 ipc-channel.workspace = true
-parking_lot.workspace = true
 paths.workspace = true
 rayon.workspace = true
 release_channel.workspace = true

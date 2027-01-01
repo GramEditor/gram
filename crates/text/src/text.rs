@@ -3302,9 +3302,11 @@ impl LineEnding {
 #[cfg(debug_assertions)]
 pub mod debug {
     use super::*;
-    use parking_lot::Mutex;
-    use std::any::TypeId;
-    use std::hash::{Hash, Hasher};
+    use std::{
+        any::TypeId,
+        hash::{Hash, Hasher},
+        sync::Mutex,
+    };
 
     static GLOBAL_DEBUG_RANGES: Mutex<Option<GlobalDebugRanges>> = Mutex::new(None);
 
@@ -3329,7 +3331,7 @@ pub mod debug {
 
     impl GlobalDebugRanges {
         pub fn with_locked<R>(f: impl FnOnce(&mut Self) -> R) -> R {
-            let mut state = GLOBAL_DEBUG_RANGES.lock();
+            let mut state = GLOBAL_DEBUG_RANGES.lock().unwrap();
             if state.is_none() {
                 *state = Some(GlobalDebugRanges {
                     ranges: Vec::new(),

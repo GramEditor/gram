@@ -6,7 +6,6 @@ use futures::{AsyncRead, Stream, StreamExt, future::BoxFuture, stream::iter};
 use futures_lite::io::AsyncWriteExt;
 use git::repository::{GitRepository, RealGitRepository};
 use gpui::{App, BackgroundExecutor, Global, ReadGlobal as _, SharedString};
-use parking_lot::Mutex;
 use rope::Rope;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -15,7 +14,7 @@ use std::{
     path::{Component, Path, PathBuf},
     pin::Pin,
     sync::{
-        Arc,
+        Arc, Mutex,
         atomic::{AtomicU8, AtomicUsize, Ordering},
     },
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
@@ -233,7 +232,7 @@ impl JobTracker {
     fn new(info: JobInfo, subscribers: Arc<Mutex<Vec<JobEventSender>>>) -> Self {
         let id = info.id;
         {
-            let mut subs = subscribers.lock();
+            let mut subs = subscribers.lock().unwrap();
             subs.retain(|sender| sender.unbounded_send(JobEvent::Started { info: info.clone() }).is_ok());
         }
         Self { id, subscribers }
@@ -242,7 +241,7 @@ impl JobTracker {
 
 impl Drop for JobTracker {
     fn drop(&mut self) {
-        let mut subs = self.subscribers.lock();
+        let mut subs = self.subscribers.lock().unwrap();
         subs.retain(|sender| sender.unbounded_send(JobEvent::Completed { id: self.id }).is_ok());
     }
 }
@@ -1035,7 +1034,7 @@ impl Fs for RealFs {
                     let pending_paths = pending_paths.clone();
                     async move {
                         async_io::Timer::after(latency).await;
-                        let paths = std::mem::take(&mut *pending_paths.lock());
+                        let paths = std::mem::take(&mut *pending_paths.lock().unwrap());
                         (!paths.is_empty()).then_some(paths)
                     }
                 }
@@ -1105,7 +1104,7 @@ impl Fs for RealFs {
 
     fn subscribe_to_jobs(&self) -> JobEventReceiver {
         let (sender, receiver) = futures::channel::mpsc::unbounded();
-        self.job_event_subscribers.lock().push(sender);
+        self.job_event_subscribers.lock().unwrap().push(sender);
         receiver
     }
 
@@ -1473,7 +1472,7 @@ impl FakeFs {
                 let this = this.clone();
                 async move {
                     while let Ok(git_event) = rx.recv().await {
-                        if let Some(mut state) = this.state.try_lock() {
+                        if let Ok(mut state) = this.state.try_lock() {
                             state.emit_event([(git_event, Some(PathEventKind::Changed))]);
                         } else {
                             panic!("Failed to lock file system state, this execution would have caused a test hang");
@@ -1487,17 +1486,17 @@ impl FakeFs {
     }
 
     pub fn set_next_mtime(&self, next_mtime: SystemTime) {
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
         state.next_mtime = next_mtime;
     }
 
     pub fn get_and_increment_mtime(&self) -> MTime {
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
         state.get_and_increment_mtime()
     }
 
     pub async fn touch_path(&self, path: impl AsRef<Path>) {
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
         let path = path.as_ref();
         let new_mtime = state.get_and_increment_mtime();
         let new_inode = state.get_and_increment_inode();
@@ -1530,7 +1529,7 @@ impl FakeFs {
     }
 
     pub async fn insert_symlink(&self, path: impl AsRef<Path>, target: PathBuf) {
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
         let path = path.as_ref();
         let file = FakeFsEntry::Symlink { target };
         state
@@ -1549,7 +1548,7 @@ impl FakeFs {
     }
 
     fn write_file_internal(&self, path: impl AsRef<Path>, new_content: Vec<u8>, recreate_inode: bool) -> Result<()> {
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
         let path_buf = path.as_ref().to_path_buf();
         *state.path_write_counts.entry(path_buf).or_insert(0) += 1;
         let new_inode = state.get_and_increment_inode();
@@ -1598,7 +1597,7 @@ impl FakeFs {
     pub fn read_file_sync(&self, path: impl AsRef<Path>) -> Result<Vec<u8>> {
         let path = path.as_ref();
         let path = normalize_path(path);
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
         let entry = state.entry(&path)?;
         entry.file_content(&path).cloned()
     }
@@ -1607,44 +1606,44 @@ impl FakeFs {
         let path = path.as_ref();
         let path = normalize_path(path);
         self.simulate_random_delay().await;
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
         let entry = state.entry(&path)?;
         entry.file_content(&path).cloned()
     }
 
     pub fn pause_events(&self) {
-        self.state.lock().events_paused = true;
+        self.state.lock().unwrap().events_paused = true;
     }
 
     pub fn unpause_events_and_flush(&self) {
-        self.state.lock().events_paused = false;
+        self.state.lock().unwrap().events_paused = false;
         self.flush_events(usize::MAX);
     }
 
     pub fn buffered_event_count(&self) -> usize {
-        self.state.lock().buffered_events.len()
+        self.state.lock().unwrap().buffered_events.len()
     }
 
     pub fn clear_buffered_events(&self) {
-        self.state.lock().buffered_events.clear();
+        self.state.lock().unwrap().buffered_events.clear();
     }
 
     pub fn simulate_watcher_overflow(&self, root: impl Into<PathBuf>) {
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
         state.buffered_events.clear();
         state.emit_event([(root, Some(PathEventKind::Rescan))]);
     }
 
     pub fn flush_events(&self, count: usize) {
-        self.state.lock().flush_events(count);
+        self.state.lock().unwrap().flush_events(count);
     }
 
     pub(crate) fn entry(&self, target: &Path) -> Result<FakeFsEntry> {
-        self.state.lock().entry(target).cloned()
+        self.state.lock().unwrap().entry(target).cloned()
     }
 
     pub(crate) fn insert_entry(&self, target: &Path, new_entry: FakeFsEntry) -> Result<()> {
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
         state.write_path(target, |entry| {
             match entry {
                 btree_map::Entry::Vacant(vacant_entry) => {
@@ -1720,7 +1719,7 @@ impl FakeFs {
     where
         F: FnOnce(&mut FakeGitRepositoryState, &Path, &Path) -> T,
     {
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
         let git_event_tx = state.git_event_tx.clone();
         let entry = state.entry(dot_git).context("open .git")?;
 
@@ -1729,7 +1728,7 @@ impl FakeFs {
                 log::debug!("insert git state for {dot_git:?}");
                 Arc::new(Mutex::new(FakeGitRepositoryState::new(git_event_tx)))
             });
-            let mut repo_state = repo_state.lock();
+            let mut repo_state = repo_state.lock().unwrap();
 
             let result = f(&mut repo_state, dot_git, dot_git);
 
@@ -1774,7 +1773,7 @@ impl FakeFs {
             };
             let repo_state =
                 git_repo_state.get_or_insert_with(|| Arc::new(Mutex::new(FakeGitRepositoryState::new(git_event_tx))));
-            let mut repo_state = repo_state.lock();
+            let mut repo_state = repo_state.lock().unwrap();
 
             let result = f(&mut repo_state, &canonical_path, &common_dir);
 
@@ -1994,7 +1993,7 @@ impl FakeFs {
     pub fn paths(&self, include_dot_git: bool) -> Vec<PathBuf> {
         let mut result = Vec::new();
         let mut queue = VecDeque::new();
-        let state = &*self.state.lock();
+        let state = &*self.state.lock().unwrap();
         queue.push_back((PathBuf::from(util::path!("/")), &state.root));
         while let Some((path, entry)) = queue.pop_front() {
             if let FakeFsEntry::Dir { entries, .. } = entry {
@@ -2012,7 +2011,7 @@ impl FakeFs {
     pub fn directories(&self, include_dot_git: bool) -> Vec<PathBuf> {
         let mut result = Vec::new();
         let mut queue = VecDeque::new();
-        let state = &*self.state.lock();
+        let state = &*self.state.lock().unwrap();
         queue.push_back((PathBuf::from(util::path!("/")), &state.root));
         while let Some((path, entry)) = queue.pop_front() {
             if let FakeFsEntry::Dir { entries, .. } = entry {
@@ -2030,7 +2029,7 @@ impl FakeFs {
     pub fn files(&self) -> Vec<PathBuf> {
         let mut result = Vec::new();
         let mut queue = VecDeque::new();
-        let state = &*self.state.lock();
+        let state = &*self.state.lock().unwrap();
         queue.push_back((PathBuf::from(util::path!("/")), &state.root));
         while let Some((path, entry)) = queue.pop_front() {
             match entry {
@@ -2049,7 +2048,7 @@ impl FakeFs {
     pub fn files_with_contents(&self, prefix: &Path) -> Vec<(PathBuf, Vec<u8>)> {
         let mut result = Vec::new();
         let mut queue = VecDeque::new();
-        let state = &*self.state.lock();
+        let state = &*self.state.lock().unwrap();
         queue.push_back((PathBuf::from(util::path!("/")), &state.root));
         while let Some((path, entry)) = queue.pop_front() {
             match entry {
@@ -2071,11 +2070,11 @@ impl FakeFs {
 
     /// How many `read_dir` calls have been issued.
     pub fn read_dir_call_count(&self) -> usize {
-        self.state.lock().read_dir_call_count
+        self.state.lock().unwrap().read_dir_call_count
     }
 
     pub fn watched_paths(&self) -> Vec<PathBuf> {
-        let state = self.state.lock();
+        let state = self.state.lock().unwrap();
         state
             .event_txs
             .iter()
@@ -2085,17 +2084,23 @@ impl FakeFs {
 
     /// How many `metadata` calls have been issued.
     pub fn metadata_call_count(&self) -> usize {
-        self.state.lock().metadata_call_count
+        self.state.lock().unwrap().metadata_call_count
     }
 
     /// How many write operations have been issued for a specific path.
     pub fn write_count_for_path(&self, path: impl AsRef<Path>) -> usize {
         let path = path.as_ref().to_path_buf();
-        self.state.lock().path_write_counts.get(&path).copied().unwrap_or(0)
+        self.state
+            .lock()
+            .unwrap()
+            .path_write_counts
+            .get(&path)
+            .copied()
+            .unwrap_or(0)
     }
 
     pub fn emit_fs_event(&self, path: impl Into<PathBuf>, event: Option<PathEventKind>) {
-        self.state.lock().emit_event(std::iter::once((path, event)));
+        self.state.lock().unwrap().emit_event(std::iter::once((path, event)));
     }
 
     fn simulate_random_delay(&self) -> impl futures::Future<Output = ()> {
@@ -2149,7 +2154,7 @@ impl Watcher for FakeWatcher {
             .unwrap()
             .event_txs
             .push((path.to_owned(), self.tx.clone()));
-        self.prefixes.lock().push(path.to_owned());
+        self.prefixes.lock().unwrap().push(path.to_owned());
         Ok(())
     }
 
@@ -2168,7 +2173,7 @@ struct FakeHandle {
 impl FileHandle for FakeHandle {
     fn current_path(&self, fs: &Arc<dyn Fs>) -> Result<PathBuf> {
         let fs = fs.as_fake();
-        let mut state = fs.state.lock();
+        let mut state = fs.state.lock().unwrap();
         let Some(target) = state.moves.get(&self.inode).cloned() else {
             anyhow::bail!("fake fd not moved")
         };
@@ -2194,7 +2199,7 @@ impl Fs for FakeFs {
             if should_skip {
                 continue;
             }
-            let mut state = self.state.lock();
+            let mut state = self.state.lock().unwrap();
 
             let inode = state.get_and_increment_inode();
             let mtime = state.get_and_increment_mtime();
@@ -2213,13 +2218,13 @@ impl Fs for FakeFs {
             })?
         }
 
-        self.state.lock().emit_event(created_dirs);
+        self.state.lock().unwrap().emit_event(created_dirs);
         Ok(())
     }
 
     async fn create_file(&self, path: &Path, options: CreateOptions) -> Result<()> {
         self.simulate_random_delay().await;
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
         let inode = state.get_and_increment_inode();
         let mtime = state.get_and_increment_mtime();
         let file = FakeFsEntry::File {
@@ -2251,7 +2256,7 @@ impl Fs for FakeFs {
     }
 
     async fn create_symlink(&self, path: &Path, target: PathBuf) -> Result<()> {
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
         let file = FakeFsEntry::Symlink { target };
         state
             .write_path(path.as_ref(), move |e| match e {
@@ -2305,7 +2310,7 @@ impl Fs for FakeFs {
             self.create_dir(parent).await?;
         }
 
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
         let moved_entry = state.write_path(&old_path, |e| {
             if let btree_map::Entry::Occupied(e) = e {
                 Ok(e.get().clone())
@@ -2360,7 +2365,7 @@ impl Fs for FakeFs {
 
         let source = normalize_path(source);
         let target = normalize_path(target);
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
         let mtime = state.get_and_increment_mtime();
         let inode = state.get_and_increment_inode();
         let source_entry = state.entry(&source)?;
@@ -2399,7 +2404,7 @@ impl Fs for FakeFs {
         let parent_path = path.parent().context("cannot remove the root")?;
         let base_name = path.file_name().context("cannot remove the root")?;
 
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
         let parent_entry = state.entry(parent_path)?;
         let entry = parent_entry
             .dir_entries(parent_path)?
@@ -2431,7 +2436,7 @@ impl Fs for FakeFs {
         let path = normalize_path(path);
         let parent_path = path.parent().context("cannot remove the root")?;
         let base_name = path.file_name().unwrap();
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
         let parent_entry = state.entry(parent_path)?;
         let entry = parent_entry
             .dir_entries(parent_path)?
@@ -2458,7 +2463,7 @@ impl Fs for FakeFs {
 
     async fn open_handle(&self, path: &Path) -> Result<Arc<dyn FileHandle>> {
         self.simulate_random_delay().await;
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
         let inode = match state.entry(path)? {
             FakeFsEntry::File { inode, .. } => *inode,
             FakeFsEntry::Dir { inode, .. } => *inode,
@@ -2510,7 +2515,7 @@ impl Fs for FakeFs {
     async fn canonicalize(&self, path: &Path) -> Result<PathBuf> {
         let path = normalize_path(path);
         self.simulate_random_delay().await;
-        let state = self.state.lock();
+        let state = self.state.lock().unwrap();
         let canonical_path = state
             .canonicalize(&path, true)
             .with_context(|| format!("path does not exist: {path:?}"))?;
@@ -2520,7 +2525,7 @@ impl Fs for FakeFs {
     async fn is_file(&self, path: &Path) -> bool {
         let path = normalize_path(path);
         self.simulate_random_delay().await;
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
         if let Some((entry, _)) = state.try_entry(&path, true) {
             entry.is_file()
         } else {
@@ -2537,7 +2542,7 @@ impl Fs for FakeFs {
     async fn metadata(&self, path: &Path) -> Result<Option<Metadata>> {
         self.simulate_random_delay().await;
         let path = normalize_path(path);
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
         state.metadata_call_count += 1;
         if let Some((mut entry, _)) = state.try_entry(&path, false) {
             let is_symlink = entry.is_symlink();
@@ -2578,7 +2583,7 @@ impl Fs for FakeFs {
     async fn read_link(&self, path: &Path) -> Result<PathBuf> {
         self.simulate_random_delay().await;
         let path = normalize_path(path);
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
         let (entry, _) = state
             .try_entry(&path, false)
             .with_context(|| format!("path does not exist: {path:?}"))?;
@@ -2592,7 +2597,7 @@ impl Fs for FakeFs {
     async fn read_dir(&self, path: &Path) -> Result<Pin<Box<dyn Send + Stream<Item = Result<PathBuf>>>>> {
         self.simulate_random_delay().await;
         let path = normalize_path(path);
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
         state.read_dir_call_count += 1;
         let entry = state.entry(&path)?;
         let children = entry.dir_entries(&path)?;
@@ -2612,7 +2617,7 @@ impl Fs for FakeFs {
         self.simulate_random_delay().await;
         let (tx, rx) = async_channel::unbounded();
         let path = path.to_path_buf();
-        self.state.lock().event_txs.push((path.clone(), tx.clone()));
+        self.state.lock().unwrap().event_txs.push((path.clone(), tx.clone()));
         let executor = self.executor.clone();
         let watcher = Arc::new(FakeWatcher {
             tx,
@@ -2628,6 +2633,7 @@ impl Fs for FakeFs {
                         watcher
                             .prefixes
                             .lock()
+                            .unwrap()
                             .iter()
                             .any(|prefix| evt_path.path.starts_with(prefix))
                     });
@@ -2673,7 +2679,13 @@ impl Fs for FakeFs {
 
     fn subscribe_to_jobs(&self) -> JobEventReceiver {
         let (sender, receiver) = futures::channel::mpsc::unbounded();
-        self.state.lock().job_event_subscribers.lock().push(sender);
+        self.state
+            .lock()
+            .unwrap()
+            .job_event_subscribers
+            .lock()
+            .unwrap()
+            .push(sender);
         receiver
     }
 

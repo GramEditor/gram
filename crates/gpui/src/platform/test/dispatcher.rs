@@ -1,13 +1,12 @@
 use crate::{PlatformDispatcher, RunnableVariant, TaskLabel};
 use backtrace::Backtrace;
-use parking_lot::Mutex;
 use rand::prelude::*;
 use std::{
     collections::{HashMap, HashSet, VecDeque},
     future::Future,
     ops::RangeInclusive,
     pin::Pin,
-    sync::Arc,
+    sync::{Arc, Mutex},
     task::{Context, Poll},
     thread::Thread,
     time::{Duration, Instant},
@@ -68,27 +67,27 @@ impl TestDispatcher {
     }
 
     pub fn advance_clock(&self, by: Duration) {
-        let new_now = self.state.lock().time + by;
+        let new_now = self.state.lock().unwrap().time + by;
         loop {
             self.run_until_parked();
-            let state = self.state.lock();
+            let state = self.state.lock().unwrap();
             let next_due_time = state.delayed.first().map(|(time, _)| *time);
             drop(state);
             if let Some(due_time) = next_due_time
                 && due_time <= new_now
             {
-                self.state.lock().time = due_time;
+                self.state.lock().unwrap().time = due_time;
                 continue;
             }
             break;
         }
-        self.state.lock().time = new_now;
+        self.state.lock().unwrap().time = new_now;
     }
 
     pub fn advance_clock_to_next_delayed(&self) -> bool {
-        let next_due_time = self.state.lock().delayed.first().map(|(time, _)| *time);
+        let next_due_time = self.state.lock().unwrap().delayed.first().map(|(time, _)| *time);
         if let Some(next_due_time) = next_due_time {
-            self.state.lock().time = next_due_time;
+            self.state.lock().unwrap().time = next_due_time;
             return true;
         }
         false
@@ -114,12 +113,12 @@ impl TestDispatcher {
         }
 
         YieldNow {
-            count: self.state.lock().random.random_range(0..10),
+            count: self.state.lock().unwrap().random.random_range(0..10),
         }
     }
 
     pub fn tick(&self, background_only: bool) -> bool {
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
 
         while let Some((deadline, _)) = state.delayed.first() {
             if *deadline > state.time {
@@ -176,13 +175,13 @@ impl TestDispatcher {
             RunnableVariant::Compat(runnable) => runnable.run(),
         };
 
-        self.state.lock().is_main_thread = was_main_thread;
+        self.state.lock().unwrap().is_main_thread = was_main_thread;
 
         true
     }
 
     pub fn deprioritize(&self, task_label: TaskLabel) {
-        self.state.lock().deprioritized_task_labels.insert(task_label);
+        self.state.lock().unwrap().deprioritized_task_labels.insert(task_label);
     }
 
     pub fn run_until_parked(&self) {
@@ -190,56 +189,56 @@ impl TestDispatcher {
     }
 
     pub fn parking_allowed(&self) -> bool {
-        self.state.lock().allow_parking
+        self.state.lock().unwrap().allow_parking
     }
 
     pub fn allow_parking(&self) {
-        self.state.lock().allow_parking = true
+        self.state.lock().unwrap().allow_parking = true
     }
 
     pub fn forbid_parking(&self) {
-        self.state.lock().allow_parking = false
+        self.state.lock().unwrap().allow_parking = false
     }
 
     pub fn set_waiting_hint(&self, msg: Option<String>) {
-        self.state.lock().waiting_hint = msg
+        self.state.lock().unwrap().waiting_hint = msg
     }
 
     pub fn waiting_hint(&self) -> Option<String> {
-        self.state.lock().waiting_hint.clone()
+        self.state.lock().unwrap().waiting_hint.clone()
     }
 
     pub fn start_waiting(&self) {
-        self.state.lock().waiting_backtrace = Some(Backtrace::new_unresolved());
+        self.state.lock().unwrap().waiting_backtrace = Some(Backtrace::new_unresolved());
     }
 
     pub fn finish_waiting(&self) {
-        self.state.lock().waiting_backtrace.take();
+        self.state.lock().unwrap().waiting_backtrace.take();
     }
 
     pub fn waiting_backtrace(&self) -> Option<Backtrace> {
-        self.state.lock().waiting_backtrace.take().map(|mut b| {
+        self.state.lock().unwrap().waiting_backtrace.take().map(|mut b| {
             b.resolve();
             b
         })
     }
 
     pub fn rng(&self) -> StdRng {
-        self.state.lock().random.fork()
+        self.state.lock().unwrap().random.fork()
     }
 
     pub fn set_block_on_ticks(&self, range: std::ops::RangeInclusive<usize>) {
-        self.state.lock().block_on_ticks = range;
+        self.state.lock().unwrap().block_on_ticks = range;
     }
 
     pub fn gen_block_on_ticks(&self) -> usize {
-        let mut lock = self.state.lock();
+        let mut lock = self.state.lock().unwrap();
         let block_on_ticks = lock.block_on_ticks.clone();
         lock.random.random_range(block_on_ticks)
     }
 
     pub fn unpark_all(&self) {
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
 
         state
             .parked_thread_handles
@@ -249,14 +248,14 @@ impl TestDispatcher {
     }
 
     pub fn push_parked_thread_handle(&self, parked_thread_handle: Thread) {
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
         state.parked_thread_handles.push(parked_thread_handle);
     }
 }
 
 impl Clone for TestDispatcher {
     fn clone(&self) -> Self {
-        let id = post_inc(&mut self.state.lock().next_id.0);
+        let id = post_inc(&mut self.state.lock().unwrap().next_id.0);
         Self {
             id: TestDispatcherId(id),
             state: self.state.clone(),
@@ -274,17 +273,17 @@ impl PlatformDispatcher for TestDispatcher {
     }
 
     fn is_main_thread(&self) -> bool {
-        self.state.lock().is_main_thread
+        self.state.lock().unwrap().is_main_thread
     }
 
     fn now(&self) -> Instant {
-        let state = self.state.lock();
+        let state = self.state.lock().unwrap();
         state.start_time + state.time
     }
 
     fn dispatch(&self, runnable: RunnableVariant, label: Option<TaskLabel>) {
         {
-            let mut state = self.state.lock();
+            let mut state = self.state.lock().unwrap();
             if label.is_some_and(|label| state.deprioritized_task_labels.contains(&label)) {
                 state.deprioritized_background.push(runnable);
             } else {
@@ -297,6 +296,7 @@ impl PlatformDispatcher for TestDispatcher {
     fn dispatch_on_main_thread(&self, runnable: RunnableVariant) {
         self.state
             .lock()
+            .unwrap()
             .foreground
             .entry(self.id)
             .or_default()
@@ -305,7 +305,7 @@ impl PlatformDispatcher for TestDispatcher {
     }
 
     fn dispatch_after(&self, duration: std::time::Duration, runnable: RunnableVariant) {
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
         let next_time = state.time + duration;
         let ix = match state.delayed.binary_search_by_key(&next_time, |e| e.0) {
             Ok(ix) | Err(ix) => ix,

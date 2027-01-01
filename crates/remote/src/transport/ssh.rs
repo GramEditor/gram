@@ -12,7 +12,6 @@ use futures::{
     select_biased,
 };
 use gpui::{App, AppContext as _, AsyncApp, SemanticVersion, Task};
-use parking_lot::Mutex;
 use paths::{PathStyle, locations::remote_server_dir_relative, rel_path::RelPath, remote_path::RemotePathBuf};
 use release_channel::{AppVersion, ReleaseChannel};
 use rpc::proto::Envelope;
@@ -22,7 +21,7 @@ use std::{
     fmt,
     net::IpAddr,
     path::{Path, PathBuf},
-    sync::Arc,
+    sync::{Arc, Mutex},
 };
 use tempfile::TempDir;
 
@@ -254,7 +253,7 @@ impl AsMut<Child> for MasterProcess {
 #[async_trait(?Send)]
 impl RemoteConnection for SshRemoteConnection {
     async fn kill(&self) -> Result<()> {
-        let Some(mut process) = self.master_process.lock().take() else {
+        let Some(mut process) = self.master_process.lock().unwrap().take() else {
             return Ok(());
         };
         process.as_mut().kill().ok();
@@ -263,7 +262,7 @@ impl RemoteConnection for SshRemoteConnection {
     }
 
     fn has_been_killed(&self) -> bool {
-        self.master_process.lock().is_none()
+        self.master_process.lock().unwrap().is_none()
     }
 
     fn connection_options(&self) -> RemoteConnectionOptions {

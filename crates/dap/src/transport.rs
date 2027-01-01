@@ -10,14 +10,13 @@ use dap_types::{
 use futures::{AsyncRead, AsyncReadExt as _, AsyncWrite, FutureExt as _, channel::oneshot, select};
 use futures_lite::io::{AsyncBufReadExt as _, AsyncWriteExt, BufReader};
 use gpui::{AppContext as _, AsyncApp, BackgroundExecutor, Task};
-use parking_lot::Mutex;
 use proto::ErrorExt;
 use settings::Settings as _;
 use std::{
     collections::HashMap,
     net::{Ipv4Addr, SocketAddrV4},
     process::Stdio,
-    sync::Arc,
+    sync::{Arc, Mutex},
     time::Duration,
 };
 use task::TcpArgumentsTemplate;
@@ -162,14 +161,14 @@ impl TransportDelegate {
 
     pub async fn connect(&self, message_handler: DapMessageHandler, cx: &mut AsyncApp) -> Result<()> {
         let (server_tx, client_rx) = unbounded::<Message>();
-        self.tasks.lock().clear();
+        self.tasks.lock().unwrap().clear();
 
         let log_dap_communications =
             cx.update(|cx| DebuggerSettings::get_global(cx).log_dap_communications)
                 .with_context(|| "Failed to get Debugger Setting log dap communications error in transport::start_handlers. Defaulting to false")
                 .unwrap_or(false);
 
-        let connect = self.transport.lock().connect();
+        let connect = self.transport.lock().unwrap().connect();
         let (input, output) = connect.await?;
 
         let log_handler = if log_dap_communications {
@@ -181,16 +180,19 @@ impl TransportDelegate {
         let pending_requests = self.pending_requests.clone();
         let output_log_handler = log_handler.clone();
         {
-            let mut tasks = self.tasks.lock();
+            let mut tasks = self.tasks.lock().unwrap();
             tasks.push(cx.background_spawn(async move {
                 match Self::recv_from_server(output, message_handler, pending_requests.clone(), output_log_handler)
                     .await
                 {
                     Ok(()) => {
-                        pending_requests.lock().flush(anyhow!("debugger shutdown unexpectedly"));
+                        pending_requests
+                            .lock()
+                            .unwrap()
+                            .flush(anyhow!("debugger shutdown unexpectedly"));
                     }
                     Err(e) => {
-                        pending_requests.lock().flush(e);
+                        pending_requests.lock().unwrap().flush(e);
                     }
                 }
             }));
@@ -212,7 +214,7 @@ impl TransportDelegate {
     }
 
     pub(crate) fn tcp_arguments(&self) -> Option<TcpArguments> {
-        self.transport.lock().tcp_arguments()
+        self.transport.lock().unwrap().tcp_arguments()
     }
 
     pub(crate) async fn send_message(&self, message: Message) -> Result<()> {
@@ -248,7 +250,7 @@ impl TransportDelegate {
 
             log::debug!("stderr: {line}");
 
-            for (kind, handler) in log_handlers.lock().iter_mut() {
+            for (kind, handler) in log_handlers.lock().unwrap().iter_mut() {
                 if matches!(kind, LogKind::Adapter) {
                     handler(iokind, None, line);
                 }
@@ -283,7 +285,7 @@ impl TransportDelegate {
                     };
 
                     if let Some(log_handlers) = log_handlers.as_ref() {
-                        for (kind, log_handler) in log_handlers.lock().iter_mut() {
+                        for (kind, log_handler) in log_handlers.lock().unwrap().iter_mut() {
                             if matches!(kind, LogKind::Rpc) {
                                 log_handler(IoKind::StdIn, command, &message);
                             }
@@ -331,7 +333,7 @@ impl TransportDelegate {
                     return Ok(());
                 }
                 ConnectionResult::Result(Ok(Message::Response(res))) => {
-                    let tx = pending_requests.lock().remove(res.request_seq)?;
+                    let tx = pending_requests.lock().unwrap().remove(res.request_seq)?;
                     if let Some(tx) = tx {
                         if let Err(e) = tx.send(Self::process_response(res)) {
                             log::trace!("Did not send response `{:?}` for a cancelled", e);
@@ -425,7 +427,7 @@ impl TransportDelegate {
                 _ => None,
             };
 
-            for (kind, log_handler) in log_handlers.lock().iter_mut() {
+            for (kind, log_handler) in log_handlers.lock().unwrap().iter_mut() {
                 if matches!(kind, LogKind::Rpc) {
                     log_handler(IoKind::StdOut, command, message_str);
                 }
@@ -436,14 +438,14 @@ impl TransportDelegate {
     }
 
     pub fn has_adapter_logs(&self) -> bool {
-        self.transport.lock().has_adapter_logs()
+        self.transport.lock().unwrap().has_adapter_logs()
     }
 
     pub fn add_log_handler<F>(&self, f: F, kind: LogKind)
     where
         F: 'static + Send + FnMut(IoKind, Option<&Command>, &IoMessage),
     {
-        let mut log_handlers = self.log_handlers.lock();
+        let mut log_handlers = self.log_handlers.lock().unwrap();
         log_handlers.push((kind, Box::new(f)));
     }
 }
@@ -541,7 +543,7 @@ impl Transport for TcpTransport {
     }
 
     fn kill(&mut self) {
-        if let Some(process) = &mut *self.process.lock() {
+        if let Some(process) = &mut *self.process.lock().unwrap() {
             process.kill();
         }
     }
@@ -580,11 +582,11 @@ impl Transport for TcpTransport {
                             },
                             Err(err) => {
                                 log::error!("TcpStream::connect Err: {err}");
-                                let has_process = process.lock().is_some();
+                                let has_process = process.lock().unwrap().is_some();
                                 if has_process {
-                                    let status = process.lock().as_mut().unwrap().try_status();
+                                    let status = process.lock().unwrap().as_mut().unwrap().try_status();
                                     if let Ok(Some(_)) = status {
-                                        let process = process.lock().take().unwrap().into_inner();
+                                        let process = process.lock().unwrap().take().unwrap().into_inner();
                                         let output = process.output().await?;
                                         let output = if output.stderr.is_empty() {
                                             String::from_utf8_lossy(&output.stdout).to_string()
@@ -607,7 +609,7 @@ impl Transport for TcpTransport {
 
 impl Drop for TcpTransport {
     fn drop(&mut self) {
-        if let Some(mut p) = self.process.lock().take() {
+        if let Some(mut p) = self.process.lock().unwrap().take() {
             p.kill()
         }
     }
@@ -655,7 +657,7 @@ impl Transport for StdioTransport {
     }
 
     fn kill(&mut self) {
-        self.process.lock().kill();
+        self.process.lock().unwrap().kill();
     }
 
     fn connect(
@@ -667,7 +669,7 @@ impl Transport for StdioTransport {
         )>,
     > {
         let result = util::maybe!({
-            let mut process = self.process.lock();
+            let mut process = self.process.lock().unwrap();
             Ok((
                 Box::new(process.stdin.take().context("Cannot reconnect")?) as _,
                 Box::new(process.stdout.take().context("Cannot reconnect")?) as _,
@@ -683,7 +685,7 @@ impl Transport for StdioTransport {
 
 impl Drop for StdioTransport {
     fn drop(&mut self) {
-        self.process.lock().kill();
+        self.process.lock().unwrap().kill();
     }
 }
 
@@ -721,7 +723,7 @@ impl FakeTransport {
     where
         F: 'static + Send + FnMut(u64, R::Arguments) -> RequestHandling<Result<R::Response, ErrorResponse>>,
     {
-        self.request_handlers.lock().insert(
+        self.request_handlers.lock().unwrap().insert(
             R::COMMAND,
             Box::new(move |seq, args| {
                 let result = handler(seq, serde_json::from_value(args).unwrap());
@@ -755,7 +757,10 @@ impl FakeTransport {
     where
         F: 'static + Send + Fn(Response),
     {
-        self.response_handlers.lock().insert(R::COMMAND, Box::new(handler));
+        self.response_handlers
+            .lock()
+            .unwrap()
+            .insert(R::COMMAND, Box::new(handler));
     }
 
     async fn start_tcp(connection: TcpArguments, cx: &mut AsyncApp) -> Result<Self> {
@@ -807,12 +812,13 @@ impl FakeTransport {
                                     .unwrap();
                                 writer.flush().await.unwrap();
                             } else {
-                                let response =
-                                    if let Some(handle) = request_handlers.lock().get_mut(request.command.as_str()) {
-                                        handle(request.seq, request.arguments.unwrap_or(json!({})))
-                                    } else {
-                                        panic!("No request handler for {}", request.command);
-                                    };
+                                let response = if let Some(handle) =
+                                    request_handlers.lock().unwrap().get_mut(request.command.as_str())
+                                {
+                                    handle(request.seq, request.arguments.unwrap_or(json!({})))
+                                } else {
+                                    panic!("No request handler for {}", request.command);
+                                };
                                 let response = match response {
                                     RequestHandling::Respond(response) => response,
                                     RequestHandling::Exit => {
@@ -853,7 +859,7 @@ impl FakeTransport {
                             writer.flush().await.unwrap();
                         }
                         Message::Response(response) => {
-                            if let Some(handle) = response_handlers.lock().get(response.command.as_str()) {
+                            if let Some(handle) = response_handlers.lock().unwrap().get(response.command.as_str()) {
                                 handle(response);
                             } else {
                                 log::error!("No response handler for {}", response.command);

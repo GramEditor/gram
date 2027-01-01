@@ -1,9 +1,11 @@
-use std::{sync::Arc, thread::JoinHandle};
-
+use crate::{Args, OpenListener, RawOpenRequest};
 use anyhow::Context;
 use cli::{CliRequest, CliResponse, IpcHandshake, ipc::IpcOneShotServer};
-use parking_lot::Mutex;
 use release_channel::app_identifier;
+use std::{
+    sync::{Arc, Mutex},
+    thread::JoinHandle,
+};
 use util::ResultExt;
 use windows::{
     Win32::{
@@ -22,8 +24,6 @@ use windows::{
     },
     core::HSTRING,
 };
-
-use crate::{Args, OpenListener, RawOpenRequest};
 
 #[inline]
 fn is_first_instance() -> bool {
@@ -176,7 +176,7 @@ fn send_args_to_instance(args: &Args) -> anyhow::Result<()> {
                         CliResponse::Stdout { message } => log::info!("{message}"),
                         CliResponse::Stderr { message } => log::error!("{message}"),
                         CliResponse::Exit { status } => {
-                            exit_status.lock().replace(status);
+                            exit_status.lock().unwrap().replace(status);
                             return Ok(());
                         }
                     }
@@ -188,7 +188,7 @@ fn send_args_to_instance(args: &Args) -> anyhow::Result<()> {
 
     write_message_to_instance_pipe(url.as_bytes())?;
     sender.join().unwrap()?;
-    if let Some(exit_status) = exit_status.lock().take() {
+    if let Some(exit_status) = exit_status.lock().unwrap().take() {
         std::process::exit(exit_status);
     }
     Ok(())

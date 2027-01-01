@@ -11,7 +11,7 @@ use futures::{
 use globset::GlobSet;
 use gpui::{App, BackgroundExecutor, SharedString};
 use lsp::LanguageServerId;
-use parking_lot::{Mutex, RwLock};
+use parking_lot::RwLock;
 use postage::watch;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -23,7 +23,7 @@ use std::{
     ffi::OsStr,
     ops::Not,
     path::{Path, PathBuf},
-    sync::Arc,
+    sync::{Arc, Mutex},
 };
 use sum_tree::Bias;
 use text::{Point, Rope};
@@ -1188,12 +1188,12 @@ impl LanguageRegistryState {
 impl ServerStatusSender {
     fn subscribe(&self) -> mpsc::UnboundedReceiver<(LanguageServerName, BinaryStatus)> {
         let (tx, rx) = mpsc::unbounded();
-        self.txs.lock().push(tx);
+        self.txs.lock().unwrap().push(tx);
         rx
     }
 
     fn send(&self, name: LanguageServerName, status: BinaryStatus) {
-        let mut txs = self.txs.lock();
+        let mut txs = self.txs.lock().unwrap();
         txs.retain(|tx| tx.unbounded_send((name.clone(), status.clone())).is_ok());
     }
 }

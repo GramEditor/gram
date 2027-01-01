@@ -451,6 +451,7 @@ features = [
 unused_dependencies = "allow"
 
 [workspace.lints.clippy]
+await_holding_lock = "warn"
 branches_sharing_code = "warn"
 dbg_macro = "warn"
 declare_interior_mutable_const = "warn"

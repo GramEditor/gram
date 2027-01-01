@@ -69,7 +69,6 @@ use lsp::{
     WorkspaceFolder, notification::DidRenameFiles,
 };
 use node_runtime::read_package_installed_version;
-use parking_lot::Mutex;
 use paths::{
     rel_path::RelPath,
     {PathStyle, sanitized_path::SanitizedPath},
@@ -102,7 +101,7 @@ use std::{
     pin::pin,
     rc::Rc,
     sync::{
-        Arc,
+        Arc, Mutex,
         atomic::{self, AtomicUsize},
     },
     time::{Duration, Instant},
@@ -496,12 +495,12 @@ impl LocalLspStore {
                                 );
                             })
                             .ok();
-                        stderr_capture.lock().take();
+                        stderr_capture.lock().unwrap().take();
                         Some(server)
                     }
 
                     Err(err) => {
-                        let log = stderr_capture.lock().take().unwrap_or_default();
+                        let log = stderr_capture.lock().unwrap().take().unwrap_or_default();
                         delegate.update_status(
                             adapter.name(),
                             BinaryStatus::Failed {
@@ -10389,7 +10388,7 @@ impl LspStore {
 
         // Update language_servers collection with Running variant of LanguageServerState
         // indicating that the server is up and running and ready
-        let workspace_folders = workspace_folders.lock().clone();
+        let workspace_folders = workspace_folders.lock().unwrap().clone();
         language_server.set_workspace_folders(workspace_folders);
 
         let workspace_diagnostics_refresh_tasks = language_server
@@ -12562,7 +12561,7 @@ impl LanguageServerState {
                 pending_workspace_folders,
                 ..
             } => {
-                pending_workspace_folders.lock().insert(uri);
+                pending_workspace_folders.lock().unwrap().insert(uri);
             }
             LanguageServerState::Running { server, .. } => {
                 server.add_workspace_folder(uri);
@@ -12575,7 +12574,7 @@ impl LanguageServerState {
                 pending_workspace_folders,
                 ..
             } => {
-                pending_workspace_folders.lock().remove(&uri);
+                pending_workspace_folders.lock().unwrap().remove(&uri);
             }
             LanguageServerState::Running { server, .. } => server.remove_workspace_folder(uri),
         }

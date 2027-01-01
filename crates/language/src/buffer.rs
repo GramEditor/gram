@@ -23,7 +23,6 @@ use gpui::{
     TextStyle,
 };
 use lsp::{LanguageServerId, NumberOrString};
-use parking_lot::Mutex;
 use paths::{PathStyle, rel_path::RelPath};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -41,7 +40,7 @@ use std::{
     ops::{Deref, Range},
     path::PathBuf,
     rc,
-    sync::{Arc, LazyLock},
+    sync::{Arc, LazyLock, Mutex},
     time::{Duration, Instant},
     vec,
 };
@@ -148,8 +147,8 @@ const MAX_ROWS_IN_A_CHUNK: u32 = 50;
 impl TreeSitterData {
     fn clear(&mut self, snapshot: text::BufferSnapshot) {
         self.chunks = RowChunks::new(snapshot, MAX_ROWS_IN_A_CHUNK);
-        self.brackets_by_chunks.get_mut().clear();
-        self.brackets_by_chunks.get_mut().resize(self.chunks.len(), None);
+        self.brackets_by_chunks.get_mut().unwrap().clear();
+        self.brackets_by_chunks.get_mut().unwrap().resize(self.chunks.len(), None);
     }
 
     fn new(snapshot: text::BufferSnapshot) -> Self {
@@ -1198,7 +1197,7 @@ impl Buffer {
     /// cheap, and allows reading from the buffer on a background thread.
     pub fn snapshot(&self) -> LanguageBufferSnapshot {
         let text = self.text.snapshot();
-        let mut syntax_map = self.syntax_map.lock();
+        let mut syntax_map = self.syntax_map.lock().unwrap();
         syntax_map.interpolate(&text);
         let syntax = syntax_map.snapshot();
 
@@ -1250,7 +1249,7 @@ impl Buffer {
         let language = self.language().cloned();
         let old_snapshot = self.text.snapshot();
         let mut branch_buffer = self.text.branch();
-        let mut syntax_snapshot = self.syntax_map.lock().snapshot();
+        let mut syntax_snapshot = self.syntax_map.lock().unwrap().snapshot();
         cx.background_spawn(async move {
             if !edits.is_empty() {
                 if let Some(language) = language.clone() {
@@ -1408,7 +1407,7 @@ impl Buffer {
             return;
         }
         self.non_text_state_update_count += 1;
-        self.syntax_map.lock().clear(&self.text);
+        self.syntax_map.lock().unwrap().clear(&self.text);
         let old_language = std::mem::replace(&mut self.language, language);
         self.was_changed();
         self.reparse(cx, may_block);
@@ -1419,11 +1418,11 @@ impl Buffer {
     /// Assign a language registry to the buffer. This allows the buffer to retrieve
     /// other languages if parts of the buffer are written in different languages.
     pub fn set_language_registry(&self, language_registry: Arc<LanguageRegistry>) {
-        self.syntax_map.lock().set_language_registry(language_registry);
+        self.syntax_map.lock().unwrap().set_language_registry(language_registry);
     }
 
     pub fn language_registry(&self) -> Option<Arc<LanguageRegistry>> {
-        self.syntax_map.lock().language_registry()
+        self.syntax_map.lock().unwrap().language_registry()
     }
 
     /// Assign the line ending type to the buffer.
@@ -1567,6 +1566,7 @@ impl Buffer {
         let end_anchor = self.anchor_after(offset);
         self.syntax_map
             .lock()
+            .unwrap()
             .layers_for_range(offset..offset, &self.text, false)
             .filter(|layer| {
                 if is_first {
@@ -1596,6 +1596,7 @@ impl Buffer {
         let mut languages: Vec<Arc<Language>> = self
             .syntax_map
             .lock()
+            .unwrap()
             .layers_for_range(offset..offset, &self.text, false)
             .map(|info| info.language.clone())
             .collect();
@@ -1624,7 +1625,7 @@ impl Buffer {
     /// Indicates whether the buffer contains any regions that may be
     /// written in a language that hasn't been loaded yet.
     pub fn contains_unknown_injections(&self) -> bool {
-        self.syntax_map.lock().contains_unknown_injections()
+        self.syntax_map.lock().unwrap().contains_unknown_injections()
     }
 
     #[cfg(any(test, feature = "test-support"))]
@@ -1681,7 +1682,7 @@ impl Buffer {
         let text = self.text_snapshot();
         let parsed_version = self.version();
 
-        let mut syntax_map = self.syntax_map.lock();
+        let mut syntax_map = self.syntax_map.lock().unwrap();
         syntax_map.interpolate(&text);
         let language_registry = syntax_map.language_registry();
         let mut syntax_snapshot = syntax_map.snapshot();
@@ -1738,7 +1739,7 @@ impl Buffer {
 
     fn did_finish_parsing(&mut self, syntax_snapshot: SyntaxSnapshot, block_budget: Duration, cx: &mut Context<Self>) {
         self.non_text_state_update_count += 1;
-        self.syntax_map.lock().did_parse(syntax_snapshot);
+        self.syntax_map.lock().unwrap().did_parse(syntax_snapshot);
         self.was_changed();
         self.request_autoindent(cx, block_budget);
         self.parse_status.0.send(ParseStatus::Idle).unwrap();
@@ -4147,7 +4148,7 @@ impl LanguageBufferSnapshot {
             let chunk_range = chunk.anchor_range();
             let chunk_range = chunk_range.to_offset(self);
 
-            if let Some(cached_brackets) = &self.tree_sitter_data.brackets_by_chunks.lock()[chunk.id] {
+            if let Some(cached_brackets) = &self.tree_sitter_data.brackets_by_chunks.lock().unwrap()[chunk.id] {
                 all_bracket_matches.insert(chunk.row_range(), cached_brackets.clone());
                 continue;
             }
@@ -4340,7 +4341,7 @@ impl LanguageBufferSnapshot {
 
             all_brackets.sort_by_key(|bracket_match| (bracket_match.open_range.start, bracket_match.open_range.end));
 
-            if let empty_slot @ None = &mut self.tree_sitter_data.brackets_by_chunks.lock()[chunk.id] {
+            if let empty_slot @ None = &mut self.tree_sitter_data.brackets_by_chunks.lock().unwrap()[chunk.id] {
                 *empty_slot = Some(all_brackets.clone());
             }
             all_bracket_matches.insert(chunk.row_range(), all_brackets);

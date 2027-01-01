@@ -1,20 +1,18 @@
+use crate::{PathEvent, PathEventKind, Watcher};
 use anyhow::Result;
 use async_channel::Sender;
 use async_io::Timer;
 use gpui::BackgroundExecutor;
 use notify::{EventKind, EventKindMask, Watcher as _};
-use parking_lot::Mutex;
 use paths::sanitized_path::SanitizedPath;
 use std::{
     collections::{BTreeMap, HashMap},
     ops::DerefMut,
     path::{MAIN_SEPARATOR_STR, Path, PathBuf},
-    sync::{Arc, OnceLock},
+    sync::{Arc, Mutex, OnceLock},
     time::Duration,
 };
 use util::ResultExt;
-
-use crate::{PathEvent, PathEventKind, Watcher};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum WatcherMode {
@@ -45,7 +43,7 @@ impl FsWatcher {
     }
 
     fn poll_path(&self, path: &Path) -> Result<()> {
-        let mut fallback = self.poll_fallback.lock();
+        let mut fallback = self.poll_fallback.lock().unwrap();
         if fallback.is_none() {
             *fallback = Some(Box::new(PollFsWatcher::new(
                 self.tx.clone(),
@@ -90,7 +88,7 @@ impl PendingWatcher {
 impl PendingWatcherImpl {
     fn add_pending_path(self: &Arc<Self>, path: &Path) {
         let path = path.to_path_buf();
-        let mut pending_paths = self.pending_paths.lock();
+        let mut pending_paths = self.pending_paths.lock().unwrap();
         if pending_paths.contains_key(&path) {
             return;
         }
@@ -126,7 +124,7 @@ impl PendingWatcherImpl {
     }
 
     fn cancel_pending_path(&self, path: &Path) -> bool {
-        if let Some(tx) = self.pending_paths.lock().remove(path) {
+        if let Some(tx) = self.pending_paths.lock().unwrap().remove(path) {
             tx.try_send(()).is_ok()
         } else {
             false
@@ -136,7 +134,7 @@ impl PendingWatcherImpl {
     fn handle_path_created(&self, path: &PathBuf) {
         match self.watcher.add(path) {
             Ok(()) => {
-                self.pending_paths.lock().remove(path);
+                self.pending_paths.lock().unwrap().remove(path);
                 push_path_events(
                     &self.tx,
                     &self.pending_path_events,
@@ -153,7 +151,7 @@ impl PendingWatcherImpl {
 
 impl Drop for PendingWatcherImpl {
     fn drop(&mut self) {
-        for (_, tx) in self.pending_paths.get_mut().drain() {
+        for (_, tx) in self.pending_paths.get_mut().unwrap().drain() {
             tx.try_send(()).ok();
         }
     }
@@ -188,7 +186,7 @@ impl Drop for FsWatcher {
     fn drop(&mut self) {
         let mut registrations = BTreeMap::new();
         {
-            let old = &mut self.registrations.lock();
+            let old = &mut self.registrations.lock().unwrap();
             std::mem::swap(old.deref_mut(), &mut registrations);
         }
 
@@ -210,7 +208,7 @@ impl Watcher for FsWatcher {
         {
             // Return early if an ancestor of this path was already being watched.
             // saves a huge amount of memory
-            let registrations = self.registrations.lock();
+            let registrations = self.registrations.lock().unwrap();
             let range = registrations.range::<Path, _>((std::ops::Bound::Unbounded, std::ops::Bound::Included(path)));
 
             for (watched_path, _) in range.rev() {
@@ -222,7 +220,7 @@ impl Watcher for FsWatcher {
         }
         #[cfg(target_os = "linux")]
         {
-            if self.registrations.lock().contains_key(path) {
+            if self.registrations.lock().unwrap().contains_key(path) {
                 log::trace!("path to watch is already watched: {path:?}");
                 return Ok(());
             }
@@ -269,7 +267,10 @@ impl Watcher for FsWatcher {
 
         match registration {
             Ok(Ok(registration_id)) => {
-                self.registrations.lock().insert(registration_path, registration_id);
+                self.registrations
+                    .lock()
+                    .unwrap()
+                    .insert(registration_path, registration_id);
 
                 Ok(())
             }
@@ -282,10 +283,10 @@ impl Watcher for FsWatcher {
 
     fn remove(&self, path: &Path) -> Result<()> {
         log::trace!("remove watched path: {path:?}");
-        if let Some(registration) = self.registrations.lock().remove(path) {
+        if let Some(registration) = self.registrations.lock().unwrap().remove(path) {
             global(|w| w.remove(registration))?;
         }
-        if let Some(fallback) = self.poll_fallback.lock().as_ref() {
+        if let Some(fallback) = self.poll_fallback.lock().unwrap().as_ref() {
             fallback.remove(path)?;
         }
         Ok(())
@@ -396,6 +397,7 @@ impl Watcher for PollFsWatcher {
         if self
             .watcher
             .lock()
+            .unwrap()
             .1
             .iter()
             .any(|watched_path| path.starts_with(watched_path.as_ref()))
@@ -408,7 +410,7 @@ impl Watcher for PollFsWatcher {
             anyhow::bail!("Path to watch does not exist: {path:?}");
         }
 
-        let mut guard = self.watcher.lock();
+        let mut guard = self.watcher.lock().unwrap();
         guard.0.watch(path, notify::RecursiveMode::Recursive)?;
         guard.1.push(path.into());
         Ok(())
@@ -416,7 +418,7 @@ impl Watcher for PollFsWatcher {
 
     fn remove(&self, path: &Path) -> Result<()> {
         use notify::Watcher;
-        let mut guard = self.watcher.lock();
+        let mut guard = self.watcher.lock().unwrap();
         guard.0.unwatch(path)?;
         guard.1.retain(|p| p.as_ref() != path);
         Ok(())
@@ -433,7 +435,7 @@ fn push_path_events(
     }
 
     path_events.sort();
-    let mut pending_paths = pending_path_events.lock();
+    let mut pending_paths = pending_path_events.lock().unwrap();
     if pending_paths.is_empty() {
         tx.try_send(()).ok();
     }
@@ -535,14 +537,15 @@ impl GlobalWatcher {
         if self
             .state
             .lock()
+            .unwrap()
             .path_registrations
             .get(&path)
             .is_none_or(|&count| count == 0)
         {
-            self.watcher.lock().watch(&path, mode)?;
+            self.watcher.lock().unwrap().watch(&path, mode)?;
         }
 
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
         let id = state.last_registration;
         state.last_registration = WatcherRegistrationId(id.0 + 1);
         let registration_state = WatcherRegistrationState {
@@ -557,7 +560,7 @@ impl GlobalWatcher {
 
     pub fn remove(&self, id: WatcherRegistrationId) {
         use notify::Watcher;
-        let mut state = self.state.lock();
+        let mut state = self.state.lock().unwrap();
         let Some(registration_state) = state.watchers.remove(&id) else {
             return;
         };
@@ -570,7 +573,7 @@ impl GlobalWatcher {
             state.path_registrations.remove(&registration_state.path);
 
             drop(state);
-            self.watcher.lock().unwatch(&registration_state.path).log_err();
+            self.watcher.lock().unwrap().unwatch(&registration_state.path).log_err();
         }
     }
 }
@@ -589,7 +592,7 @@ fn handle_event(event: Result<notify::Event, notify::Error>) {
     };
     global::<()>(move |watcher| {
         let callbacks = {
-            let state = watcher.state.lock();
+            let state = watcher.state.lock().unwrap();
             state.watchers.values().map(|r| r.callback.clone()).collect::<Vec<_>>()
         };
         for callback in callbacks {

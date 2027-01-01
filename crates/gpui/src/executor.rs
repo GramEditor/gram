@@ -2,7 +2,6 @@ use crate::{App, PlatformDispatcher, RunnableMeta, RunnableVariant};
 use async_task::Runnable;
 use futures::channel::mpsc;
 use futures_lite::{FutureExt, StreamExt};
-use parking_lot::{Condvar, Mutex};
 use std::{
     fmt::Debug,
     marker::PhantomData,
@@ -12,7 +11,7 @@ use std::{
     pin::Pin,
     rc::Rc,
     sync::{
-        Arc,
+        Arc, Condvar, Mutex,
         atomic::{AtomicUsize, Ordering},
     },
     task::{Context, Poll},
@@ -31,7 +30,7 @@ use rand::rngs::StdRng;
 #[must_use]
 pub struct ParkingTestGuard {
     #[cfg(all(target_os = "macos", any(test, feature = "test-support")))]
-    _guard: parking_lot::MutexGuard<'static, ()>,
+    _guard: std::sync::MutexGuard<'static, ()>,
 }
 
 /// A pointer to the executor that is currently running,
@@ -171,7 +170,7 @@ impl BackgroundExecutor {
 
         impl Drop for NotifyOnDrop<'_> {
             fn drop(&mut self) {
-                *self.0.1.lock() = true;
+                *self.0.1.lock().unwrap() = true;
                 self.0.0.notify_all();
             }
         }
@@ -180,9 +179,10 @@ impl BackgroundExecutor {
 
         impl Drop for WaitOnDrop<'_> {
             fn drop(&mut self) {
-                let mut done = self.0.1.lock();
+                let done = self.0.1.lock().unwrap();
                 if !*done {
-                    self.0.0.wait(&mut done);
+                    #[allow(unused_must_use)]
+                    self.0.0.wait(done).unwrap();
                 }
             }
         }
@@ -494,7 +494,7 @@ impl BackgroundExecutor {
 
         ParkingTestGuard {
             #[cfg(all(target_os = "macos", any(test, feature = "test-support")))]
-            _guard: PARKING_LOCK.lock(),
+            _guard: PARKING_LOCK.lock().unwrap(),
         }
     }
 
