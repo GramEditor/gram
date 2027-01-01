@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "activity_indicator"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "editor",
@@ -203,7 +203,7 @@ checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 
 [[package]]
 name = "app_actions"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "gpui",
  "schemars",
@@ -287,7 +287,7 @@ dependencies = [
 
 [[package]]
 name = "askpass"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "async-fs",
@@ -312,7 +312,7 @@ checksum = "9b34d609dfbaf33d6889b2b7106d3ca345eacad44200913df5ba02bfd31d2ba9"
 
 [[package]]
 name = "assets"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "embed",
@@ -604,7 +604,7 @@ dependencies = [
 
 [[package]]
 name = "avif"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "bytemuck",
  "image",
@@ -813,7 +813,7 @@ dependencies = [
 
 [[package]]
 name = "breadcrumbs"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "app_actions",
  "editor",
@@ -837,7 +837,7 @@ dependencies = [
 
 [[package]]
 name = "buffer_diff"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "clock",
  "ctor",
@@ -1139,7 +1139,7 @@ checksum = "e0921b3876b3a1df8a1c9f912e7f94342458022c2e84288015893d83c4d62a79"
 
 [[package]]
 name = "cli"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "askpass",
@@ -1163,7 +1163,7 @@ dependencies = [
 
 [[package]]
 name = "client"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "gpui",
  "http_client",
@@ -1175,7 +1175,7 @@ dependencies = [
 
 [[package]]
 name = "clock"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "serde",
 ]
@@ -1234,7 +1234,7 @@ dependencies = [
 
 [[package]]
 name = "command"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "async-process",
  "mach2 0.8.1",
@@ -1252,7 +1252,7 @@ dependencies = [
 
 [[package]]
 name = "command_palette"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "app_actions",
@@ -1280,7 +1280,7 @@ dependencies = [
 
 [[package]]
 name = "command_palette_hooks"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "derive_more",
  "gpui",
@@ -1289,7 +1289,7 @@ dependencies = [
 
 [[package]]
 name = "component"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "documented",
  "gpui",
@@ -1648,7 +1648,7 @@ dependencies = [
 
 [[package]]
 name = "crashes"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "async-io",
@@ -1797,7 +1797,7 @@ checksum = "f27ae1dd37df86211c42e150270f82743308803d90a6f6e6651cd730d5e1732f"
 
 [[package]]
 name = "dap"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "async-channel",
@@ -1846,7 +1846,7 @@ dependencies = [
 
 [[package]]
 name = "dap_adapters"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "async-fs",
@@ -1920,7 +1920,7 @@ checksum = "be1e0bca6c3637f992fc1cc7cbc52a78c1ef6db076dbf1059c4323d6a2048376"
 
 [[package]]
 name = "db"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "async-fs",
@@ -1938,7 +1938,7 @@ dependencies = [
 
 [[package]]
 name = "debug_adapter_extension"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -1953,7 +1953,7 @@ dependencies = [
 
 [[package]]
 name = "debugger_tools"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "dap",
@@ -1970,7 +1970,7 @@ dependencies = [
 
 [[package]]
 name = "debugger_ui"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "alacritty_terminal",
  "anyhow",
@@ -2096,7 +2096,7 @@ checksum = "abd57806937c9cc163efc8ea3910e00a62e2aeb0b8119f1793a978088f8f6b04"
 
 [[package]]
 name = "diagnostics"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "ctor",
@@ -2208,7 +2208,7 @@ dependencies = [
 
 [[package]]
 name = "docs"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "app_actions",
@@ -2291,7 +2291,7 @@ checksum = "3b31a881d38439026e3d5dd938ab20328d36e23caca8fd5981c42e4b677f5842"
 
 [[package]]
 name = "editor"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "aho-corasick",
  "anyhow",
@@ -2366,7 +2366,7 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 
 [[package]]
 name = "embed"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "embed_macros",
  "embed_utils",
@@ -2374,7 +2374,7 @@ dependencies = [
 
 [[package]]
 name = "embed_macros"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "embed_utils",
  "proc-macro2",
@@ -2384,7 +2384,7 @@ dependencies = [
 
 [[package]]
 name = "embed_utils"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "globset",
  "sha2",
@@ -2419,7 +2419,7 @@ dependencies = [
 
 [[package]]
 name = "encoding_selector"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "editor",
  "encoding_rs",
@@ -2546,7 +2546,7 @@ dependencies = [
 
 [[package]]
 name = "explorer_command_injector"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "windows 0.61.3",
  "windows-core 0.61.2",
@@ -2555,7 +2555,7 @@ dependencies = [
 
 [[package]]
 name = "extension"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2586,7 +2586,7 @@ dependencies = [
 
 [[package]]
 name = "extension_cli"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "clap",
@@ -2609,7 +2609,7 @@ dependencies = [
 
 [[package]]
 name = "extension_host"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "async-compression",
@@ -2654,7 +2654,7 @@ dependencies = [
 
 [[package]]
 name = "extensions_ui"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "app_actions",
  "db",
@@ -2733,7 +2733,7 @@ dependencies = [
 
 [[package]]
 name = "file_finder"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "ctor",
@@ -2761,7 +2761,7 @@ dependencies = [
 
 [[package]]
 name = "file_icons"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "gpui",
  "paths",
@@ -2939,7 +2939,7 @@ dependencies = [
 
 [[package]]
 name = "fs"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "async-channel",
@@ -2984,7 +2984,7 @@ dependencies = [
 
 [[package]]
 name = "fs_benchmarks"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "fs",
  "gpui",
@@ -3108,7 +3108,7 @@ dependencies = [
 
 [[package]]
 name = "fuzzy"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "gpui",
  "log",
@@ -3214,7 +3214,7 @@ checksum = "1033caf0b349c518623b5396bfb2cf0bddf44f0306d543a250e5743297aafd10"
 
 [[package]]
 name = "git"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "askpass",
@@ -3250,7 +3250,7 @@ dependencies = [
 
 [[package]]
 name = "git_graph"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "app_actions",
@@ -3272,7 +3272,7 @@ dependencies = [
 
 [[package]]
 name = "git_hosting_providers"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -3288,7 +3288,7 @@ dependencies = [
 
 [[package]]
 name = "git_ui"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "app_actions",
@@ -3396,7 +3396,7 @@ dependencies = [
 
 [[package]]
 name = "go_to_line"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "editor",
  "gpui",
@@ -3443,7 +3443,7 @@ dependencies = [
 
 [[package]]
 name = "gpui"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "as-raw-xcb-connection",
@@ -3535,7 +3535,7 @@ dependencies = [
 
 [[package]]
 name = "gpui_macros"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "gpui",
  "proc-macro2",
@@ -3545,7 +3545,7 @@ dependencies = [
 
 [[package]]
 name = "gpui_tokio"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "gpui",
@@ -3556,7 +3556,7 @@ dependencies = [
 
 [[package]]
 name = "gram"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "activity_indicator",
  "anyhow",
@@ -3842,7 +3842,7 @@ dependencies = [
 
 [[package]]
 name = "http_client"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "async-compression",
@@ -3865,7 +3865,7 @@ dependencies = [
 
 [[package]]
 name = "http_client_tls"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "rustls",
  "rustls-platform-verifier",
@@ -3953,7 +3953,7 @@ dependencies = [
 
 [[package]]
 name = "icons"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "serde",
  "strum 0.28.0",
@@ -4298,7 +4298,7 @@ dependencies = [
 
 [[package]]
 name = "image_viewer"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "async-io",
@@ -4376,7 +4376,7 @@ dependencies = [
 
 [[package]]
 name = "inspector_ui"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "app_actions",
@@ -4400,7 +4400,7 @@ dependencies = [
 
 [[package]]
 name = "install_cli"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "async-fs",
@@ -4684,7 +4684,7 @@ dependencies = [
 
 [[package]]
 name = "journal"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "editor",
@@ -4710,7 +4710,7 @@ dependencies = [
 
 [[package]]
 name = "json_schema_store"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "dap",
@@ -4837,7 +4837,7 @@ dependencies = [
 
 [[package]]
 name = "keymap_editor"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "app_actions",
@@ -4935,7 +4935,7 @@ dependencies = [
 
 [[package]]
 name = "language"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "async-fs",
@@ -4996,7 +4996,7 @@ dependencies = [
 
 [[package]]
 name = "language_extension"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -5015,7 +5015,7 @@ dependencies = [
 
 [[package]]
 name = "language_selector"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "editor",
@@ -5034,7 +5034,7 @@ dependencies = [
 
 [[package]]
 name = "language_tools"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "app_actions",
@@ -5063,7 +5063,7 @@ dependencies = [
 
 [[package]]
 name = "languages"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "adot-tree-sitter-toml",
  "anyhow",
@@ -5214,7 +5214,7 @@ dependencies = [
 
 [[package]]
 name = "line_ending_selector"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "editor",
  "gpui",
@@ -5273,7 +5273,7 @@ checksum = "02b614978e47ce529faee66579f2b2fe19c94aa96d910a6a9a8043b2b02d8175"
 
 [[package]]
 name = "locale_format"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "icu_calendar",
  "icu_datetime",
@@ -5320,7 +5320,7 @@ checksum = "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f"
 
 [[package]]
 name = "lsp"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "async-channel",
@@ -5467,7 +5467,7 @@ checksum = "fc04a4c58212d57930a24bf47d3fa87485264a3a054e9c10e042eb373573ad3c"
 
 [[package]]
 name = "markdown"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "assets",
  "base64 0.23.1",
@@ -5490,7 +5490,7 @@ dependencies = [
 
 [[package]]
 name = "markdown_preview"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "app_actions",
@@ -5561,14 +5561,14 @@ dependencies = [
 
 [[package]]
 name = "menu"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "gpui",
 ]
 
 [[package]]
 name = "migrator"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "log",
@@ -5662,7 +5662,7 @@ checksum = "68354c5c6bd36d73ff3feceb05efa59b6acb7626617f4962be322a825e61f79a"
 
 [[package]]
 name = "miniprofiler_ui"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "app_actions",
  "async-fs",
@@ -5749,7 +5749,7 @@ dependencies = [
 
 [[package]]
 name = "multi_buffer"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "buffer_diff",
@@ -5846,7 +5846,7 @@ dependencies = [
 
 [[package]]
 name = "nc"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "async-io",
@@ -5866,7 +5866,7 @@ dependencies = [
 
 [[package]]
 name = "net"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "async-executor",
  "async-io",
@@ -5904,7 +5904,7 @@ dependencies = [
 
 [[package]]
 name = "node_runtime"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "async-compression",
@@ -5940,7 +5940,7 @@ dependencies = [
 
 [[package]]
 name = "notifications"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "app_actions",
  "component",
@@ -6330,7 +6330,7 @@ dependencies = [
 
 [[package]]
 name = "onboarding"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "app_actions",
@@ -6427,7 +6427,7 @@ dependencies = [
 
 [[package]]
 name = "outline"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "app_actions",
  "async-io",
@@ -6452,7 +6452,7 @@ dependencies = [
 
 [[package]]
 name = "outline_panel"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "app_actions",
@@ -6527,7 +6527,7 @@ checksum = "6e6eb142958d64335fb0e345c5b9ead2ecd6fc438c307e9d7d3c4fd428dbaf12"
 
 [[package]]
 name = "panel"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "editor",
  "gpui",
@@ -6580,7 +6580,7 @@ checksum = "2ee67f1008b1ba2321834326597b8e186293b049a023cdef258527550b9935b4"
 
 [[package]]
 name = "paths"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "dirs 7.0.0",
@@ -7078,7 +7078,7 @@ dependencies = [
 
 [[package]]
 name = "picker"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "editor",
@@ -7337,7 +7337,7 @@ checksum = "e8cf8e6a8aa66ce33f63993ffc4ea4271eb5b0530a9002db8455ea6050c77bfa"
 
 [[package]]
 name = "prettier"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "fs",
@@ -7402,7 +7402,7 @@ dependencies = [
 
 [[package]]
 name = "project"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "aho-corasick",
  "anyhow",
@@ -7480,7 +7480,7 @@ dependencies = [
 
 [[package]]
 name = "project_benchmarks"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "clap",
@@ -7497,7 +7497,7 @@ dependencies = [
 
 [[package]]
 name = "project_panel"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "app_actions",
@@ -7532,7 +7532,7 @@ dependencies = [
 
 [[package]]
 name = "project_symbols"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "editor",
@@ -7554,7 +7554,7 @@ dependencies = [
 
 [[package]]
 name = "proto"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "jiff",
@@ -7890,7 +7890,7 @@ dependencies = [
 
 [[package]]
 name = "recent_files"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "file_icons",
  "fuzzy",
@@ -7906,7 +7906,7 @@ dependencies = [
 
 [[package]]
 name = "recent_projects"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "app_actions",
@@ -7994,7 +7994,7 @@ dependencies = [
 
 [[package]]
 name = "refineable"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "derive_refineable",
 ]
@@ -8045,14 +8045,14 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "release_channel"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "gpui",
 ]
 
 [[package]]
 name = "remote"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "askpass",
@@ -8084,7 +8084,7 @@ dependencies = [
 
 [[package]]
 name = "remote_server"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "askpass",
@@ -8154,7 +8154,7 @@ checksum = "19b30a45b0cd0bcca8037f3d0dc3421eaf95327a17cad11964fb8179b4fc4832"
 
 [[package]]
 name = "repl"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "alacritty_terminal",
  "anyhow",
@@ -8204,7 +8204,7 @@ dependencies = [
 
 [[package]]
 name = "reqwest_client"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "bytes",
@@ -8256,7 +8256,7 @@ dependencies = [
 
 [[package]]
 name = "rope"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "arrayvec",
  "criterion",
@@ -8282,7 +8282,7 @@ dependencies = [
 
 [[package]]
 name = "rpc"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "base64 0.23.1",
@@ -8532,7 +8532,7 @@ checksum = "9d6a5ee0111f29595ffb95fc780133e0761a4482075b081b45b35a75aa526078"
 
 [[package]]
 name = "schema_generator"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "clap",
@@ -8610,7 +8610,7 @@ checksum = "08e0e74f95ead4b61153a2cf7a562f53635a868d32a97d07a282a02861eaac15"
 
 [[package]]
 name = "search"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "any_vec",
  "anyhow",
@@ -8807,7 +8807,7 @@ dependencies = [
 
 [[package]]
 name = "session"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "db",
  "gpui",
@@ -8818,7 +8818,7 @@ dependencies = [
 
 [[package]]
 name = "settings"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "derive_more",
@@ -8849,7 +8849,7 @@ dependencies = [
 
 [[package]]
 name = "settings_json"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "serde",
@@ -8863,7 +8863,7 @@ dependencies = [
 
 [[package]]
 name = "settings_macros"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "quote",
  "settings",
@@ -8872,7 +8872,7 @@ dependencies = [
 
 [[package]]
 name = "settings_profile_selector"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "app_actions",
  "editor",
@@ -8890,7 +8890,7 @@ dependencies = [
 
 [[package]]
 name = "settings_ui"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "app_actions",
@@ -8959,7 +8959,7 @@ dependencies = [
 
 [[package]]
 name = "shell"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "async-process",
@@ -9110,14 +9110,14 @@ checksum = "eeb7109d23f319619d4cc0de5464613c8b7b1a09db2774a58101459cf6be2f10"
 
 [[package]]
 name = "snippet"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
 ]
 
 [[package]]
 name = "snippet_provider"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "extension",
@@ -9137,7 +9137,7 @@ dependencies = [
 
 [[package]]
 name = "snippets_ui"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "file_finder",
  "file_icons",
@@ -9192,7 +9192,7 @@ dependencies = [
 
 [[package]]
 name = "sqlez"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "async-io",
@@ -9208,7 +9208,7 @@ dependencies = [
 
 [[package]]
 name = "sqlez_macros"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "sqlez",
  "syn 2.0.119",
@@ -9316,7 +9316,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
 
 [[package]]
 name = "sum_tree"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "arrayvec",
  "ctor",
@@ -9407,7 +9407,7 @@ dependencies = [
 
 [[package]]
 name = "svg_preview"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "app_actions",
  "file_icons",
@@ -9527,7 +9527,7 @@ dependencies = [
 
 [[package]]
 name = "system_specs"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "gpui",
@@ -9539,7 +9539,7 @@ dependencies = [
 
 [[package]]
 name = "tab_switcher"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "async-io",
  "ctor",
@@ -9581,7 +9581,7 @@ checksum = "8c447be3a2abfa84b2d91680c56600bd6b2873866de27b36ec911be705e291da"
 
 [[package]]
 name = "task"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "app_actions",
@@ -9602,7 +9602,7 @@ dependencies = [
 
 [[package]]
 name = "tasks_ui"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "app_actions",
@@ -9649,7 +9649,7 @@ dependencies = [
 
 [[package]]
 name = "terminal"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "alacritty_terminal",
  "anyhow",
@@ -9691,7 +9691,7 @@ dependencies = [
 
 [[package]]
 name = "terminal_view"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "app_actions",
@@ -9727,7 +9727,7 @@ dependencies = [
 
 [[package]]
 name = "text"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "clock",
@@ -9745,7 +9745,7 @@ dependencies = [
 
 [[package]]
 name = "theme"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "derive_more",
@@ -9768,7 +9768,7 @@ dependencies = [
 
 [[package]]
 name = "theme_extension"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "extension",
@@ -9779,7 +9779,7 @@ dependencies = [
 
 [[package]]
 name = "theme_importer"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "clap",
@@ -9798,7 +9798,7 @@ dependencies = [
 
 [[package]]
 name = "theme_selector"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "app_actions",
  "fs",
@@ -9958,7 +9958,7 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "title_bar"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "app_actions",
  "git_ui",
@@ -10166,7 +10166,7 @@ checksum = "009dbb7700f11c55ef83aebbe4c0e9cf1f1ac0844bd8d6f00dc38f302026e13a"
 
 [[package]]
 name = "toolchain_selector"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "editor",
@@ -10724,7 +10724,7 @@ dependencies = [
 
 [[package]]
 name = "ui"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "component",
  "documented",
@@ -10743,7 +10743,7 @@ dependencies = [
 
 [[package]]
 name = "ui_input"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "component",
  "editor",
@@ -10756,7 +10756,7 @@ dependencies = [
 
 [[package]]
 name = "ui_macros"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "component",
  "quote",
@@ -10765,7 +10765,7 @@ dependencies = [
 
 [[package]]
 name = "ui_prompt"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "gpui",
  "markdown",
@@ -10936,7 +10936,7 @@ checksum = "3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6"
 
 [[package]]
 name = "util"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "async-fs",
@@ -10959,7 +10959,7 @@ dependencies = [
 
 [[package]]
 name = "util_macros"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "perf",
  "quote",
@@ -11035,7 +11035,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "vim"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "app_actions",
@@ -11082,7 +11082,7 @@ dependencies = [
 
 [[package]]
 name = "vim_mode_setting"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "settings",
 ]
@@ -11904,7 +11904,7 @@ dependencies = [
 
 [[package]]
 name = "which_key"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "app_actions",
  "command_palette",
@@ -12613,7 +12613,7 @@ dependencies = [
 
 [[package]]
 name = "workspace"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "any_vec",
  "anyhow",
@@ -12658,7 +12658,7 @@ dependencies = [
 
 [[package]]
 name = "worktree"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "async-channel",
@@ -13103,7 +13103,7 @@ checksum = "aa76918995d776d9dd34d371030be228d021137449771493d56e29f77e4148ac"
 
 [[package]]
 name = "zlog"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "anyhow",
  "jiff",
@@ -13113,7 +13113,7 @@ dependencies = [
 
 [[package]]
 name = "zlog_settings"
-version = "3.8.2"
+version = "3.8.3"
 dependencies = [
  "gpui",
  "settings",
