@@ -66,8 +66,9 @@ sudo dnf install gram
 
 > [!NOTE]
 >
-> RPM package signing is currently non-functional. To install Gram, set
-> `gpgcheck=0` in `/etc/yum.repos.d/rpm.repo`.
+> When you first install from the Codeberg rpm repo, please verify that the
+> imported GPG key from codeberg.org matches the following fingerprint:
+> `9696 E4EB 7CAE 25DB 7E7D 1063 420E 8976 F17E 888C`
 
 #### Terra Repository
 
