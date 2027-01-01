@@ -1,20 +1,19 @@
-mod async_body;
-pub mod github;
-pub mod github_download;
+use derive_more::Deref;
+use futures::future::BoxFuture;
+use http::HeaderValue;
+use std::sync::Arc;
+
+#[cfg(feature = "test-support")]
+use std::{any::type_name, fmt, sync::Mutex};
 
 pub use anyhow::{Result, anyhow};
 pub use async_body::{AsyncBody, Inner};
-use derive_more::Deref;
-use http::HeaderValue;
 pub use http::{self, Method, Request, Response, StatusCode, Uri, request::Builder};
-
-use futures::future::BoxFuture;
-#[cfg(feature = "test-support")]
-use parking_lot::Mutex;
-use std::sync::Arc;
-#[cfg(feature = "test-support")]
-use std::{any::type_name, fmt};
 pub use url::{Host, Url};
+
+mod async_body;
+pub mod github;
+pub mod github_download;
 
 #[derive(Default, Debug, Clone, PartialEq, Eq, Hash)]
 pub enum RedirectPolicy {
@@ -289,7 +288,7 @@ impl FakeHttpClient {
         Fut: futures::Future<Output = anyhow::Result<Response<AsyncBody>>> + Send + 'static,
         F: Fn(FakeHttpHandler, Request<AsyncBody>) -> Fut + Send + Sync + 'static,
     {
-        let mut handler = self.handler.lock();
+        let mut handler = self.handler.lock().unwrap();
         let old_handler = handler.take().unwrap();
         *handler = Some(Arc::new(move |req| Box::pin(new_handler(old_handler.clone(), req))));
     }
@@ -305,7 +304,7 @@ impl fmt::Debug for FakeHttpClient {
 #[cfg(feature = "test-support")]
 impl HttpClient for FakeHttpClient {
     fn send(&self, req: Request<AsyncBody>) -> BoxFuture<'static, anyhow::Result<Response<AsyncBody>>> {
-        ((self.handler.lock().as_ref().unwrap())(req)) as _
+        ((self.handler.lock().unwrap().as_ref().unwrap())(req)) as _
     }
 
     fn user_agent(&self) -> Option<&HeaderValue> {

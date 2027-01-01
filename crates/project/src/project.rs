@@ -27,7 +27,6 @@ use lsp::{
     LanguageServerId, LanguageServerName, LanguageServerSelector, MessageActionItem,
 };
 use node_runtime::NodeRuntime;
-use parking_lot::Mutex;
 use paths::{PathStyle, is_absolute, rel_path::RelPath, sanitized_path::SanitizedPath};
 use postage::stream::Stream;
 use remote::{RemoteClient, RemoteConnectionOptions};
@@ -46,7 +45,7 @@ use std::{
     path::{Path, PathBuf},
     pin::pin,
     str::{self, FromStr},
-    sync::Arc,
+    sync::{Arc, Mutex},
     time::{Duration, Instant},
 };
 use text::{Anchor, BufferId, OffsetRangeExt, Point, Rope};
@@ -222,7 +221,7 @@ struct RemotelyCreatedModelGuard {
 impl Drop for RemotelyCreatedModelGuard {
     fn drop(&mut self) {
         if let Some(remote_models) = self.remote_models.upgrade() {
-            let mut remote_models = remote_models.lock();
+            let mut remote_models = remote_models.lock().unwrap();
             assert!(
                 remote_models.retain_count > 0,
                 "RemotelyCreatedModelGuard dropped too many times"
@@ -1954,7 +1953,7 @@ impl Project {
 
     fn register_buffer(&mut self, buffer: &Entity<Buffer>, cx: &mut Context<Self>) {
         {
-            let mut remotely_created_models = self.remotely_created_models.lock();
+            let mut remotely_created_models = self.remotely_created_models.lock().unwrap();
             if remotely_created_models.retain_count > 0 {
                 remotely_created_models.buffers.push(buffer.clone())
             }
@@ -2289,7 +2288,7 @@ impl Project {
     }
 
     fn on_worktree_added(&mut self, worktree: &Entity<Worktree>, _: &mut Context<Self>) {
-        let mut remotely_created_models = self.remotely_created_models.lock();
+        let mut remotely_created_models = self.remotely_created_models.lock().unwrap();
         if remotely_created_models.retain_count > 0 {
             remotely_created_models.worktrees.push(worktree.clone())
         }
@@ -3505,7 +3504,7 @@ impl Project {
         cx: &mut App,
     ) -> RemotelyCreatedModelGuard {
         {
-            let mut remotely_create_models = models.lock();
+            let mut remotely_create_models = models.lock().unwrap();
             if remotely_create_models.retain_count == 0 {
                 remotely_create_models.buffers = buffer_store.read(cx).buffers().collect();
                 remotely_create_models.worktrees = worktree_store.read(cx).worktrees().collect();

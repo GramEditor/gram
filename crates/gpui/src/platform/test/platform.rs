@@ -5,14 +5,14 @@ use crate::{
 };
 use anyhow::Result;
 use futures::channel::oneshot;
-use parking_lot::Mutex;
 use std::{
     cell::RefCell,
     collections::VecDeque,
     path::{Path, PathBuf},
     rc::{Rc, Weak},
-    sync::Arc,
+    sync::{Arc, Mutex},
 };
+
 #[cfg(target_os = "windows")]
 use windows::Win32::{
     Graphics::Imaging::{CLSID_WICImagingFactory, IWICImagingFactory},
@@ -234,7 +234,7 @@ impl Platform for TestPlatform {
         self.active_window
             .borrow()
             .as_ref()
-            .map(|window| window.0.lock().handle)
+            .map(|window| window.0.lock().unwrap().handle)
     }
 
     fn open_window(
@@ -314,7 +314,7 @@ impl Platform for TestPlatform {
     }
 
     fn set_cursor_style(&self, style: crate::CursorStyle) {
-        *self.active_cursor.lock() = style;
+        *self.active_cursor.lock().unwrap() = style;
     }
 
     fn should_auto_hide_scrollbars(&self) -> bool {
@@ -322,31 +322,31 @@ impl Platform for TestPlatform {
     }
 
     fn read_from_clipboard(&self) -> Option<ClipboardItem> {
-        self.current_clipboard_item.lock().clone()
+        self.current_clipboard_item.lock().unwrap().clone()
     }
 
     fn write_to_clipboard(&self, item: ClipboardItem) {
-        *self.current_clipboard_item.lock() = Some(item);
+        *self.current_clipboard_item.lock().unwrap() = Some(item);
     }
 
     #[cfg(any(target_os = "linux", target_os = "freebsd"))]
     fn read_from_primary(&self) -> Option<ClipboardItem> {
-        self.current_primary_item.lock().clone()
+        self.current_primary_item.lock().unwrap().clone()
     }
 
     #[cfg(any(target_os = "linux", target_os = "freebsd"))]
     fn write_to_primary(&self, item: ClipboardItem) {
-        *self.current_primary_item.lock() = Some(item);
+        *self.current_primary_item.lock().unwrap() = Some(item);
     }
 
     #[cfg(target_os = "macos")]
     fn read_from_find_pasteboard(&self) -> Option<ClipboardItem> {
-        self.current_find_pasteboard_item.lock().clone()
+        self.current_find_pasteboard_item.lock().unwrap().clone()
     }
 
     #[cfg(target_os = "macos")]
     fn write_to_find_pasteboard(&self, item: ClipboardItem) {
-        *self.current_find_pasteboard_item.lock() = Some(item);
+        *self.current_find_pasteboard_item.lock().unwrap() = Some(item);
     }
 
     fn register_url_scheme(&self, _: &str) -> Task<anyhow::Result<()>> {

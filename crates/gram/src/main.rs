@@ -22,7 +22,6 @@ use gram::{
 use language::LanguageRegistry;
 use node_runtime::{NodeBinaryOptions, NodeRuntime};
 use onboarding::{FIRST_OPEN, show_onboarding_view};
-use parking_lot::Mutex;
 use project::{debugger::dap_store::DapStore, project_settings::ProjectSettings};
 use project_panel::ProjectPanel;
 use recent_projects::{SshSettings, open_remote_project};
@@ -39,10 +38,11 @@ use std::{
     path::{Path, PathBuf},
     process,
     rc::Rc,
-    sync::{Arc, OnceLock},
+    sync::{Arc, Mutex, OnceLock},
     time::Instant,
 };
 use theme::{ActiveTheme, GlobalTheme, ThemeRegistry};
+use tokio::sync::watch;
 use util::ResultExt;
 use uuid::Uuid;
 use workspace::{
@@ -427,7 +427,7 @@ pub fn main() {
         let mut languages = LanguageRegistry::new(cx.background_executor().clone());
         languages.set_language_server_download_dir(paths::locations::languages_dir());
         let languages = Arc::new(languages);
-        let (mut tx, rx) = watch::channel(None);
+        let (tx, rx) = watch::channel(None);
         cx.observe_global::<SettingsStore>(move |cx| {
             let settings = &ProjectSettings::get_global(cx).node;
             let options = NodeBinaryOptions {
@@ -1199,12 +1199,14 @@ fn load_embedded_fonts(cx: &App) {
 
             scope.spawn(async {
                 let font_bytes = asset_source.load(font_path).unwrap().unwrap();
-                embedded_fonts.lock().push(font_bytes);
+                embedded_fonts.lock().unwrap().push(font_bytes);
             });
         }
     }));
 
-    cx.text_system().add_fonts(embedded_fonts.into_inner()).unwrap();
+    cx.text_system()
+        .add_fonts(embedded_fonts.into_inner().unwrap())
+        .unwrap();
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]

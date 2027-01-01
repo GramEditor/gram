@@ -24,7 +24,6 @@ use gpui::{
     App, AppContext as _, AsyncApp, BackgroundExecutor, BorrowAppContext, Context, Entity, EventEmitter, FutureExt,
     Global, Task, WeakEntity,
 };
-use parking_lot::Mutex;
 use paths::{PathStyle, remote_path::RemotePathBuf};
 use release_channel::ReleaseChannel;
 use rpc::{
@@ -37,7 +36,7 @@ use std::{
     ops::ControlFlow,
     path::PathBuf,
     sync::{
-        Arc, Weak,
+        Arc, Mutex, Weak,
         atomic::{AtomicU32, AtomicU64, Ordering::SeqCst},
     },
     time::{Duration, Instant},
@@ -1153,7 +1152,7 @@ impl<T: Send + Clone + 'static> Signal<T> {
     }
 
     fn set(&self, value: T) {
-        if let Some(tx) = self.tx.lock().take() {
+        if let Some(tx) = self.tx.lock().unwrap().take() {
             let _ = tx.send(value);
         }
     }
@@ -1210,7 +1209,7 @@ impl ChannelClient {
         cx.spawn(async move |cx| {
             if let Some(this) = this.upgrade() {
                 let envelope = proto::RemoteStarted {}.into_envelope(0, None, None);
-                this.outgoing_tx.lock().unbounded_send(envelope).ok();
+                this.outgoing_tx.lock().unwrap().unbounded_send(envelope).ok();
             };
 
             let peer_id = PeerId { owner_id: 0, id: 0 };
@@ -1219,7 +1218,7 @@ impl ChannelClient {
                     return anyhow::Ok(());
                 };
                 if let Some(ack_id) = incoming.ack_id {
-                    let mut buffer = this.buffer.lock();
+                    let mut buffer = this.buffer.lock().unwrap();
                     while buffer.front().is_some_and(|msg| msg.id <= ack_id) {
                         buffer.pop_front();
                     }
@@ -1227,14 +1226,14 @@ impl ChannelClient {
                 if let proto::Payload::FlushBufferedMessages(_) = &incoming.payload {
                     log::debug!("{}:ssh message received. name:FlushBufferedMessages", this.name);
                     {
-                        let buffer = this.buffer.lock();
+                        let buffer = this.buffer.lock().unwrap();
                         for envelope in buffer.iter() {
-                            this.outgoing_tx.lock().unbounded_send(envelope.clone()).ok();
+                            this.outgoing_tx.lock().unwrap().unbounded_send(envelope.clone()).ok();
                         }
                     }
                     let mut envelope = proto::Ack {}.into_envelope(0, Some(incoming.id), None);
                     envelope.id = this.next_message_id.fetch_add(1, SeqCst);
-                    this.outgoing_tx.lock().unbounded_send(envelope).ok();
+                    this.outgoing_tx.lock().unwrap().unbounded_send(envelope).ok();
                     continue;
                 }
 
@@ -1242,7 +1241,7 @@ impl ChannelClient {
                     this.remote_started.set(());
                     let mut envelope = proto::Ack {}.into_envelope(0, Some(incoming.id), None);
                     envelope.id = this.next_message_id.fetch_add(1, SeqCst);
-                    this.outgoing_tx.lock().unbounded_send(envelope).ok();
+                    this.outgoing_tx.lock().unwrap().unbounded_send(envelope).ok();
                     continue;
                 }
 
@@ -1250,7 +1249,7 @@ impl ChannelClient {
 
                 if let Some(request_id) = incoming.responding_to {
                     let request_id = MessageId(request_id);
-                    let sender = this.response_channels.lock().remove(&request_id);
+                    let sender = this.response_channels.lock().unwrap().remove(&request_id);
                     if let Some(sender) = sender {
                         let (tx, rx) = oneshot::channel();
                         sender.send((incoming, tx)).ok();
@@ -1310,8 +1309,8 @@ impl ChannelClient {
         outgoing_tx: UnboundedSender<Envelope>,
         cx: &AsyncApp,
     ) {
-        *self.outgoing_tx.lock() = outgoing_tx;
-        *self.task.lock() = Self::start_handling_messages(Arc::downgrade(self), incoming_rx, cx);
+        *self.outgoing_tx.lock().unwrap() = outgoing_tx;
+        *self.task.lock().unwrap() = Self::start_handling_messages(Arc::downgrade(self), incoming_rx, cx);
     }
 
     fn request<T: RequestMessage>(&self, payload: T) -> impl 'static + Future<Output = Result<T::Response>> {
@@ -1337,8 +1336,8 @@ impl ChannelClient {
             async {
                 self.request_internal(proto::FlushBufferedMessages {}, false).await?;
 
-                for envelope in self.buffer.lock().iter() {
-                    self.outgoing_tx.lock().unbounded_send(envelope.clone()).ok();
+                for envelope in self.buffer.lock().unwrap().iter() {
+                    self.outgoing_tx.lock().unwrap().unbounded_send(envelope.clone()).ok();
                 }
                 Ok(())
             },
@@ -1377,7 +1376,7 @@ impl ChannelClient {
     ) -> impl 'static + Future<Output = Result<proto::Envelope>> {
         envelope.id = self.next_message_id.fetch_add(1, SeqCst);
         let (tx, rx) = oneshot::channel();
-        let mut response_channels_lock = self.response_channels.lock();
+        let mut response_channels_lock = self.response_channels.lock().unwrap();
         response_channels_lock.insert(MessageId(envelope.id), tx);
         drop(response_channels_lock);
 
@@ -1402,15 +1401,15 @@ impl ChannelClient {
 
     fn send_buffered(&self, mut envelope: proto::Envelope) {
         envelope.ack_id = Some(self.max_received.load(SeqCst));
-        self.buffer.lock().push_back(envelope.clone());
+        self.buffer.lock().unwrap().push_back(envelope.clone());
         // ignore errors on send (happen while we're reconnecting)
         // assume that the global "disconnected" overlay is sufficient.
-        self.outgoing_tx.lock().unbounded_send(envelope).ok();
+        self.outgoing_tx.lock().unwrap().unbounded_send(envelope).ok();
     }
 
     fn send_unbuffered(&self, mut envelope: proto::Envelope) {
         envelope.ack_id = Some(self.max_received.load(SeqCst));
-        self.outgoing_tx.lock().unbounded_send(envelope).ok();
+        self.outgoing_tx.lock().unwrap().unbounded_send(envelope).ok();
     }
 }
 

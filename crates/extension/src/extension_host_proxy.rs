@@ -1,14 +1,13 @@
-use std::path::{Path, PathBuf};
-use std::sync::Arc;
-
+use crate::Extension;
 use anyhow::Result;
 use fs::Fs;
 use gpui::{App, Global, ReadGlobal, SharedString, Task};
 use language::{BinaryStatus, LanguageMatcher, LanguageName, LoadedLanguage};
 use lsp::LanguageServerName;
-use parking_lot::RwLock;
-
-use crate::Extension;
+use std::{
+    path::{Path, PathBuf},
+    sync::{Arc, RwLock},
+};
 
 #[derive(Default)]
 struct GlobalExtensionHostProxy(Arc<ExtensionHostProxy>);
@@ -54,27 +53,30 @@ impl ExtensionHostProxy {
     }
 
     pub fn register_theme_proxy(&self, proxy: impl ExtensionThemeProxy) {
-        self.theme_proxy.write().replace(Arc::new(proxy));
+        self.theme_proxy.write().unwrap().replace(Arc::new(proxy));
     }
 
     pub fn register_grammar_proxy(&self, proxy: impl ExtensionGrammarProxy) {
-        self.grammar_proxy.write().replace(Arc::new(proxy));
+        self.grammar_proxy.write().unwrap().replace(Arc::new(proxy));
     }
 
     pub fn register_language_proxy(&self, proxy: impl ExtensionLanguageProxy) {
-        self.language_proxy.write().replace(Arc::new(proxy));
+        self.language_proxy.write().unwrap().replace(Arc::new(proxy));
     }
 
     pub fn register_language_server_proxy(&self, proxy: impl ExtensionLanguageServerProxy) {
-        self.language_server_proxy.write().replace(Arc::new(proxy));
+        self.language_server_proxy.write().unwrap().replace(Arc::new(proxy));
     }
 
     pub fn register_snippet_proxy(&self, proxy: impl ExtensionSnippetProxy) {
-        self.snippet_proxy.write().replace(Arc::new(proxy));
+        self.snippet_proxy.write().unwrap().replace(Arc::new(proxy));
     }
 
     pub fn register_debug_adapter_proxy(&self, proxy: impl ExtensionDebugAdapterProviderProxy) {
-        self.debug_adapter_provider_proxy.write().replace(Arc::new(proxy));
+        self.debug_adapter_provider_proxy
+            .write()
+            .unwrap()
+            .replace(Arc::new(proxy));
     }
 }
 
@@ -100,7 +102,7 @@ pub trait ExtensionThemeProxy: Send + Sync + 'static {
 
 impl ExtensionThemeProxy for ExtensionHostProxy {
     fn set_extensions_loaded(&self) {
-        let Some(proxy) = self.theme_proxy.read().clone() else {
+        let Some(proxy) = self.theme_proxy.read().unwrap().clone() else {
             return;
         };
 
@@ -108,7 +110,7 @@ impl ExtensionThemeProxy for ExtensionHostProxy {
     }
 
     fn list_theme_names(&self, theme_path: PathBuf, fs: Arc<dyn Fs>) -> Task<Result<Vec<String>>> {
-        let Some(proxy) = self.theme_proxy.read().clone() else {
+        let Some(proxy) = self.theme_proxy.read().unwrap().clone() else {
             return Task::ready(Ok(Vec::new()));
         };
 
@@ -116,7 +118,7 @@ impl ExtensionThemeProxy for ExtensionHostProxy {
     }
 
     fn remove_user_themes(&self, themes: Vec<SharedString>) {
-        let Some(proxy) = self.theme_proxy.read().clone() else {
+        let Some(proxy) = self.theme_proxy.read().unwrap().clone() else {
             return;
         };
 
@@ -124,7 +126,7 @@ impl ExtensionThemeProxy for ExtensionHostProxy {
     }
 
     fn load_user_theme(&self, theme_path: PathBuf, fs: Arc<dyn Fs>) -> Task<Result<()>> {
-        let Some(proxy) = self.theme_proxy.read().clone() else {
+        let Some(proxy) = self.theme_proxy.read().unwrap().clone() else {
             return Task::ready(Ok(()));
         };
 
@@ -132,7 +134,7 @@ impl ExtensionThemeProxy for ExtensionHostProxy {
     }
 
     fn reload_current_theme(&self, cx: &mut App) {
-        let Some(proxy) = self.theme_proxy.read().clone() else {
+        let Some(proxy) = self.theme_proxy.read().unwrap().clone() else {
             return;
         };
 
@@ -140,7 +142,7 @@ impl ExtensionThemeProxy for ExtensionHostProxy {
     }
 
     fn list_icon_theme_names(&self, icon_theme_path: PathBuf, fs: Arc<dyn Fs>) -> Task<Result<Vec<String>>> {
-        let Some(proxy) = self.theme_proxy.read().clone() else {
+        let Some(proxy) = self.theme_proxy.read().unwrap().clone() else {
             return Task::ready(Ok(Vec::new()));
         };
 
@@ -148,7 +150,7 @@ impl ExtensionThemeProxy for ExtensionHostProxy {
     }
 
     fn remove_icon_themes(&self, icon_themes: Vec<SharedString>) {
-        let Some(proxy) = self.theme_proxy.read().clone() else {
+        let Some(proxy) = self.theme_proxy.read().unwrap().clone() else {
             return;
         };
 
@@ -156,7 +158,7 @@ impl ExtensionThemeProxy for ExtensionHostProxy {
     }
 
     fn load_icon_theme(&self, icon_theme_path: PathBuf, icons_root_dir: PathBuf, fs: Arc<dyn Fs>) -> Task<Result<()>> {
-        let Some(proxy) = self.theme_proxy.read().clone() else {
+        let Some(proxy) = self.theme_proxy.read().unwrap().clone() else {
             return Task::ready(Ok(()));
         };
 
@@ -164,7 +166,7 @@ impl ExtensionThemeProxy for ExtensionHostProxy {
     }
 
     fn reload_current_icon_theme(&self, cx: &mut App) {
-        let Some(proxy) = self.theme_proxy.read().clone() else {
+        let Some(proxy) = self.theme_proxy.read().unwrap().clone() else {
             return;
         };
 
@@ -178,7 +180,7 @@ pub trait ExtensionGrammarProxy: Send + Sync + 'static {
 
 impl ExtensionGrammarProxy for ExtensionHostProxy {
     fn register_grammars(&self, grammars: Vec<(Arc<str>, PathBuf)>) {
-        let Some(proxy) = self.grammar_proxy.read().clone() else {
+        let Some(proxy) = self.grammar_proxy.read().unwrap().clone() else {
             return;
         };
 
@@ -208,7 +210,7 @@ impl ExtensionLanguageProxy for ExtensionHostProxy {
         hidden: bool,
         load: Arc<dyn Fn() -> Result<LoadedLanguage> + Send + Sync + 'static>,
     ) {
-        let Some(proxy) = self.language_proxy.read().clone() else {
+        let Some(proxy) = self.language_proxy.read().unwrap().clone() else {
             return;
         };
 
@@ -216,7 +218,7 @@ impl ExtensionLanguageProxy for ExtensionHostProxy {
     }
 
     fn remove_languages(&self, languages_to_remove: &[LanguageName], grammars_to_remove: &[Arc<str>]) {
-        let Some(proxy) = self.language_proxy.read().clone() else {
+        let Some(proxy) = self.language_proxy.read().unwrap().clone() else {
             return;
         };
 
@@ -249,7 +251,7 @@ impl ExtensionLanguageServerProxy for ExtensionHostProxy {
         language_server_id: LanguageServerName,
         language: LanguageName,
     ) {
-        let Some(proxy) = self.language_server_proxy.read().clone() else {
+        let Some(proxy) = self.language_server_proxy.read().unwrap().clone() else {
             return;
         };
 
@@ -262,7 +264,7 @@ impl ExtensionLanguageServerProxy for ExtensionHostProxy {
         language_server_id: &LanguageServerName,
         cx: &mut App,
     ) -> Task<Result<()>> {
-        let Some(proxy) = self.language_server_proxy.read().clone() else {
+        let Some(proxy) = self.language_server_proxy.read().unwrap().clone() else {
             return Task::ready(Ok(()));
         };
 
@@ -270,7 +272,7 @@ impl ExtensionLanguageServerProxy for ExtensionHostProxy {
     }
 
     fn update_language_server_status(&self, language_server_id: LanguageServerName, status: BinaryStatus) {
-        let Some(proxy) = self.language_server_proxy.read().clone() else {
+        let Some(proxy) = self.language_server_proxy.read().unwrap().clone() else {
             return;
         };
 
@@ -284,7 +286,7 @@ pub trait ExtensionSnippetProxy: Send + Sync + 'static {
 
 impl ExtensionSnippetProxy for ExtensionHostProxy {
     fn register_snippet(&self, path: &Path, snippet_contents: &str) -> Result<()> {
-        let Some(proxy) = self.snippet_proxy.read().clone() else {
+        let Some(proxy) = self.snippet_proxy.read().unwrap().clone() else {
             return Ok(());
         };
 
@@ -301,7 +303,7 @@ pub trait ExtensionDebugAdapterProviderProxy: Send + Sync + 'static {
 
 impl ExtensionDebugAdapterProviderProxy for ExtensionHostProxy {
     fn register_debug_adapter(&self, extension: Arc<dyn Extension>, debug_adapter_name: Arc<str>, schema_path: &Path) {
-        let Some(proxy) = self.debug_adapter_provider_proxy.read().clone() else {
+        let Some(proxy) = self.debug_adapter_provider_proxy.read().unwrap().clone() else {
             return;
         };
 
@@ -309,21 +311,21 @@ impl ExtensionDebugAdapterProviderProxy for ExtensionHostProxy {
     }
 
     fn register_debug_locator(&self, extension: Arc<dyn Extension>, locator_name: Arc<str>) {
-        let Some(proxy) = self.debug_adapter_provider_proxy.read().clone() else {
+        let Some(proxy) = self.debug_adapter_provider_proxy.read().unwrap().clone() else {
             return;
         };
 
         proxy.register_debug_locator(extension, locator_name)
     }
     fn unregister_debug_adapter(&self, debug_adapter_name: Arc<str>) {
-        let Some(proxy) = self.debug_adapter_provider_proxy.read().clone() else {
+        let Some(proxy) = self.debug_adapter_provider_proxy.read().unwrap().clone() else {
             return;
         };
 
         proxy.unregister_debug_adapter(debug_adapter_name)
     }
     fn unregister_debug_locator(&self, locator_name: Arc<str>) {
-        let Some(proxy) = self.debug_adapter_provider_proxy.read().clone() else {
+        let Some(proxy) = self.debug_adapter_provider_proxy.read().unwrap().clone() else {
             return;
         };
 

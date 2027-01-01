@@ -3,8 +3,7 @@ use crate::{
     platform::AtlasTextureList,
 };
 use etagere::BucketedAtlasAllocator;
-use parking_lot::Mutex;
-use std::collections::HashMap;
+use std::{collections::HashMap, sync::Mutex};
 use windows::Win32::Graphics::{
     Direct3D11::{
         D3D11_BIND_SHADER_RESOURCE, D3D11_BOX, D3D11_TEXTURE2D_DESC, D3D11_USAGE_DEFAULT, ID3D11Device,
@@ -46,13 +45,13 @@ impl DirectXAtlas {
     }
 
     pub(crate) fn get_texture_view(&self, id: AtlasTextureId) -> [Option<ID3D11ShaderResourceView>; 1] {
-        let lock = self.0.lock();
+        let lock = self.0.lock().unwrap();
         let tex = lock.texture(id);
         tex.view.clone()
     }
 
     pub(crate) fn handle_device_lost(&self, device: &ID3D11Device, device_context: &ID3D11DeviceContext) {
-        let mut lock = self.0.lock();
+        let mut lock = self.0.lock().unwrap();
         lock.device = device.clone();
         lock.device_context = device_context.clone();
         lock.monochrome_textures = AtlasTextureList::default();
@@ -68,7 +67,7 @@ impl PlatformAtlas for DirectXAtlas {
         key: &AtlasKey,
         build: &mut dyn FnMut() -> anyhow::Result<Option<(Size<DevicePixels>, std::borrow::Cow<'a, [u8]>)>>,
     ) -> anyhow::Result<Option<AtlasTile>> {
-        let mut lock = self.0.lock();
+        let mut lock = self.0.lock().unwrap();
         if let Some(tile) = lock.tiles_by_key.get(key) {
             Ok(Some(tile.clone()))
         } else {
@@ -86,7 +85,7 @@ impl PlatformAtlas for DirectXAtlas {
     }
 
     fn remove(&self, key: &AtlasKey) {
-        let mut lock = self.0.lock();
+        let mut lock = self.0.lock().unwrap();
 
         let Some(id) = lock.tiles_by_key.remove(key).map(|tile| tile.texture_id) else {
             return;

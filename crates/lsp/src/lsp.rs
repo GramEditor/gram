@@ -9,7 +9,6 @@ use futures::{
 use futures_lite::io::{AsyncBufReadExt, AsyncWriteExt as _, BufReader};
 use gpui::{App, AppContext as _, AsyncApp, BackgroundExecutor, SharedString, Task};
 use notification::DidChangeWorkspaceFolders;
-use parking_lot::{Mutex, RwLock};
 use postage::{barrier, prelude::Stream};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
@@ -24,7 +23,7 @@ use std::{
     pin::Pin,
     process::Stdio,
     sync::{
-        Arc, Weak,
+        Arc, Mutex, RwLock, Weak,
         atomic::{AtomicI32, Ordering::SeqCst},
     },
     task::Poll,
@@ -544,7 +543,7 @@ impl LanguageServer {
         let _clear_response_handlers = util::defer({
             let response_handlers = response_handlers.clone();
             move || {
-                response_handlers.lock().take();
+                response_handlers.lock().unwrap().take();
             }
         });
         let mut input_handler = input_handler::LspStdoutHandler::new(
@@ -556,7 +555,7 @@ impl LanguageServer {
 
         while let Some(msg) = input_handler.incoming_messages.next().await {
             let unhandled_message = {
-                let mut notification_handlers = notification_handlers.lock();
+                let mut notification_handlers = notification_handlers.lock().unwrap();
                 if let Some(handler) = notification_handlers.get_mut(msg.method.as_str()) {
                     handler(msg.id, msg.params.unwrap_or(Value::Null), cx);
                     None
@@ -596,11 +595,11 @@ impl LanguageServer {
 
             if let Ok(message) = std::str::from_utf8(&buffer) {
                 log::trace!("incoming stderr message:{message}");
-                for handler in io_handlers.lock().values_mut() {
+                for handler in io_handlers.lock().unwrap().values_mut() {
                     handler(IoKind::StdErr, message);
                 }
 
-                if let Some(stderr) = stderr_capture.lock().as_mut() {
+                if let Some(stderr) = stderr_capture.lock().unwrap().as_mut() {
                     stderr.push_str(message);
                 }
             }
@@ -624,13 +623,13 @@ impl LanguageServer {
         let _clear_response_handlers = util::defer({
             let response_handlers = response_handlers.clone();
             move || {
-                response_handlers.lock().take();
+                response_handlers.lock().unwrap().take();
             }
         });
         let mut content_len_buffer = Vec::new();
         while let Ok(message) = outbound_rx.recv().await {
             log::trace!("outgoing message:{}", message);
-            for handler in io_handlers.lock().values_mut() {
+            for handler in io_handlers.lock().unwrap().values_mut() {
                 handler(IoKind::StdIn, &message);
             }
 
@@ -657,6 +656,7 @@ impl LanguageServer {
             |folders| {
                 folders
                     .lock()
+                    .unwrap()
                     .iter()
                     .cloned()
                     .map(|uri| WorkspaceFolder {
@@ -925,13 +925,13 @@ impl LanguageServer {
 
     /// Sends a shutdown request to the language server process and prepares the [`LanguageServer`] to be dropped.
     pub fn shutdown(&self) -> Option<impl 'static + Send + Future<Output = Option<()>> + use<>> {
-        if let Some(tasks) = self.io_tasks.lock().take() {
+        if let Some(tasks) = self.io_tasks.lock().unwrap().take() {
             let response_handlers = self.response_handlers.clone();
             let next_id = AtomicI32::new(self.next_id.load(SeqCst));
             let outbound_tx = self.outbound_tx.clone();
             let executor = self.executor.clone();
             let notification_serializers = self.notification_tx.clone();
-            let mut output_done = self.output_done_rx.lock().take().unwrap();
+            let mut output_done = self.output_done_rx.lock().unwrap().take().unwrap();
             let shutdown_request = Self::request_internal::<request::Shutdown>(
                 &next_id,
                 &response_handlers,
@@ -969,11 +969,11 @@ impl LanguageServer {
                     },
                 }
 
-                response_handlers.lock().take();
+                response_handlers.lock().unwrap().take();
                 Self::notify_internal::<notification::Exit>(&notification_serializers, ()).ok();
                 notification_serializers.close();
                 output_done.recv().await;
-                server.lock().take().map(|mut child| child.kill());
+                server.lock().unwrap().take().map(|mut child| child.kill());
                 drop(tasks);
                 log::debug!("language server shutdown finished");
                 Some(())
@@ -1016,7 +1016,7 @@ impl LanguageServer {
         F: 'static + Send + FnMut(IoKind, &str),
     {
         let id = self.next_id.fetch_add(1, SeqCst);
-        self.io_handlers.lock().insert(id, Box::new(f));
+        self.io_handlers.lock().unwrap().insert(id, Box::new(f));
         Subscription::Io {
             id,
             io_handlers: Some(Arc::downgrade(&self.io_handlers)),
@@ -1025,12 +1025,12 @@ impl LanguageServer {
 
     /// Removes a request handler registers via [`Self::on_request`].
     pub fn remove_request_handler<T: request::Request>(&self) {
-        self.notification_handlers.lock().remove(T::METHOD);
+        self.notification_handlers.lock().unwrap().remove(T::METHOD);
     }
 
     /// Removes a notification handler registers via [`Self::on_notification`].
     pub fn remove_notification_handler<T: notification::Notification>(&self) {
-        self.notification_handlers.lock().remove(T::METHOD);
+        self.notification_handlers.lock().unwrap().remove(T::METHOD);
     }
 
     #[must_use]
@@ -1039,7 +1039,7 @@ impl LanguageServer {
         F: 'static + FnMut(Params, &mut AsyncApp) + Send,
         Params: DeserializeOwned,
     {
-        let prev_handler = self.notification_handlers.lock().insert(
+        let prev_handler = self.notification_handlers.lock().unwrap().insert(
             method,
             Box::new(move |_, params, cx| {
                 if let Some(params) = serde_json::from_value(params).log_err() {
@@ -1066,7 +1066,7 @@ impl LanguageServer {
         Res: Serialize,
     {
         let outbound_tx = self.outbound_tx.clone();
-        let prev_handler = self.notification_handlers.lock().insert(
+        let prev_handler = self.notification_handlers.lock().unwrap().insert(
             method,
             Box::new(move |id, params, cx| {
                 if let Some(id) = id {
@@ -1171,7 +1171,7 @@ impl LanguageServer {
 
     /// Get the reported capabilities of the running language server.
     pub fn capabilities(&self) -> ServerCapabilities {
-        self.capabilities.read().clone()
+        self.capabilities.read().unwrap().clone()
     }
 
     /// Get the reported capabilities of the running language server and
@@ -1184,7 +1184,7 @@ impl LanguageServer {
     }
 
     pub fn update_capabilities(&self, update: impl FnOnce(&mut ServerCapabilities)) {
-        update(self.capabilities.write().deref_mut());
+        update(self.capabilities.write().unwrap().deref_mut());
     }
 
     pub fn configuration(&self) -> &Value {
@@ -1198,7 +1198,7 @@ impl LanguageServer {
 
     /// Get the process ID of the running language server, if available.
     pub fn process_id(&self) -> Option<u32> {
-        self.server.lock().as_ref().map(|child| child.id())
+        self.server.lock().unwrap().as_ref().map(|child| child.id())
     }
 
     /// Language server's binary information.
@@ -1271,7 +1271,7 @@ impl LanguageServer {
 
         let (tx, rx) = oneshot::channel();
         let handle_response = response_handlers
-            .lock()
+            .lock().unwrap()
             .as_mut()
             .context("server shut down")
             .map(|handlers| {
@@ -1421,7 +1421,7 @@ impl LanguageServer {
         let Some(workspace_folders) = self.workspace_folders.as_ref() else {
             return;
         };
-        let is_new_folder = workspace_folders.lock().insert(uri.clone());
+        let is_new_folder = workspace_folders.lock().unwrap().insert(uri.clone());
         if is_new_folder {
             let params = DidChangeWorkspaceFoldersParams {
                 event: WorkspaceFoldersChangeEvent {
@@ -1455,7 +1455,7 @@ impl LanguageServer {
         let Some(workspace_folders) = self.workspace_folders.as_ref() else {
             return;
         };
-        let was_removed = workspace_folders.lock().remove(&uri);
+        let was_removed = workspace_folders.lock().unwrap().remove(&uri);
         if was_removed {
             let params = DidChangeWorkspaceFoldersParams {
                 event: WorkspaceFoldersChangeEvent {
@@ -1473,7 +1473,7 @@ impl LanguageServer {
         let Some(workspace_folders) = self.workspace_folders.as_ref() else {
             return;
         };
-        let mut workspace_folders = workspace_folders.lock();
+        let mut workspace_folders = workspace_folders.lock().unwrap();
 
         let old_workspace_folders = std::mem::take(&mut *workspace_folders);
         let added: Vec<_> = folders
@@ -1505,7 +1505,7 @@ impl LanguageServer {
     pub fn workspace_folders(&self) -> BTreeSet<Uri> {
         self.workspace_folders.as_ref().map_or_else(
             || BTreeSet::from_iter([self.root_uri.clone()]),
-            |folders| folders.lock().clone(),
+            |folders| folders.lock().unwrap().clone(),
         )
     }
 
@@ -1594,12 +1594,12 @@ impl Drop for Subscription {
                 notification_handlers,
             } => {
                 if let Some(handlers) = notification_handlers.as_ref().and_then(|h| h.upgrade()) {
-                    handlers.lock().remove(method);
+                    handlers.lock().unwrap().remove(method);
                 }
             }
             Subscription::Io { id, io_handlers } => {
                 if let Some(io_handlers) = io_handlers.as_ref().and_then(|h| h.upgrade()) {
-                    io_handlers.lock().remove(id);
+                    io_handlers.lock().unwrap().remove(id);
                 }
             }
         }

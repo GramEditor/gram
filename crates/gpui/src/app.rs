@@ -18,7 +18,6 @@ use futures::{
 };
 use http_client::{HttpClient, Url};
 use itertools::Itertools;
-use parking_lot::RwLock;
 use slotmap::SlotMap;
 use std::{
     any::{TypeId, type_name},
@@ -29,7 +28,7 @@ use std::{
     ops::{Deref, DerefMut},
     path::{Path, PathBuf},
     rc::{Rc, Weak},
-    sync::{Arc, atomic::Ordering::SeqCst},
+    sync::{Arc, RwLock, atomic::Ordering::SeqCst},
     time::{Duration, Instant},
 };
 use util::{ResultExt, debug_panic};
@@ -1301,7 +1300,7 @@ impl App {
 
     /// Repeatedly called during `flush_effects` to handle a focused handle being dropped.
     fn release_dropped_focus_handles(&mut self) {
-        self.focus_handles.clone().write().retain(|handle_id, focus| {
+        self.focus_handles.clone().write().unwrap().retain(|handle_id, focus| {
             if focus.ref_count.load(SeqCst) == 0 {
                 for window_handle in self.windows() {
                     window_handle

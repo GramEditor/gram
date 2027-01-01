@@ -34,14 +34,13 @@ use objc2_foundation::{
     NSUserDefaults, ns_string,
 };
 use objc2_quartz_core::CALayer;
-use parking_lot::Mutex;
 use raw_window_handle as rwh;
 use std::{
     cell::{Cell, RefCell},
     ffi::c_void,
     ptr::NonNull,
     rc::Rc,
-    sync::{Arc, Weak},
+    sync::{Arc, Mutex, Weak},
     time::Duration,
 };
 use util::ResultExt;
@@ -72,7 +71,7 @@ pub trait GpuiWindowShared {
 
     fn window_did_change_occlusion_state(&self, _: &AnyObject) {
         let window_state = self.state();
-        let lock = &mut *window_state.lock();
+        let lock = &mut *window_state.lock().unwrap();
         if lock
             .native_window
             .occlusionState()
@@ -87,12 +86,12 @@ pub trait GpuiWindowShared {
 
     fn window_did_resize(&self, _: &AnyObject) {
         let window_state = self.state();
-        window_state.as_ref().lock().move_traffic_light();
+        window_state.as_ref().lock().unwrap().move_traffic_light();
     }
 
     fn window_will_enter_fullscreen(&self, _: &AnyObject) {
         let window_state = self.state();
-        let mut lock = window_state.as_ref().lock();
+        let mut lock = window_state.as_ref().lock().unwrap();
         lock.fullscreen_restore_bounds = lock.bounds();
 
         if is_macos_version_at_least(15, 3, 0) {
@@ -102,7 +101,7 @@ pub trait GpuiWindowShared {
 
     fn window_will_exit_fullscreen(&self, _: &AnyObject) {
         let window_state = self.state();
-        let mut lock = window_state.as_ref().lock();
+        let mut lock = window_state.as_ref().lock().unwrap();
 
         if is_macos_version_at_least(15, 3, 0) {
             lock.native_window
@@ -112,17 +111,17 @@ pub trait GpuiWindowShared {
 
     fn window_did_move(&self, _: &AnyObject) {
         let window_state = self.state();
-        let mut lock = window_state.as_ref().lock();
+        let mut lock = window_state.as_ref().lock().unwrap();
         if let Some(mut callback) = lock.moved_callback.take() {
             drop(lock);
             callback();
-            window_state.lock().moved_callback = Some(callback);
+            window_state.lock().unwrap().moved_callback = Some(callback);
         }
     }
 
     fn window_did_change_screen(&self, _: &AnyObject) {
         let window_state = self.state();
-        let mut lock = window_state.as_ref().lock();
+        let mut lock = window_state.as_ref().lock().unwrap();
         lock.start_display_link();
         drop(lock);
         update_window_scale_factor(&window_state);
@@ -130,7 +129,7 @@ pub trait GpuiWindowShared {
 
     fn window_did_change_key_status(&self, cmd: Sel, _: &AnyObject) {
         let window_state = self.state();
-        let mut lock = window_state.lock();
+        let mut lock = window_state.lock().unwrap();
         let is_active = lock.native_window.isKeyWindow();
 
         // When opening a pop-up while the application isn't active, Cocoa sends a spurious
@@ -162,7 +161,7 @@ pub trait GpuiWindowShared {
 
         executor
             .spawn(async move {
-                let mut lock = window_state.as_ref().lock();
+                let mut lock = window_state.as_ref().lock().unwrap();
                 if is_active {
                     lock.move_traffic_light();
                 }
@@ -170,7 +169,7 @@ pub trait GpuiWindowShared {
                 if let Some(mut callback) = lock.activate_callback.take() {
                     drop(lock);
                     callback(is_active);
-                    window_state.lock().activate_callback = Some(callback);
+                    window_state.lock().unwrap().activate_callback = Some(callback);
                 };
             })
             .detach();
@@ -178,11 +177,11 @@ pub trait GpuiWindowShared {
 
     fn window_should_close(&self, _: &AnyObject) -> bool {
         let window_state = self.state();
-        let mut lock = window_state.as_ref().lock();
+        let mut lock = window_state.as_ref().lock().unwrap();
         if let Some(mut callback) = lock.should_close_callback.take() {
             drop(lock);
             let should_close = callback();
-            window_state.lock().should_close_callback = Some(callback);
+            window_state.lock().unwrap().should_close_callback = Some(callback);
             should_close
         } else {
             true
@@ -192,7 +191,7 @@ pub trait GpuiWindowShared {
     fn close_window_callback(&self) {
         let close_callback = {
             let window_state = self.state();
-            let mut lock = window_state.as_ref().lock();
+            let mut lock = window_state.as_ref().lock().unwrap();
             lock.close_callback.take()
         };
 
@@ -208,7 +207,7 @@ pub trait GpuiWindowShared {
         if let Some(event) = paths.map(|paths| PlatformInput::FileDrop(FileDropEvent::Entered { position, paths }))
             && send_new_event(&window_state, event)
         {
-            window_state.lock().external_files_dragged = true;
+            window_state.lock().unwrap().external_files_dragged = true;
             return NSDragOperation::Copy;
         }
         NSDragOperation::None
@@ -230,7 +229,7 @@ pub trait GpuiWindowShared {
     fn dragging_exited(&self, _: Option<&ProtocolObject<dyn NSDraggingInfo>>) {
         let window_state = self.state();
         send_new_event(&window_state, PlatformInput::FileDrop(FileDropEvent::Exited));
-        window_state.lock().external_files_dragged = false;
+        window_state.lock().unwrap().external_files_dragged = false;
     }
 
     fn perform_drag_operation(&self, dragging_info: &ProtocolObject<dyn NSDraggingInfo>) -> bool {
@@ -258,53 +257,53 @@ pub trait GpuiWindowShared {
 
     fn move_tab_to_new_window(&self, _: Option<&AnyObject>) {
         let window_state = self.state();
-        let mut lock = window_state.as_ref().lock();
+        let mut lock = window_state.as_ref().lock().unwrap();
         if let Some(mut callback) = lock.move_tab_to_new_window_callback.take() {
             drop(lock);
             callback();
-            window_state.lock().move_tab_to_new_window_callback = Some(callback);
+            window_state.lock().unwrap().move_tab_to_new_window_callback = Some(callback);
         }
     }
 
     fn merge_all_windows(&self, _: Option<&AnyObject>) {
         let window_state = self.state();
-        let mut lock = window_state.as_ref().lock();
+        let mut lock = window_state.as_ref().lock().unwrap();
         if let Some(mut callback) = lock.merge_all_windows_callback.take() {
             drop(lock);
             callback();
-            window_state.lock().merge_all_windows_callback = Some(callback);
+            window_state.lock().unwrap().merge_all_windows_callback = Some(callback);
         }
     }
 
     fn select_next_tab(&self, _: Option<&AnyObject>) {
         let window_state = self.state();
-        let mut lock = window_state.as_ref().lock();
+        let mut lock = window_state.as_ref().lock().unwrap();
         if let Some(mut callback) = lock.select_next_tab_callback.take() {
             drop(lock);
             callback();
-            window_state.lock().select_next_tab_callback = Some(callback);
+            window_state.lock().unwrap().select_next_tab_callback = Some(callback);
         }
     }
 
     fn select_previous_tab(&self, _: Option<&AnyObject>) {
         let window_state = self.state();
-        let mut lock = window_state.as_ref().lock();
+        let mut lock = window_state.as_ref().lock().unwrap();
         if let Some(mut callback) = lock.select_previous_tab_callback.take() {
             drop(lock);
             callback();
-            window_state.lock().select_previous_tab_callback = Some(callback);
+            window_state.lock().unwrap().select_previous_tab_callback = Some(callback);
         }
     }
 
     fn toggle_tab_bar(&self, _: Option<&AnyObject>) {
         let window_state = self.state();
-        let mut lock = window_state.as_ref().lock();
+        let mut lock = window_state.as_ref().lock().unwrap();
         lock.move_traffic_light();
 
         if let Some(mut callback) = lock.toggle_tab_bar_callback.take() {
             drop(lock);
             callback();
-            window_state.lock().toggle_tab_bar_callback = Some(callback);
+            window_state.lock().unwrap().toggle_tab_bar_callback = Some(callback);
         }
     }
 }
@@ -1029,7 +1028,7 @@ impl MacWindow {
         // the window position might be incorrect if the main screen (the screen that contains the window that has focus)
         //  is different from the primary screen.
         nswindow.setFrameTopLeftPoint(window_rect.origin);
-        window.0.lock().move_traffic_light();
+        window.0.lock().unwrap().move_traffic_light();
 
         window
     }
@@ -1039,7 +1038,7 @@ impl MacWindow {
         let app = NSApplication::sharedApplication(mtm);
         let main_window = app.mainWindow()?;
 
-        to_window_state(&main_window).map(|window_state| window_state.lock().handle)
+        to_window_state(&main_window).map(|window_state| window_state.lock().unwrap().handle)
     }
 
     pub fn ordered_windows() -> Vec<AnyWindowHandle> {
@@ -1051,7 +1050,7 @@ impl MacWindow {
         let mut window_handles = Vec::new();
         for i in 0..count {
             let window = windows.objectAtIndex(i);
-            let handle = to_window_state(&window).map(|window_state| window_state.lock().handle);
+            let handle = to_window_state(&window).map(|window_state| window_state.lock().unwrap().handle);
             if let Some(handle) = handle {
                 window_handles.push(handle);
             }
@@ -1090,7 +1089,7 @@ fn to_window_state(window: &NSWindow) -> Option<Arc<Mutex<MacWindowState>>> {
 
 impl Drop for MacWindow {
     fn drop(&mut self) {
-        let mut this = self.0.lock();
+        let mut this = self.0.lock().unwrap();
         this.renderer.destroy();
         let window = this.native_window.clone();
         this.display_link.take();
@@ -1106,23 +1105,23 @@ impl Drop for MacWindow {
 
 impl PlatformWindow for MacWindow {
     fn bounds(&self) -> Bounds<Pixels> {
-        self.0.as_ref().lock().bounds()
+        self.0.as_ref().lock().unwrap().bounds()
     }
 
     fn window_bounds(&self) -> WindowBounds {
-        self.0.as_ref().lock().window_bounds()
+        self.0.as_ref().lock().unwrap().window_bounds()
     }
 
     fn is_maximized(&self) -> bool {
-        self.0.as_ref().lock().is_maximized()
+        self.0.as_ref().lock().unwrap().is_maximized()
     }
 
     fn content_size(&self) -> Size<Pixels> {
-        self.0.as_ref().lock().content_size()
+        self.0.as_ref().lock().unwrap().content_size()
     }
 
     fn resize(&mut self, size: Size<Pixels>) {
-        let this = self.0.lock();
+        let this = self.0.lock().unwrap();
         let window = this.native_window.clone();
         this.executor
             .spawn(async move {
@@ -1135,7 +1134,7 @@ impl PlatformWindow for MacWindow {
     }
 
     fn merge_all_windows(&self) {
-        let this = self.0.lock();
+        let this = self.0.lock().unwrap();
         let window = this.native_window.clone();
         this.executor
             .spawn(async move {
@@ -1145,7 +1144,7 @@ impl PlatformWindow for MacWindow {
     }
 
     fn move_tab_to_new_window(&self) {
-        let this = self.0.lock();
+        let this = self.0.lock().unwrap();
         let window = this.native_window.clone();
         this.executor
             .spawn(async move {
@@ -1156,12 +1155,12 @@ impl PlatformWindow for MacWindow {
     }
 
     fn toggle_window_tab_overview(&self) {
-        self.0.lock().native_window.toggleTabOverview(None);
+        self.0.lock().unwrap().native_window.toggleTabOverview(None);
     }
 
     fn set_tabbing_identifier(&self, tabbing_identifier: Option<String>) {
         let mtm = MainThreadMarker::new().expect("Must run on the main thread");
-        let lock = self.0.lock();
+        let lock = self.0.lock().unwrap();
         NSWindow::setAllowsAutomaticWindowTabbing(tabbing_identifier.is_some(), mtm);
         lock.native_window.setTabbingIdentifier(
             &tabbing_identifier
@@ -1172,7 +1171,7 @@ impl PlatformWindow for MacWindow {
     }
 
     fn set_traffic_light_visible(&self, visible: bool) {
-        let this = self.0.lock();
+        let this = self.0.lock().unwrap();
         let native_window = this.native_window.clone();
         this.executor
             .spawn(async move {
@@ -1191,21 +1190,21 @@ impl PlatformWindow for MacWindow {
     }
 
     fn scale_factor(&self) -> f32 {
-        self.0.as_ref().lock().scale_factor()
+        self.0.as_ref().lock().unwrap().scale_factor()
     }
 
     fn appearance(&self) -> WindowAppearance {
-        let appearance = self.0.lock().native_window.effectiveAppearance();
+        let appearance = self.0.lock().unwrap().native_window.effectiveAppearance();
         WindowAppearance::from_native(&appearance)
     }
 
     fn display(&self) -> Option<Rc<dyn PlatformDisplay>> {
-        let screen = self.0.lock().native_window.screen()?;
+        let screen = self.0.lock().unwrap().native_window.screen()?;
         Some(Rc::new(MacDisplay(screen_display_id(&screen))))
     }
 
     fn mouse_position(&self) -> Point<Pixels> {
-        let position = self.0.lock().native_window.mouseLocationOutsideOfEventStream();
+        let position = self.0.lock().unwrap().native_window.mouseLocationOutsideOfEventStream();
         convert_mouse_position(position, self.content_size().height)
     }
 
@@ -1236,11 +1235,11 @@ impl PlatformWindow for MacWindow {
     }
 
     fn set_input_handler(&mut self, input_handler: PlatformInputHandler) {
-        self.0.as_ref().lock().input_handler = Some(input_handler);
+        self.0.as_ref().lock().unwrap().input_handler = Some(input_handler);
     }
 
     fn take_input_handler(&mut self) -> Option<PlatformInputHandler> {
-        self.0.as_ref().lock().input_handler.take()
+        self.0.as_ref().lock().unwrap().input_handler.take()
     }
 
     fn prompt(
@@ -1322,7 +1321,7 @@ impl PlatformWindow for MacWindow {
             }
         });
 
-        let lock = self.0.lock();
+        let lock = self.0.lock().unwrap();
         let native_window = lock.native_window.clone();
         let executor = lock.executor.clone();
         executor
@@ -1336,9 +1335,9 @@ impl PlatformWindow for MacWindow {
     }
 
     fn activate(&self) {
-        let window = self.0.lock().native_window.clone();
-        let view = self.0.lock().native_view.clone();
-        let executor = self.0.lock().executor.clone();
+        let window = self.0.lock().unwrap().native_window.clone();
+        let view = self.0.lock().unwrap().native_view.clone();
+        let executor = self.0.lock().unwrap().executor.clone();
         executor
             .spawn(async move {
                 if !window.isVisible() {
@@ -1350,7 +1349,7 @@ impl PlatformWindow for MacWindow {
     }
 
     fn is_active(&self) -> bool {
-        self.0.lock().native_window.isKeyWindow()
+        self.0.lock().unwrap().native_window.isKeyWindow()
     }
 
     // is_hovered is unused on macOS. See Window::is_window_hovered.
@@ -1361,21 +1360,21 @@ impl PlatformWindow for MacWindow {
     fn set_title(&mut self, title: &str) {
         let mtm = MainThreadMarker::new().expect("Must be on main thread");
         let app = NSApplication::sharedApplication(mtm);
-        let window = self.0.lock().native_window.clone();
+        let window = self.0.lock().unwrap().native_window.clone();
         let title = NSString::from_str(title);
         app.changeWindowsItem_title_filename(&window, &title, false);
         window.setTitle(&title);
-        self.0.lock().move_traffic_light();
+        self.0.lock().unwrap().move_traffic_light();
     }
 
     fn get_title(&self) -> String {
-        self.0.lock().native_window.title().to_string()
+        self.0.lock().unwrap().native_window.title().to_string()
     }
 
     fn set_app_id(&mut self, _app_id: &str) {}
 
     fn set_background_appearance(&self, background_appearance: WindowBackgroundAppearance) {
-        let mut this = self.0.as_ref().lock();
+        let mut this = self.0.as_ref().lock().unwrap();
         this.background_appearance = background_appearance;
 
         let opaque = background_appearance == WindowBackgroundAppearance::Opaque;
@@ -1410,7 +1409,7 @@ impl PlatformWindow for MacWindow {
     }
 
     fn background_appearance(&self) -> WindowBackgroundAppearance {
-        self.0.as_ref().lock().background_appearance
+        self.0.as_ref().lock().unwrap().background_appearance
     }
 
     fn is_subpixel_rendering_supported(&self) -> bool {
@@ -1419,7 +1418,7 @@ impl PlatformWindow for MacWindow {
     }
 
     fn set_edited(&mut self, edited: bool) {
-        let this = self.0.lock();
+        let this = self.0.lock().unwrap();
         this.native_window.setDocumentEdited(edited);
 
         // Changing the document edited state resets the traffic light position,
@@ -1428,7 +1427,7 @@ impl PlatformWindow for MacWindow {
     }
 
     fn show_character_palette(&self) {
-        let this = self.0.lock();
+        let this = self.0.lock().unwrap();
         let window = this.native_window.clone();
         this.executor
             .spawn(async move {
@@ -1440,11 +1439,11 @@ impl PlatformWindow for MacWindow {
     }
 
     fn minimize(&self) {
-        self.0.lock().native_window.miniaturize(None);
+        self.0.lock().unwrap().native_window.miniaturize(None);
     }
 
     fn zoom(&self) {
-        let this = self.0.lock();
+        let this = self.0.lock().unwrap();
         let window = this.native_window.clone();
         this.executor
             .spawn(async move {
@@ -1454,7 +1453,7 @@ impl PlatformWindow for MacWindow {
     }
 
     fn toggle_fullscreen(&self) {
-        let this = self.0.lock();
+        let this = self.0.lock().unwrap();
         let window = this.native_window.clone();
         this.executor
             .spawn(async move {
@@ -1466,56 +1465,57 @@ impl PlatformWindow for MacWindow {
     fn is_fullscreen(&self) -> bool {
         self.0
             .lock()
+            .unwrap()
             .native_window
             .styleMask()
             .contains(NSWindowStyleMask::FullScreen)
     }
 
     fn on_request_frame(&self, callback: Box<dyn FnMut(RequestFrameOptions)>) {
-        self.0.as_ref().lock().request_frame_callback = Some(callback);
+        self.0.as_ref().lock().unwrap().request_frame_callback = Some(callback);
     }
 
     fn on_input(&self, callback: Box<dyn FnMut(PlatformInput) -> crate::DispatchEventResult>) {
-        self.0.as_ref().lock().event_callback = Some(callback);
+        self.0.as_ref().lock().unwrap().event_callback = Some(callback);
     }
 
     fn on_active_status_change(&self, callback: Box<dyn FnMut(bool)>) {
-        self.0.as_ref().lock().activate_callback = Some(callback);
+        self.0.as_ref().lock().unwrap().activate_callback = Some(callback);
     }
 
     fn on_hover_status_change(&self, _: Box<dyn FnMut(bool)>) {}
 
     fn on_resize(&self, callback: Box<dyn FnMut(Size<Pixels>, f32)>) {
-        self.0.as_ref().lock().resize_callback = Some(callback);
+        self.0.as_ref().lock().unwrap().resize_callback = Some(callback);
     }
 
     fn on_moved(&self, callback: Box<dyn FnMut()>) {
-        self.0.as_ref().lock().moved_callback = Some(callback);
+        self.0.as_ref().lock().unwrap().moved_callback = Some(callback);
     }
 
     fn on_should_close(&self, callback: Box<dyn FnMut() -> bool>) {
-        self.0.as_ref().lock().should_close_callback = Some(callback);
+        self.0.as_ref().lock().unwrap().should_close_callback = Some(callback);
     }
 
     fn on_close(&self, callback: Box<dyn FnOnce()>) {
-        self.0.as_ref().lock().close_callback = Some(callback);
+        self.0.as_ref().lock().unwrap().close_callback = Some(callback);
     }
 
     fn on_hit_test_window_control(&self, _callback: Box<dyn FnMut() -> Option<WindowControlArea>>) {}
 
     fn on_appearance_changed(&self, callback: Box<dyn FnMut()>) {
-        self.0.lock().appearance_changed_callback = Some(callback);
+        self.0.lock().unwrap().appearance_changed_callback = Some(callback);
     }
 
     fn tabbed_windows(&self) -> Option<Vec<SystemWindowTab>> {
-        let windows = self.0.lock().native_window.tabbedWindows()?;
+        let windows = self.0.lock().unwrap().native_window.tabbedWindows()?;
 
         let count = windows.count();
         let mut result = Vec::new();
         for i in 0..count {
             let window = windows.objectAtIndex(i);
             if let Some(state) = to_window_state(&window) {
-                let handle = state.lock().handle;
+                let handle = state.lock().unwrap().handle;
                 let title = window.title();
                 let title = SharedString::from(title.to_string());
                 result.push(SystemWindowTab::new(title, handle));
@@ -1528,6 +1528,7 @@ impl PlatformWindow for MacWindow {
     fn tab_bar_visible(&self) -> bool {
         self.0
             .lock()
+            .unwrap()
             .native_window
             .tabGroup()
             .map(|tg| tg.isTabBarVisible())
@@ -1535,40 +1536,40 @@ impl PlatformWindow for MacWindow {
     }
 
     fn on_move_tab_to_new_window(&self, callback: Box<dyn FnMut()>) {
-        self.0.as_ref().lock().move_tab_to_new_window_callback = Some(callback);
+        self.0.as_ref().lock().unwrap().move_tab_to_new_window_callback = Some(callback);
     }
 
     fn on_merge_all_windows(&self, callback: Box<dyn FnMut()>) {
-        self.0.as_ref().lock().merge_all_windows_callback = Some(callback);
+        self.0.as_ref().lock().unwrap().merge_all_windows_callback = Some(callback);
     }
 
     fn on_select_next_tab(&self, callback: Box<dyn FnMut()>) {
-        self.0.as_ref().lock().select_next_tab_callback = Some(callback);
+        self.0.as_ref().lock().unwrap().select_next_tab_callback = Some(callback);
     }
 
     fn on_select_previous_tab(&self, callback: Box<dyn FnMut()>) {
-        self.0.as_ref().lock().select_previous_tab_callback = Some(callback);
+        self.0.as_ref().lock().unwrap().select_previous_tab_callback = Some(callback);
     }
 
     fn on_toggle_tab_bar(&self, callback: Box<dyn FnMut()>) {
-        self.0.as_ref().lock().toggle_tab_bar_callback = Some(callback);
+        self.0.as_ref().lock().unwrap().toggle_tab_bar_callback = Some(callback);
     }
 
     fn draw(&self, scene: &crate::Scene) {
-        let mut this = self.0.lock();
+        let mut this = self.0.lock().unwrap();
         this.renderer.draw(scene);
     }
 
     fn sprite_atlas(&self) -> Arc<dyn PlatformAtlas> {
-        self.0.lock().renderer.sprite_atlas().clone()
+        self.0.lock().unwrap().renderer.sprite_atlas().clone()
     }
 
     fn gpu_specs(&self) -> Option<crate::GpuSpecs> {
-        self.0.lock().renderer.gpu_specs().into()
+        self.0.lock().unwrap().renderer.gpu_specs().into()
     }
 
     fn update_ime_position(&self, _bounds: Bounds<Pixels>) {
-        let executor = self.0.lock().executor.clone();
+        let executor = self.0.lock().unwrap().executor.clone();
         executor
             .spawn(async move {
                 let mtm = MainThreadMarker::new().expect("Must be on main thread");
@@ -1581,7 +1582,7 @@ impl PlatformWindow for MacWindow {
     }
 
     fn titlebar_double_click(&self) {
-        let this = self.0.lock();
+        let this = self.0.lock().unwrap();
         let window = this.native_window.clone();
         this.executor
             .spawn(async move {
@@ -1619,7 +1620,7 @@ impl PlatformWindow for MacWindow {
     }
 
     fn start_window_move(&self) {
-        let window = self.0.lock().native_window.clone();
+        let window = self.0.lock().unwrap().native_window.clone();
         let mtm = MainThreadMarker::new().expect("Must be on main thread");
         let app = NSApplication::sharedApplication(mtm);
         if let Some(event) = app.currentEvent() {
@@ -1631,7 +1632,7 @@ impl PlatformWindow for MacWindow {
 impl rwh::HasWindowHandle for MacWindow {
     fn window_handle(&self) -> Result<rwh::WindowHandle<'_>, rwh::HandleError> {
         // SAFETY: The AppKitWindowHandle is a wrapper around a pointer to an NSView
-        let view = self.0.lock().native_view.clone();
+        let view = self.0.lock().unwrap().native_view.clone();
         let view = NonNull::new(Retained::as_ptr(&view) as *mut c_void).unwrap();
         Ok(unsafe { rwh::WindowHandle::borrow_raw(rwh::RawWindowHandle::AppKit(rwh::AppKitWindowHandle::new(view))) })
     }
@@ -1651,11 +1652,11 @@ extern "C" fn step(view: *mut c_void) {
     let view = unsafe { &*view.cast::<GPUIView>() };
     let state = view.window_state();
 
-    let mut lock = state.lock();
+    let mut lock = state.lock().unwrap();
     if let Some(mut callback) = lock.request_frame_callback.take() {
         drop(lock);
         callback(Default::default());
-        state.lock().request_frame_callback = Some(callback);
+        state.lock().unwrap().request_frame_callback = Some(callback);
     }
 }
 
@@ -1678,7 +1679,7 @@ fn get_scale_factor(native_window: &NSWindow) -> f32 {
 
 // Update the window scale factor and drawable size, and call the resize callback if any.
 pub(crate) fn update_window_scale_factor(window_state: &Arc<Mutex<MacWindowState>>) {
-    let mut lock = window_state.as_ref().lock();
+    let mut lock = window_state.as_ref().lock().unwrap();
     let scale_factor = lock.scale_factor();
     let size = lock.content_size();
     let drawable_size = size.to_device_pixels(scale_factor);
@@ -1693,7 +1694,7 @@ pub(crate) fn update_window_scale_factor(window_state: &Arc<Mutex<MacWindowState
         let scale_factor = lock.scale_factor();
         drop(lock);
         callback(content_size, scale_factor);
-        window_state.as_ref().lock().resize_callback = Some(callback);
+        window_state.as_ref().lock().unwrap().resize_callback = Some(callback);
     };
 }
 
@@ -1701,12 +1702,12 @@ pub(crate) async fn synthetic_drag(window_state: Weak<Mutex<MacWindowState>>, dr
     loop {
         Timer::after(Duration::from_millis(16)).await;
         if let Some(window_state) = window_state.upgrade() {
-            let mut lock = window_state.lock();
+            let mut lock = window_state.lock().unwrap();
             if lock.synthetic_drag_counter == drag_id {
                 if let Some(mut callback) = lock.event_callback.take() {
                     drop(lock);
                     callback(PlatformInput::MouseMove(event.clone()));
-                    window_state.lock().event_callback = Some(callback);
+                    window_state.lock().unwrap().event_callback = Some(callback);
                 }
             } else {
                 break;
@@ -1728,7 +1729,7 @@ fn drag_event_position(
     dragging_info: &ProtocolObject<dyn NSDraggingInfo>,
 ) -> Point<Pixels> {
     let drag_location = dragging_info.draggingLocation();
-    convert_mouse_position(drag_location, window_state.lock().content_size().height)
+    convert_mouse_position(drag_location, window_state.lock().unwrap().content_size().height)
 }
 
 fn external_paths_from_event(dragging_info: &ProtocolObject<dyn NSDraggingInfo>) -> Option<ExternalPaths> {
@@ -1752,10 +1753,10 @@ fn external_paths_from_event(dragging_info: &ProtocolObject<dyn NSDraggingInfo>)
 }
 
 fn send_new_event(window_state_lock: &Mutex<MacWindowState>, e: PlatformInput) -> bool {
-    let window_state = window_state_lock.lock().event_callback.take();
+    let window_state = window_state_lock.lock().unwrap().event_callback.take();
     if let Some(mut callback) = window_state {
         callback(e);
-        window_state_lock.lock().event_callback = Some(callback);
+        window_state_lock.lock().unwrap().event_callback = Some(callback);
         true
     } else {
         false
@@ -1826,7 +1827,7 @@ pub(crate) fn remove_layer_background(layer: &CALayer) {
 }
 
 pub(crate) fn draw_frame(state: &Mutex<MacWindowState>, window_did_become_key: bool) {
-    let mut lock = state.lock();
+    let mut lock = state.lock().unwrap();
 
     if !window_did_become_key || lock.activated_least_once {
         if let Some(mut callback) = lock.request_frame_callback.take() {
@@ -1836,7 +1837,7 @@ pub(crate) fn draw_frame(state: &Mutex<MacWindowState>, window_did_become_key: b
 
             callback(Default::default());
 
-            let mut lock = state.lock();
+            let mut lock = state.lock().unwrap();
             lock.request_frame_callback = Some(callback);
             lock.renderer.set_presents_with_transaction(false);
             lock.start_display_link();

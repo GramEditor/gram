@@ -21,7 +21,7 @@ pub struct FakeSystemClockState {
 #[cfg(any(test, feature = "test-support"))]
 pub struct FakeSystemClock {
     // Use an unfair lock to ensure tests are deterministic.
-    state: parking_lot::Mutex<FakeSystemClockState>,
+    state: std::sync::Mutex<FakeSystemClockState>,
 }
 
 #[cfg(any(test, feature = "test-support"))]
@@ -37,22 +37,22 @@ impl FakeSystemClock {
         let state = FakeSystemClockState { now: Instant::now() };
 
         Self {
-            state: parking_lot::Mutex::new(state),
+            state: std::sync::Mutex::new(state),
         }
     }
 
     pub fn set_now(&self, now: Instant) {
-        self.state.lock().now = now;
+        self.state.lock().unwrap().now = now;
     }
 
     pub fn advance(&self, duration: std::time::Duration) {
-        self.state.lock().now += duration;
+        self.state.lock().unwrap().now += duration;
     }
 }
 
 #[cfg(any(test, feature = "test-support"))]
 impl SystemClock for FakeSystemClock {
     fn utc_now(&self) -> Instant {
-        self.state.lock().now
+        self.state.lock().unwrap().now
     }
 }

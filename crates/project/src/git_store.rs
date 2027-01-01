@@ -38,7 +38,6 @@ use language::{
     Buffer, BufferEvent, Language, LanguageRegistry,
     proto::{deserialize_version, serialize_version},
 };
-use parking_lot::Mutex;
 use paths::{PathStyle, rel_path::RelPath, sanitized_path::SanitizedPath};
 use pending_op::{PendingOp, PendingOpId, PendingOps, PendingOpsSummary};
 use postage::stream::Stream as _;
@@ -58,7 +57,7 @@ use std::{
     path::{Path, PathBuf},
     str::FromStr,
     sync::{
-        Arc,
+        Arc, Mutex,
         atomic::{self, AtomicU64},
     },
     time::Instant,
@@ -2359,7 +2358,7 @@ impl GitStore {
         let repository = Self::repository_for_request(&this, repository_id, &mut cx)?;
 
         let delegates = cx.update(|cx| repository.read(cx).askpass_delegates.clone())?;
-        let Some(mut askpass) = delegates.lock().remove(&envelope.payload.askpass_id) else {
+        let Some(mut askpass) = delegates.lock().unwrap().remove(&envelope.payload.askpass_id) else {
             debug_panic!("no askpass found");
             anyhow::bail!("no askpass found");
         };
@@ -2369,7 +2368,7 @@ impl GitStore {
             .await
             .ok_or_else(|| anyhow::anyhow!("askpass cancelled"))?;
 
-        delegates.lock().insert(envelope.payload.askpass_id, askpass);
+        delegates.lock().unwrap().insert(envelope.payload.askpass_id, askpass);
 
         // In fact, we don't quite know what we're doing here, as we're sending askpass password unencrypted, but..
         Ok(proto::AskPassResponse {
@@ -4555,9 +4554,9 @@ impl Repository {
                     result
                 }
                 RepositoryState::Remote(RemoteRepositoryState { project_id, client }) => {
-                    askpass_delegates.lock().insert(askpass_id, askpass);
+                    askpass_delegates.lock().unwrap().insert(askpass_id, askpass);
                     let _defer = util::defer(|| {
-                        let askpass_delegate = askpass_delegates.lock().remove(&askpass_id);
+                        let askpass_delegate = askpass_delegates.lock().unwrap().remove(&askpass_id);
                         debug_assert!(askpass_delegate.is_some());
                     });
                     let (name, email) = name_and_email.unzip();
@@ -4608,9 +4607,9 @@ impl Repository {
                     result
                 }
                 RepositoryState::Remote(RemoteRepositoryState { project_id, client }) => {
-                    askpass_delegates.lock().insert(askpass_id, askpass);
+                    askpass_delegates.lock().unwrap().insert(askpass_id, askpass);
                     let _defer = util::defer(|| {
-                        let askpass_delegate = askpass_delegates.lock().remove(&askpass_id);
+                        let askpass_delegate = askpass_delegates.lock().unwrap().remove(&askpass_id);
                         debug_assert!(askpass_delegate.is_some());
                     });
 
@@ -4698,9 +4697,9 @@ impl Repository {
                         result
                     }
                     RepositoryState::Remote(RemoteRepositoryState { project_id, client }) => {
-                        askpass_delegates.lock().insert(askpass_id, askpass);
+                        askpass_delegates.lock().unwrap().insert(askpass_id, askpass);
                         let _defer = util::defer(|| {
-                            let askpass_delegate = askpass_delegates.lock().remove(&askpass_id);
+                            let askpass_delegate = askpass_delegates.lock().unwrap().remove(&askpass_id);
                             debug_assert!(askpass_delegate.is_some());
                         });
                         let response = client
@@ -4773,9 +4772,9 @@ impl Repository {
                     result
                 }
                 RepositoryState::Remote(RemoteRepositoryState { project_id, client }) => {
-                    askpass_delegates.lock().insert(askpass_id, askpass);
+                    askpass_delegates.lock().unwrap().insert(askpass_id, askpass);
                     let _defer = util::defer(|| {
-                        let askpass_delegate = askpass_delegates.lock().remove(&askpass_id);
+                        let askpass_delegate = askpass_delegates.lock().unwrap().remove(&askpass_id);
                         debug_assert!(askpass_delegate.is_some());
                     });
                     let response = client

@@ -30,7 +30,6 @@ use language_settings::Formatter;
 use languages::{markdown_lang, rust_lang};
 use lsp::CompletionParams;
 use multi_buffer::{ExcerptRange, IndentGuide, MultiBuffer, MultiBufferOffset, MultiBufferOffsetUtf16, PathKey};
-use parking_lot::Mutex;
 use paths::rel_path::unix_rel_path;
 use project::{
     FakeFs,
@@ -49,8 +48,10 @@ use std::{
     iter,
     path::Path,
     rc::Rc,
-    sync::atomic::AtomicBool,
-    sync::atomic::{self, AtomicUsize},
+    sync::{
+        Mutex,
+        atomic::{self, AtomicBool, AtomicUsize},
+    },
     time::Instant,
 };
 use test::build_editor_with_project;
@@ -12870,6 +12871,7 @@ async fn test_strip_whitespace_and_format_via_lsp(cx: &mut TestAppContext) {
             move |params, _| {
                 buffer_changes
                     .lock()
+                    .unwrap()
                     .extend(params.content_changes.into_iter().map(|e| (e.range.unwrap(), e.text)));
             }
         });
@@ -12881,7 +12883,7 @@ async fn test_strip_whitespace_and_format_via_lsp(cx: &mut TestAppContext) {
                 // TODO: this assertion is not reliably true. Currently nothing guarantees that we deliver
                 // DidChangedTextDocument to the LSP before sending the formatting request.
                 // assert_eq!(
-                //     &buffer_changes.lock()[1..],
+                //     &buffer_changes.lock().unwrap()[1..],
                 //     &[
                 //         (
                 //             lsp::Range::new(lsp::Position::new(0, 3), lsp::Position::new(0, 4)),
@@ -18175,7 +18177,7 @@ async fn test_completions_default_resolve_data_handling(cx: &mut TestAppContext)
             move |item_to_resolve, _| {
                 let closure_resolved_items = closure_resolved_items.clone();
                 async move {
-                    closure_resolved_items.lock().push(item_to_resolve.clone());
+                    closure_resolved_items.lock().unwrap().push(item_to_resolve.clone());
                     Ok(item_to_resolve)
                 }
             }
@@ -18207,7 +18209,7 @@ async fn test_completions_default_resolve_data_handling(cx: &mut TestAppContext)
     // Approximate initial displayed interval is 0..12. With extra item padding of 4 this is 0..16
     // with 4 from the end.
     assert_eq!(
-        *resolved_items.lock(),
+        *resolved_items.lock().unwrap(),
         [&items[0..16], &items[items.len() - 4..items.len()]]
             .concat()
             .iter()
@@ -18221,7 +18223,7 @@ async fn test_completions_default_resolve_data_handling(cx: &mut TestAppContext)
             .collect::<Vec<lsp::CompletionItem>>(),
         "Items sent for resolve should be unchanged modulo resolve `data` filled with default if missing"
     );
-    resolved_items.lock().clear();
+    resolved_items.lock().unwrap().clear();
 
     cx.update_editor(|editor, window, cx| {
         editor.context_menu_prev(&ContextMenuPrevious, window, cx);
@@ -18229,7 +18231,7 @@ async fn test_completions_default_resolve_data_handling(cx: &mut TestAppContext)
     cx.run_until_parked();
     // Completions that have already been resolved are skipped.
     assert_eq!(
-        *resolved_items.lock(),
+        *resolved_items.lock().unwrap(),
         items[items.len() - 17..items.len() - 4]
             .iter()
             .cloned()
@@ -18241,7 +18243,7 @@ async fn test_completions_default_resolve_data_handling(cx: &mut TestAppContext)
             })
             .collect::<Vec<lsp::CompletionItem>>()
     );
-    resolved_items.lock().clear();
+    resolved_items.lock().unwrap().clear();
 }
 
 #[gpui::test]
@@ -21557,7 +21559,7 @@ fn test_crease_insertion_and_rendering(cx: &mut TestAppContext) {
                 {
                     let toggle_callback = render_args.clone();
                     move |row, folded, callback, _window, _cx| {
-                        *toggle_callback.lock() = Some(RenderArgs { row, folded, callback });
+                        *toggle_callback.lock().unwrap() = Some(RenderArgs { row, folded, callback });
                         div()
                     }
                 },
@@ -21571,7 +21573,7 @@ fn test_crease_insertion_and_rendering(cx: &mut TestAppContext) {
         })
         .unwrap();
 
-    let render_args = render_args.lock().take().unwrap();
+    let render_args = render_args.lock().unwrap().take().unwrap();
     assert_eq!(render_args.row, MultiBufferRow(1));
     assert!(!render_args.folded);
     assert!(!snapshot.is_line_folded(MultiBufferRow(1)));

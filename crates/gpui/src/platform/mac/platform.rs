@@ -30,7 +30,6 @@ use objc2_foundation::{
     NSArray, NSBundle, NSError, NSInteger, NSNotification, NSNotificationCenter, NSNumber, NSObjectProtocol,
     NSProcessInfo, NSString, NSURL, NSUserDefaults, ns_string,
 };
-use parking_lot::Mutex;
 use semver::Version as SemanticVersion;
 use std::{
     cell::Cell,
@@ -40,7 +39,7 @@ use std::{
     ptr::{self, NonNull},
     rc::Rc,
     str,
-    sync::{Arc, OnceLock},
+    sync::{Arc, Mutex, OnceLock},
 };
 use util::ResultExt;
 
@@ -119,7 +118,7 @@ define_class!(
                 );
             }
 
-            let callback = self.platform().0.lock().finish_launching.take();
+            let callback = self.platform().0.lock().unwrap().finish_launching.take();
             if let Some(callback) = callback {
                 callback();
             }
@@ -129,11 +128,11 @@ define_class!(
         fn should_handle_reopen(&self, _app: &NSApplication, has_open_windows: bool) -> bool {
             if !has_open_windows {
                 let platform = self.platform();
-                let mut lock = platform.0.lock();
+                let mut lock = platform.0.lock().unwrap();
                 if let Some(mut callback) = lock.reopen.take() {
                     drop(lock);
                     callback();
-                    platform.0.lock().reopen.get_or_insert(callback);
+                    platform.0.lock().unwrap().reopen.get_or_insert(callback);
                 }
             }
             true
@@ -142,18 +141,18 @@ define_class!(
         #[unsafe(method(applicationWillTerminate:))]
         fn will_terminate(&self, _notification: &NSNotification) {
             let platform = self.platform();
-            let mut lock = platform.0.lock();
+            let mut lock = platform.0.lock().unwrap();
             if let Some(mut callback) = lock.quit.take() {
                 drop(lock);
                 callback();
-                platform.0.lock().quit.get_or_insert(callback);
+                platform.0.lock().unwrap().quit.get_or_insert(callback);
             }
         }
 
         #[unsafe(method(applicationDockMenu:))]
         fn handle_dock_menu(&self, sender: &NSApplication) -> *mut AnyObject {
             let platform = self.platform();
-            let mut lock = platform.0.lock();
+            let mut lock = platform.0.lock().unwrap();
             if let Some(menu) = lock.dock_menu.as_ref() {
                 Retained::as_ptr(menu) as *mut AnyObject
             } else {
@@ -196,7 +195,7 @@ define_class!(
         fn validate_menu_item(&self, item: &NSMenuItem) -> bool {
             let mut result = false;
             let platform = self.platform();
-            let mut lock = platform.0.lock();
+            let mut lock = platform.0.lock().unwrap();
             if let Some(mut callback) = lock.validate_menu_command.take() {
                 let tag = item.tag();
                 let index = tag as usize;
@@ -207,7 +206,7 @@ define_class!(
                 }
                 platform
                     .0
-                    .lock()
+                    .lock().unwrap()
                     .validate_menu_command
                     .get_or_insert(callback);
             }
@@ -219,11 +218,11 @@ define_class!(
         #[unsafe(method(menuWillOpen:))]
         fn menu_will_open(&self, menu: &NSMenu) {
             let platform = self.platform();
-            let mut lock = platform.0.lock();
+            let mut lock = platform.0.lock().unwrap();
             if let Some(mut callback) = lock.will_open_menu.take() {
                 drop(lock);
                 callback();
-                platform.0.lock().will_open_menu.get_or_insert(callback);
+                platform.0.lock().unwrap().will_open_menu.get_or_insert(callback);
             }
         }
     }
@@ -268,7 +267,7 @@ define_class!(
         #[unsafe(method(onKeyboardLayoutChange:))]
         fn on_keyboard_layout_change(&self, _: Option<&AnyObject>) {
             let platform = self.platform();
-            let mut lock = platform.0.lock();
+            let mut lock = platform.0.lock().unwrap();
             let keyboard_layout = MacKeyboardLayout::new();
             lock.keyboard_mapper = Rc::new(MacKeyboardMapper::new(keyboard_layout.id()));
             if let Some(mut callback) = lock.on_keyboard_layout_change.take() {
@@ -276,7 +275,7 @@ define_class!(
                 callback();
                 platform
                     .0
-                    .lock()
+                    .lock().unwrap()
                     .on_keyboard_layout_change
                     .get_or_insert(callback);
             }
@@ -296,11 +295,11 @@ define_class!(
 
             extern "C" fn on_thermal_state_change(context: *mut c_void) {
                 let platform = unsafe { &*(context as *const MacPlatform) };
-                let mut lock = platform.0.lock();
+                let mut lock = platform.0.lock().unwrap();
                 if let Some(mut callback) = lock.on_thermal_state_change.take() {
                     drop(lock);
                     callback();
-                    platform.0.lock().on_thermal_state_change.get_or_insert(callback);
+                    platform.0.lock().unwrap().on_thermal_state_change.get_or_insert(callback);
                 }
             }
         }
@@ -324,7 +323,7 @@ impl GPUIAppDelegate {
             return;
         };
         let platform = self.platform();
-        let mut lock = platform.0.lock();
+        let mut lock = platform.0.lock().unwrap();
         if let Some(mut callback) = lock.menu_command.take() {
             let index = item.tag() as usize;
             if let Some(action) = lock.menu_actions.get(index) {
@@ -332,17 +331,17 @@ impl GPUIAppDelegate {
                 drop(lock);
                 callback(&*action);
             }
-            platform.0.lock().menu_command.get_or_insert(callback);
+            platform.0.lock().unwrap().menu_command.get_or_insert(callback);
         }
     }
 
     fn dispatch_open_urls(&self, urls: Vec<String>) -> bool {
         let platform = self.platform();
-        let mut lock = platform.0.lock();
+        let mut lock = platform.0.lock().unwrap();
         if let Some(mut callback) = lock.open_urls.take() {
             drop(lock);
             callback(urls);
-            platform.0.lock().open_urls.get_or_insert(callback);
+            platform.0.lock().unwrap().open_urls.get_or_insert(callback);
             true
         } else {
             false
@@ -640,20 +639,20 @@ impl MacPlatform {
 
 impl Platform for MacPlatform {
     fn background_executor(&self) -> BackgroundExecutor {
-        self.0.lock().background_executor.clone()
+        self.0.lock().unwrap().background_executor.clone()
     }
 
     fn foreground_executor(&self) -> crate::ForegroundExecutor {
-        self.0.lock().foreground_executor.clone()
+        self.0.lock().unwrap().foreground_executor.clone()
     }
 
     fn text_system(&self) -> Arc<dyn PlatformTextSystem> {
-        self.0.lock().text_system.clone()
+        self.0.lock().unwrap().text_system.clone()
     }
 
     fn run(&self, on_finish_launching: Box<dyn FnOnce()>) {
         let mtm: MainThreadMarker = MainThreadMarker::new().unwrap();
-        let mut state = self.0.lock();
+        let mut state = self.0.lock().unwrap();
         if state.headless {
             drop(state);
             on_finish_launching();
@@ -771,7 +770,7 @@ impl Platform for MacPlatform {
     }
 
     fn open_window(&self, handle: AnyWindowHandle, options: WindowParams) -> Result<Box<dyn PlatformWindow>> {
-        let mut state = self.0.lock();
+        let mut state = self.0.lock().unwrap();
 
         let window = MacWindow::open(
             handle,
@@ -835,7 +834,7 @@ impl Platform for MacPlatform {
     }
 
     fn on_open_urls(&self, callback: Box<dyn FnMut(Vec<String>)>) {
-        self.0.lock().open_urls = Some(callback);
+        self.0.lock().unwrap().open_urls = Some(callback);
     }
 
     fn prompt_for_paths(&self, options: PathPromptOptions) -> oneshot::Receiver<Result<Option<Vec<PathBuf>>>> {
@@ -959,6 +958,7 @@ impl Platform for MacPlatform {
         let path = path.to_path_buf();
         self.0
             .lock()
+            .unwrap()
             .background_executor
             .spawn(async move {
                 let full_path = path.to_str().map(NSString::from_str);
@@ -973,6 +973,7 @@ impl Platform for MacPlatform {
         let path = path.to_owned();
         self.0
             .lock()
+            .unwrap()
             .background_executor
             .spawn(async move {
                 if let Some(mut child) = new_async_command("open")
@@ -988,31 +989,31 @@ impl Platform for MacPlatform {
     }
 
     fn on_quit(&self, callback: Box<dyn FnMut()>) {
-        self.0.lock().quit = Some(callback);
+        self.0.lock().unwrap().quit = Some(callback);
     }
 
     fn on_reopen(&self, callback: Box<dyn FnMut()>) {
-        self.0.lock().reopen = Some(callback);
+        self.0.lock().unwrap().reopen = Some(callback);
     }
 
     fn on_keyboard_layout_change(&self, callback: Box<dyn FnMut()>) {
-        self.0.lock().on_keyboard_layout_change = Some(callback);
+        self.0.lock().unwrap().on_keyboard_layout_change = Some(callback);
     }
 
     fn on_app_menu_action(&self, callback: Box<dyn FnMut(&dyn Action)>) {
-        self.0.lock().menu_command = Some(callback);
+        self.0.lock().unwrap().menu_command = Some(callback);
     }
 
     fn on_will_open_app_menu(&self, callback: Box<dyn FnMut()>) {
-        self.0.lock().will_open_menu = Some(callback);
+        self.0.lock().unwrap().will_open_menu = Some(callback);
     }
 
     fn on_validate_app_menu_command(&self, callback: Box<dyn FnMut(&dyn Action) -> bool>) {
-        self.0.lock().validate_menu_command = Some(callback);
+        self.0.lock().unwrap().validate_menu_command = Some(callback);
     }
 
     fn on_thermal_state_change(&self, callback: Box<dyn FnMut()>) {
-        self.0.lock().on_thermal_state_change = Some(callback);
+        self.0.lock().unwrap().on_thermal_state_change = Some(callback);
     }
 
     fn thermal_state(&self) -> ThermalState {
@@ -1029,7 +1030,7 @@ impl Platform for MacPlatform {
     }
 
     fn keyboard_mapper(&self) -> Rc<dyn PlatformKeyboardMapper> {
-        self.0.lock().keyboard_mapper.clone()
+        self.0.lock().unwrap().keyboard_mapper.clone()
     }
 
     fn app_path(&self) -> Result<PathBuf> {
@@ -1040,24 +1041,24 @@ impl Platform for MacPlatform {
     fn set_menus(&self, menus: Vec<Menu>, keymap: &Keymap) {
         let mtm = MainThreadMarker::new().unwrap();
         let app = NSApplication::sharedApplication(mtm);
-        let mut state = self.0.lock();
+        let mut state = self.0.lock().unwrap();
         let actions = &mut state.menu_actions;
         let delegate = app.delegate().unwrap();
         let menu_delegate: Retained<ProtocolObject<dyn NSMenuDelegate>> = unsafe { Retained::cast_unchecked(delegate) };
         let menu = self.create_menu_bar(mtm, &menus, &menu_delegate, actions, keymap);
         drop(state);
         app.setMainMenu(Some(&*menu));
-        self.0.lock().menus = Some(menus.into_iter().map(|menu| menu.owned()).collect());
+        self.0.lock().unwrap().menus = Some(menus.into_iter().map(|menu| menu.owned()).collect());
     }
 
     fn get_menus(&self) -> Option<Vec<OwnedMenu>> {
-        self.0.lock().menus.clone()
+        self.0.lock().unwrap().menus.clone()
     }
 
     fn set_dock_menu(&self, menu: Vec<MenuItem>, keymap: &Keymap) {
         let mtm = MainThreadMarker::new().unwrap();
         let app = NSApplication::sharedApplication(mtm);
-        let mut state = self.0.lock();
+        let mut state = self.0.lock().unwrap();
         let actions = &mut state.menu_actions;
         let delegate = app.delegate().unwrap();
         let menu_delegate: Retained<ProtocolObject<dyn NSMenuDelegate>> = unsafe { Retained::cast_unchecked(delegate) };
@@ -1135,22 +1136,22 @@ impl Platform for MacPlatform {
     }
 
     fn read_from_clipboard(&self) -> Option<ClipboardItem> {
-        let state = self.0.lock();
+        let state = self.0.lock().unwrap();
         state.general_pasteboard.read()
     }
 
     fn write_to_clipboard(&self, item: ClipboardItem) {
-        let state = self.0.lock();
+        let state = self.0.lock().unwrap();
         state.general_pasteboard.write(item);
     }
 
     fn read_from_find_pasteboard(&self) -> Option<ClipboardItem> {
-        let state = self.0.lock();
+        let state = self.0.lock().unwrap();
         state.find_pasteboard.read()
     }
 
     fn write_to_find_pasteboard(&self, item: ClipboardItem) {
-        let state = self.0.lock();
+        let state = self.0.lock().unwrap();
         state.find_pasteboard.write(item);
     }
 }

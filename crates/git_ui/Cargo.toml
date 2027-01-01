@@ -50,9 +50,9 @@ serde_json.workspace = true
 settings.workspace = true
 strum.workspace = true
 theme.workspace = true
+tokio = { workspace = true, default-features = false, features = ["sync"] }
 ui.workspace = true
 util.workspace = true
-watch.workspace = true
 workspace.workspace = true
 zeroize.workspace = true
 

@@ -11,7 +11,6 @@ use futures::{SinkExt, StreamExt, select_biased, stream::FuturesOrdered};
 use futures_lite::future::FutureExt;
 use gpui::{App, AppContext, AsyncApp, Entity, Task};
 use language::{Buffer, LanguageBufferSnapshot};
-use parking_lot::Mutex;
 use paths::{compare_rel_paths, rel_path::RelPath};
 use postage::oneshot;
 use rpc::{AnyProtoClient, proto};
@@ -22,7 +21,7 @@ use std::{
     ops::Range,
     path::{Path, PathBuf},
     pin::pin,
-    sync::Arc,
+    sync::{Arc, Mutex},
 };
 use text::BufferId;
 use util::{ResultExt, maybe};

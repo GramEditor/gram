@@ -23,7 +23,6 @@ use gpui::{
 };
 use itertools::Itertools;
 use language::DiagnosticSeverity;
-use parking_lot::Mutex;
 use paths::PathStyle;
 use project::{DirectoryLister, Project, ProjectEntryId, ProjectPath, WorktreeId};
 use schemars::JsonSchema;
@@ -40,7 +39,7 @@ use std::{
     path::PathBuf,
     rc::Rc,
     sync::{
-        Arc,
+        Arc, Mutex,
         atomic::{AtomicUsize, Ordering},
     },
     time::Duration,
@@ -744,7 +743,7 @@ impl Pane {
 
         if !PreviewTabsSettings::get_global(cx).enabled {
             self.preview_item_id = None;
-            self.nav_history.0.lock().preview_item_id = None;
+            self.nav_history.0.lock().unwrap().preview_item_id = None;
         }
 
         if self.use_max_tabs && new_max_tabs != self.max_tabs {
@@ -838,13 +837,13 @@ impl Pane {
     }
 
     pub fn fork_nav_history(&self) -> NavHistory {
-        let history = self.nav_history.0.lock().clone();
+        let history = self.nav_history.0.lock().unwrap().clone();
         NavHistory(Arc::new(Mutex::new(history)))
     }
 
     pub fn set_nav_history(&mut self, history: NavHistory, cx: &Context<Self>) {
         self.nav_history = history;
-        self.nav_history().0.lock().pane = cx.entity().downgrade();
+        self.nav_history().0.lock().unwrap().pane = cx.entity().downgrade();
     }
 
     pub fn disable_history(&mut self) {
@@ -856,11 +855,11 @@ impl Pane {
     }
 
     pub fn can_navigate_backward(&self) -> bool {
-        !self.nav_history.0.lock().backward_stack.is_empty()
+        !self.nav_history.0.lock().unwrap().backward_stack.is_empty()
     }
 
     pub fn can_navigate_forward(&self) -> bool {
-        !self.nav_history.0.lock().forward_stack.is_empty()
+        !self.nav_history.0.lock().unwrap().forward_stack.is_empty()
     }
 
     pub fn navigate_backward(&mut self, _: &GoBack, window: &mut Window, cx: &mut Context<Self>) {
@@ -942,7 +941,7 @@ impl Pane {
     pub fn unpreview_item_if_preview(&mut self, item_id: EntityId) {
         if self.is_active_preview_item(item_id) {
             self.preview_item_id = None;
-            self.nav_history.0.lock().preview_item_id = None;
+            self.nav_history.0.lock().unwrap().preview_item_id = None;
         }
     }
 
@@ -968,7 +967,7 @@ impl Pane {
     pub(crate) fn set_preview_item_id(&mut self, item_id: Option<EntityId>, cx: &App) {
         if item_id.is_none() || PreviewTabsSettings::get_global(cx).enabled {
             self.preview_item_id = item_id;
-            self.nav_history.0.lock().preview_item_id = item_id;
+            self.nav_history.0.lock().unwrap().preview_item_id = item_id;
         }
     }
 
@@ -1116,7 +1115,7 @@ impl Pane {
         let prev_active_item_index = self.active_item_index;
         self.remove_item(id, false, false, window, cx);
         self.active_item_index = prev_active_item_index;
-        self.nav_history.0.lock().preview_item_id = None;
+        self.nav_history.0.lock().unwrap().preview_item_id = None;
         if item_idx < prev_active_item_index {
             self.active_item_index -= 1;
         }
@@ -1160,6 +1159,7 @@ impl Pane {
                 self.nav_history
                     .0
                     .lock()
+                    .unwrap()
                     .paths_by_item
                     .insert(item.item_id(), (project_path, abs_path));
             }
@@ -2001,6 +2001,7 @@ impl Pane {
                 .nav_history
                 .0
                 .lock()
+                .unwrap()
                 .paths_by_item
                 .get(&item.item_id())
                 .and_then(|(_, abs_path)| abs_path.clone());
@@ -2008,10 +2009,11 @@ impl Pane {
             self.nav_history
                 .0
                 .lock()
+                .unwrap()
                 .paths_by_item
                 .insert(item.item_id(), (path, abs_path));
         } else {
-            self.nav_history.0.lock().paths_by_item.remove(&item.item_id());
+            self.nav_history.0.lock().unwrap().paths_by_item.remove(&item.item_id());
         }
 
         if self.zoom_out_on_close && self.items.is_empty() && close_pane_if_empty && self.zoomed {
@@ -4645,13 +4647,13 @@ impl Render for Pane {
 impl ItemNavHistory {
     pub fn push<D: 'static + Any + Send + Sync>(&mut self, data: Option<D>, cx: &mut App) {
         if self.item.upgrade().is_some_and(|item| item.include_in_nav_history()) {
-            let is_preview_item = self.history.0.lock().preview_item_id == Some(self.item.id());
+            let is_preview_item = self.history.0.lock().unwrap().preview_item_id == Some(self.item.id());
             self.history.push(data, self.item.clone(), is_preview_item, cx);
         }
     }
 
     pub fn navigation_entry(&self, data: Option<Arc<dyn Any + Send + Sync>>) -> NavigationEntry {
-        let is_preview_item = self.history.0.lock().preview_item_id == Some(self.item.id());
+        let is_preview_item = self.history.0.lock().unwrap().preview_item_id == Some(self.item.id());
         NavigationEntry {
             item: self.item.clone(),
             data,
@@ -4673,7 +4675,7 @@ impl ItemNavHistory {
 
 impl NavHistory {
     pub fn for_each_entry(&self, cx: &App, mut f: impl FnMut(&NavigationEntry, (ProjectPath, Option<PathBuf>))) {
-        let borrowed_history = self.0.lock();
+        let borrowed_history = self.0.lock().unwrap();
         borrowed_history
             .forward_stack
             .iter()
@@ -4691,23 +4693,23 @@ impl NavHistory {
     }
 
     pub fn set_mode(&mut self, mode: NavigationMode) {
-        self.0.lock().mode = mode;
+        self.0.lock().unwrap().mode = mode;
     }
 
     pub fn mode(&self) -> NavigationMode {
-        self.0.lock().mode
+        self.0.lock().unwrap().mode
     }
 
     pub fn disable(&mut self) {
-        self.0.lock().mode = NavigationMode::Disabled;
+        self.0.lock().unwrap().mode = NavigationMode::Disabled;
     }
 
     pub fn enable(&mut self) {
-        self.0.lock().mode = NavigationMode::Normal;
+        self.0.lock().unwrap().mode = NavigationMode::Normal;
     }
 
     pub fn clear(&mut self, cx: &mut App) {
-        let mut state = self.0.lock();
+        let mut state = self.0.lock().unwrap();
 
         if state.backward_stack.is_empty()
             && state.forward_stack.is_empty()
@@ -4729,7 +4731,7 @@ impl NavHistory {
     }
 
     pub fn pop(&mut self, mode: NavigationMode, cx: &mut App) -> Option<NavigationEntry> {
-        let mut state = self.0.lock();
+        let mut state = self.0.lock().unwrap();
         let entry = match mode {
             NavigationMode::Normal | NavigationMode::Disabled | NavigationMode::ClosingItem => {
                 return None;
@@ -4753,7 +4755,7 @@ impl NavHistory {
         is_preview: bool,
         cx: &mut App,
     ) {
-        let state = &mut *self.0.lock();
+        let state = &mut *self.0.lock().unwrap();
         let mode = state.mode;
         let item_id = item.id();
         match mode {
@@ -4810,7 +4812,7 @@ impl NavHistory {
     }
 
     pub fn remove_item(&mut self, item_id: EntityId) {
-        let mut state = self.0.lock();
+        let mut state = self.0.lock().unwrap();
         state.paths_by_item.remove(&item_id);
         state.backward_stack.retain(|entry| entry.item.id() != item_id);
         state.forward_stack.retain(|entry| entry.item.id() != item_id);
@@ -4821,7 +4823,7 @@ impl NavHistory {
     }
 
     pub fn rename_item(&mut self, item_id: EntityId, project_path: ProjectPath, abs_path: Option<PathBuf>) {
-        let mut state = self.0.lock();
+        let mut state = self.0.lock().unwrap();
         let path_for_item = state.paths_by_item.get_mut(&item_id);
         if let Some(path_for_item) = path_for_item {
             path_for_item.0 = project_path;
@@ -4830,11 +4832,11 @@ impl NavHistory {
     }
 
     pub fn path_for_item(&self, item_id: EntityId) -> Option<(ProjectPath, Option<PathBuf>)> {
-        self.0.lock().paths_by_item.get(&item_id).cloned()
+        self.0.lock().unwrap().paths_by_item.get(&item_id).cloned()
     }
 
     pub fn push_tag(&mut self, origin: NavigationEntry, target: NavigationEntry) {
-        let mut state = self.0.lock();
+        let mut state = self.0.lock().unwrap();
         let truncate_to = state.tag_stack_pos;
         state.tag_stack.truncate(truncate_to);
         state.tag_stack.push_back(TagStackEntry { origin, target });
@@ -4842,7 +4844,7 @@ impl NavHistory {
     }
 
     pub fn pop_tag(&mut self, mode: TagNavigationMode) -> Option<NavigationEntry> {
-        let mut state = self.0.lock();
+        let mut state = self.0.lock().unwrap();
         match mode {
             TagNavigationMode::Older => {
                 if state.tag_stack_pos > 0 {
@@ -8523,7 +8525,9 @@ mod tests {
         cx.run_until_parked();
 
         // The item should be in the closed_stack and reopenable
-        let has_closed_items = pane.read_with(cx, |pane, _| !pane.nav_history.0.lock().closed_stack.is_empty());
+        let has_closed_items = pane.read_with(cx, |pane, _| {
+            !pane.nav_history.0.lock().unwrap().closed_stack.is_empty()
+        });
         assert!(has_closed_items, "closed item should be in closed_stack and reopenable");
     }
 

@@ -63,8 +63,8 @@ shellexpand.workspace = true
 sysinfo.workspace = true
 task.workspace = true
 thiserror.workspace = true
+tokio = { workspace = true, default-features = false, features = ["sync"] }
 util.workspace = true
-watch.workspace = true
 worktree.workspace = true
 
 [dev-dependencies]

@@ -17,13 +17,12 @@ use git::{
 };
 use gpui::{AsyncApp, BackgroundExecutor, SharedString, Task, TaskLabel};
 use ignore::gitignore::GitignoreBuilder;
-use parking_lot::Mutex;
 use paths::{PathStyle, rel_path::RelPath};
 use rope::Rope;
 use std::{
     collections::{HashMap, HashSet},
     path::PathBuf,
-    sync::{Arc, LazyLock},
+    sync::{Arc, LazyLock, Mutex},
 };
 
 pub static LOAD_INDEX_TEXT_TASK: LazyLock<TaskLabel> = LazyLock::new(TaskLabel::new);
@@ -694,7 +693,7 @@ impl GitRepository for FakeGitRepository {
             executor.simulate_random_delay().await;
             let oid = git::Oid::random(&mut executor.rng());
             let entry = fs.entry(&repository_dir_path)?;
-            checkpoints.lock().insert(oid, entry);
+            checkpoints.lock().unwrap().insert(oid, entry);
             Ok(GitRepositoryCheckpoint { commit_sha: oid })
         }
         .boxed()
@@ -707,7 +706,7 @@ impl GitRepository for FakeGitRepository {
         let repository_dir_path = self.repository_dir_path.parent().unwrap().to_path_buf();
         async move {
             executor.simulate_random_delay().await;
-            let checkpoints = checkpoints.lock();
+            let checkpoints = checkpoints.lock().unwrap();
             let entry = checkpoints
                 .get(&checkpoint.commit_sha)
                 .context(format!("invalid checkpoint: {}", checkpoint.commit_sha))?;
@@ -726,7 +725,7 @@ impl GitRepository for FakeGitRepository {
         let checkpoints = self.checkpoints.clone();
         async move {
             executor.simulate_random_delay().await;
-            let checkpoints = checkpoints.lock();
+            let checkpoints = checkpoints.lock().unwrap();
             let left = checkpoints
                 .get(&left.commit_sha)
                 .context(format!("invalid left checkpoint: {}", left.commit_sha))?;

@@ -42,7 +42,7 @@ use std::{
     collections::VecDeque,
     path::{Path, PathBuf},
     sync::{
-        Arc,
+        Arc, Mutex,
         atomic::{self, AtomicBool},
     },
 };
@@ -1971,7 +1971,7 @@ pub fn eager_load_active_theme_and_icon_theme(fs: Arc<dyn Fs>, cx: &mut App) {
     }
 
     let executor = cx.background_executor();
-    let reload_tasks = parking_lot::Mutex::new(Vec::with_capacity(themes_to_load.len()));
+    let reload_tasks = Mutex::new(Vec::with_capacity(themes_to_load.len()));
 
     let mut themes_to_load = themes_to_load.into_iter().flatten().peekable();
 
@@ -1994,7 +1994,7 @@ pub fn eager_load_active_theme_and_icon_theme(fs: Arc<dyn Fs>, cx: &mut App) {
                             .log_err()
                             .is_some()
                         {
-                            reload_tasks.lock().push(ReloadTarget::Theme);
+                            reload_tasks.lock().unwrap().push(ReloadTarget::Theme);
                         }
                     }
                     LoadTarget::IconTheme((icon_theme_path, icons_root_path)) => {
@@ -2004,7 +2004,7 @@ pub fn eager_load_active_theme_and_icon_theme(fs: Arc<dyn Fs>, cx: &mut App) {
                             .log_err()
                             .is_some()
                         {
-                            reload_tasks.lock().push(ReloadTarget::IconTheme);
+                            reload_tasks.lock().unwrap().push(ReloadTarget::IconTheme);
                         }
                     }
                 }
@@ -2012,7 +2012,7 @@ pub fn eager_load_active_theme_and_icon_theme(fs: Arc<dyn Fs>, cx: &mut App) {
         }
     }));
 
-    for reload_target in reload_tasks.into_inner() {
+    for reload_target in reload_tasks.into_inner().unwrap() {
         match reload_target {
             ReloadTarget::Theme => GlobalTheme::reload_theme(cx),
             ReloadTarget::IconTheme => GlobalTheme::reload_icon_theme(cx),

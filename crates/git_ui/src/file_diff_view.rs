@@ -18,6 +18,7 @@ use std::{
     sync::Arc,
     time::Duration,
 };
+use tokio::sync::watch;
 use ui::{Color, Icon, IconName, Label, LabelCommon as _, SharedString};
 use workspace::{
     Item, ItemHandle as _, ItemNavHistory, ToolbarItemLocation, Workspace,
@@ -125,10 +126,12 @@ impl FileDiffView {
             old_buffer,
             new_buffer,
             _recalculate_diff_task: cx.spawn(async move |this, cx| {
-                while buffer_changes_rx.recv().await.is_ok() {
+                while buffer_changes_rx.changed().await.is_ok() {
+                    let _ = buffer_changes_rx.borrow_and_update();
+
                     loop {
                         let mut timer = cx.background_executor().timer(RECALCULATE_DIFF_DEBOUNCE).fuse();
-                        let mut recv = pin!(buffer_changes_rx.recv().fuse());
+                        let mut recv = pin!(buffer_changes_rx.changed().fuse());
                         select_biased! {
                             _ = timer => break,
                             _ = recv => continue,

@@ -31,7 +31,6 @@ use lsp::{
     DiagnosticSeverity, DocumentChanges, FileOperationFilter, NumberOrString, TextDocumentEdit, Uri, WillRenameFiles,
     notification::DidRenameFiles,
 };
-use parking_lot::Mutex;
 use paths::{
     locations::{config_dir, global_gitignore_path, home_dir, tasks_file},
     path_matcher::PathMatcher,
@@ -40,15 +39,13 @@ use paths::{
 use rand::{RngExt as _, rngs::StdRng};
 use serde_json::json;
 use shell::ShellKind;
-#[cfg(not(windows))]
-use std::os;
 use std::{
     env, mem,
     num::NonZeroU32,
     ops::Range,
     process::{Command, Output},
     str::FromStr,
-    sync::{Arc, OnceLock},
+    sync::{Arc, Mutex, OnceLock},
     task::Poll,
 };
 use sum_tree::SumTree;
@@ -60,6 +57,9 @@ use util::{
     uri,
 };
 use worktree::WorktreeModelHandle as _;
+
+#[cfg(not(windows))]
+use std::os;
 
 #[gpui::test]
 async fn test_block_via_channel(cx: &mut gpui::TestAppContext) {
@@ -1426,14 +1426,14 @@ async fn test_reporting_fs_changes_to_language_servers(cx: &mut gpui::TestAppCon
     fake_server.handle_notification::<lsp::notification::DidChangeWatchedFiles, _>({
         let file_changes = file_changes.clone();
         move |params, _| {
-            let mut file_changes = file_changes.lock();
+            let mut file_changes = file_changes.lock().unwrap();
             file_changes.extend(params.changes);
             file_changes.sort_by(|a, b| a.uri.cmp(&b.uri));
         }
     });
 
     cx.executor().run_until_parked();
-    assert_eq!(mem::take(&mut *file_changes.lock()), &[]);
+    assert_eq!(mem::take(&mut *file_changes.lock().unwrap()), &[]);
     assert_eq!(fs.read_dir_call_count() - prev_read_dir_count, 4);
 
     let mut new_watched_paths = fs.watched_paths();
@@ -1510,7 +1510,7 @@ async fn test_reporting_fs_changes_to_language_servers(cx: &mut gpui::TestAppCon
     // The language server receives events for the FS mutations that match its watch patterns.
     cx.executor().run_until_parked();
     assert_eq!(
-        &*file_changes.lock(),
+        &*file_changes.lock().unwrap(),
         &[
             lsp::FileEvent {
                 uri: lsp::Uri::from_file_path(path!("/the-root/Cargo.lock")).unwrap(),
@@ -4307,13 +4307,13 @@ async fn test_buffer_is_dirty(cx: &mut gpui::TestAppContext) {
             let events = events.clone();
             move |_, _, event, _| match event {
                 BufferEvent::Operation { .. } => {}
-                _ => events.lock().push(event.clone()),
+                _ => events.lock().unwrap().push(event.clone()),
             }
         })
         .detach();
 
         assert!(!buffer.is_dirty());
-        assert!(events.lock().is_empty());
+        assert!(events.lock().unwrap().is_empty());
 
         buffer.edit([(1..2, "")], None, cx);
     });
@@ -4323,18 +4323,18 @@ async fn test_buffer_is_dirty(cx: &mut gpui::TestAppContext) {
         assert!(buffer.text() == "ac");
         assert!(buffer.is_dirty());
         assert_eq!(
-            *events.lock(),
+            *events.lock().unwrap(),
             &[language::BufferEvent::Edited, language::BufferEvent::DirtyChanged]
         );
-        events.lock().clear();
+        events.lock().unwrap().clear();
         buffer.did_save(buffer.version(), buffer.file().unwrap().disk_state().mtime(), cx);
     });
 
     // after saving, the buffer is not dirty, and emits a saved event.
     buffer1.update(cx, |buffer, cx| {
         assert!(!buffer.is_dirty());
-        assert_eq!(*events.lock(), &[language::BufferEvent::Saved]);
-        events.lock().clear();
+        assert_eq!(*events.lock().unwrap(), &[language::BufferEvent::Saved]);
+        events.lock().unwrap().clear();
 
         buffer.edit([(1..1, "B")], None, cx);
         buffer.edit([(2..2, "D")], None, cx);
@@ -4345,14 +4345,14 @@ async fn test_buffer_is_dirty(cx: &mut gpui::TestAppContext) {
         assert!(buffer.text() == "aBDc");
         assert!(buffer.is_dirty());
         assert_eq!(
-            *events.lock(),
+            *events.lock().unwrap(),
             &[
                 language::BufferEvent::Edited,
                 language::BufferEvent::DirtyChanged,
                 language::BufferEvent::Edited,
             ],
         );
-        events.lock().clear();
+        events.lock().unwrap().clear();
 
         // After restoring the buffer to its previously-saved state,
         // the buffer is not considered dirty anymore.
@@ -4362,7 +4362,7 @@ async fn test_buffer_is_dirty(cx: &mut gpui::TestAppContext) {
     });
 
     assert_eq!(
-        *events.lock(),
+        *events.lock().unwrap(),
         &[language::BufferEvent::Edited, language::BufferEvent::DirtyChanged]
     );
 
@@ -4377,7 +4377,7 @@ async fn test_buffer_is_dirty(cx: &mut gpui::TestAppContext) {
             let events = events.clone();
             move |_, _, event, _| match event {
                 BufferEvent::Operation { .. } => {}
-                _ => events.lock().push(event.clone()),
+                _ => events.lock().unwrap().push(event.clone()),
             }
         })
         .detach();
@@ -4389,7 +4389,7 @@ async fn test_buffer_is_dirty(cx: &mut gpui::TestAppContext) {
     cx.executor().run_until_parked();
     buffer2.update(cx, |buffer, _| assert!(!buffer.is_dirty()));
     assert_eq!(
-        mem::take(&mut *events.lock()),
+        mem::take(&mut *events.lock().unwrap()),
         &[language::BufferEvent::FileHandleChanged]
     );
 
@@ -4399,7 +4399,7 @@ async fn test_buffer_is_dirty(cx: &mut gpui::TestAppContext) {
         assert!(buffer.is_dirty());
     });
     assert_eq!(
-        mem::take(&mut *events.lock()),
+        mem::take(&mut *events.lock().unwrap()),
         &[language::BufferEvent::Edited, language::BufferEvent::DirtyChanged]
     );
 
@@ -4411,7 +4411,7 @@ async fn test_buffer_is_dirty(cx: &mut gpui::TestAppContext) {
         assert!(!buffer.is_dirty());
     });
     assert_eq!(
-        *events.lock(),
+        *events.lock().unwrap(),
         &[language::BufferEvent::Edited, language::BufferEvent::DirtyChanged]
     );
 
@@ -4426,7 +4426,7 @@ async fn test_buffer_is_dirty(cx: &mut gpui::TestAppContext) {
             let events = events.clone();
             move |_, _, event, _| match event {
                 BufferEvent::Operation { .. } => {}
-                _ => events.lock().push(event.clone()),
+                _ => events.lock().unwrap().push(event.clone()),
             }
         })
         .detach();
@@ -4435,12 +4435,12 @@ async fn test_buffer_is_dirty(cx: &mut gpui::TestAppContext) {
     buffer3.update(cx, |buffer, cx| {
         buffer.edit([(0..0, "x")], None, cx);
     });
-    events.lock().clear();
+    events.lock().unwrap().clear();
     fs.remove_file(path!("/dir/file3").as_ref(), Default::default())
         .await
         .unwrap();
     cx.executor().run_until_parked();
-    assert_eq!(*events.lock(), &[language::BufferEvent::FileHandleChanged]);
+    assert_eq!(*events.lock().unwrap(), &[language::BufferEvent::FileHandleChanged]);
     cx.update(|cx| assert!(buffer3.read(cx).is_dirty()));
 }
 
@@ -8038,8 +8038,9 @@ async fn test_repository_pending_ops_staging(executor: gpui::BackgroundExecutor,
         let pending_ops_all = pending_ops_all.clone();
         cx.subscribe(project.git_store(), move |_, _, e, _| {
             if let GitStoreEvent::RepositoryUpdated(_, RepositoryEvent::PendingOpsChanged { pending_ops }, _) = e {
-                let merged = merge_pending_ops_snapshots(pending_ops.items(()), pending_ops_all.lock().items(()));
-                *pending_ops_all.lock() = SumTree::from_iter(merged.into_iter(), ());
+                let merged =
+                    merge_pending_ops_snapshots(pending_ops.items(()), pending_ops_all.lock().unwrap().items(()));
+                *pending_ops_all.lock().unwrap() = SumTree::from_iter(merged.into_iter(), ());
             }
         })
         .detach();
@@ -8109,6 +8110,7 @@ async fn test_repository_pending_ops_staging(executor: gpui::BackgroundExecutor,
     assert_eq!(
         pending_ops_all
             .lock()
+            .unwrap()
             .get(&worktree::PathKey(repo_path("a.txt").as_ref().clone()), ())
             .unwrap()
             .ops,
@@ -8190,8 +8192,9 @@ async fn test_repository_pending_ops_long_running_staging(
         let pending_ops_all = pending_ops_all.clone();
         cx.subscribe(project.git_store(), move |_, _, e, _| {
             if let GitStoreEvent::RepositoryUpdated(_, RepositoryEvent::PendingOpsChanged { pending_ops }, _) = e {
-                let merged = merge_pending_ops_snapshots(pending_ops.items(()), pending_ops_all.lock().items(()));
-                *pending_ops_all.lock() = SumTree::from_iter(merged.into_iter(), ());
+                let merged =
+                    merge_pending_ops_snapshots(pending_ops.items(()), pending_ops_all.lock().unwrap().items(()));
+                *pending_ops_all.lock().unwrap() = SumTree::from_iter(merged.into_iter(), ());
             }
         })
         .detach();
@@ -8217,6 +8220,7 @@ async fn test_repository_pending_ops_long_running_staging(
     assert_eq!(
         pending_ops_all
             .lock()
+            .unwrap()
             .get(&worktree::PathKey(repo_path("a.txt").as_ref().clone()), ())
             .unwrap()
             .ops,
@@ -8281,8 +8285,9 @@ async fn test_repository_pending_ops_stage_all(executor: gpui::BackgroundExecuto
         let pending_ops_all = pending_ops_all.clone();
         cx.subscribe(project.git_store(), move |_, _, e, _| {
             if let GitStoreEvent::RepositoryUpdated(_, RepositoryEvent::PendingOpsChanged { pending_ops }, _) = e {
-                let merged = merge_pending_ops_snapshots(pending_ops.items(()), pending_ops_all.lock().items(()));
-                *pending_ops_all.lock() = SumTree::from_iter(merged.into_iter(), ());
+                let merged =
+                    merge_pending_ops_snapshots(pending_ops.items(()), pending_ops_all.lock().unwrap().items(()));
+                *pending_ops_all.lock().unwrap() = SumTree::from_iter(merged.into_iter(), ());
             }
         })
         .detach();
@@ -8304,6 +8309,7 @@ async fn test_repository_pending_ops_stage_all(executor: gpui::BackgroundExecuto
     assert_eq!(
         pending_ops_all
             .lock()
+            .unwrap()
             .get(&worktree::PathKey(repo_path("a.txt").as_ref().clone()), ())
             .unwrap()
             .ops,
@@ -8323,6 +8329,7 @@ async fn test_repository_pending_ops_stage_all(executor: gpui::BackgroundExecuto
     assert_eq!(
         pending_ops_all
             .lock()
+            .unwrap()
             .get(&worktree::PathKey(repo_path("b.txt").as_ref().clone()), ())
             .unwrap()
             .ops,
@@ -8852,14 +8859,14 @@ async fn test_ignored_dirs_events(cx: &mut gpui::TestAppContext) {
         let repo_events = repository_updates.clone();
         cx.subscribe(project.git_store(), move |_, _, e, _| {
             if let GitStoreEvent::RepositoryUpdated(_, e, _) = e {
-                repo_events.lock().push(e.clone());
+                repo_events.lock().unwrap().push(e.clone());
             }
         })
         .detach();
         let project_events = project_events.clone();
         cx.subscribe_self(move |_, e, _| {
             if let Event::WorktreeUpdatedEntries(_, updates) = e {
-                project_events.lock().extend(
+                project_events.lock().unwrap().extend(
                     updates
                         .iter()
                         .map(|(path, _, change)| (path.as_unix_str().to_string(), *change))
@@ -8896,12 +8903,12 @@ async fn test_ignored_dirs_events(cx: &mut gpui::TestAppContext) {
     });
 
     assert_eq!(
-        repository_updates.lock().drain(..).collect::<Vec<_>>(),
+        repository_updates.lock().unwrap().drain(..).collect::<Vec<_>>(),
         vec![RepositoryEvent::StatusesChanged, RepositoryEvent::MergeHeadsChanged,],
         "Initial worktree scan should produce a repo update event"
     );
     assert_eq!(
-        project_events.lock().drain(..).collect::<Vec<_>>(),
+        project_events.lock().unwrap().drain(..).collect::<Vec<_>>(),
         vec![
             ("project/target".to_string(), PathChange::Loaded),
             ("project/target/debug".to_string(), PathChange::Loaded),
@@ -8947,12 +8954,12 @@ async fn test_ignored_dirs_events(cx: &mut gpui::TestAppContext) {
     });
 
     assert_eq!(
-        repository_updates.lock().iter().cloned().collect::<Vec<_>>(),
+        repository_updates.lock().unwrap().iter().cloned().collect::<Vec<_>>(),
         Vec::new(),
         "No further RepositoryUpdated events should happen, as only ignored dirs' contents was changed",
     );
     assert_eq!(
-        project_events.lock().as_slice(),
+        project_events.lock().unwrap().as_slice(),
         vec![
             ("project/target/debug/deps".to_string(), PathChange::Added),
             ("project/target/debug/deps".to_string(), PathChange::Removed),
@@ -9001,14 +9008,14 @@ async fn test_odd_events_for_ignored_dirs(executor: BackgroundExecutor, cx: &mut
         let repository_updates = repository_updates.clone();
         cx.subscribe(project.git_store(), move |_, _, e, _| {
             if let GitStoreEvent::RepositoryUpdated(_, e, _) = e {
-                repository_updates.lock().push(e.clone());
+                repository_updates.lock().unwrap().push(e.clone());
             }
         })
         .detach();
         let project_events = project_events.clone();
         cx.subscribe_self(move |_, e, _| {
             if let Event::WorktreeUpdatedEntries(_, updates) = e {
-                project_events.lock().extend(
+                project_events.lock().unwrap().extend(
                     updates
                         .iter()
                         .map(|(path, _, change)| (path.as_unix_str().to_string(), *change))
@@ -9045,7 +9052,7 @@ async fn test_odd_events_for_ignored_dirs(executor: BackgroundExecutor, cx: &mut
     });
 
     assert_eq!(
-        repository_updates.lock().drain(..).collect::<Vec<_>>(),
+        repository_updates.lock().unwrap().drain(..).collect::<Vec<_>>(),
         vec![
             RepositoryEvent::MergeHeadsChanged,
             RepositoryEvent::BranchChanged,
@@ -9055,7 +9062,7 @@ async fn test_odd_events_for_ignored_dirs(executor: BackgroundExecutor, cx: &mut
         "Initial worktree scan should produce a repo update event"
     );
     assert_eq!(
-        project_events.lock().drain(..).collect::<Vec<_>>(),
+        project_events.lock().unwrap().drain(..).collect::<Vec<_>>(),
         vec![
             ("target".to_string(), PathChange::Loaded),
             ("target/debug".to_string(), PathChange::Loaded),
@@ -9073,12 +9080,12 @@ async fn test_odd_events_for_ignored_dirs(executor: BackgroundExecutor, cx: &mut
     cx.executor().run_until_parked();
 
     assert_eq!(
-        repository_updates.lock().iter().cloned().collect::<Vec<_>>(),
+        repository_updates.lock().unwrap().iter().cloned().collect::<Vec<_>>(),
         Vec::new(),
         "No further RepositoryUpdated events should happen, as only ignored dirs received FS events",
     );
     assert_eq!(
-        project_events.lock().as_slice(),
+        project_events.lock().unwrap().as_slice(),
         Vec::new(),
         "No further project events should happen, as only ignored dirs received FS events",
     );

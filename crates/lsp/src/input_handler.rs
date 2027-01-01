@@ -1,3 +1,4 @@
+use crate::{AnyResponse, CONTENT_LEN_HEADER, IoHandler, IoKind, NotificationOrRequest, RequestId, ResponseHandler};
 use anyhow::{Context as _, Result};
 use futures::{
     AsyncBufReadExt, AsyncRead, AsyncReadExt as _,
@@ -6,10 +7,10 @@ use futures::{
 use futures_lite::io::BufReader;
 use gpui::{BackgroundExecutor, Task};
 use log::warn;
-use parking_lot::Mutex;
-use std::{collections::HashMap, sync::Arc};
-
-use crate::{AnyResponse, CONTENT_LEN_HEADER, IoHandler, IoKind, NotificationOrRequest, RequestId, ResponseHandler};
+use std::{
+    collections::HashMap,
+    sync::{Arc, Mutex},
+};
 
 const HEADER_DELIMITER: &[u8; 4] = b"\r\n\r\n";
 /// Handler for stdout of language server.
@@ -86,7 +87,7 @@ impl LspStdoutHandler {
 
             if let Ok(message) = std::str::from_utf8(&buffer) {
                 log::trace!("incoming message: {message}");
-                for handler in io_handlers.lock().values_mut() {
+                for handler in io_handlers.lock().unwrap().values_mut() {
                     handler(IoKind::StdOut, message);
                 }
             }
@@ -94,7 +95,7 @@ impl LspStdoutHandler {
             if let Ok(msg) = serde_json::from_slice::<NotificationOrRequest>(&buffer) {
                 notifications_sender.unbounded_send(msg)?;
             } else if let Ok(AnyResponse { id, error, result, .. }) = serde_json::from_slice(&buffer) {
-                let mut response_handlers = response_handlers.lock();
+                let mut response_handlers = response_handlers.lock().unwrap();
                 if let Some(handler) = response_handlers.as_mut().and_then(|handlers| handlers.remove(&id)) {
                     drop(response_handlers);
                     if let Some(error) = error {

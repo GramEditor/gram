@@ -1,19 +1,18 @@
+use crate::*;
+use ::util::ResultExt;
+use anyhow::{Context as _, Result, anyhow};
+use futures::channel::oneshot::{self, Receiver};
+use paths::sanitized_path::SanitizedPath;
 use std::{
     cell::{Cell, RefCell},
     ffi::OsStr,
     path::{Path, PathBuf},
     rc::{Rc, Weak},
     sync::{
-        Arc,
+        Arc, RwLock,
         atomic::{AtomicBool, Ordering},
     },
 };
-
-use ::util::ResultExt;
-use anyhow::{Context as _, Result, anyhow};
-use futures::channel::oneshot::{self, Receiver};
-use parking_lot::RwLock;
-use paths::sanitized_path::SanitizedPath;
 use windows::{
     UI::ViewManagement::UISettings,
     Win32::{
@@ -24,8 +23,6 @@ use windows::{
     },
     core::*,
 };
-
-use crate::*;
 
 pub(crate) struct WindowsPlatform {
     inner: Rc<WindowsPlatformInner>,
@@ -215,6 +212,7 @@ impl WindowsPlatform {
     pub fn window_from_hwnd(&self, hwnd: HWND) -> Option<Rc<WindowsWindowInner>> {
         self.raw_window_handles
             .read()
+            .unwrap()
             .iter()
             .find(|entry| entry.as_raw() == hwnd)
             .and_then(|hwnd| window_from_hwnd(hwnd.as_raw()))
@@ -222,9 +220,13 @@ impl WindowsPlatform {
 
     #[inline]
     fn post_message(&self, message: u32, wparam: WPARAM, lparam: LPARAM) {
-        self.raw_window_handles.read().iter().for_each(|handle| unsafe {
-            PostMessageW(Some(handle.as_raw()), message, wparam, lparam).log_err();
-        });
+        self.raw_window_handles
+            .read()
+            .unwrap()
+            .iter()
+            .for_each(|handle| unsafe {
+                PostMessageW(Some(handle.as_raw()), message, wparam, lparam).log_err();
+            });
     }
 
     fn generate_creation_info(&self) -> WindowCreationInfo {
@@ -295,6 +297,7 @@ impl WindowsPlatform {
         }
         self.raw_window_handles
             .read()
+            .unwrap()
             .iter()
             .find(|hwnd| hwnd.as_raw() == active_window_hwnd)
             .map(|hwnd| hwnd.as_raw())
@@ -329,7 +332,7 @@ impl WindowsPlatform {
                     let Some(all_windows) = all_windows.upgrade() else {
                         break;
                     };
-                    for hwnd in all_windows.read().iter() {
+                    for hwnd in all_windows.read().unwrap().iter() {
                         unsafe {
                             let _ = RedrawWindow(Some(hwnd.as_raw()), None, None, RDW_INVALIDATE);
                         }
@@ -470,7 +473,7 @@ impl Platform for WindowsPlatform {
     fn open_window(&self, handle: AnyWindowHandle, options: WindowParams) -> Result<Box<dyn PlatformWindow>> {
         let window = WindowsWindow::new(handle, options, self.generate_creation_info())?;
         let handle = window.get_raw_handle();
-        self.raw_window_handles.write().push(handle.into());
+        self.raw_window_handles.write().unwrap().push(handle.into());
 
         Ok(Box::new(window))
     }
@@ -709,7 +712,7 @@ impl WindowsPlatformInner {
             log::error!("Failed to upgrade raw window handles");
             return false;
         };
-        let mut lock = all_windows.write();
+        let mut lock = all_windows.write().unwrap();
         let index = lock.iter().position(|handle| handle.as_raw() == target_window).unwrap();
         lock.remove(index);
 
@@ -1070,7 +1073,7 @@ fn handle_gpu_device_lost(
         text_system.handle_gpu_lost(directx_devices)?;
     }
     if let Some(all_windows) = all_windows.upgrade() {
-        for window in all_windows.read().iter() {
+        for window in all_windows.read().unwrap().iter() {
             unsafe {
                 SendMessageW(
                     window.as_raw(),
@@ -1081,7 +1084,7 @@ fn handle_gpu_device_lost(
             }
         }
         std::thread::sleep(std::time::Duration::from_millis(200));
-        for window in all_windows.read().iter() {
+        for window in all_windows.read().unwrap().iter() {
             unsafe {
                 SendMessageW(
                     window.as_raw(),

@@ -3,7 +3,6 @@ use crate::util::atomic_incr_if_not_zero;
 use crate::{App, AppContext, GpuiBorrow, VisualContext, Window, seal::Sealed};
 use anyhow::{Context as _, Result};
 use derive_more::{Deref, DerefMut};
-use parking_lot::{RwLock, RwLockUpgradableReadGuard};
 use slotmap::{KeyData, SecondaryMap, SlotMap};
 use std::{
     any::{Any, TypeId, type_name},
@@ -16,7 +15,7 @@ use std::{
     mem,
     num::NonZeroU64,
     sync::{
-        Arc, Weak,
+        Arc, RwLock, Weak,
         atomic::{AtomicU64, AtomicUsize, Ordering::SeqCst},
     },
     thread::panicking,
@@ -87,7 +86,7 @@ impl EntityMap {
 
     /// Reserve a slot for an entity, which you can subsequently use with `insert`.
     pub fn reserve<T: 'static>(&self) -> Slot<T> {
-        let id = self.ref_counts.write().counts.insert(1.into());
+        let id = self.ref_counts.write().unwrap().counts.insert(1.into());
         Slot(Entity::new(id, Arc::downgrade(&self.ref_counts)))
     }
 
@@ -155,7 +154,7 @@ impl EntityMap {
     }
 
     pub fn take_dropped(&mut self) -> Vec<(EntityId, Box<dyn Any>)> {
-        let mut ref_counts = self.ref_counts.write();
+        let mut ref_counts = self.ref_counts.write().unwrap();
         let dropped_entity_ids = mem::take(&mut ref_counts.dropped_entity_ids);
         let mut accessed_entities = self.accessed_entities.borrow_mut();
 
@@ -232,6 +231,7 @@ impl AnyEntity {
                 .upgrade()
                 .unwrap()
                 .write()
+                .unwrap()
                 .leak_detector
                 .handle_created(id),
             entity_map,
@@ -284,7 +284,7 @@ impl AnyEntity {
 impl Clone for AnyEntity {
     fn clone(&self) -> Self {
         if let Some(entity_map) = self.entity_map.upgrade() {
-            let entity_map = entity_map.read();
+            let entity_map = entity_map.read().unwrap();
             let count = entity_map
                 .counts
                 .get(self.entity_id)
@@ -303,6 +303,7 @@ impl Clone for AnyEntity {
                 .upgrade()
                 .unwrap()
                 .write()
+                .unwrap()
                 .leak_detector
                 .handle_created(self.entity_id),
         }
@@ -312,16 +313,18 @@ impl Clone for AnyEntity {
 impl Drop for AnyEntity {
     fn drop(&mut self) {
         if let Some(entity_map) = self.entity_map.upgrade() {
-            let entity_map = entity_map.upgradable_read();
+            let mut entity_map = entity_map.write().unwrap();
+
             let count = entity_map
                 .counts
                 .get(self.entity_id)
                 .expect("detected over-release of a handle.");
             let prev_count = count.fetch_sub(1, SeqCst);
+
             assert_ne!(prev_count, 0, "Detected over-release of a entity.");
+
             if prev_count == 1 {
                 // We were the last reference to this entity, so we can remove it.
-                let mut entity_map = RwLockUpgradableReadGuard::upgrade(entity_map);
                 entity_map.dropped_entity_ids.push(self.entity_id);
             }
         }
@@ -330,6 +333,7 @@ impl Drop for AnyEntity {
         if let Some(entity_map) = self.entity_map.upgrade() {
             entity_map
                 .write()
+                .unwrap()
                 .leak_detector
                 .handle_released(self.entity_id, self.handle_id)
         }
@@ -551,7 +555,7 @@ impl AnyWeakEntity {
         let ref_count = self
             .entity_ref_counts
             .upgrade()
-            .and_then(|ref_counts| Some(ref_counts.read().counts.get(self.entity_id)?.load(SeqCst)))
+            .and_then(|ref_counts| Some(ref_counts.read().unwrap().counts.get(self.entity_id)?.load(SeqCst)))
             .unwrap_or(0);
         ref_count > 0
     }
@@ -559,7 +563,7 @@ impl AnyWeakEntity {
     /// Upgrade this weak entity reference to a strong reference.
     pub fn upgrade(&self) -> Option<AnyEntity> {
         let ref_counts = &self.entity_ref_counts.upgrade()?;
-        let ref_counts = ref_counts.read();
+        let ref_counts = ref_counts.read().unwrap();
         let ref_count = ref_counts.counts.get(self.entity_id)?;
 
         if atomic_incr_if_not_zero(ref_count) == 0 {
@@ -578,6 +582,7 @@ impl AnyWeakEntity {
                 .upgrade()
                 .unwrap()
                 .write()
+                .unwrap()
                 .leak_detector
                 .handle_created(self.entity_id),
         })
@@ -616,13 +621,14 @@ impl AnyWeakEntity {
             .upgrade()
             .unwrap()
             .write()
+            .unwrap()
             .leak_detector
             .assert_released(self.entity_id);
 
         if self
             .entity_ref_counts
             .upgrade()
-            .and_then(|ref_counts| Some(ref_counts.read().counts.get(self.entity_id)?.load(SeqCst)))
+            .and_then(|ref_counts| Some(ref_counts.read().unwrap().counts.get(self.entity_id)?.load(SeqCst)))
             .is_some()
         {
             panic!("entity was recently dropped but resources are retained until the end of the effect cycle.")

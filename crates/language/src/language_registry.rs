@@ -11,7 +11,6 @@ use futures::{
 use globset::GlobSet;
 use gpui::{App, BackgroundExecutor, SharedString};
 use lsp::LanguageServerId;
-use parking_lot::{Mutex, RwLock};
 use postage::watch;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -23,7 +22,7 @@ use std::{
     ffi::OsStr,
     ops::Not,
     path::{Path, PathBuf},
-    sync::Arc,
+    sync::{Arc, Mutex, RwLock},
 };
 use sum_tree::Bias;
 use text::{Point, Rope};
@@ -294,7 +293,7 @@ impl LanguageRegistry {
 
     /// Clears out all of the loaded languages and reload them from scratch.
     pub fn reload(&self) {
-        self.state.write().reload();
+        self.state.write().unwrap().reload();
     }
 
     /// Reorders the list of language servers for the given language.
@@ -306,6 +305,7 @@ impl LanguageRegistry {
     pub fn reorder_language_servers(&self, language: &LanguageName, ordered_lsp_adapters: Vec<Arc<CachedLspAdapter>>) {
         self.state
             .write()
+            .unwrap()
             .reorder_language_servers(language, ordered_lsp_adapters);
     }
 
@@ -313,11 +313,12 @@ impl LanguageRegistry {
     pub fn remove_languages(&self, languages_to_remove: &[LanguageName], grammars_to_remove: &[Arc<str>]) {
         self.state
             .write()
+            .unwrap()
             .remove_languages(languages_to_remove, grammars_to_remove)
     }
 
     pub fn remove_lsp_adapter(&self, language_name: &LanguageName, name: &LanguageServerName) {
-        let mut state = self.state.write();
+        let mut state = self.state.write().unwrap();
         if let Some(adapters) = state.lsp_adapters.get_mut(language_name) {
             adapters.retain(|adapter| &adapter.name != name)
         }
@@ -357,7 +358,7 @@ impl LanguageRegistry {
     /// When a language wants to load this particular language server, it will
     /// invoke the `load` function.
     pub fn register_available_lsp_adapter(&self, name: LanguageServerName, adapter: Arc<dyn LspAdapter>) {
-        let mut state = self.state.write();
+        let mut state = self.state.write().unwrap();
 
         if adapter.is_extension()
             && let Some(existing_adapter) = state.all_lsp_adapters.get(&name)
@@ -376,7 +377,7 @@ impl LanguageRegistry {
 
     /// Loads the language server adapter for the language server with the given name.
     pub fn load_available_lsp_adapter(&self, name: &LanguageServerName) -> Option<Arc<CachedLspAdapter>> {
-        let state = self.state.read();
+        let state = self.state.read().unwrap();
         let load_lsp_adapter = state.available_lsp_adapters.get(name)?;
 
         Some(load_lsp_adapter())
@@ -384,12 +385,12 @@ impl LanguageRegistry {
 
     /// Checks if a language server adapter with the given name is available to be loaded.
     pub fn is_lsp_adapter_available(&self, name: &LanguageServerName) -> bool {
-        let state = self.state.read();
+        let state = self.state.read().unwrap();
         state.available_lsp_adapters.contains_key(name)
     }
 
     pub fn register_lsp_adapter(&self, language_name: LanguageName, adapter: Arc<dyn LspAdapter>) {
-        let mut state = self.state.write();
+        let mut state = self.state.write().unwrap();
 
         if adapter.is_extension()
             && let Some(existing_adapter) = state.all_lsp_adapters.get(&adapter.name())
@@ -430,7 +431,7 @@ impl LanguageRegistry {
     #[cfg(any(feature = "test-support", test))]
     pub fn register_fake_lsp_adapter(&self, language_name: impl Into<LanguageName>, adapter: crate::FakeLspAdapter) {
         let language_name = language_name.into();
-        let mut state = self.state.write();
+        let mut state = self.state.write().unwrap();
         let cached_adapter = CachedLspAdapter::new(Arc::new(adapter));
         state
             .lsp_adapters
@@ -450,7 +451,7 @@ impl LanguageRegistry {
         initializer: Option<Box<dyn Fn(&mut lsp::FakeLanguageServer) + Send + Sync>>,
     ) -> futures::channel::mpsc::UnboundedReceiver<lsp::FakeLanguageServer> {
         let (servers_tx, servers_rx) = futures::channel::mpsc::unbounded();
-        self.state.write().fake_server_entries.insert(
+        self.state.write().unwrap().fake_server_entries.insert(
             lsp_name,
             FakeLanguageServerEntry {
                 tx: servers_tx,
@@ -472,7 +473,7 @@ impl LanguageRegistry {
         manifest_name: Option<ManifestName>,
         load: Arc<dyn Fn() -> Result<LoadedLanguage> + 'static + Send + Sync>,
     ) {
-        let state = &mut *self.state.write();
+        let state = &mut *self.state.write().unwrap();
 
         for existing_language in &mut state.available_languages {
             if existing_language.name == name {
@@ -505,7 +506,7 @@ impl LanguageRegistry {
         &self,
         grammars: impl IntoIterator<Item = (impl Into<Arc<str>>, impl Into<tree_sitter::Language>)>,
     ) {
-        self.state.write().grammars.extend(
+        self.state.write().unwrap().grammars.extend(
             grammars
                 .into_iter()
                 .map(|(name, grammar)| (name.into(), AvailableGrammar::Native(grammar.into()))),
@@ -514,7 +515,7 @@ impl LanguageRegistry {
 
     /// Adds paths to Wasm grammar files, which can be loaded if needed.
     pub fn register_wasm_grammars(&self, grammars: impl IntoIterator<Item = (impl Into<Arc<str>>, PathBuf)>) {
-        let mut state = self.state.write();
+        let mut state = self.state.write().unwrap();
         state.grammars.extend(
             grammars
                 .into_iter()
@@ -526,11 +527,11 @@ impl LanguageRegistry {
     }
 
     pub fn language_settings(&self) -> AllLanguageSettingsContent {
-        self.state.read().language_settings.clone()
+        self.state.read().unwrap().language_settings.clone()
     }
 
     pub fn language_names(&self) -> Vec<LanguageName> {
-        let state = self.state.read();
+        let state = self.state.read().unwrap();
         let mut result = state
             .available_languages
             .iter()
@@ -542,7 +543,7 @@ impl LanguageRegistry {
     }
 
     pub fn grammar_names(&self) -> Vec<Arc<str>> {
-        let state = self.state.read();
+        let state = self.state.read().unwrap();
         let mut result = state.grammars.keys().cloned().collect::<Vec<_>>();
         result.sort_unstable_by_key(|grammar_name| grammar_name.to_lowercase());
         result
@@ -550,7 +551,7 @@ impl LanguageRegistry {
 
     /// Add a pre-loaded language to the registry.
     pub fn add(&self, language: Arc<Language>) {
-        let mut state = self.state.write();
+        let mut state = self.state.write().unwrap();
         state.available_languages.push(AvailableLanguage {
             id: language.id,
             name: language.name(),
@@ -565,22 +566,22 @@ impl LanguageRegistry {
     }
 
     pub fn subscribe(&self) -> watch::Receiver<()> {
-        self.state.read().subscription.1.clone()
+        self.state.read().unwrap().subscription.1.clone()
     }
 
     /// Returns the number of times that the registry has been changed,
     /// by adding languages or reloading.
     pub fn version(&self) -> usize {
-        self.state.read().version
+        self.state.read().unwrap().version
     }
 
     /// Returns the number of times that the registry has been reloaded.
     pub fn reload_count(&self) -> usize {
-        self.state.read().reload_count
+        self.state.read().unwrap().reload_count
     }
 
     pub fn set_theme(&self, theme: Arc<Theme>) {
-        let mut state = self.state.write();
+        let mut state = self.state.write().unwrap();
         state.theme = Some(theme.clone());
         for language in &state.languages {
             language.set_theme(theme.syntax());
@@ -606,7 +607,7 @@ impl LanguageRegistry {
 
     pub async fn language_for_id(self: &Arc<Self>, id: LanguageId) -> Result<Arc<Language>> {
         let available_language = {
-            let state = self.state.read();
+            let state = self.state.read().unwrap();
 
             let Some(available_language) = state.available_languages.iter().find(|lang| lang.id == id).cloned() else {
                 anyhow::bail!(LanguageNotFound);
@@ -618,7 +619,7 @@ impl LanguageRegistry {
     }
 
     pub fn language_name_for_extension(self: &Arc<Self>, extension: &str) -> Option<LanguageName> {
-        self.state.try_read().and_then(|state| {
+        self.state.try_read().ok().and_then(|state| {
             state
                 .available_languages
                 .iter()
@@ -657,7 +658,7 @@ impl LanguageRegistry {
     }
 
     pub fn available_language_for_name(self: &Arc<Self>, name: &str) -> Option<AvailableLanguage> {
-        let state = self.state.read();
+        let state = self.state.read().unwrap();
         state
             .available_languages
             .iter()
@@ -788,7 +789,7 @@ impl LanguageRegistry {
         self: &Arc<Self>,
         callback: impl Fn(&LanguageName, &LanguageMatcher, LanguageMatchPrecedence) -> Option<LanguageMatchPrecedence>,
     ) -> Option<AvailableLanguage> {
-        let state = self.state.read();
+        let state = self.state.read().unwrap();
         let available_language = state
             .available_languages
             .iter()
@@ -850,7 +851,7 @@ impl LanguageRegistry {
     pub fn load_language(self: &Arc<Self>, language: &AvailableLanguage) -> oneshot::Receiver<Result<Arc<Language>>> {
         let (tx, rx) = oneshot::channel();
 
-        let mut state = self.state.write();
+        let mut state = self.state.write().unwrap();
 
         // If the language is already loaded, resolve with it immediately.
         for loaded_language in state.languages.iter() {
@@ -897,7 +898,7 @@ impl LanguageRegistry {
                         match language {
                             Ok(language) => {
                                 let language = Arc::new(language);
-                                let mut state = this.state.write();
+                                let mut state = this.state.write().unwrap();
 
                                 state.add(language.clone());
                                 state.mark_language_loaded(id);
@@ -909,7 +910,7 @@ impl LanguageRegistry {
                             }
                             Err(e) => {
                                 log::error!("failed to load language {name}:\n{e:?}");
-                                let mut state = this.state.write();
+                                let mut state = this.state.write().unwrap();
                                 state.mark_language_loaded(id);
                                 if let Some(mut txs) = state.loading_languages.remove(&id) {
                                     for tx in txs.drain(..) {
@@ -944,7 +945,7 @@ impl LanguageRegistry {
 
     fn get_or_load_grammar(self: &Arc<Self>, name: Arc<str>) -> impl Future<Output = Result<tree_sitter::Language>> {
         let (tx, rx) = oneshot::channel();
-        let mut state = self.state.write();
+        let mut state = self.state.write().unwrap();
 
         if let Some(grammar) = state.grammars.get_mut(name.as_ref()) {
             match grammar {
@@ -985,7 +986,7 @@ impl LanguageRegistry {
                             };
 
                             log::trace!("finish loading grammar {name:?}");
-                            let old_value = this.state.write().grammars.insert(name, value);
+                            let old_value = this.state.write().unwrap().grammars.insert(name, value);
                             if let Some(AvailableGrammar::Loading(_, txs)) = old_value {
                                 for tx in txs {
                                     tx.send(grammar_result.clone()).ok();
@@ -1003,12 +1004,13 @@ impl LanguageRegistry {
     }
 
     pub fn to_vec(&self) -> Vec<Arc<Language>> {
-        self.state.read().languages.to_vec()
+        self.state.read().unwrap().languages.to_vec()
     }
 
     pub fn lsp_adapters(&self, language_name: &LanguageName) -> Vec<Arc<CachedLspAdapter>> {
         self.state
             .read()
+            .unwrap()
             .lsp_adapters
             .get(language_name)
             .cloned()
@@ -1016,11 +1018,11 @@ impl LanguageRegistry {
     }
 
     pub fn all_lsp_adapters(&self) -> Vec<Arc<CachedLspAdapter>> {
-        self.state.read().all_lsp_adapters.values().cloned().collect()
+        self.state.read().unwrap().all_lsp_adapters.values().cloned().collect()
     }
 
     pub fn adapter_for_name(&self, name: &LanguageServerName) -> Option<Arc<CachedLspAdapter>> {
-        self.state.read().all_lsp_adapters.get(name).cloned()
+        self.state.read().unwrap().all_lsp_adapters.get(name).cloned()
     }
 
     pub fn update_lsp_binary_status(&self, server_name: LanguageServerName, status: BinaryStatus) {
@@ -1028,7 +1030,7 @@ impl LanguageRegistry {
     }
 
     pub fn next_language_server_id(&self) -> LanguageServerId {
-        self.state.write().next_language_server_id()
+        self.state.write().unwrap().next_language_server_id()
     }
 
     pub fn language_server_download_dir(&self, name: &LanguageServerName) -> Option<Arc<Path>> {
@@ -1047,7 +1049,7 @@ impl LanguageRegistry {
     ) -> Option<lsp::LanguageServer> {
         use gpui::AppContext as _;
 
-        let mut state = self.state.write();
+        let mut state = self.state.write().unwrap();
         let fake_entry = state.fake_server_entries.get_mut(name)?;
         let (server, mut fake_server) = lsp::FakeLanguageServer::new(
             server_id,
@@ -1188,12 +1190,12 @@ impl LanguageRegistryState {
 impl ServerStatusSender {
     fn subscribe(&self) -> mpsc::UnboundedReceiver<(LanguageServerName, BinaryStatus)> {
         let (tx, rx) = mpsc::unbounded();
-        self.txs.lock().push(tx);
+        self.txs.lock().unwrap().push(tx);
         rx
     }
 
     fn send(&self, name: LanguageServerName, status: BinaryStatus) {
-        let mut txs = self.txs.lock();
+        let mut txs = self.txs.lock().unwrap();
         txs.retain(|tx| tx.unbounded_send((name.clone(), status.clone())).is_ok());
     }
 }

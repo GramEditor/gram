@@ -1,15 +1,14 @@
 //! A source of tasks, based on a static configuration, deserialized from the tasks config file, and related infrastructure for tracking changes to the file.
 
-use std::sync::Arc;
-
-use futures::{StreamExt, channel::mpsc::UnboundedSender};
-use gpui::{App, AppContext};
-use parking_lot::RwLock;
-use serde::Deserialize;
-use util::ResultExt;
-
 use crate::TaskTemplates;
-use futures::channel::mpsc::UnboundedReceiver;
+use futures::{
+    StreamExt,
+    channel::mpsc::{UnboundedReceiver, UnboundedSender},
+};
+use gpui::{App, AppContext};
+use serde::Deserialize;
+use std::sync::{Arc, RwLock};
+use util::ResultExt;
 
 /// The source of tasks defined in a tasks config file.
 pub struct StaticSource {
@@ -41,7 +40,7 @@ impl<T: PartialEq + 'static + Sync> TrackedFile<T> {
                         let Some(new_contents) = serde_json_lenient::from_str::<T>(&new_contents).log_err() else {
                             continue;
                         };
-                        let mut contents = parsed_contents.write();
+                        let mut contents = parsed_contents.write().unwrap();
                         if *contents != new_contents {
                             *contents = new_contents;
                             if notification_outlet.unbounded_send(()).is_err() {
@@ -83,7 +82,7 @@ impl<T: PartialEq + 'static + Sync> TrackedFile<T> {
                         let Some(new_contents) = new_contents.try_into().log_err() else {
                             continue;
                         };
-                        let mut contents = parsed_contents.write();
+                        let mut contents = parsed_contents.write().unwrap();
                         if *contents != new_contents {
                             *contents = new_contents;
                             if notification_outlet.unbounded_send(()).is_err() {
@@ -110,6 +109,6 @@ impl StaticSource {
     }
     /// Returns current list of tasks
     pub fn tasks_to_schedule(&self) -> TaskTemplates {
-        self.tasks.parsed_contents.read().clone()
+        self.tasks.parsed_contents.read().unwrap().clone()
     }
 }

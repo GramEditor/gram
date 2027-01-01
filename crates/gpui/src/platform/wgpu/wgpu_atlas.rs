@@ -4,8 +4,12 @@ use crate::{
 };
 use anyhow::Result;
 use etagere::{BucketedAtlasAllocator, size2};
-use parking_lot::Mutex;
-use std::{borrow::Cow, collections::HashMap, ops, sync::Arc};
+use std::{
+    borrow::Cow,
+    collections::HashMap,
+    ops,
+    sync::{Arc, Mutex},
+};
 
 fn device_size_to_etagere(size: Size<DevicePixels>) -> etagere::Size {
     size2(size.width.0, size.height.0)
@@ -50,12 +54,12 @@ impl WgpuAtlas {
     }
 
     pub fn before_frame(&self) {
-        let mut lock = self.0.lock();
+        let mut lock = self.0.lock().unwrap();
         lock.flush_uploads();
     }
 
     pub fn get_texture_info(&self, id: AtlasTextureId) -> WgpuTextureInfo {
-        let lock = self.0.lock();
+        let lock = self.0.lock().unwrap();
         let texture = &lock.storage[id];
         WgpuTextureInfo {
             view: texture.view.clone(),
@@ -69,7 +73,7 @@ impl PlatformAtlas for WgpuAtlas {
         key: &AtlasKey,
         build: &mut dyn FnMut() -> Result<Option<(Size<DevicePixels>, Cow<'a, [u8]>)>>,
     ) -> Result<Option<AtlasTile>> {
-        let mut lock = self.0.lock();
+        let mut lock = self.0.lock().unwrap();
         if let Some(tile) = lock.tiles_by_key.get(key) {
             Ok(Some(tile.clone()))
         } else {
@@ -85,7 +89,7 @@ impl PlatformAtlas for WgpuAtlas {
     }
 
     fn remove(&self, key: &AtlasKey) {
-        let mut lock = self.0.lock();
+        let mut lock = self.0.lock().unwrap();
 
         let Some(id) = lock.tiles_by_key.remove(key).map(|tile| tile.texture_id) else {
             return;

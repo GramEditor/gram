@@ -47,6 +47,7 @@ use std::{
     sync::{Arc, LazyLock},
 };
 use thiserror::Error;
+use tokio::sync::watch;
 use util::ResultExt;
 
 pub static VERSION: LazyLock<&str> = LazyLock::new(|| match *RELEASE_CHANNEL {
@@ -878,7 +879,7 @@ fn initialize_settings(
         }
     });
 
-    let (mut tx, rx) = watch::channel(None);
+    let (tx, rx) = watch::channel(None);
     let mut node_settings = None;
     cx.observe_global::<SettingsStore>(move |cx| {
         let new_node_settings = &ProjectSettings::get_global(cx).node;

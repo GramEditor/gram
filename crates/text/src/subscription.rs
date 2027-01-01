@@ -1,8 +1,7 @@
 use crate::{Edit, Patch};
-use parking_lot::Mutex;
 use std::{
     mem,
-    sync::{Arc, Weak},
+    sync::{Arc, Mutex, Weak},
 };
 
 #[derive(Default)]
@@ -23,22 +22,22 @@ where
 {
     pub fn subscribe(&mut self) -> Subscription<T> {
         let subscription = Subscription(Default::default());
-        self.0.get_mut().push(Arc::downgrade(&subscription.0));
+        self.0.get_mut().unwrap().push(Arc::downgrade(&subscription.0));
         subscription
     }
 
     pub fn publish(&self, edits: impl Clone + IntoIterator<Item = Edit<T>>) {
-        publish(&mut self.0.lock(), edits);
+        publish(&mut self.0.lock().unwrap(), edits);
     }
 
     pub fn publish_mut(&mut self, edits: impl Clone + IntoIterator<Item = Edit<T>>) {
-        publish(self.0.get_mut(), edits);
+        publish(self.0.get_mut().unwrap(), edits);
     }
 }
 
 impl<T: Default> Subscription<T> {
     pub fn consume(&self) -> Patch<T> {
-        mem::take(&mut *self.0.lock())
+        mem::take(&mut *self.0.lock().unwrap())
     }
 }
 
@@ -55,7 +54,7 @@ where
 {
     subscriptions.retain(|subscription| {
         if let Some(subscription) = subscription.upgrade() {
-            let mut patch = subscription.lock();
+            let mut patch = subscription.lock().unwrap();
             *patch = patch.compose(edits.clone());
             true
         } else {

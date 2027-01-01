@@ -20,7 +20,6 @@ use git::{
 };
 use gpui::{App, AppContext as _, AsyncApp, BackgroundExecutor, Context, Entity, EventEmitter, Task};
 use language::DiskState;
-use parking_lot::Mutex;
 use paths::{
     PathStyle,
     locations::{home_dir, local_settings_folder_name, local_vscode_folder_name, local_vscodium_folder_name},
@@ -52,7 +51,7 @@ use std::{
     path::{Path, PathBuf},
     pin::Pin,
     sync::{
-        Arc,
+        Arc, Mutex,
         atomic::{AtomicUsize, Ordering::SeqCst},
     },
     time::{Duration, Instant},
@@ -528,7 +527,7 @@ impl Worktree {
             cx.background_spawn(async move {
                 while let Some(update) = background_updates_rx.next().await {
                     {
-                        let mut lock = background_snapshot.lock();
+                        let mut lock = background_snapshot.lock().unwrap();
                         lock.0
                             .apply_remote_update(update.clone(), &settings.parent_dir_scan_inclusions);
                         lock.1.push(update);
@@ -546,7 +545,7 @@ impl Worktree {
                         let mut entries_changed = false;
                         let this = this.as_remote_mut().unwrap();
                         {
-                            let mut lock = this.background_snapshot.lock();
+                            let mut lock = this.background_snapshot.lock().unwrap();
                             this.snapshot = lock.0.clone();
                             for update in lock.1.drain(..) {
                                 entries_changed |=
@@ -1930,7 +1929,7 @@ impl RemoteWorktree {
             wait_for_snapshot.await?;
             this.update(cx, |worktree, _| {
                 let worktree = worktree.as_remote_mut().unwrap();
-                let snapshot = &mut worktree.background_snapshot.lock().0;
+                let snapshot = &mut worktree.background_snapshot.lock().unwrap().0;
                 let entry = snapshot.insert_entry(entry, &worktree.file_scan_inclusions);
                 worktree.snapshot = snapshot.clone();
                 entry
@@ -1955,7 +1954,7 @@ impl RemoteWorktree {
 
             this.update(cx, |this, _| {
                 let this = this.as_remote_mut().unwrap();
-                let snapshot = &mut this.background_snapshot.lock().0;
+                let snapshot = &mut this.background_snapshot.lock().unwrap().0;
                 snapshot.delete_entry(entry_id);
                 this.snapshot = snapshot.clone();
             })

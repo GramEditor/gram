@@ -5,7 +5,6 @@ use futures::{
     future::{BoxFuture, LocalBoxFuture},
 };
 use gpui::{AnyEntity, AnyWeakEntity, AsyncApp, BackgroundExecutor, Entity, FutureExt as _};
-use parking_lot::Mutex;
 use proto::{
     AnyTypedEnvelope, EntityMessage, Envelope, EnvelopedMessage, LspRequestId, LspRequestMessage, RequestMessage,
     TypedEnvelope, error::ErrorExt as _,
@@ -14,7 +13,7 @@ use std::{
     any::{Any, TypeId},
     collections::HashMap,
     sync::{
-        Arc, OnceLock,
+        Arc, Mutex, OnceLock,
         atomic::{self, AtomicU64},
     },
     time::Duration,
@@ -48,7 +47,7 @@ pub trait ProtoClient: Send + Sync {
 
     fn send_response(&self, envelope: Envelope, message_type: &'static str) -> Result<()>;
 
-    fn message_handler_set(&self) -> &parking_lot::Mutex<ProtoMessageHandlerSet>;
+    fn message_handler_set(&self) -> &Mutex<ProtoMessageHandlerSet>;
 
     fn has_wsl_interop(&self) -> bool;
 }
@@ -108,13 +107,13 @@ impl ProtoMessageHandlerSet {
     }
 
     pub fn handle_message(
-        this: &parking_lot::Mutex<Self>,
+        this: &Mutex<Self>,
         message: Box<dyn AnyTypedEnvelope>,
         client: AnyProtoClient,
         cx: AsyncApp,
     ) -> Option<LocalBoxFuture<'static, Result<()>>> {
         let payload_type_id = message.payload_type_id();
-        let mut this = this.lock();
+        let mut this = this.lock().unwrap();
         let handler = this.message_handlers.get(&payload_type_id)?.clone();
         let entity = if let Some(entity) = this.entities_by_message_type.get(&payload_type_id) {
             entity.upgrade()?
@@ -211,7 +210,7 @@ impl AnyProtoClient {
         let new_id = LspRequestId(self.0.next_lsp_request_id.fetch_add(1, atomic::Ordering::Acquire));
         let (tx, rx) = oneshot::channel();
         {
-            self.0.request_ids.lock().insert(new_id, tx);
+            self.0.request_ids.lock().unwrap().insert(new_id, tx);
         }
 
         let query = proto::LspQuery {
@@ -226,14 +225,14 @@ impl AnyProtoClient {
             match request.await {
                 Ok(_request_enqueued) => {}
                 Err(e) => {
-                    request_ids.lock().remove(&new_id);
+                    request_ids.lock().unwrap().remove(&new_id);
                     return Err(e).context("sending LSP proto request");
                 }
             }
 
             let response = rx.with_timeout(timeout, &executor).await;
             {
-                request_ids.lock().remove(&new_id);
+                request_ids.lock().unwrap().remove(&new_id);
             }
             match response {
                 Ok(Ok(response)) => {
@@ -283,7 +282,7 @@ impl AnyProtoClient {
 
     pub fn handle_lsp_response(&self, mut envelope: TypedEnvelope<proto::LspQueryResponse>) {
         let request_id = LspRequestId(envelope.payload.lsp_request_id);
-        let mut response_senders = self.0.request_ids.lock();
+        let mut response_senders = self.0.request_ids.lock().unwrap();
         if let Some(tx) = response_senders.remove(&request_id) {
             let responses = std::mem::take(&mut envelope.payload.responses);
             tx.send(Ok(Some(proto::TypedEnvelope {
@@ -340,7 +339,7 @@ impl AnyProtoClient {
         H: 'static + Sync + Fn(Entity<E>, TypedEnvelope<M>, AsyncApp) -> F + Send + Sync,
         F: 'static + Future<Output = Result<M::Response>>,
     {
-        self.0.client.message_handler_set().lock().add_message_handler(
+        self.0.client.message_handler_set().lock().unwrap().add_message_handler(
             TypeId::of::<M>(),
             entity.into(),
             Arc::new(move |entity, envelope, client, cx| {
@@ -381,30 +380,35 @@ impl AnyProtoClient {
                 .payload
                 .remote_entity_id()
         };
-        self.0.client.message_handler_set().lock().add_entity_message_handler(
-            message_type_id,
-            entity_type_id,
-            entity_id_extractor,
-            Arc::new(move |entity, envelope, client, cx| {
-                let entity = entity.downcast_ref::<E>().unwrap();
-                let envelope = envelope.into_any().downcast::<TypedEnvelope<M>>().unwrap();
-                let request_id = envelope.message_id();
-                handler(entity.clone(), *envelope, cx)
-                    .then(move |result| async move {
-                        match result {
-                            Ok(response) => {
-                                client.send_response(request_id, response)?;
-                                Ok(())
+        self.0
+            .client
+            .message_handler_set()
+            .lock()
+            .unwrap()
+            .add_entity_message_handler(
+                message_type_id,
+                entity_type_id,
+                entity_id_extractor,
+                Arc::new(move |entity, envelope, client, cx| {
+                    let entity = entity.downcast_ref::<E>().unwrap();
+                    let envelope = envelope.into_any().downcast::<TypedEnvelope<M>>().unwrap();
+                    let request_id = envelope.message_id();
+                    handler(entity.clone(), *envelope, cx)
+                        .then(move |result| async move {
+                            match result {
+                                Ok(response) => {
+                                    client.send_response(request_id, response)?;
+                                    Ok(())
+                                }
+                                Err(error) => {
+                                    client.send_response(request_id, error.to_proto())?;
+                                    Err(error)
+                                }
                             }
-                            Err(error) => {
-                                client.send_response(request_id, error.to_proto())?;
-                                Err(error)
-                            }
-                        }
-                    })
-                    .boxed_local()
-            }),
-        );
+                        })
+                        .boxed_local()
+                }),
+            );
     }
 
     pub fn add_entity_message_handler<M, E, H, F>(&self, handler: H)
@@ -423,22 +427,27 @@ impl AnyProtoClient {
                 .payload
                 .remote_entity_id()
         };
-        self.0.client.message_handler_set().lock().add_entity_message_handler(
-            message_type_id,
-            entity_type_id,
-            entity_id_extractor,
-            Arc::new(move |entity, envelope, _, cx| {
-                let entity = entity.downcast_ref::<E>().unwrap();
-                let envelope = envelope.into_any().downcast::<TypedEnvelope<M>>().unwrap();
-                handler(entity.clone(), *envelope, cx).boxed_local()
-            }),
-        );
+        self.0
+            .client
+            .message_handler_set()
+            .lock()
+            .unwrap()
+            .add_entity_message_handler(
+                message_type_id,
+                entity_type_id,
+                entity_id_extractor,
+                Arc::new(move |entity, envelope, _, cx| {
+                    let entity = entity.downcast_ref::<E>().unwrap();
+                    let envelope = envelope.into_any().downcast::<TypedEnvelope<M>>().unwrap();
+                    handler(entity.clone(), *envelope, cx).boxed_local()
+                }),
+            );
     }
 
     pub fn subscribe_to_entity<E: 'static>(&self, remote_id: u64, entity: &Entity<E>) {
         let id = (TypeId::of::<E>(), remote_id);
 
-        let mut message_handlers = self.0.client.message_handler_set().lock();
+        let mut message_handlers = self.0.client.message_handler_set().lock().unwrap();
         if message_handlers.entities_by_type_and_remote_id.contains_key(&id) {
             panic!("already subscribed to entity");
         }

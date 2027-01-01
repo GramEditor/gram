@@ -26,7 +26,6 @@ itertools.workspace = true
 jiff.workspace = true
 log.workspace = true
 net.workspace = true
-parking_lot.workspace = true
 paths.workspace = true
 rand = { workspace = true, optional = true }
 regex.workspace = true

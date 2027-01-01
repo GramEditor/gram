@@ -10,7 +10,6 @@
 use anyhow::{Context as _, Result};
 use clap::{CommandFactory as _, Parser};
 use cli::{CliRequest, CliResponse, IpcHandshake, ipc::IpcOneShotServer};
-use parking_lot::Mutex;
 use paths::PathWithPosition;
 use std::{
     env,
@@ -18,7 +17,7 @@ use std::{
     io,
     path::{Path, PathBuf},
     process::ExitStatus,
-    sync::Arc,
+    sync::{Arc, Mutex},
     thread::{self, JoinHandle},
 };
 use tempfile::NamedTempFile;
@@ -196,7 +195,7 @@ mod tests {
     static CWD_LOCK: Mutex<()> = Mutex::new(());
 
     fn with_cwd<T>(path: &Path, f: impl FnOnce() -> anyhow::Result<T>) -> anyhow::Result<T> {
-        let _lock = CWD_LOCK.lock();
+        let _lock = CWD_LOCK.lock().unwrap();
         let old_cwd = cwd();
         env::set_current_dir(path)?;
         let result = f();
@@ -540,7 +539,7 @@ fn main() -> Result<()> {
                         CliResponse::Stdout { message } => println!("{message}"),
                         CliResponse::Stderr { message } => eprintln!("{message}"),
                         CliResponse::Exit { status } => {
-                            exit_status.lock().replace(status);
+                            exit_status.lock().unwrap().replace(status);
                             return Ok(());
                         }
                     }
@@ -587,7 +586,7 @@ fn main() -> Result<()> {
         }
     }
 
-    if let Some(exit_status) = exit_status.lock().take() {
+    if let Some(exit_status) = exit_status.lock().unwrap().take() {
         std::process::exit(exit_status);
     }
     Ok(())

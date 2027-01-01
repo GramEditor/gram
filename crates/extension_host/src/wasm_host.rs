@@ -26,17 +26,16 @@ use language::LanguageName;
 use lru::LruCache;
 use lsp::{LanguageServerBinaryOptions, LanguageServerName};
 use node_runtime::NodeRuntime;
-use parking_lot::RwLock;
 use paths::sanitized_path::SanitizedPath;
 use release_channel::ReleaseChannel;
 use semver::Version as SemanticVersion;
 use settings::Settings;
-use std::num::NonZeroUsize;
 use std::{
     borrow::Cow,
+    num::NonZeroUsize,
     path::{Path, PathBuf},
     sync::{
-        Arc, LazyLock, OnceLock,
+        Arc, LazyLock, OnceLock, RwLock,
         atomic::{AtomicBool, Ordering},
     },
     time::Duration,
@@ -738,11 +737,11 @@ impl IncrementalCompilationCache {
 
 impl CacheStore for IncrementalCompilationCache {
     fn get(&self, key: &[u8]) -> Option<Cow<'_, [u8]>> {
-        self.cache.write().get(key).cloned().map(|v| v.into())
+        self.cache.write().unwrap().get(key).cloned().map(|v| v.into())
     }
 
     fn insert(&self, key: &[u8], value: Vec<u8>) -> bool {
-        self.cache.write().put(key.to_vec(), value);
+        self.cache.write().unwrap().put(key.to_vec(), value);
         true
     }
 }

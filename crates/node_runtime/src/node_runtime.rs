@@ -19,6 +19,7 @@ use std::{
     process::Output,
     sync::Arc,
 };
+use tokio::sync::watch;
 use tokio_util::compat::FuturesAsyncReadCompatExt;
 use util::ResultExt;
 use util::archive::extract_zip;

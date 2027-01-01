@@ -8,15 +8,17 @@
 //! registering components.
 
 use gpui::{AnyElement, App, SharedString, Window};
-use parking_lot::RwLock;
-use std::{collections::HashMap, sync::LazyLock};
+use std::{
+    collections::HashMap,
+    sync::{LazyLock, RwLock},
+};
 use strum::{Display, EnumString};
 
 mod component_layout;
 pub use component_layout::*;
 
 pub fn components() -> ComponentRegistry {
-    COMPONENT_DATA.read().clone()
+    COMPONENT_DATA.read().unwrap().clone()
 }
 
 pub fn init() {
@@ -52,7 +54,7 @@ pub fn register_component<T: Component>() {
         sort_name: SharedString::new_static(T::sort_name()),
     };
 
-    let mut data = COMPONENT_DATA.write();
+    let mut data = COMPONENT_DATA.write().unwrap();
     data.components.insert(id, metadata);
 }
 

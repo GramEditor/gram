@@ -105,6 +105,7 @@ impl DebugAdapterClient {
         self.transport_delegate
             .pending_requests
             .lock()
+            .unwrap()
             .insert(sequence_id, callback_tx)?;
 
         log::debug!(
@@ -163,8 +164,8 @@ impl DebugAdapterClient {
 
     pub fn kill(&self) {
         log::debug!("Killing DAP process");
-        self.transport_delegate.transport.lock().kill();
-        self.transport_delegate.pending_requests.lock().shutdown();
+        self.transport_delegate.transport.lock().unwrap().kill();
+        self.transport_delegate.pending_requests.lock().unwrap().shutdown();
     }
 
     pub fn has_adapter_logs(&self) -> bool {
@@ -188,6 +189,7 @@ impl DebugAdapterClient {
         self.transport_delegate
             .transport
             .lock()
+            .unwrap()
             .as_fake()
             .on_request::<R, _>(move |seq, request| RequestHandling::Respond(handler(seq, request)));
     }
@@ -202,6 +204,7 @@ impl DebugAdapterClient {
         self.transport_delegate
             .transport
             .lock()
+            .unwrap()
             .as_fake()
             .on_request::<R, F>(handler);
     }
@@ -225,6 +228,7 @@ impl DebugAdapterClient {
         self.transport_delegate
             .transport
             .lock()
+            .unwrap()
             .as_fake()
             .on_response::<R, F>(handler);
     }

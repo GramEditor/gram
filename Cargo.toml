@@ -144,7 +144,7 @@ util = { path = "crates/util" }
 util_macros = { path = "crates/util_macros" }
 vim = { path = "crates/vim" }
 vim_mode_setting = { path = "crates/vim_mode_setting" }
-watch = { path = "crates/watch" }
+# watch = { path = "crates/watch" }
 which_key = { path = "crates/which_key" }
 workspace = { path = "crates/workspace" }
 worktree = { path = "crates/worktree" }
@@ -263,7 +263,6 @@ objc2-quartz-core = "0.3.2"
 open = "5.4.5"
 ordered-float = "5.5.1"
 palette = { version = "0.7.7", default-features = false, features = ["std"] }
-parking_lot = "0.12.5"
 pciid-parser = "0.8.1"
 pet = { git = "https://github.com/microsoft/python-environment-tools", rev = "a99cf642bb8564a8e2d3587ea69a45c9355e7f55" }
 pet-conda = { git = "https://github.com/microsoft/python-environment-tools", rev = "a99cf642bb8564a8e2d3587ea69a45c9355e7f55" }
@@ -451,6 +450,7 @@ features = [
 unused_dependencies = "allow"
 
 [workspace.lints.clippy]
+await_holding_lock = "warn"
 branches_sharing_code = "warn"
 dbg_macro = "warn"
 declare_interior_mutable_const = "warn"

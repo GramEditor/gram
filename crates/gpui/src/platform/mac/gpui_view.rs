@@ -14,9 +14,11 @@ use objc2_foundation::{
     NSRect, NSSize, NSString,
 };
 use objc2_quartz_core::{CALayer, CALayerDelegate, CAMetalLayer};
-use std::{cell::RefCell, ops::Range, sync::Arc};
-
-use parking_lot::Mutex;
+use std::{
+    cell::RefCell,
+    ops::Range,
+    sync::{Arc, Mutex},
+};
 
 #[derive(Default)]
 pub struct GPUIViewIvars {
@@ -162,7 +164,7 @@ define_class!(
         #[unsafe(method(doCommandBySelector:))]
         fn do_command_by_selector(&self, _: Sel) {
             let state = self.window_state();
-            let mut lock = state.as_ref().lock();
+            let mut lock = state.as_ref().lock().unwrap();
             let keystroke = lock.keystroke_for_do_command.take();
             let mut event_callback = lock.event_callback.take();
             drop(lock);
@@ -174,10 +176,10 @@ define_class!(
                     is_held: false,
                     prefer_character_input,
                 }));
-                state.as_ref().lock().do_command_handled = Some(!handled.propagate);
+                state.as_ref().lock().unwrap().do_command_handled = Some(!handled.propagate);
             }
 
-            state.as_ref().lock().event_callback = event_callback;
+            state.as_ref().lock().unwrap().event_callback = event_callback;
         }
 
         #[unsafe(method(characterIndexForPoint:))]
@@ -295,14 +297,14 @@ define_class!(
         fn view_did_change_backing_properties(&self) {
             let state = self.window_state();
             let appearance_changed_callback = {
-                let mut lock = state.as_ref().lock();
+                let mut lock = state.as_ref().lock().unwrap();
                 lock.appearance_changed_callback.take()
             };
             if let Some(mut callback) = appearance_changed_callback {
                 callback();
-                state.lock().appearance_changed_callback = Some(callback);
+                state.lock().unwrap().appearance_changed_callback = Some(callback);
             }
-            state.lock().move_traffic_light();
+            state.lock().unwrap().move_traffic_light();
         }
 
         #[unsafe(method(setFrameSize:))]
@@ -317,7 +319,7 @@ define_class!(
             unsafe { msg_send![super(self), setFrameSize: size] }
 
             let window_state = self.window_state();
-            let mut lock = window_state.as_ref().lock();
+            let mut lock = window_state.as_ref().lock().unwrap();
 
             let scale_factor = lock.scale_factor();
             let drawable_size = new_size.to_device_pixels(scale_factor);
@@ -328,7 +330,7 @@ define_class!(
                 let scale_factor = lock.scale_factor();
                 drop(lock);
                 callback(content_size, scale_factor);
-                window_state.lock().resize_callback = Some(callback);
+                window_state.lock().unwrap().resize_callback = Some(callback);
             }
         }
 
@@ -336,18 +338,18 @@ define_class!(
         fn view_did_change_effective_appearance(&self) {
             let state = self.window_state();
             update_window_scale_factor(&state);
-            let mut lock = state.as_ref().lock();
+            let mut lock = state.as_ref().lock().unwrap();
             if let Some(mut callback) = lock.appearance_changed_callback.take() {
                 drop(lock);
                 callback();
-                state.lock().appearance_changed_callback = Some(callback);
+                state.lock().unwrap().appearance_changed_callback = Some(callback);
             }
         }
 
         #[unsafe(method(acceptsFirstMouse:))]
         fn accepts_first_mouse(&self, _: &AnyObject) -> bool {
             let state = self.window_state();
-            let mut lock = state.as_ref().lock();
+            let mut lock = state.as_ref().lock().unwrap();
             lock.first_mouse = true;
             true
         }
@@ -371,7 +373,7 @@ impl GPUIView {
 
     fn get_window_frame(&self) -> NSRect {
         let state = self.window_state();
-        let lock = state.lock();
+        let lock = state.lock().unwrap();
         let window = &lock.native_window;
         let mut frame = window.frame();
         let content_layout_rect = window.contentLayoutRect();
@@ -417,7 +419,7 @@ impl GPUIView {
     //   - type `a i left down up enter enter` should create an unmarked text "愛"
     fn handle_key_event(&self, native_event: &NSEvent, key_equivalent: bool) -> bool {
         let window_state = self.window_state();
-        let mut lock = window_state.as_ref().lock();
+        let mut lock = window_state.as_ref().lock().unwrap();
 
         let window_height = lock.content_size().height;
         let event = unsafe { PlatformInput::from_native(native_event, Some(window_height)) };
@@ -427,13 +429,13 @@ impl GPUIView {
         };
 
         let run_callback = |event: PlatformInput| -> bool {
-            let mut callback = window_state.as_ref().lock().event_callback.take();
+            let mut callback = window_state.as_ref().lock().unwrap().event_callback.take();
             let handled = if let Some(callback) = callback.as_mut() {
                 !callback(event).propagate
             } else {
                 false
             };
-            window_state.as_ref().lock().event_callback = callback;
+            window_state.as_ref().lock().unwrap().event_callback = callback;
             handled
         };
 
@@ -470,7 +472,7 @@ impl GPUIView {
                         && !key_down_event.keystroke.modifiers.function)
                 {
                     {
-                        let mut lock = window_state.as_ref().lock();
+                        let mut lock = window_state.as_ref().lock().unwrap();
                         lock.keystroke_for_do_command = Some(key_down_event.keystroke.clone());
                         lock.do_command_handled.take();
                         drop(lock);
@@ -480,8 +482,8 @@ impl GPUIView {
                         .inputContext()
                         .map(|ctx| ctx.handleEvent(native_event))
                         .unwrap_or(false);
-                    window_state.as_ref().lock().keystroke_for_do_command.take();
-                    if let Some(handled) = window_state.as_ref().lock().do_command_handled.take() {
+                    window_state.as_ref().lock().unwrap().keystroke_for_do_command.take();
+                    if let Some(handled) = window_state.as_ref().lock().unwrap().do_command_handled.take() {
                         return handled;
                     } else if handled {
                         return true;
@@ -536,7 +538,7 @@ impl GPUIView {
     fn handle_view_event(&self, native_event: &NSEvent) {
         let window_state = self.window_state();
         let weak_window_state = Arc::downgrade(&window_state);
-        let mut lock = window_state.as_ref().lock();
+        let mut lock = window_state.as_ref().lock().unwrap();
         let window_height = lock.content_size().height;
         let event = unsafe { PlatformInput::from_native(native_event, Some(window_height)) };
 
@@ -603,7 +605,7 @@ impl GPUIView {
                 PlatformInput::MouseDown(_) => {
                     drop(lock);
                     self.inputContext().map(|ctx| ctx.handleEvent(native_event));
-                    lock = window_state.as_ref().lock();
+                    lock = window_state.as_ref().lock().unwrap();
                 }
                 PlatformInput::MouseMove(
                     event @ MouseMoveEvent {
@@ -652,7 +654,7 @@ impl GPUIView {
             if let Some(mut callback) = lock.event_callback.take() {
                 drop(lock);
                 callback(event);
-                window_state.lock().event_callback = Some(callback);
+                window_state.lock().unwrap().event_callback = Some(callback);
             }
         }
     }
@@ -662,11 +664,11 @@ impl GPUIView {
         F: FnOnce(&mut PlatformInputHandler) -> R,
     {
         let window_state = self.window_state();
-        let mut lock = window_state.as_ref().lock();
+        let mut lock = window_state.as_ref().lock().unwrap();
         if let Some(mut input_handler) = lock.input_handler.take() {
             drop(lock);
             let result = f(&mut input_handler);
-            window_state.lock().input_handler = Some(input_handler);
+            window_state.lock().unwrap().input_handler = Some(input_handler);
             Some(result)
         } else {
             None

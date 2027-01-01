@@ -847,7 +847,6 @@ pub mod tests {
     use languages::rust_lang;
     use lsp::FakeLanguageServer;
     use multi_buffer::{MultiBuffer, MultiBufferOffset};
-    use parking_lot::Mutex;
     use paths::natural_sort;
     use project::{FakeFs, Project};
     use serde_json::json;
@@ -856,7 +855,7 @@ pub mod tests {
         collections::HashSet,
         ops::Range,
         sync::{
-            Arc,
+            Arc, Mutex,
             atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering},
         },
         time::Duration,
@@ -1880,7 +1879,7 @@ pub mod tests {
                                     lsp::Uri::from_file_path(path!("/a/main.rs")).unwrap(),
                                 );
 
-                                task_lsp_request_ranges.lock().push(params.range);
+                                task_lsp_request_ranges.lock().unwrap().push(params.range);
                                 task_lsp_request_count.fetch_add(1, Ordering::Release);
                                 Ok(Some(vec![lsp::InlayHint {
                                     position: params.range.start,
@@ -1912,6 +1911,7 @@ pub mod tests {
 
         let ranges = lsp_request_ranges
             .lock()
+            .unwrap()
             .drain(..)
             .sorted_by_key(|r| r.start)
             .collect::<Vec<_>>();
@@ -1940,6 +1940,7 @@ pub mod tests {
             .update(cx, |editor, _window, cx| {
                 let ranges = lsp_request_ranges
                     .lock()
+                    .unwrap()
                     .drain(..)
                     .sorted_by_key(|r| r.start)
                     .collect::<Vec<_>>();
@@ -1993,6 +1994,7 @@ pub mod tests {
             .update(cx, |_, _, _| {
                 let ranges = lsp_request_ranges
                     .lock()
+                    .unwrap()
                     .drain(..)
                     .sorted_by_key(|r| r.start)
                     .collect::<Vec<_>>();
@@ -2016,7 +2018,7 @@ pub mod tests {
         cx.executor().advance_clock(Duration::from_secs(1));
         cx.executor().run_until_parked();
         editor.update(cx, |editor, _window, cx| {
-            let mut ranges = lsp_request_ranges.lock().drain(..).collect::<Vec<_>>();
+            let mut ranges = lsp_request_ranges.lock().unwrap().drain(..).collect::<Vec<_>>();
             ranges.sort_by_key(|r| r.start);
 
             assert_eq!(ranges.len(), 2,
@@ -2440,11 +2442,11 @@ let c = 3;"#
                             let prefix = if params.text_document.uri
                                 == lsp::Uri::from_file_path(path!("/a/main.rs")).unwrap()
                             {
-                                closure_ranges_fetched.lock().push(("main.rs", params.range));
+                                closure_ranges_fetched.lock().unwrap().push(("main.rs", params.range));
                                 "main.rs"
                             } else if params.text_document.uri == lsp::Uri::from_file_path(path!("/a/lib.rs")).unwrap()
                             {
-                                closure_ranges_fetched.lock().push(("lib.rs", params.range));
+                                closure_ranges_fetched.lock().unwrap().push(("lib.rs", params.range));
                                 "lib.rs"
                             } else {
                                 panic!("Unexpected file path {:?}", params.text_document.uri);
@@ -2531,6 +2533,7 @@ let c = 3;"#
             ],
             lsp_request_ranges
                 .lock()
+                .unwrap()
                 .drain(..)
                 .sorted_by_key(|(prefix, r)| (prefix.to_owned(), r.start))
                 .collect::<Vec<_>>(),
@@ -2590,6 +2593,7 @@ let c = 3;"#
             ],
             lsp_request_ranges
                 .lock()
+                .unwrap()
                 .drain(..)
                 .sorted_by_key(|(prefix, r)| (prefix.to_owned(), r.start))
                 .collect::<Vec<_>>(),

@@ -140,7 +140,7 @@ pub(crate) fn build_serialized_pane_layout(pane_group: &Member, cx: &App) -> Ser
                 .iter()
                 .map(|member| build_serialized_pane_layout(member, cx))
                 .collect::<Vec<_>>(),
-            flexes: Some(flexes.lock().clone()),
+            flexes: Some(flexes.lock().unwrap().clone()),
         },
         Member::Pane(pane_handle) => SerializedPaneLayout::Pane(serialize_pane(pane_handle, cx)),
     }

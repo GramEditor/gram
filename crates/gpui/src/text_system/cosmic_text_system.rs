@@ -11,8 +11,12 @@ use gpui::{
 };
 use itertools::Itertools;
 use lru::LruCache;
-use parking_lot::RwLock;
-use std::{borrow::Cow, collections::HashMap, num::NonZero, sync::Arc};
+use std::{
+    borrow::Cow,
+    collections::HashMap,
+    num::NonZero,
+    sync::{Arc, RwLock},
+};
 use swash::{
     NormalizedCoord,
     scale::{Render, ScaleContext, Source, StrikeWith},
@@ -95,7 +99,7 @@ impl CosmicTextSystem {
 
 impl PlatformTextSystem for CosmicTextSystem {
     fn add_fonts(&self, fonts: Vec<Cow<'static, [u8]>>) -> Result<()> {
-        self.0.write().add_fonts(fonts);
+        self.0.write().unwrap().add_fonts(fonts);
         Ok(())
     }
 
@@ -103,6 +107,7 @@ impl PlatformTextSystem for CosmicTextSystem {
         let mut result = self
             .0
             .read()
+            .unwrap()
             .font_system
             .db()
             .faces()
@@ -114,16 +119,16 @@ impl PlatformTextSystem for CosmicTextSystem {
     }
 
     fn font_id(&self, font: &Font) -> Result<FontId> {
-        self.0.write().font_id(font)
+        self.0.write().unwrap().font_id(font)
     }
 
     fn prewarm_fonts(&self, font_ids: &[FontId]) {
-        self.0.write().prewarm_fonts(font_ids);
+        self.0.write().unwrap().prewarm_fonts(font_ids);
     }
 
     fn font_metrics(&self, font_id: FontId) -> FontMetrics {
         let metrics = {
-            let lock = self.0.read();
+            let lock = self.0.read().unwrap();
             let loaded_font = lock.loaded_font(font_id);
             loaded_font.font.as_swash().metrics(&loaded_font.coords)
         };
@@ -145,7 +150,7 @@ impl PlatformTextSystem for CosmicTextSystem {
     }
 
     fn typographic_bounds(&self, font_id: FontId, glyph_id: GlyphId) -> Result<Bounds<f32>> {
-        let lock = self.0.read();
+        let lock = self.0.read().unwrap();
         let glyph_metrics = {
             let loaded_font = lock.loaded_font(font_id);
             loaded_font.font.as_swash().glyph_metrics(&loaded_font.coords)
@@ -161,15 +166,15 @@ impl PlatformTextSystem for CosmicTextSystem {
     }
 
     fn advance(&self, font_id: FontId, glyph_id: GlyphId) -> Result<Size<f32>> {
-        Ok(self.0.read().advance(font_id, glyph_id))
+        Ok(self.0.read().unwrap().advance(font_id, glyph_id))
     }
 
     fn glyph_for_char(&self, font_id: FontId, ch: char) -> Option<GlyphId> {
-        self.0.read().glyph_for_char(font_id, ch)
+        self.0.read().unwrap().glyph_for_char(font_id, ch)
     }
 
     fn glyph_raster_bounds(&self, params: &RenderGlyphParams) -> Result<Bounds<DevicePixels>> {
-        self.0.write().raster_bounds(params)
+        self.0.write().unwrap().raster_bounds(params)
     }
 
     fn rasterize_glyph(
@@ -177,11 +182,11 @@ impl PlatformTextSystem for CosmicTextSystem {
         params: &RenderGlyphParams,
         raster_bounds: Bounds<DevicePixels>,
     ) -> Result<(Size<DevicePixels>, Vec<u8>)> {
-        self.0.write().rasterize_glyph(params, raster_bounds)
+        self.0.write().unwrap().rasterize_glyph(params, raster_bounds)
     }
 
     fn layout_line(&self, text: &str, font_size: Pixels, runs: &[FontRun]) -> LineLayout {
-        self.0.write().layout_line(text, font_size, runs)
+        self.0.write().unwrap().layout_line(text, font_size, runs)
     }
 
     fn recommended_rendering_mode(&self, _font_id: FontId, _font_size: Pixels) -> TextRenderingMode {

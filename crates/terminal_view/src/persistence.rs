@@ -41,7 +41,7 @@ fn build_serialized_pane_group(pane_group: &Member, active_pane: &Entity<Pane>, 
                 .iter()
                 .map(|member| build_serialized_pane_group(member, active_pane, cx))
                 .collect::<Vec<_>>(),
-            flexes: Some(flexes.lock().clone()),
+            flexes: Some(flexes.lock().unwrap().clone()),
         },
         Member::Pane(pane_handle) => {
             SerializedPaneGroup::Pane(serialize_pane(pane_handle, pane_handle == active_pane, cx))

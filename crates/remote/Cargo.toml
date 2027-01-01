@@ -23,7 +23,6 @@ futures.workspace = true
 futures-lite.workspace = true
 gpui.workspace = true
 log.workspace = true
-parking_lot.workspace = true
 paths.workspace = true
 postcard.workspace = true
 release_channel.workspace = true

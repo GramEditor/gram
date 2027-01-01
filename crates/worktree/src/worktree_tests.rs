@@ -3,14 +3,12 @@ use anyhow::Result;
 use fs::{FakeFs, Fs, RealFs, RemoveOptions};
 use git::{DOT_GIT, GITIGNORE, REPO_EXCLUDE};
 use gpui::{AppContext as _, BackgroundExecutor, BorrowAppContext, Context, Task, TestAppContext};
-use parking_lot::Mutex;
-use postage::stream::Stream;
-use rand::prelude::*;
-
 use paths::{
     PathStyle,
     rel_path::{RelPath, unix_rel_path},
 };
+use postage::stream::Stream;
+use rand::prelude::*;
 use serde_json::json;
 use settings::SettingsStore;
 use std::{
@@ -18,7 +16,7 @@ use std::{
     fmt::Write,
     mem,
     path::{Path, PathBuf},
-    sync::Arc,
+    sync::{Arc, Mutex},
 };
 use util::{ResultExt, path, test::TempTree};
 
@@ -221,6 +219,7 @@ async fn test_symlinks_pointing_outside(cx: &mut TestAppContext) {
             if let Event::UpdatedEntries(update) = event {
                 tree_updates
                     .lock()
+                    .unwrap()
                     .extend(update.iter().map(|(path, _, change)| (path.clone(), *change)));
             }
         })
@@ -280,7 +279,7 @@ async fn test_symlinks_pointing_outside(cx: &mut TestAppContext) {
         );
     });
     assert_eq!(
-        mem::take(&mut *tree_updates.lock()),
+        mem::take(&mut *tree_updates.lock().unwrap()),
         &[
             (unix_rel_path("deps/dep-dir3").into(), PathChange::Loaded),
             (unix_rel_path("deps/dep-dir3/deps").into(), PathChange::Loaded),
@@ -320,7 +319,7 @@ async fn test_symlinks_pointing_outside(cx: &mut TestAppContext) {
     });
 
     assert_eq!(
-        mem::take(&mut *tree_updates.lock()),
+        mem::take(&mut *tree_updates.lock().unwrap()),
         &[
             (unix_rel_path("deps/dep-dir3/src").into(), PathChange::Loaded),
             (unix_rel_path("deps/dep-dir3/src/e.rs").into(), PathChange::Loaded),
@@ -1326,6 +1325,7 @@ async fn test_create_directory_during_initial_scan(cx: &mut TestAppContext) {
             move |update| {
                 snapshot
                     .lock()
+                    .unwrap()
                     .apply_remote_update(update, &settings.file_scan_inclusions);
                 async { true }
             }
@@ -1352,7 +1352,7 @@ async fn test_create_directory_during_initial_scan(cx: &mut TestAppContext) {
 
     let snapshot2 = tree.update(cx, |tree, _| tree.as_local().unwrap().snapshot());
     assert_eq!(
-        snapshot1.lock().entries(true, 0).collect::<Vec<_>>(),
+        snapshot1.lock().unwrap().entries(true, 0).collect::<Vec<_>>(),
         snapshot2.entries(true, 0).collect::<Vec<_>>()
     );
 }
@@ -1663,7 +1663,7 @@ async fn test_random_worktree_operations_during_initial_scan(cx: &mut TestAppCon
         tree.as_local_mut().unwrap().observe_updates(0, cx, {
             let updates = updates.clone();
             move |update| {
-                updates.lock().push(update);
+                updates.lock().unwrap().push(update);
                 async { true }
             }
         });
@@ -1698,7 +1698,7 @@ async fn test_random_worktree_operations_during_initial_scan(cx: &mut TestAppCon
 
     for (i, snapshot) in snapshots.into_iter().enumerate().rev() {
         let mut updated_snapshot = snapshot;
-        for update in updates.lock().iter() {
+        for update in updates.lock().unwrap().iter() {
             if update.scan_id >= updated_snapshot.scan_id() as u64 {
                 updated_snapshot.apply_remote_update(update.clone(), &settings.file_scan_inclusions);
             }
@@ -1737,7 +1737,7 @@ async fn test_random_worktree_changes(cx: &mut TestAppContext, mut rng: StdRng) 
         tree.as_local_mut().unwrap().observe_updates(0, cx, {
             let updates = updates.clone();
             move |update| {
-                updates.lock().push(update);
+                updates.lock().unwrap().push(update);
                 async { true }
             }
         });
@@ -1809,7 +1809,7 @@ async fn test_random_worktree_changes(cx: &mut TestAppContext, mut rng: StdRng) 
     let settings = worktree.read_with(cx, |tree, _| tree.as_local().unwrap().settings());
 
     for (i, mut prev_snapshot) in snapshots.into_iter().enumerate().rev() {
-        for update in updates.lock().iter() {
+        for update in updates.lock().unwrap().iter() {
             if update.scan_id >= prev_snapshot.scan_id() as u64 {
                 prev_snapshot.apply_remote_update(update.clone(), &settings.file_scan_inclusions);
             }

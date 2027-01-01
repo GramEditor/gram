@@ -1,5 +1,3 @@
-use std::sync::Arc;
-
 use clap::Parser;
 use client::Client;
 use gpui::Application;
@@ -10,6 +8,8 @@ use project::{
     Project, RealFs,
     search::{SearchQuery, SearchResult},
 };
+use std::sync::Arc;
+use tokio::sync::watch;
 
 #[derive(Parser)]
 struct Args {
