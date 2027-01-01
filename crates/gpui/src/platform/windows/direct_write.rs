@@ -2,12 +2,11 @@ use crate::*;
 use ::util::ResultExt;
 use anyhow::{Context, Result};
 use itertools::Itertools;
-use parking_lot::{RwLock, RwLockUpgradableReadGuard};
 use std::{
     borrow::Cow,
     collections::HashMap,
     ffi::{c_uint, c_void},
-    sync::Arc,
+    sync::{Arc, RwLock},
 };
 use windows::{
     Win32::{
@@ -225,11 +224,12 @@ impl PlatformTextSystem for DirectWriteTextSystem {
     }
 
     fn font_id(&self, font: &Font) -> Result<FontId> {
-        let lock = self.0.upgradable_read();
+        let lock = self.0.read();
         if let Some(font_id) = lock.font_selections.get(font) {
             Ok(*font_id)
         } else {
-            let mut lock = RwLockUpgradableReadGuard::upgrade(lock);
+            drop(lock);
+            let mut lock = self.0.write();
             let font_id = lock
                 .select_font(font)
                 .with_context(|| format!("Failed to select font: {:?}", font))?;

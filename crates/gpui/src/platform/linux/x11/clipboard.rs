@@ -770,6 +770,8 @@ impl Inner {
         *handover_state = ManagerHandoverState::InProgress;
         let max_handover_duration = Duration::from_millis(100);
 
+        // TODO(krig): Note that this is no longer true, so what might that imply?
+        // Old comment:
         // Note that we are using a parking_lot condvar here, which doesn't wake up
         // spuriously
         let (handover_state, result) = self
