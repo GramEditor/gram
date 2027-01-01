@@ -1496,6 +1496,109 @@ impl Render for KeymapEditor {
         let focus_handle = &self.focus_handle;
         let theme = cx.theme();
 
+        let buffer_search_bar = h_flex()
+            .key_context({
+                let mut context = KeyContext::new_with_defaults();
+                context.add("BufferSearchBar");
+                context
+            })
+            .w_full()
+            .self_stretch()
+            .h_8()
+            .pl_2()
+            .pr_1()
+            .py_1()
+            .border_1()
+            .border_color(theme.colors().border)
+            .rounded_md()
+            .child(self.filter_editor.clone());
+
+        let toggle_filters = IconButton::new("KeymapEditorToggleFiltersIcon", IconName::Keyboard)
+            .tooltip({
+                let focus_handle = focus_handle.clone();
+
+                move |_window, cx| {
+                    Tooltip::for_action_in("Search by Keystroke", &ToggleKeystrokeSearch, &focus_handle.clone(), cx)
+                }
+            })
+            .toggle_state(matches!(self.search_mode, SearchMode::KeyStroke { .. }))
+            .on_click(|_, window, cx| {
+                window.dispatch_action(ToggleKeystrokeSearch.boxed_clone(), cx);
+            });
+
+        let conflict_warning = IconButton::new("KeymapEditorConflictIcon", IconName::Warning)
+            .when(self.keybinding_conflict_state.any_user_binding_conflicts(), |this| {
+                this.indicator(Indicator::dot().color(Color::Warning))
+            })
+            .tooltip({
+                let filter_state = self.filter_state;
+                let focus_handle = focus_handle.clone();
+
+                move |_window, cx| {
+                    Tooltip::for_action_in(
+                        match filter_state {
+                            FilterState::All => "Show Conflicts",
+                            FilterState::Conflicts => "Hide Conflicts",
+                        },
+                        &ToggleConflictFilter,
+                        &focus_handle.clone(),
+                        cx,
+                    )
+                }
+            })
+            .selected_icon_color(Color::Warning)
+            .toggle_state(matches!(self.filter_state, FilterState::Conflicts))
+            .on_click(|_, window, cx| {
+                window.dispatch_action(ToggleConflictFilter.boxed_clone(), cx);
+            });
+
+        let edit_in_json = IconButton::new("edit-in-json", IconName::FileCode)
+            .tooltip({
+                let focus_handle = focus_handle.clone();
+                move |_window, cx| {
+                    Tooltip::for_action_in("Edit JSON", &app_actions::OpenKeymapFile, &focus_handle.clone(), cx)
+                }
+            })
+            .on_click(|_, window, cx| {
+                window.dispatch_action(app_actions::OpenKeymapFile.boxed_clone(), cx);
+            });
+
+        let create_keybinding = IconButton::new("create", IconName::Plus)
+            .tooltip({
+                let focus_handle = focus_handle.clone();
+                move |_window, cx| {
+                    Tooltip::for_action_in(
+                        "Create New Keybinding",
+                        &OpenCreateKeybindingModal,
+                        &focus_handle.clone(),
+                        cx,
+                    )
+                }
+            })
+            .on_click(|_, window, cx| {
+                window.dispatch_action(OpenCreateKeybindingModal.boxed_clone(), cx);
+            });
+
+        let open_keymap_menu = PopoverMenu::new("open-keymap-menu")
+            .menu(move |window, cx| {
+                Some(ContextMenu::build(window, cx, |menu, _, _| {
+                    menu.header("View Default...")
+                        .action("Gram Key Bindings", app_actions::OpenDefaultKeymap.boxed_clone())
+                        .action("Vim Bindings", app_actions::vim::OpenDefaultKeymap.boxed_clone())
+                }))
+            })
+            .anchor(gpui::Corner::TopRight)
+            .offset(gpui::Point { x: px(0.0), y: px(2.0) })
+            .trigger_with_tooltip(
+                IconButton::new("OpenKeymapJsonButton", IconName::Ellipsis).icon_size(IconSize::Small),
+                {
+                    let focus_handle = focus_handle.clone();
+                    move |_window, cx| {
+                        Tooltip::for_action_in("View Default...", &app_actions::OpenKeymapFile, &focus_handle, cx)
+                    }
+                },
+            );
+
         v_flex()
             .id("keymap-editor")
             .track_focus(focus_handle)
@@ -1528,175 +1631,12 @@ impl Render for KeymapEditor {
                     .child(
                         h_flex()
                             .gap_2()
-                            .child(
-                                h_flex()
-                                    .key_context({
-                                        let mut context = KeyContext::new_with_defaults();
-                                        context.add("BufferSearchBar");
-                                        context
-                                    })
-                                    .size_full()
-                                    .h_8()
-                                    .pl_2()
-                                    .pr_1()
-                                    .py_1()
-                                    .border_1()
-                                    .border_color(theme.colors().border)
-                                    .rounded_md()
-                                    .child(self.filter_editor.clone()),
-                            )
-                            .child(
-                                h_flex()
-                                    .gap_1()
-                                    .min_w_96()
-                                    .child(
-                                        IconButton::new(
-                                            "KeymapEditorToggleFiltersIcon",
-                                            IconName::Keyboard,
-                                        )
-                                        .icon_size(IconSize::Small)
-                                        .tooltip({
-                                            let focus_handle = focus_handle.clone();
-
-                                            move |_window, cx| {
-                                                Tooltip::for_action_in(
-                                                    "Search by Keystroke",
-                                                    &ToggleKeystrokeSearch,
-                                                    &focus_handle.clone(),
-                                                    cx,
-                                                )
-                                            }
-                                        })
-                                        .toggle_state(matches!(
-                                            self.search_mode,
-                                            SearchMode::KeyStroke { .. }
-                                        ))
-                                        .on_click(|_, window, cx| {
-                                            window.dispatch_action(
-                                                ToggleKeystrokeSearch.boxed_clone(),
-                                                cx,
-                                            );
-                                        }),
-                                    )
-                                    .child(
-                                        IconButton::new("KeymapEditorConflictIcon", IconName::Warning)
-                                            .icon_size(IconSize::Small)
-                                            .when(
-                                                self.keybinding_conflict_state
-                                                    .any_user_binding_conflicts(),
-                                                |this| {
-                                                    this.indicator(
-                                                        Indicator::dot().color(Color::Warning),
-                                                    )
-                                                },
-                                            )
-                                            .tooltip({
-                                                let filter_state = self.filter_state;
-                                                let focus_handle = focus_handle.clone();
-
-                                                move |_window, cx| {
-                                                    Tooltip::for_action_in(
-                                                        match filter_state {
-                                                            FilterState::All => "Show Conflicts",
-                                                            FilterState::Conflicts => {
-                                                                "Hide Conflicts"
-                                                            }
-                                                        },
-                                                        &ToggleConflictFilter,
-                                                        &focus_handle.clone(),
-                                                        cx,
-                                                    )
-                                                }
-                                            })
-                                            .selected_icon_color(Color::Warning)
-                                            .toggle_state(matches!(
-                                                self.filter_state,
-                                                FilterState::Conflicts
-                                            ))
-                                            .on_click(|_, window, cx| {
-                                                window.dispatch_action(
-                                                    ToggleConflictFilter.boxed_clone(),
-                                                    cx,
-                                                );
-                                            }),
-                                    )
-                                    .child(
-                                        h_flex()
-                                            .w_full()
-                                            .px_1p5()
-                                            .gap_1()
-                                            .justify_end()
-                                            .child(
-                                                PopoverMenu::new("open-keymap-menu")
-                                                    .menu(move |window, cx| {
-                                                        Some(ContextMenu::build(window, cx, |menu, _, _| {
-                                                            menu.header("View Default...")
-                                                                .action(
-                                                                    "Gram Key Bindings",
-                                                                    app_actions::OpenDefaultKeymap
-                                                                        .boxed_clone(),
-                                                                )
-                                                                .action(
-                                                                    "Vim Bindings",
-                                                                    app_actions::vim::OpenDefaultKeymap.boxed_clone(),
-                                                                )
-                                                        }))
-                                                    })
-                                                    .anchor(gpui::Corner::TopRight)
-                                                    .offset(gpui::Point {
-                                                        x: px(0.0),
-                                                        y: px(2.0),
-                                                    })
-                                                    .trigger_with_tooltip(
-                                                        IconButton::new(
-                                                            "OpenKeymapJsonButton",
-                                                            IconName::Ellipsis,
-                                                        )
-                                                        .icon_size(IconSize::Small),
-                                                        {
-                                                            let focus_handle = focus_handle.clone();
-                                                            move |_window, cx| {
-                                                                Tooltip::for_action_in(
-                                                                    "View Default...",
-                                                                    &app_actions::OpenKeymapFile,
-                                                                    &focus_handle,
-                                                                    cx,
-                                                                )
-                                                            }
-                                                        },
-                                                    ),
-                                            )
-                                            .child(
-                                                Button::new("edit-in-json", "Edit in JSON")
-                                                    .style(ButtonStyle::Subtle)
-                                                    .key_binding(
-                                                        ui::KeyBinding::for_action_in(&app_actions::OpenKeymapFile, focus_handle, cx)
-                                                            .map(|kb| kb.size(TextSize::XSmall.rems(cx))),
-                                                    )
-                                                    .on_click(|_, window, cx| {
-                                                        window.dispatch_action(
-                                                            app_actions::OpenKeymapFile.boxed_clone(),
-                                                            cx,
-                                                        );
-                                                    })
-                                            )
-                                            .child(
-                                                Button::new("create", "Create Keybinding")
-                                                    .style(ButtonStyle::Outlined)
-                                                    .key_binding(
-                                                        ui::KeyBinding::for_action_in(&OpenCreateKeybindingModal, focus_handle, cx)
-                                                            .map(|kb| kb.size(TextSize::XSmall.rems(cx))),
-                                                    )
-                                                    .on_click(|_, window, cx| {
-                                                        window.dispatch_action(
-                                                            OpenCreateKeybindingModal.boxed_clone(),
-                                                            cx,
-                                                        );
-                                                    })
-                                            )
-
-                                    )
-                            ),
+                            .child(buffer_search_bar)
+                            .child(toggle_filters)
+                            .child(conflict_warning)
+                            .child(create_keybinding)
+                            .child(edit_in_json)
+                            .child(open_keymap_menu)
                     )
                     .when(
                         matches!(self.search_mode, SearchMode::KeyStroke { .. }),
@@ -1705,10 +1645,9 @@ impl Render for KeymapEditor {
                                 h_flex()
                                     .gap_2()
                                     .child(self.keystroke_editor.clone())
-                                    .child(div().min_w_96()), // Spacer div to align with the search input
                             )
                         },
-                    ),
+                    )
             )
             .child(
                 Table::new(COLS)
