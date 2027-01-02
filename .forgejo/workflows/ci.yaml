@@ -30,6 +30,8 @@ env:
   RUSTC_WRAPPER: sccache
   RUSTUP_MAX_RETRIES: "10"
   SCCACHE_CACHE_SIZE: 2G
+  LANG: "C.UTF-8"
+  LC_ALL: "C.UTF-8"
 
 jobs:
   build:
