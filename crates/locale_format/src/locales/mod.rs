@@ -50,7 +50,7 @@ fn determine_system_locale_time() -> Option<Locale> {
     let maybe_system_locale_time = cfg_select! {
         // macOS
         all(target_family = "unix", target_os = "macos") => {
-            macos::system_locales().first()
+            macos::system_locales().next()
         }
 
         // Unix
@@ -71,7 +71,7 @@ fn determine_system_locale_time() -> Option<Locale> {
 
         // Windows
         target_family = "windows" => {
-            windows::system_locales().first()
+            windows::system_locales().next()
         }
     };
 
