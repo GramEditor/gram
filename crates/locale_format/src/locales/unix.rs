@@ -1,23 +1,16 @@
-use crate::locales::LOCALE_FALLBACK;
-use icu_locale::Locale;
 use std::sync::LazyLock;
 
-static SYSTEM_LOCALE_OVERRIDE: LazyLock<Option<Locale>> = LazyLock::new(|| {
-    std::env::var("LC_ALL")
-        .ok()
-        .and_then(|env_lc_all| env_lc_all.parse::<Locale>().ok())
-});
+pub fn system_locale_override() -> Option<&'static str> {
+    pub static SYSTEM_LOCALE_OVERRIDE: LazyLock<Option<String>> = LazyLock::new(|| std::env::var("LC_ALL").ok());
+    SYSTEM_LOCALE_OVERRIDE.as_deref()
+}
 
-static SYSTEM_LOCALE_FALLBACK: LazyLock<Option<Locale>> = LazyLock::new(|| {
-    std::env::var("LANG")
-        .ok()
-        .and_then(|env_lang| env_lang.parse::<Locale>().ok())
-});
+pub fn system_locale_fallback() -> Option<&'static str> {
+    pub static SYSTEM_LOCALE_FALLBACK: LazyLock<Option<String>> = LazyLock::new(|| std::env::var("LANG").ok());
+    SYSTEM_LOCALE_FALLBACK.as_deref()
+}
 
-pub static SYSTEM_LOCALE_TIME: LazyLock<Locale> = LazyLock::new(|| {
-    SYSTEM_LOCALE_OVERRIDE
-        .clone()
-        .or_else(|| std::env::var("LC_TIME").ok()?.parse::<Locale>().ok())
-        .or_else(|| SYSTEM_LOCALE_FALLBACK.clone())
-        .unwrap_or(LOCALE_FALLBACK.clone())
-});
+pub fn system_locale_time() -> Option<&'static str> {
+    pub static SYSTEM_LOCALE_TIME: LazyLock<Option<String>> = LazyLock::new(|| std::env::var("LC_TIME").ok());
+    SYSTEM_LOCALE_TIME.as_deref()
+}

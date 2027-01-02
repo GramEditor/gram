@@ -20,6 +20,7 @@ icu_locale.workspace = true
 icu_time.workspace = true
 jiff.workspace = true
 jiff-icu.workspace = true
+log.workspace = true
 serde.workspace = true
 
 [lints]
