@@ -14,10 +14,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Show terminal modes in vim mode indicator
 - Add single file view for git diffs (#879) by @joshm998
 
+### Changed
+
+- Update Codeberg RPM Repo docs to reflect code signing update. (#561) (#877) by @topokel
+
 ### Fixed
 
 - Fix missing ProjectSearchView key context
 - Always change selection in project panel when changing files (#885) by @xmort
+- Fix locale detection/parsing (#910) by @zdivelbiss
 
 ## [3.8.3] - 2027-01-01
 
