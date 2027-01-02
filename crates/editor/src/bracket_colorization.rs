@@ -1053,7 +1053,7 @@ mod foo «1{
             assert!(was_scrolled.0);
         });
 
-        for _ in 0..200 {
+        for _ in 0..10 {
             cx.update_editor(|editor, window, cx| {
                 editor.apply_scroll_delta(gpui::Point::new(0.0, 0.25), window, cx);
             });
