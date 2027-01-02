@@ -210,26 +210,24 @@ impl DirectWriteTextSystem {
     }
 
     pub(crate) fn handle_gpu_lost(&self, directx_devices: &DirectXDevices) -> Result<()> {
-        self.0.write().handle_gpu_lost(directx_devices)
+        self.0.write().unwrap().handle_gpu_lost(directx_devices)
     }
 }
 
 impl PlatformTextSystem for DirectWriteTextSystem {
     fn add_fonts(&self, fonts: Vec<Cow<'static, [u8]>>) -> Result<()> {
-        self.0.write().add_fonts(fonts)
+        self.0.write().unwrap().add_fonts(fonts)
     }
 
     fn all_font_names(&self) -> Vec<String> {
-        self.0.read().all_font_names()
+        self.0.read().unwrap().all_font_names()
     }
 
     fn font_id(&self, font: &Font) -> Result<FontId> {
-        let lock = self.0.read();
+        let mut lock = self.0.write().unwrap();
         if let Some(font_id) = lock.font_selections.get(font) {
             Ok(*font_id)
         } else {
-            drop(lock);
-            let mut lock = self.0.write();
             let font_id = lock
                 .select_font(font)
                 .with_context(|| format!("Failed to select font: {:?}", font))?;
@@ -239,23 +237,23 @@ impl PlatformTextSystem for DirectWriteTextSystem {
     }
 
     fn font_metrics(&self, font_id: FontId) -> FontMetrics {
-        self.0.read().font_metrics(font_id)
+        self.0.read().unwrap().font_metrics(font_id)
     }
 
     fn typographic_bounds(&self, font_id: FontId, glyph_id: GlyphId) -> Result<Bounds<f32>> {
-        self.0.read().get_typographic_bounds(font_id, glyph_id)
+        self.0.read().unwrap().get_typographic_bounds(font_id, glyph_id)
     }
 
     fn advance(&self, font_id: FontId, glyph_id: GlyphId) -> anyhow::Result<Size<f32>> {
-        self.0.read().get_advance(font_id, glyph_id)
+        self.0.read().unwrap().get_advance(font_id, glyph_id)
     }
 
     fn glyph_for_char(&self, font_id: FontId, ch: char) -> Option<GlyphId> {
-        self.0.read().glyph_for_char(font_id, ch)
+        self.0.read().unwrap().glyph_for_char(font_id, ch)
     }
 
     fn glyph_raster_bounds(&self, params: &RenderGlyphParams) -> anyhow::Result<Bounds<DevicePixels>> {
-        self.0.read().raster_bounds(params)
+        self.0.read().unwrap().raster_bounds(params)
     }
 
     fn rasterize_glyph(
@@ -263,7 +261,7 @@ impl PlatformTextSystem for DirectWriteTextSystem {
         params: &RenderGlyphParams,
         raster_bounds: Bounds<DevicePixels>,
     ) -> anyhow::Result<(Size<DevicePixels>, Vec<u8>)> {
-        self.0.read().rasterize_glyph(params, raster_bounds)
+        self.0.read().unwrap().rasterize_glyph(params, raster_bounds)
     }
 
     fn layout_line(&self, text: &str, font_size: Pixels, runs: &[FontRun]) -> LineLayout {
@@ -278,7 +276,7 @@ impl PlatformTextSystem for DirectWriteTextSystem {
     }
 
     fn recommended_rendering_mode(&self, _font_id: FontId, _font_size: Pixels) -> TextRenderingMode {
-        if self.0.read().system_subpixel_rendering {
+        if self.0.read().unwrap().system_subpixel_rendering {
             TextRenderingMode::Subpixel
         } else {
             TextRenderingMode::Grayscale
